@@ -144,6 +144,15 @@
   --ajustes-borde: rgba(255, 255, 255, 0.08);
   /* -tanda-08-nov, 08-11-2026- Fondo suave de cada botón de guardar en el visor. */
   --fondo-accion-guardar: color-mix(in srgb, var(--color-texto) 10%, transparent);
+  /* -«Sigo+ se nota», 22-11-2026, láminas welcome-2, brand-2 y settings-1- Los colores de la bienvenida A2, la placa
+     «Plus» y la tarjeta C1 que no tenían variable -:root, el oscuro-. --sigo-mas-lavado es el «--wash» de las láminas;
+     --sigo-mas-secundario, el tono secundario -#625B55 en claro; en oscuro, el --color-apagado de este tema-.
+     Los bordes son los mismos en los dos temas. El rojo es --color-grabando y los fondos --bg-panel y --bg-superficie. */
+  --sigo-mas-lavado: #352926;
+  --sigo-mas-secundario: var(--color-apagado);
+  --sigo-mas-borde-bienvenida: #a16d6277;
+  --sigo-mas-borde-placa: #a2584f;
+  --sigo-mas-borde-tarjeta: #a56c6370;
 }
 
 [data-tema="claro"] {
@@ -224,6 +233,15 @@
   /* -menu-elegida, 2026-10-28- En claro el crema al 11 % casi no se ve sobre el menú
      blanco; tono cálido del dato al 11 %. */
   --menu-elegida-fondo: color-mix(in srgb, #A4471E 11%, transparent);
+  /* -«Sigo+ se nota», 22-11-2026, láminas welcome-2, brand-2 y settings-1- Los colores de la bienvenida A2, la placa
+     «Plus» y la tarjeta C1 que no tenían variable -tema claro-. --sigo-mas-lavado es el «--wash» de las láminas;
+     --sigo-mas-secundario, el tono secundario -#625B55 en claro; en oscuro, el --color-apagado de este tema-.
+     Los bordes son los mismos en los dos temas. El rojo es --color-grabando y los fondos --bg-panel y --bg-superficie. */
+  --sigo-mas-lavado: #F4E7DF;
+  --sigo-mas-secundario: #625B55;
+  --sigo-mas-borde-bienvenida: #a16d6277;
+  --sigo-mas-borde-placa: #a2584f;
+  --sigo-mas-borde-tarjeta: #a56c6370;
 }
 
 [data-tema="oscuro"] {
@@ -306,6 +324,15 @@
      con la letra oscura del tema claro, y los dos botones de guardar quedaban sin caja sobre el visor
      oscuro. Se comprobó en la web: rgba de #1A1815 al 10 %. Antes: sin --fondo-accion-guardar aquí. */
   --fondo-accion-guardar: color-mix(in srgb, var(--color-texto) 10%, transparent);
+  /* -«Sigo+ se nota», 22-11-2026, láminas welcome-2, brand-2 y settings-1- Los colores de la bienvenida A2, la placa
+     «Plus» y la tarjeta C1 que no tenían variable -tema oscuro-. --sigo-mas-lavado es el «--wash» de las láminas;
+     --sigo-mas-secundario, el tono secundario -#625B55 en claro; en oscuro, el --color-apagado de este tema-.
+     Los bordes son los mismos en los dos temas. El rojo es --color-grabando y los fondos --bg-panel y --bg-superficie. */
+  --sigo-mas-lavado: #352926;
+  --sigo-mas-secundario: var(--color-apagado);
+  --sigo-mas-borde-bienvenida: #a16d6277;
+  --sigo-mas-borde-placa: #a2584f;
+  --sigo-mas-borde-tarjeta: #a56c6370;
 }
 
 body {
@@ -3658,4 +3685,137 @@ button.btn-deformable.miniatura-banda:not(:active) {
   .portada .btn-leer-tarjeta::after,
   .btn-grabar::after,
   .marca-sigo-viva .punto-marca-destello { animation: none; }
+}
+
+/* LA BIENVENIDA A2 DE SIGO+, «VIDRIO CÁLIDO» -orden «Sigo+ se nota», 22-11-2026, BienvenidaSigoMas.tsx-. Las
+   medidas de la orden: margen 0 16 y 14 abajo; relleno 16 arriba y abajo, 18 a la izquierda y 54 a la derecha
+   -para la cruz-; radio 16; el lavado cálido con un rojo al 12,5 % -#e11d2e20- desde la esquina; borde y sombra.
+   El alto es automático: con la letra grande del teléfono crece y no se recorta -sin alto fijo y con
+   interlineados sin unidad: 28,75/23 = 1,25 y 21/15 = 1,4-. El rojo va solo en la línea de arriba: nunca como
+   letra para leer. La primera línea de background queda para un WebView que no sepa color-mix. */
+.bienvenida-sigo-mas {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0 16px 14px;
+  padding: 16px 54px 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--sigo-mas-borde-bienvenida);
+  background: radial-gradient(ellipse at 0 0, #e11d2e20, transparent 75%), linear-gradient(125deg, var(--sigo-mas-lavado), var(--bg-panel));
+  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--color-grabando) 12.5%, transparent), transparent 75%), linear-gradient(125deg, var(--sigo-mas-lavado), var(--bg-panel));
+  box-shadow: inset 0 1px 0 #ffffff30, 0 10px 30px #00000025;
+  color: var(--color-texto);
+  font-family: "Source Sans 3", system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  text-align: left;
+  pointer-events: auto;
+  cursor: default;
+}
+/* La línea roja de 24 × 2, a 11 del título. */
+.bienvenida-sigo-mas-linea {
+  display: block;
+  width: 24px;
+  height: 2px;
+  margin-bottom: 11px;
+  background: var(--color-grabando);
+}
+.bienvenida-sigo-mas-titulo {
+  margin: 0 0 6px;
+  font-family: "Source Serif 4", serif;
+  font-weight: 600;
+  font-size: 23px;
+  line-height: 1.25;
+  color: var(--color-texto);
+}
+.bienvenida-sigo-mas-cuerpo {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--color-texto);
+}
+.bienvenida-sigo-mas-detalle {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--sigo-mas-secundario);
+}
+/* La cruz: 48 × 48, arriba a la derecha a 2, con «×» de 26. */
+.bienvenida-sigo-mas-cerrar {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--redondeo-pildora);
+  background: transparent;
+  color: var(--sigo-mas-secundario);
+  font-family: inherit;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+/* En la portada y en Ajustes el contenedor ya deja 16 a cada lado: la bienvenida va al ancho de las tarjetas,
+   a 16 del borde de la pantalla como pide el margen. En el dock de LISTO, al ancho de las fichas. */
+.bienvenida-sigo-mas.en-portada,
+.panel-ajustes-flotante .bienvenida-sigo-mas,
+.bienvenida-sigo-mas.en-dock {
+  margin-left: 0;
+  margin-right: 0;
+}
+/* EL LUGAR EN LISTO Y EN LA PAUSA -TeleprompterView-. Una franja sin toques, apoyada encima de los controles:
+   la bienvenida pone su margen de 14 de abajo. De pie: encima de la fila de la toma -72 de alto, a
+   --circulo-desde-abajo-. En la tableta vertical: encima del dock. De lado: al pie de la columna, entre los
+   rieles. Ancho máximo 480, como el dock. */
+.lugar-bienvenida-lectura {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 11;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+.lugar-bienvenida-lectura > .bienvenida-sigo-mas {
+  flex: 1 1 auto;
+  max-width: 480px;
+}
+.lugar-bienvenida-lectura.de-pie {
+  bottom: calc(var(--circulo-desde-abajo) + 72px + env(safe-area-inset-bottom, 0px));
+}
+.lugar-bienvenida-lectura.tableta-vertical {
+  bottom: calc(var(--tab-dock) + env(safe-area-inset-bottom, 0px));
+}
+.lugar-bienvenida-lectura.de-lado {
+  bottom: calc(2px + env(safe-area-inset-bottom, 0px));
+  left: calc(var(--riel-izq-leer) + env(safe-area-inset-left, 0px));
+  right: calc(var(--riel-der) + env(safe-area-inset-right, 0px));
+}
+.lugar-bienvenida-lectura.de-lado.con-camara {
+  left: calc(var(--riel-izq-grabar) + env(safe-area-inset-left, 0px));
+}
+
+/* LA PLACA «PLUS» DE LA MARCA B2 -orden «Sigo+ se nota», 22-11-2026, BibliotecaView-. A 7 de la marca -el gap
+   de .portada-marca pasa de 8 a 7 solo con la placa-; Sans 12/600 con 0,2 de letter-spacing; relleno 3 × 9;
+   radio 7; borde #a2584f; un rojo al 14 % -#e11d2e24- que se desvanece. Quieta: sin animación, también con el
+   movimiento apagado. La caja de la marca -[data-marca-portada]- no cambia. */
+.portada-marca.con-plus {
+  gap: 7px;
+}
+.placa-plus {
+  display: inline-block;
+  flex-shrink: 0;
+  font-family: "Source Sans 3", system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.2px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--sigo-mas-borde-placa);
+  background: linear-gradient(135deg, #e11d2e24, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-grabando) 14%, transparent), transparent);
+  color: var(--color-texto);
 }

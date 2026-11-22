@@ -1,4 +1,6 @@
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+// -«Sigo+ se nota», 22-11-2026- useSyncExternalStore: el estado de la suscripción para la placa «Plus».
+// Antes: import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { useCerrarAfuera } from '../hooks/useCerrarAfuera'
 // -mejoras-claridad, 21-10-2026- Antes: import { Guion, ResumenGuion, ResumenGrabacion, duracionDeLectura } from '../datos/modelo'
@@ -9,6 +11,9 @@ import { HERRAMIENTAS } from '../lib/herramientas'
 import TarjetaLectura from './TarjetaLectura'
 import { IconoEngranaje, IconoMas, IconoChevron, IconoTacho, IconoArchivar, IconoCerrar, IconoAtras } from './IconosApp'
 import { MarcaSigo } from './MarcaSigo'
+// -«Sigo+ se nota», 22-11-2026- La placa «Plus» junto a la marca y la bienvenida tras pagar.
+import { estadoSuscripcion, suscribirSuscripcion } from '../lib/suscripcion'
+import { BienvenidaSigoMas } from './BienvenidaSigoMas'
 import { hapticaToqueSuave, hapticaAvisoMantener } from '../haptica'
 import { movimientoApagado, MS_PANTALLA, MS_CHICO, MS_PANEL, CURVA_ENTRA, CURVA_RESORTE } from './movimiento'
 import { ESCALA_AVISO, MS_MANTENER_APRETADO, programarMantener } from './mantenerApretado'
@@ -558,6 +563,9 @@ export default function BibliotecaView({
   onAnimationEnd
 }: BibliotecaViewProps) {
   useTextos()
+  // -«Sigo+ se nota», 22-11-2026- La placa «Plus» solo con el derecho activo: sin derecho o con «sinDatos», no va.
+  const estadoSub = useSyncExternalStore(suscribirSuscripcion, estadoSuscripcion, estadoSuscripcion)
+  const conPlus = estadoSub.tipo === 'conSuscripcion'
   const [busqueda, setBusqueda] = useState('')
   const [mostrarArchivados, setMostrarArchivados] = useState(false)
   const [mostrarPanelCorpus, setMostrarPanelCorpus] = useState(false)
@@ -851,8 +859,24 @@ export default function BibliotecaView({
         {/* 07-10-2026, Javier: "el sigo de la portada lo agrandaria un poquito". Pasa de 24 a 28
             de alto -unos 55 de ancho-. La entrada mide este elemento para aterrizar, asi que el viaje
             se ajusta solo. Antes: alto={24}. */}
-        <div className="portada-marca" onClick={handleToqueMarcaDiag}>
-          <MarcaSigo alto={28} data-marca-portada="" conAnimacionEspecular />
+        {/* -«Sigo+ se nota», 22-11-2026, marca B2- Con Sigo+ activo, a 7 px de la marca va la placa «Plus»
+            -.placa-plus, styles.css-. Va FUERA del <svg> de MarcaSigo: Entrada.tsx mide [data-marca-portada]
+            para aterrizar la marca que viaja y esa caja no cambia -MarcaSigo.tsx y trazoMarca.ts no se tocan-.
+            El brillo de cada 6 segundos sigue solo en «Sig»; la placa queda quieta. No es un botón. Para
+            TalkBack, la marca y la placa se leen juntas «Sigo+»: el contenedor lleva role img con ese nombre
+            y lo de adentro queda escondido. Sin Sigo+, igual que antes.
+            Antes:
+            <div className="portada-marca" onClick={handleToqueMarcaDiag}>
+              <MarcaSigo alto={28} data-marca-portada="" conAnimacionEspecular />
+            </div> */}
+        <div
+          className={`portada-marca${conPlus ? ' con-plus' : ''}`}
+          onClick={handleToqueMarcaDiag}
+          role={conPlus ? 'img' : undefined}
+          aria-label={conPlus ? t('marcaSigoPlus') : undefined}
+        >
+          <MarcaSigo alto={28} data-marca-portada="" conAnimacionEspecular aria-hidden={conPlus ? true : undefined} />
+          {conPlus && <span className="placa-plus" data-testid="placa-plus" aria-hidden="true">{t('placaPlus')}</span>}
         </div>
         <button
           type="button"
@@ -875,6 +899,12 @@ export default function BibliotecaView({
           desde la entrada, esto pasa de transparente y 10 px mas abajo a su
           lugar -.portada-cuerpo y .entrada-en-curso, styles.css-. */}
       <div className="portada-cuerpo">
+
+      {/* -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar, entre la barra de la marca y la tarjeta
+          «Continuar con este guion». Ocupa su lugar y corre la tarjeta hacia abajo. Solo con la portada a la
+          vista -mostrarBotonCrear, que App da solo con vista 'biblioteca'-: montada debajo del editor o de la
+          lectura no se repite. Con Ajustes abierto sale allá -BienvenidaSigoMas-. */}
+      {mostrarBotonCrear && <BienvenidaSigoMas lugar="portada" className="en-portada" />}
 
       {/* Tarjeta de Portada */}
       {/* 20 y no 32 entre la tarjeta y Guiones -28-09-2026-, la pasada de densidad. */}

@@ -319,8 +319,9 @@ export const pt: Textos = {
   avisoQuedaMinutoGrabacion: 'Falta 1 minuto de gravação.',
   limiteGrabacion: 'Com o Sigo+, grave tomadas completas, sem cortes.',
   tarjetaSigoTitulo: 'Sigo+',
-  tarjetaSigoTexto: 'Leia e grave sem cortes. 7 dias grátis.',
-  tarjetaSigoTextoSinPrueba: 'Leia e grave sem cortes.',
+  // -«Sigo+ se nota», 22-11-2026- La tarjeta C1 cambia el párrafo por los cuatro beneficios de la oferta publicada.
+  // Antes: tarjetaSigoTexto: 'Leia e grave sem cortes. 7 dias grátis.',
+  // Antes: tarjetaSigoTextoSinPrueba: 'Leia e grave sem cortes.',
   tarjetaSigoBoton: 'Ver o Sigo+',
   restaurarCompras: 'Restaurar compras',
   restaurarListo: 'O Sigo+ está ativo.',
@@ -356,5 +357,24 @@ export const pt: Textos = {
   avisoMicrofonoNoAbrio: 'Não foi possível abrir o microfone. Toque em Continuar para tentar de novo.',
   moverVentana: 'Mover a janela',
   cambiarTamano: 'Redimensionar',
-  cerrarSeleccion: 'Fechar seleção'
+  cerrarSeleccion: 'Fechar seleção',
+  // -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar -BienvenidaSigoMas.tsx-, la placa «Plus» de la
+  // portada y la tarjeta C1 de Ajustes. Sin la palabra «tope». El detalle con la prueba reusa avisoFinPrueba
+  // -«Tu prueba termina el {fecha}.»-, que ya dice lo mismo en los tres idiomas.
+  bienvenidaSigoTituloPrueba: 'Seu teste do Sigo+ está ativo',
+  bienvenidaSigoTituloActivo: 'Sigo+ ativo',
+  bienvenidaSigoCuerpoLectura: 'Você pode continuar lendo até o fim.',
+  bienvenidaSigoCuerpoGrabacion: 'Você pode gravar tomadas completas, sem cortes.',
+  bienvenidaSigoCuerpoMarca: 'Você pode salvar seu vídeo sem marca d’água.',
+  bienvenidaSigoCuerpoGeneral: 'Leia e grave sem cortes, com o Sigo+.',
+  bienvenidaSigoDetalleActivada: 'Assinatura ativada.',
+  bienvenidaSigoCerrar: 'Fechar confirmação',
+  placaPlus: 'Plus',
+  marcaSigoPlus: 'Sigo+',
+  tarjetaSigoEtiquetaPrueba: '7 dias grátis',
+  tarjetaSigoBeneficioVoz: 'Leia por voz sem interrupções',
+  tarjetaSigoBeneficioTomas: 'Grave tomadas completas, sem cortes',
+  tarjetaSigoBeneficioMarca: 'Seus vídeos, sem marca d’água',
+  tarjetaSigoBeneficioSinSenal: 'Segue você mesmo sem sinal',
+  tarjetaSigoBeneficioSinSenalNota: 'Basta baixar o idioma',
 }

@@ -534,6 +534,42 @@ export function IconoMicrofono(props: PropsIcono) {
   )
 }
 
+/** Una camara de video: grabar tomas completas -tarjeta C1 de Sigo+, «Sigo+ se nota», 22-11-2026-.
+ *  Material Symbols «videocam», en trazo. No habia uno en Sigo. */
+export function IconoCamaraVideo(props: PropsIcono) {
+  return (
+    <Trazo {...props}>
+      <rect x="3" y="6.5" width="12.5" height="11" rx="2.5" />
+      <path d="M15.5 10.5l5-3v9l-5-3" />
+    </Trazo>
+  )
+}
+
+/** Un destello de cuatro puntas: los videos sin marca de agua -tarjeta C1 de Sigo+, 22-11-2026-.
+ *  Material Symbols «auto_awesome», en trazo. No habia uno en Sigo. */
+export function IconoDestello(props: PropsIcono) {
+  return (
+    <Trazo {...props}>
+      <path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5z" />
+      <path d="M18.5 15.5v4" />
+      <path d="M16.5 17.5h4" />
+    </Trazo>
+  )
+}
+
+/** La senal tachada: seguir la voz sin conexion -tarjeta C1 de Sigo+, 22-11-2026-.
+ *  Material Symbols «signal_cellular_off», en trazo: tres barras y una diagonal. No habia uno en Sigo. */
+export function IconoSinSenal(props: PropsIcono) {
+  return (
+    <Trazo {...props}>
+      <path d="M6 19v-3" />
+      <path d="M11 19v-7" />
+      <path d="M16 19v-11" />
+      <path d="M3.5 4.5l17 15" />
+    </Trazo>
+  )
+}
+
 /** Un velocimetro: la velocidad fija. Material Symbols «speed». */
 export function IconoVelocimetro(props: PropsIcono) {
   return (

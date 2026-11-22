@@ -396,8 +396,9 @@ export const es = {
   avisoQuedaMinutoGrabacion: 'Te queda 1 minuto de grabación.',
   limiteGrabacion: 'Con Sigo+, graba tomas completas, sin cortes.',
   tarjetaSigoTitulo: 'Sigo+',
-  tarjetaSigoTexto: 'Lee y graba sin cortes. 7 días gratis.',
-  tarjetaSigoTextoSinPrueba: 'Lee y graba sin cortes.',
+  // -«Sigo+ se nota», 22-11-2026- La tarjeta C1 cambia el párrafo por los cuatro beneficios de la oferta publicada.
+  // Antes: tarjetaSigoTexto: 'Lee y graba sin cortes. 7 días gratis.',
+  // Antes: tarjetaSigoTextoSinPrueba: 'Lee y graba sin cortes.',
   tarjetaSigoBoton: 'Ver Sigo+',
   restaurarCompras: 'Restaurar compras',
   restaurarListo: 'Sigo+ está activo.',
@@ -436,7 +437,26 @@ export const es = {
   avisoMicrofonoNoAbrio: 'No se pudo abrir el micrófono. Toca Seguir para intentarlo de nuevo.',
   moverVentana: 'Mover la ventana',
   cambiarTamano: 'Cambiar el tamaño',
-  cerrarSeleccion: 'Cerrar selección'
+  cerrarSeleccion: 'Cerrar selección',
+  // -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar -BienvenidaSigoMas.tsx-, la placa «Plus» de la
+  // portada y la tarjeta C1 de Ajustes. Sin la palabra «tope». El detalle con la prueba reusa avisoFinPrueba
+  // -«Tu prueba termina el {fecha}.»-, que ya dice lo mismo en los tres idiomas.
+  bienvenidaSigoTituloPrueba: 'Tu prueba de Sigo+ está activa',
+  bienvenidaSigoTituloActivo: 'Sigo+ activo',
+  bienvenidaSigoCuerpoLectura: 'Puedes seguir leyendo hasta el final.',
+  bienvenidaSigoCuerpoGrabacion: 'Puedes grabar tomas completas, sin cortes.',
+  bienvenidaSigoCuerpoMarca: 'Puedes guardar tu video sin marca de agua.',
+  bienvenidaSigoCuerpoGeneral: 'Lee y graba sin cortes, con Sigo+.',
+  bienvenidaSigoDetalleActivada: 'Suscripción activada.',
+  bienvenidaSigoCerrar: 'Cerrar confirmación',
+  placaPlus: 'Plus',
+  marcaSigoPlus: 'Sigo+',
+  tarjetaSigoEtiquetaPrueba: '7 días gratis',
+  tarjetaSigoBeneficioVoz: 'Lee con voz sin que se corte',
+  tarjetaSigoBeneficioTomas: 'Graba tomas completas, sin cortes',
+  tarjetaSigoBeneficioMarca: 'Tus videos, sin marca de agua',
+  tarjetaSigoBeneficioSinSenal: 'Te sigue aunque no tengas señal',
+  tarjetaSigoBeneficioSinSenalNota: 'Basta con descargar el idioma',
 }
 
 export type ClaveTexto = keyof typeof es

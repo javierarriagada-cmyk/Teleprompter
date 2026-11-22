@@ -366,8 +366,9 @@ export const en: Textos = {
   avisoQuedaMinutoGrabacion: '1 minute of recording left.',
   limiteGrabacion: 'With Sigo+, record full takes, without cuts.',
   tarjetaSigoTitulo: 'Sigo+',
-  tarjetaSigoTexto: 'Read and record without cuts. 7 days free.',
-  tarjetaSigoTextoSinPrueba: 'Read and record without cuts.',
+  // -«Sigo+ se nota», 22-11-2026- La tarjeta C1 cambia el párrafo por los cuatro beneficios de la oferta publicada.
+  // Antes: tarjetaSigoTexto: 'Read and record without cuts. 7 days free.',
+  // Antes: tarjetaSigoTextoSinPrueba: 'Read and record without cuts.',
   tarjetaSigoBoton: 'See Sigo+',
   restaurarCompras: 'Restore purchases',
   restaurarListo: 'Sigo+ is active.',
@@ -404,5 +405,24 @@ export const en: Textos = {
   avisoMicrofonoNoAbrio: "The microphone couldn't be opened. Tap Resume to try again.",
   moverVentana: 'Move the window',
   cambiarTamano: 'Resize',
-  cerrarSeleccion: 'Close selection'
+  cerrarSeleccion: 'Close selection',
+  // -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar -BienvenidaSigoMas.tsx-, la placa «Plus» de la
+  // portada y la tarjeta C1 de Ajustes. Sin la palabra «tope». El detalle con la prueba reusa avisoFinPrueba
+  // -«Tu prueba termina el {fecha}.»-, que ya dice lo mismo en los tres idiomas.
+  bienvenidaSigoTituloPrueba: 'Your Sigo+ trial is active',
+  bienvenidaSigoTituloActivo: 'Sigo+ active',
+  bienvenidaSigoCuerpoLectura: 'You can keep reading to the end.',
+  bienvenidaSigoCuerpoGrabacion: 'You can record full takes, uninterrupted.',
+  bienvenidaSigoCuerpoMarca: 'You can save your video without a watermark.',
+  bienvenidaSigoCuerpoGeneral: 'Read and record without interruptions with Sigo+.',
+  bienvenidaSigoDetalleActivada: 'Subscription activated.',
+  bienvenidaSigoCerrar: 'Dismiss confirmation',
+  placaPlus: 'Plus',
+  marcaSigoPlus: 'Sigo+',
+  tarjetaSigoEtiquetaPrueba: '7 days free',
+  tarjetaSigoBeneficioVoz: 'Read by voice without interruptions',
+  tarjetaSigoBeneficioTomas: 'Record full takes, uninterrupted',
+  tarjetaSigoBeneficioMarca: 'Your videos, without a watermark',
+  tarjetaSigoBeneficioSinSenal: 'Follows you even without signal',
+  tarjetaSigoBeneficioSinSenalNota: 'Just download the language',
 }

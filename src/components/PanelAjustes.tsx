@@ -10,7 +10,9 @@ import {
   // Antes -hasta 2026-10-20, cuenta-google-: IconoDocumento solo, sin IconoTacho -lo usa «Borrar cuenta»-.
   IconoAtras, IconoCerrar, IconoTema, IconoIdioma, IconoInfo, IconoCandado, IconoAyuda, IconoCorreo,
   // -proxima-version, 2026-11-07- IconoCompartir, para «Compartir Sigo». Antes: IconoDocumento, IconoTacho, IconoEstrella, IconoRepetir
-  IconoDocumento, IconoTacho, IconoEstrella, IconoRepetir, IconoCompartir
+  // -«Sigo+ se nota», 22-11-2026- Los cuatro íconos de los beneficios de la tarjeta C1. Antes: sin la línea de abajo.
+  IconoDocumento, IconoTacho, IconoEstrella, IconoRepetir, IconoCompartir,
+  IconoMicrofono, IconoCamaraVideo, IconoDestello, IconoSinSenal
 } from './IconosApp'
 import {
   AjustesLectura, FilaAjuste, MenuAdjuntoAjustes, CheckMenu, MuestraLectura, FilasLectura, FilasPantalla,
@@ -36,6 +38,9 @@ import { FaseRespaldo, estadoRespaldo, suscribirRespaldo } from '../lib/respaldo
 // -orden 2, punto 6, 26-10-2026- Tarjeta Sigo+, restaurar compras y fila con Customer Center.
 import { restaurarCompras, ofertaTraePruebaGratis, suscripcionSinVerificar, suscribirSuscripcion, estadoSuscripcion, tieneSuscripcion } from '../lib/suscripcion'
 import { abrirOferta, abrirCentroDeCliente } from '../lib/oferta'
+// -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar, arriba de Ajustes.
+import { registrarAjustesConBienvenida } from '../lib/bienvenidaSigoMas'
+import { BienvenidaSigoMas } from './BienvenidaSigoMas'
 import type { ClaveTexto } from '../textos'
 import { t, useTextos, ENDONIMO_IDIOMA } from '../textos'
 import { CURVA_RESORTE, MS_CHICO, movimientoApagado } from './movimiento'
@@ -961,14 +966,30 @@ const TEXTO_FASE: Record<FaseRespaldo, ClaveTexto> = {
 // (tarjeta-sigo-activo); quien paga con sesión, la fila dentro de TarjetaCuenta.
 // Motivo: administración pasa a la sección Sigo+ antes de Ayuda; arriba solo la invitación
 // para quien no tiene suscripción.
+// -«Sigo+ se nota», 22-11-2026- Al pagar, en este mismo lugar va la bienvenida A2 -BienvenidaSigoMas-, si
+// está pendiente; cerrada, no queda nada arriba -la administración sigue en la sección Sigo+ antes de Ayuda-.
+// Mientras este bloque está montado, Ajustes avisa que está abierto: la bienvenida sale solo aquí.
+// Antes: if (paga) return null
 function BloqueSigo({ mostrarAviso: _mostrarAviso }: { mostrarAviso?: (msg: string, opciones?: { duracionMs?: number }) => void }) {
   void _mostrarAviso
   const estadoSub = useSyncExternalStore(suscribirSuscripcion, estadoSuscripcion, estadoSuscripcion)
+  useEffect(() => registrarAjustesConBienvenida(), [])
   const paga = estadoSub.tipo === 'conSuscripcion'
-  if (paga) return null
+  if (paga) return <BienvenidaSigoMas lugar="ajustes" />
   return <TarjetaSigoMas />
 }
 
+// -«Sigo+ se nota», 22-11-2026, lámina settings-1 «tarjeta C1»- El párrafo se cambia por los cuatro beneficios de
+// la oferta publicada, con su ícono; arriba «Sigo+» en Serif con el «+» en el rojo de la marca y, a la derecha,
+// «7 días gratis» SOLO si ofertaTraePruebaGratis() da true -con false o null no va: nunca se promete una prueba
+// sin saberla-. El botón «Ver Sigo+ →» abre la oferta como antes. Estilos: .tarjeta-sigo-mas, styles-ajustes.css.
+// Antes:
+//   const texto = conPrueba === false ? t('tarjetaSigoTextoSinPrueba') : t('tarjetaSigoTexto')
+//   <div className="tarjeta-sigo-mas-cab"><span>{t('tarjetaSigoTitulo')}</span>
+//     <span className="tarjeta-sigo-mas-punto" aria-hidden="true" /></div>
+//   <p className="tarjeta-sigo-mas-texto">{texto}</p>
+//   y el botón con {t('tarjetaSigoBoton')} sin flecha.
+// Motivo: un párrafo no decía qué trae Sigo+; la tarjeta C1 muestra lo mismo que la oferta.
 function TarjetaSigoMas() {
   const [conPrueba, setConPrueba] = useState<boolean | null>(null)
   useEffect(() => {
@@ -976,14 +997,41 @@ function TarjetaSigoMas() {
     void ofertaTraePruebaGratis().then((v) => { if (vivo) setConPrueba(v) })
     return () => { vivo = false }
   }, [])
-  const texto = conPrueba === false ? t('tarjetaSigoTextoSinPrueba') : t('tarjetaSigoTexto')
+  // «Sigo+» con el «+» aparte, para darle el rojo de la marca: tarjetaSigoTitulo no cambia.
+  const titulo = t('tarjetaSigoTitulo')
+  const conMas = titulo.endsWith('+')
   return (
     <div className="tarjeta-sigo-mas" data-testid="tarjeta-sigo-mas">
       <div className="tarjeta-sigo-mas-cab">
-        <span>{t('tarjetaSigoTitulo')}</span>
-        <span className="tarjeta-sigo-mas-punto" aria-hidden="true" />
+        <span className="tarjeta-sigo-mas-titulo" aria-label={titulo}>
+          <span aria-hidden="true">{conMas ? titulo.slice(0, -1) : titulo}</span>
+          {conMas && <span className="tarjeta-sigo-mas-mas" aria-hidden="true">+</span>}
+        </span>
+        {conPrueba === true && (
+          <span className="tarjeta-sigo-mas-etiqueta" data-testid="etiqueta-prueba-sigo-mas">{t('tarjetaSigoEtiquetaPrueba')}</span>
+        )}
       </div>
-      <p className="tarjeta-sigo-mas-texto">{texto}</p>
+      <ul className="tarjeta-sigo-mas-beneficios">
+        <li>
+          <span className="tarjeta-sigo-mas-icono" aria-hidden="true"><IconoMicrofono tamano={22} strokeWidth={1.65} /></span>
+          <span>{t('tarjetaSigoBeneficioVoz')}</span>
+        </li>
+        <li>
+          <span className="tarjeta-sigo-mas-icono" aria-hidden="true"><IconoCamaraVideo tamano={22} strokeWidth={1.65} /></span>
+          <span>{t('tarjetaSigoBeneficioTomas')}</span>
+        </li>
+        <li>
+          <span className="tarjeta-sigo-mas-icono" aria-hidden="true"><IconoDestello tamano={22} strokeWidth={1.65} /></span>
+          <span>{t('tarjetaSigoBeneficioMarca')}</span>
+        </li>
+        <li>
+          <span className="tarjeta-sigo-mas-icono" aria-hidden="true"><IconoSinSenal tamano={22} strokeWidth={1.65} /></span>
+          <span>
+            {t('tarjetaSigoBeneficioSinSenal')}
+            <span className="tarjeta-sigo-mas-nota">{t('tarjetaSigoBeneficioSinSenalNota')}</span>
+          </span>
+        </li>
+      </ul>
       <button
         type="button"
         className="tarjeta-sigo-mas-boton"
@@ -991,7 +1039,9 @@ function TarjetaSigoMas() {
         onClick={() => { void abrirOferta('ajustes') }}
       >
         {/* El reflejo queda detrás del rótulo para mantenerlo legible. Antes: {t('tarjetaSigoBoton')} */}
-        <span className="tarjeta-sigo-mas-boton-texto">{t('tarjetaSigoBoton')}</span>
+        {/* -«Sigo+ se nota»- La flecha va aparte, escondida para TalkBack: tarjetaSigoBoton no cambia.
+            Antes: <span className="tarjeta-sigo-mas-boton-texto">{t('tarjetaSigoBoton')}</span> */}
+        <span className="tarjeta-sigo-mas-boton-texto">{t('tarjetaSigoBoton')}<span aria-hidden="true"> →</span></span>
       </button>
     </div>
   )

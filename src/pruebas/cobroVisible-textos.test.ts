@@ -7,7 +7,14 @@ import { pt } from '../textos/pt'
 const CLAVES = [
   'avisoQuedaMinutoVoz', 'avisoQuedaMinutoVozNota', 'textoQuedaConVoz', 'limiteLectura',
   'avisoQuedaMinutoGrabacion', 'limiteGrabacion',
-  'tarjetaSigoTitulo', 'tarjetaSigoTexto', 'tarjetaSigoTextoSinPrueba', 'tarjetaSigoBoton',
+  // -«Sigo+ se nota», 22-11-2026- tarjetaSigoTexto y tarjetaSigoTextoSinPrueba se borraron: la tarjeta C1 muestra
+  // los cuatro beneficios. Antes: 'tarjetaSigoTitulo', 'tarjetaSigoTexto', 'tarjetaSigoTextoSinPrueba', 'tarjetaSigoBoton',
+  'tarjetaSigoTitulo', 'tarjetaSigoBoton',
+  'tarjetaSigoEtiquetaPrueba', 'tarjetaSigoBeneficioVoz', 'tarjetaSigoBeneficioTomas', 'tarjetaSigoBeneficioMarca',
+  'tarjetaSigoBeneficioSinSenal', 'tarjetaSigoBeneficioSinSenalNota',
+  'bienvenidaSigoTituloPrueba', 'bienvenidaSigoTituloActivo', 'bienvenidaSigoCuerpoLectura', 'bienvenidaSigoCuerpoGrabacion',
+  'bienvenidaSigoCuerpoMarca', 'bienvenidaSigoCuerpoGeneral', 'bienvenidaSigoDetalleActivada', 'bienvenidaSigoCerrar',
+  'placaPlus', 'marcaSigoPlus',
   'restaurarCompras', 'restaurarListo', 'restaurarNada', 'sigoActivo',
   'avisoGuardarSinMarca', 'avisoFinPrueba', 'sinConexionVerificar'
 ] as const
@@ -39,12 +46,23 @@ describe('cobro-visible textos -orden 2-', () => {
     expect(es.limiteGrabacion).toBe('Con Sigo+, graba tomas completas, sin cortes.')
     expect(en.limiteGrabacion).toBe('With Sigo+, record full takes, without cuts.')
     expect(pt.limiteGrabacion).toBe('Com o Sigo+, grave tomadas completas, sem cortes.')
-    expect(es.tarjetaSigoTexto).toBe('Lee y graba sin cortes. 7 días gratis.')
-    expect(en.tarjetaSigoTexto).toBe('Read and record without cuts. 7 days free.')
-    expect(pt.tarjetaSigoTexto).toBe('Leia e grave sem cortes. 7 dias grátis.')
-    expect(es.tarjetaSigoTextoSinPrueba).toBe('Lee y graba sin cortes.')
-    expect(en.tarjetaSigoTextoSinPrueba).toBe('Read and record without cuts.')
-    expect(pt.tarjetaSigoTextoSinPrueba).toBe('Leia e grave sem cortes.')
+    // -«Sigo+ se nota», 22-11-2026- La tarjeta C1: la etiqueta de la prueba y los cuatro beneficios de la oferta
+    // publicada, en lugar del párrafo. Antes:
+    // expect(es.tarjetaSigoTexto).toBe('Lee y graba sin cortes. 7 días gratis.')
+    // expect(en.tarjetaSigoTexto).toBe('Read and record without cuts. 7 days free.')
+    // expect(pt.tarjetaSigoTexto).toBe('Leia e grave sem cortes. 7 dias grátis.')
+    // expect(es.tarjetaSigoTextoSinPrueba).toBe('Lee y graba sin cortes.')
+    // expect(en.tarjetaSigoTextoSinPrueba).toBe('Read and record without cuts.')
+    // expect(pt.tarjetaSigoTextoSinPrueba).toBe('Leia e grave sem cortes.')
+    expect(es.tarjetaSigoEtiquetaPrueba).toBe('7 días gratis')
+    expect(en.tarjetaSigoEtiquetaPrueba).toBe('7 days free')
+    expect(pt.tarjetaSigoEtiquetaPrueba).toBe('7 dias grátis')
+    expect([es.tarjetaSigoBeneficioVoz, es.tarjetaSigoBeneficioTomas, es.tarjetaSigoBeneficioMarca, es.tarjetaSigoBeneficioSinSenal, es.tarjetaSigoBeneficioSinSenalNota])
+      .toEqual(['Lee con voz sin que se corte', 'Graba tomas completas, sin cortes', 'Tus videos, sin marca de agua', 'Te sigue aunque no tengas señal', 'Basta con descargar el idioma'])
+    expect([en.tarjetaSigoBeneficioVoz, en.tarjetaSigoBeneficioTomas, en.tarjetaSigoBeneficioMarca, en.tarjetaSigoBeneficioSinSenal, en.tarjetaSigoBeneficioSinSenalNota])
+      .toEqual(['Read by voice without interruptions', 'Record full takes, uninterrupted', 'Your videos, without a watermark', 'Follows you even without signal', 'Just download the language'])
+    expect([pt.tarjetaSigoBeneficioVoz, pt.tarjetaSigoBeneficioTomas, pt.tarjetaSigoBeneficioMarca, pt.tarjetaSigoBeneficioSinSenal, pt.tarjetaSigoBeneficioSinSenalNota])
+      .toEqual(['Leia por voz sem interrupções', 'Grave tomadas completas, sem cortes', 'Seus vídeos, sem marca d’água', 'Segue você mesmo sem sinal', 'Basta baixar o idioma'])
     expect(es.tarjetaSigoBoton).toBe('Ver Sigo+')
     expect(en.tarjetaSigoBoton).toBe('See Sigo+')
     expect(pt.tarjetaSigoBoton).toBe('Ver o Sigo+')
