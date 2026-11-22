@@ -1,26 +1,14 @@
-Versión 1.1 (810), enviada a revisión de producción el 13-11-2026. Aprobadas por Javier: «Sí, esas».
-Antes: las notas de la 1.0 (792) presentaban Sigo -la voz, la cámara con subtítulos, los tres idiomas y Sigo+-.
+Versión 1.2 (818), subida a la prueba interna el 22-11-2026. Aprobadas por Javier: «si subela».
+Antes: las notas de la 1.1 (810) -la ventana flotante, calificar y compartir, el editor vacío con su ejemplo, la hora en las tarjetas, borde a borde y el cierre al guardar en Android 11-.
 <es-419>
-• Nuevo: ventana flotante. Lee tu guion encima de la cámara o de otra app, y ajusta su tamaño y su giro.
-• Ahora puedes calificar y compartir Sigo.
-• El editor vacío te muestra un ejemplo para empezar, y al elegir la letra ves cómo queda.
-• Las tarjetas muestran la hora, y la calidad del video se elige por su nombre.
-• Pantalla de borde a borde y portada renovada.
-• Arreglamos un cierre al guardar en algunos teléfonos con Android 11.
+• Arreglamos un cierre al abrir y cerrar la cámara en algunos teléfonos.
+• Cuando activas Sigo+, ahora lo ves: te damos la bienvenida, aparece la placa Plus y tu plan queda a la vista en Ajustes.
 </es-419>
 <en-US>
-• New: floating window. Read your script on top of the camera or another app, and adjust its size and rotation.
-• You can now rate and share Sigo.
-• The empty editor shows you an example to get started, and you see how each font looks before you choose it.
-• Cards show the time, and video quality is chosen by name.
-• Edge-to-edge screen and a refreshed home screen.
-• We fixed a crash when saving on some Android 11 phones.
+• We fixed a crash when opening and closing the camera on some phones.
+• When you activate Sigo+, you now see it: a welcome screen, the Plus badge, and your plan shown in Settings.
 </en-US>
 <pt-BR>
-• Novidade: janela flutuante. Leia seu roteiro sobre a câmera ou outro app, e ajuste o tamanho e a rotação.
-• Agora você pode avaliar e compartilhar o Sigo.
-• O editor vazio mostra um exemplo para começar, e você vê como fica cada letra antes de escolher.
-• Os cartões mostram a hora, e a qualidade do vídeo é escolhida pelo nome.
-• Tela de ponta a ponta e tela inicial renovada.
-• Corrigimos um fechamento ao salvar em alguns celulares com Android 11.
+• Corrigimos um fechamento ao abrir e fechar a câmera em alguns celulares.
+• Ao ativar o Sigo+, agora você vê: uma tela de boas-vindas, o selo Plus e seu plano à vista em Configurações.
 </pt-BR>
