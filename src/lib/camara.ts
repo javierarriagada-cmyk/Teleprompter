@@ -534,8 +534,27 @@ export async function cambiarLadoCamara(config?: OpcionesConfigCamara): Promise<
 
 /**
  * Actualiza la configuración de fondo / recuadro sin reiniciar la sesión nativa de cámara.
+ * -21-11-2026- Va en la fila de la cámara, igual que encenderCamara y apagarCamara: ver actualizarConfigEnFila.
  */
+// LA CONFIG ENTRA EN LA FILA -21-11-2026, orden «Resguardo de la cámara», punto 2-. En Play, la 1.1 (810) se cerraba con
+// NullPointerException dentro de @capgo/camera-preview: setPreviewSize deja su respuesta para después y esa función
+// vuelve a leer cameraXView, que un apagado ya pudo dejar en null. Esta función la pide TeleprompterView cada vez que
+// cambia el tamaño del contenedor -por ejemplo al girar-, y corría por fuera de la fila: apagarCamara podía correr en
+// medio, al salir de Grabar o al abrir la ventana flotante. Ahora entra en la fila -enColaCamara-, así que setOpacity
+// y setPreviewSize nunca se cruzan con un apagado, y estaEncendida se mira cuando le toca el turno: si la cámara se
+// apagó antes, no llama a nada. El cuerpo es el de siempre; un rechazo de setPreviewSize se sigue anotando con
+// console.warn y no traba la fila. La firma no cambia. El resguardo del plugin está en scripts/parcharCamara.mjs.
+// Antes -hasta el 21-11-2026-:
+// export async function actualizarConfigCamara(config: OpcionesConfigCamara): Promise<void> {
+//   if (!estaEncendida) return
+//   ...el cuerpo de actualizarConfigEnFila, sin cambios
+// }
+// Razón: estaEncendida se miraba al pedirla, no al correr, y nada esperaba a un apagado en curso ni lo hacía esperar.
 export async function actualizarConfigCamara(config: OpcionesConfigCamara): Promise<void> {
+  return enColaCamara(() => actualizarConfigEnFila(config))
+}
+
+async function actualizarConfigEnFila(config: OpcionesConfigCamara): Promise<void> {
   if (!estaEncendida) return
 
   if (config.fondoToma) {
