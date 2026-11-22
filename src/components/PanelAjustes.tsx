@@ -1041,7 +1041,9 @@ function TarjetaSigoMas() {
         {/* El reflejo queda detrás del rótulo para mantenerlo legible. Antes: {t('tarjetaSigoBoton')} */}
         {/* -«Sigo+ se nota»- La flecha va aparte, escondida para TalkBack: tarjetaSigoBoton no cambia.
             Antes: <span className="tarjeta-sigo-mas-boton-texto">{t('tarjetaSigoBoton')}</span> */}
-        <span className="tarjeta-sigo-mas-boton-texto">{t('tarjetaSigoBoton')}<span aria-hidden="true"> →</span></span>
+        {/* -revisión del PR 179, 22-11-2026- La flecha a 12 px del rótulo, como en la lámina -.cta, gap 12-.
+            Antes: {t('tarjetaSigoBoton')}<span aria-hidden="true"> →</span>, con un espacio. */}
+        <span className="tarjeta-sigo-mas-boton-texto">{t('tarjetaSigoBoton')}<span className="tarjeta-sigo-mas-flecha" aria-hidden="true">→</span></span>
       </button>
     </div>
   )

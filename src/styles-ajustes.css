@@ -1728,6 +1728,11 @@
   position: relative;
   z-index: 1;
 }
+/* -revisión del PR 179, 22-11-2026- La flecha a 12 px de «Ver Sigo+», como la lámina settings-1 -.cta, gap 12-.
+   Antes: un espacio dentro del texto. */
+.tarjeta-sigo-mas-flecha {
+  margin-left: var(--aire-3);
+}
 @media (prefers-reduced-motion: no-preference) {
   .tarjeta-sigo-mas-boton::after {
     /* Antes: animation: reflejo-sigo-mas-prueba 1s cubic-bezier(.2, .7, .3, 1) 1 both */

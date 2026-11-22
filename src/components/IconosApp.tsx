@@ -535,37 +535,39 @@ export function IconoMicrofono(props: PropsIcono) {
 }
 
 /** Una camara de video: grabar tomas completas -tarjeta C1 de Sigo+, «Sigo+ se nota», 22-11-2026-.
- *  Material Symbols «videocam», en trazo. No habia uno en Sigo. */
+ *  Material Symbols «videocam», en trazo. No habia uno en Sigo.
+ *  -revisión del PR 179, 22-11-2026- El trazo exacto de la lamina settings-1 -laminas.js, icons[1]-: Javier
+ *  quiere lo que se mando, sin diferencias al armar. Antes: rect x 3, y 6.5, 12.5 x 11, rx 2.5 y
+ *  path «M15.5 10.5l5-3v9l-5-3». */
 export function IconoCamaraVideo(props: PropsIcono) {
   return (
     <Trazo {...props}>
-      <rect x="3" y="6.5" width="12.5" height="11" rx="2.5" />
-      <path d="M15.5 10.5l5-3v9l-5-3" />
+      <rect x="3" y="6" width="13" height="12" rx="3" />
+      <path d="m16 10 5-3v10l-5-3" />
     </Trazo>
   )
 }
 
 /** Un destello de cuatro puntas: los videos sin marca de agua -tarjeta C1 de Sigo+, 22-11-2026-.
- *  Material Symbols «auto_awesome», en trazo. No habia uno en Sigo. */
+ *  -revisión del PR 179, 22-11-2026- El trazo exacto de la lamina, una estrella de cuatro puntas sola
+ *  -laminas.js, icons[2]-. Antes: la estrella curva de «auto_awesome» con un «+» chico abajo a la derecha
+ *  -«M12 3.5c.6 3.9 …z», «M18.5 15.5v4», «M16.5 17.5h4»-, que la lamina no tiene. */
 export function IconoDestello(props: PropsIcono) {
   return (
     <Trazo {...props}>
-      <path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5z" />
-      <path d="M18.5 15.5v4" />
-      <path d="M16.5 17.5h4" />
+      <path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4Z" />
     </Trazo>
   )
 }
 
 /** La senal tachada: seguir la voz sin conexion -tarjeta C1 de Sigo+, 22-11-2026-.
- *  Material Symbols «signal_cellular_off», en trazo: tres barras y una diagonal. No habia uno en Sigo. */
+ *  -revisión del PR 179, 22-11-2026- El wifi tachado de la lamina -laminas.js, icons[3]-: arcos de wifi y
+ *  una diagonal. Antes: «signal_cellular_off», tres barras -«M6 19v-3», «M11 19v-7», «M16 19v-11»- y la
+ *  diagonal «M3.5 4.5l17 15»; en la lamina es el wifi, no la senal del celular. */
 export function IconoSinSenal(props: PropsIcono) {
   return (
     <Trazo {...props}>
-      <path d="M6 19v-3" />
-      <path d="M11 19v-7" />
-      <path d="M16 19v-11" />
-      <path d="M3.5 4.5l17 15" />
+      <path d="m4 4 16 16M3 9a15 15 0 0 1 5-3m4-1a15 15 0 0 1 9 4M6 12a10 10 0 0 1 5-2m5 1a10 10 0 0 1 2 1M9 15a5 5 0 0 1 6 0M12 19h.01" />
     </Trazo>
   )
 }
