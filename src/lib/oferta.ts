@@ -1,5 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { tieneSuscripcion, asegurarConfigurado, sincronizarLocaleUiPurchases } from './suscripcion'
+// -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar -bienvenidaSigoMas.ts-.
+import { anunciarCompra } from './bienvenidaSigoMas'
 
 // LA PANTALLA DE OFERTA -orden 2 «Sigo+ en la app», punto 5, 26-10-2026-. Abre el paywall de
 // RevenueCat -RevenueCatUI.presentPaywall- con la oferta vigente. Si ya hay suscripción, no hace nada.
@@ -64,6 +66,8 @@ function avisar(e: unknown) {
 }
 
 // Abre la oferta. Devuelve true si se presentó; false si no -con suscripción, sin plugin, o error-.
+// -«Sigo+ se nota», 22-11-2026- La firma y lo que devuelve no cambian; adentro, el resultado de la compra
+// deja pendiente la bienvenida de Sigo+ -ver abajo-.
 export async function abrirOferta(lugar: LugarOferta): Promise<boolean> {
   console.info('[oferta]', lugar)
   if (tieneSuscripcion()) return false
@@ -84,7 +88,12 @@ export async function abrirOferta(lugar: LugarOferta): Promise<boolean> {
     // aún no lo aplicó. Await: no abrir con el idioma anterior.
     await sincronizarLocaleUiPurchases()
     // presentPaywall sin offering: la oferta vigente -current- del panel de RevenueCat.
-    await ui.presentPaywall()
+    // -«Sigo+ se nota», 22-11-2026- Se lee el «result»: con «PURCHASED» queda pendiente la bienvenida, cuando
+    // suscripcion.ts confirma el derecho -anunciarCompra, bienvenidaSigoMas.ts-. No se espera ese derecho
+    // aquí: quien llama sigue recibiendo true apenas la oferta se presentó, y Sigo queda donde estaba.
+    // Antes: await ui.presentPaywall() -sin mirar el resultado: un cliente pagó y no supo si había pagado-.
+    const respuesta = await ui.presentPaywall()
+    void anunciarCompra(lugar, respuesta?.result).catch(avisar)
     return true
   } catch (e) {
     avisar(e)

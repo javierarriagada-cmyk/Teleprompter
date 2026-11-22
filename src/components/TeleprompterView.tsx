@@ -99,6 +99,8 @@ import { useBrilloAlCambiarEstado } from '../hooks/useBrilloAlCambiarEstado'
 import { leerBrilloSistema, restaurarBrillo } from '../lib/brillo'
 import { FichasListo, FichaMas, PanelFicha } from './FichasListo'
 import { DockListo } from './DockListo'
+// -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar, en LISTO y en la pausa.
+import { BienvenidaSigoMas } from './BienvenidaSigoMas'
 import type { AjustesLectura } from './FilasAjustesLectura'
 import { t, useTextos } from '../textos'
 import type { EstadoModeloGestos } from '../lib/gestos'
@@ -2122,7 +2124,9 @@ export default function TeleprompterView({
             // va y vuelve el contador de hoy -la pastilla de BarraDeTiempo, la monta App-.
             <DockListo
               fichas={(abrirAjustes) => fichasListo(false, abrirAjustes)}
-              encabezado={selectorFlotante}
+              // -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar va arriba de todo en el dock: entre el
+              // texto y Empezar, sin velo, y el dock crece hacia arriba con ella. Antes: encabezado={selectorFlotante}
+              encabezado={<><BienvenidaSigoMas lugar="lectura" className="en-dock" />{selectorFlotante}</>}
               botonGrabar={botonEmpezar}
               onVoltear={onVoltear}
               // La misma condición del Voltear del panel de la cámara: la ficha Cámara está con la cámara.
@@ -2183,6 +2187,19 @@ export default function TeleprompterView({
             </>
           )}
         </>
+      )}
+
+      {/* -«Sigo+ se nota», 22-11-2026- LA BIENVENIDA TRAS PAGAR, EN LISTO Y EN LA PAUSA. En el espacio libre entre
+          el texto y Empezar o Seguir, sin velo. De pie en LISTO va dentro del dock -arriba-; aquí, los demás casos:
+          de pie en la pausa, encima de la fila de la toma; de lado, al pie de la columna entre los rieles; en la
+          tableta vertical, encima del dock. El lugar lo da .lugar-bienvenida-lectura -styles.css-. Sin bienvenida
+          pendiente BienvenidaSigoMas no dibuja nada y el envoltorio no recibe toques. */}
+      {((estadoToma === 'listo' && !conDock && !ocultarCromoDeLeer) || (estadoToma === 'leyendo' && enPausa)) && (
+        <div
+          className={`lugar-bienvenida-lectura ${horizontal ? 'de-lado' : tabletaVertical ? 'tableta-vertical' : 'de-pie'}${conCamara ? ' con-camara' : ''}`}
+        >
+          <BienvenidaSigoMas lugar="lectura" />
+        </div>
       )}
 
       {/* -tarea 105- Marca de guía (recuadro o palma). Una sola a la vez; la sesión la reserva marcasGuia. */}

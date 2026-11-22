@@ -37,6 +37,9 @@ const IGUALES_PERMITIDOS: Record<string, string> = {
   restaurarCompras: '«Restaurar compras» se escribe igual en portugues',
   // -idioma/ubicación Sigo+, 2026-10-29-
   seccionSigo: '«Sigo+» es el nombre del producto, igual en los tres',
+  // -«Sigo+ se nota», 22-11-2026- La placa de la marca y su nombre para TalkBack, iguales por orden de Javier.
+  placaPlus: '«Plus» en los tres idiomas, por orden de Javier -placa de la marca B2-',
+  marcaSigoPlus: '«Sigo+» es el nombre del producto: la marca y la placa se leen así para TalkBack',
   // -proxima-version, 2026-11-07- Los números del aviso de límite gratis: «minuto» y «min» son iguales en pt y es.
   limiteUnMinuto: '«1 minuto» se escribe igual en portugues',
   limiteMinutos: '«{n} minutos» se escribe igual en portugues',
