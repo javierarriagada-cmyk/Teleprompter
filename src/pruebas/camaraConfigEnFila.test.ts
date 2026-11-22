@@ -3,7 +3,9 @@
 // con NullPointerException en @capgo/camera-preview cuando un apagado corría mientras setPreviewSize seguía pendiente.
 // El simulacro de @capgo/camera-preview es el mismo de camaraCierreConfirmado.test.ts; aquí setPreviewSize y stop()
 // quedan en manos de la prueba -promesas controladas- para que el cruce se vea.
-import { describe, test, expect, vi, beforeEach } from 'vitest'
+// Antes -hasta el 21-11-2026, revisión del PR #178-: import { describe, test, expect, vi, beforeEach } from 'vitest'
+// Razón: la prueba de la fila trabada usa relojes simulados y los suelta en afterEach.
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest'
 
 const stop = vi.hoisted(() => ({ impl: async () => {} }))
 vi.mock('@capgo/camera-preview', () => ({
@@ -16,7 +18,9 @@ vi.mock('@capgo/camera-preview', () => ({
 }))
 
 import { CameraPreview } from '@capgo/camera-preview'
-import { encenderCamara, apagarCamara, camaraEncendida, actualizarConfigCamara } from '../lib/camara'
+// Antes -hasta el 21-11-2026, revisión del PR #178-:
+// import { encenderCamara, apagarCamara, camaraEncendida, actualizarConfigCamara } from '../lib/camara'
+import { encenderCamara, apagarCamara, camaraEncendida, actualizarConfigCamara, ESPERA_MAXIMA_TAMANO_MS } from '../lib/camara'
 
 const ok = { width: 360, height: 640, x: 0, y: 0 }
 const pausa = (ms = 20) => new Promise((r) => setTimeout(r, ms))
@@ -82,5 +86,24 @@ describe('actualizarConfigCamara va en la fila de la cámara', () => {
     await actualizarConfigCamara({ fondoToma: 'detras', vistaW: 360, vistaH: 640 })
     expect(CameraPreview.setOpacity).toHaveBeenCalledWith({ opacity: 1 })
     expect(CameraPreview.setPreviewSize).toHaveBeenCalledTimes(1)
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  // -21-11-2026, revisión del PR #178- Falla si se saca la espera máxima: un setPreviewSize que nunca responde dejaba la
+  // fila esperando para siempre y apagarCamara() no llegaba nunca a stop(). Ver ESPERA_MAXIMA_TAMANO_MS en lib/camara.ts.
+  test('un setPreviewSize que nunca responde no traba la fila: a los 2 s el apagado sigue', async () => {
+    vi.useFakeTimers()
+    vi.mocked(CameraPreview.setPreviewSize).mockImplementationOnce(() => new Promise(() => {}) as any)
+    const config = actualizarConfigCamara({ fondoToma: 'detras', vistaW: 360, vistaH: 640 })
+    const cierre = apagarCamara()
+    await vi.advanceTimersByTimeAsync(ESPERA_MAXIMA_TAMANO_MS - 1)
+    expect(CameraPreview.stop).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    await config
+    expect(await cierre).toBe(true)
+    expect(CameraPreview.stop).toHaveBeenCalledTimes(1)
+    expect(console.warn).toHaveBeenCalledWith('[Camara] Error al actualizar setPreviewSize:', expect.any(Error))
   })
 })
