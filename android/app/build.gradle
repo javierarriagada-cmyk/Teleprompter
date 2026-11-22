@@ -82,7 +82,10 @@ android {
         // -10-11-2026- 1.1, decisión de Javier: la ventana flotante sobre otras apps, con giro y tamaño; la tarjeta
         // Continuar, la calidad con nombre, Calificar y Compartir, el editor vacío con su ejemplo y el micrófono verde;
         // borde a borde en Android 10 a 14 y el complemento de Gradle 9. Antes: versionName "1.0"
-        versionName "1.1"
+        // -22-11-2026- 1.2, decisión de Javier: reemplaza a la 1.1 (810), con una tasa de fallas de 3,64 % frente al
+        // umbral de 1,09 %. Trae el resguardo de la cámara -#178- y Sigo+ se nota -#179: la bienvenida al pagar, la
+        // placa Plus y la tarjeta C1 de Ajustes-. Sale sin Firebase Analytics. Antes: versionName "1.1"
+        versionName "1.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // SOLO LOS PROCESADORES DE LOS TELEFONOS -24-09-2026-. Las bibliotecas nativas -Vosk,
         // la camara- venian para seis arquitecturas, y las x86 son solo de emuladores: 21 MB
