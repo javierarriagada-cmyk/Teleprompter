@@ -123,6 +123,44 @@ const hojas = (o, pre = '') => Object.entries(o).flatMap(([k, v]) => (v && typeo
 }
 
 const DOMINIO = 'https://sigoteleprompter.com'
+
+// -23-11-2026- Un solo grafo por portada, con el mismo editor en los tres idiomas.
+function datosEstructuradosPortada(t) {
+  if (!PLAY_PUBLICADO) return ''
+  const editorId = `${DOMINIO}/#organization`
+  const datos = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: t.meta.titulo,
+        description: t.meta.descripcion,
+        // -23-11-2026- Android indica disponibilidad técnica. Agregar iOS cuando salga la versión para iPhone.
+        operatingSystem: 'Android',
+        applicationCategory: 'UtilitiesApplication',
+        url: `${DOMINIO}${t.rutas.portada}`,
+        installUrl: PLAY_URL,
+        inLanguage: t.idioma === 'pt' ? 'pt-BR' : t.idioma,
+        offers: { '@type': 'Offer', price: '0' },
+        // -23-11-2026- Sin aggregateRating ni review. Revisar las pautas de Google cuando existan reseñas reales.
+        publisher: { '@id': editorId }
+      },
+      {
+        '@type': 'Organization',
+        '@id': editorId,
+        name: 'Sigo Teleprompter',
+        url: DOMINIO,
+        logo: `${DOMINIO}/icono.png`,
+        email: IDIOMAS.es.correo,
+        sameAs: [PLAY_URL]
+      }
+    ]
+  }
+  // Un signo < en los textos se escapa para que el navegador no lo interprete como HTML.
+  const json = JSON.stringify(datos, null, 2).replace(/</g, '\\u003c')
+  return `<script type="application/ld+json">\n${json}\n</script>`
+}
+
 // -sitio-cuenta, 20-10-2026- Suma borrarCuenta. Antes: const PAGINAS = ['portada', 'privacidad', 'soporte', 'ayuda']
 const PAGINAS = ['portada', 'privacidad', 'terminos', 'soporte', 'ayuda', 'borrarCuenta']
 // La ruta publica -/en/privacy- al archivo que la sirve con cleanUrls -en/privacy.html-. La
@@ -389,6 +427,7 @@ for (const [idioma, t] of Object.entries(IDIOMAS)) {
   })
   paginas[archivoDe(t.rutas.portada)] = llenar(textos(leer('sitio/fuente/portada.html'), t, 'portada.html'), {
     ...comunes('portada'),
+    '<!--@datos-estructurados-->': datosEstructuradosPortada(t),
     // El HTML del video no existe sin una versión en este idioma; tampoco se solicita el MP4.
     '<!--@video-->': t.video.archivo ? textos(leer('sitio/fuente/video.html'), t, 'video.html') : '',
     '<!--@accion-play-->': accionPlay(t),
