@@ -61,6 +61,8 @@ export default {
     "planesGratis": "With Sigo Free, each voice-following reading session, including in the floating window, and each recording in Sigo has a time limit. Videos saved from Sigo have a watermark. You can see the current limits in the app, and they may change.",
     "planesPlus": "With Sigo+, you can read with voice following and record in Sigo with no time limit, and save your videos without a watermark.",
     "planesTerminos": "See the terms for Sigo and Sigo+",
+    // Única mención de la plataforma: cuando salga la versión para iPhone se cambia aquí
+    "disponibilidad": "Available on Android.",
     "cierreDisponible": "Coming soon to Google Play",
     "cierreInvita": "Be among the first to try Sigo. Email us from your Google account and we’ll send you an invitation.",
     "cerrar": "Close",

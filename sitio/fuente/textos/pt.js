@@ -73,6 +73,8 @@ export default {
     "planesGratis": "No Sigo grátis, cada leitura com acompanhamento de voz, inclusive na janela flutuante, e cada gravação feita no Sigo têm um limite de tempo. Os vídeos salvos pelo Sigo têm marca d’água. Confira no app os limites atuais, que podem mudar.",
     "planesPlus": "Com o Sigo+, você pode ler com acompanhamento de voz e gravar no Sigo sem limite de tempo, além de salvar seus vídeos sem marca d’água.",
     "planesTerminos": "Consulte os termos do Sigo e do Sigo+",
+    // Única mención de la plataforma: cuando salga la versión para iPhone se cambia aquí
+    "disponibilidad": "Disponível para Android.",
     "cierreDisponible": "Em breve no Google Play",
     "cierreInvita": "Experimente o Sigo antes do lançamento. Escreva para nós com o e-mail da sua conta Google e enviaremos o convite.",
     "cerrar": "Fechar",
