@@ -87,9 +87,11 @@ export default {
   rutas: { portada: '/en', privacidad: '/en/privacy', terminos: '/en/terms', soporte: '/en/support', ayuda: '/en/help', borrarCuenta: '/en/delete-account' },
 
   meta: {
-    // -22-11-2026- El título identifica el producto y su plataforma en el idioma de la portada.
+    // -22-11-2026- Primera propuesta de título de la portada, con disponibilidad en el nombre.
     // Antes: titulo: 'Sigo — The teleprompter that follows your voice',
-    titulo: "Sigo — Voice Teleprompter for Android",
+    // decisión de Javier, 22-11-2026: sin plataforma, por la futura versión para iPhone
+    // Antes: titulo: "Sigo — Voice Teleprompter for Android",
+    titulo: 'Sigo — Voice Teleprompter',
     descripcion: 'Sigo is the teleprompter that follows your voice: read out loud and the text keeps pace with you. Pause, and it waits. Coming soon to Google Play.',
     ogDescripcion: 'The teleprompter that follows your voice. Coming soon to Google Play.',
     privacidadTitulo: 'Privacy — Sigo',

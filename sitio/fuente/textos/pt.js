@@ -102,9 +102,11 @@ export default {
     // -portugues-sitio, 2026-10-24, decisión de Javier- El nombre del producto es el mismo que en la marca y en la
     // ficha de Play: «Sigo — Teleprompter de voz», aunque en portugués suene más natural «por voz». Antes:
     // titulo: 'Sigo — Teleprompter por voz',
-    // -22-11-2026- El título identifica el producto y su plataforma en el idioma de la portada.
+    // -22-11-2026- Primera propuesta de título de la portada, con disponibilidad en el nombre.
     // Antes: titulo: 'Sigo — Teleprompter de voz',
-    titulo: "Sigo — Teleprompter por voz para Android",
+    // decisión de Javier, 22-11-2026: sin plataforma, por la futura versión para iPhone
+    // Antes: titulo: "Sigo — Teleprompter por voz para Android",
+    titulo: 'Sigo — Teleprompter de voz',
     descripcion: 'O Sigo é o teleprompter que acompanha a sua voz: você lê em voz alta e o texto anda junto. Se você para, ele espera. Em breve no Google Play.',
     ogDescripcion: 'O teleprompter que acompanha a sua voz. Em breve no Google Play.',
     privacidadTitulo: 'Privacidade — Sigo',
