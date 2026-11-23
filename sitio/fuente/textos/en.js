@@ -24,7 +24,10 @@ export default {
     "paraTitulo": "For your videos, classes, talks and&nbsp;presentations.",
     "paraTexto": "Read your script at your own pace while recording a video, preparing a class or rehearsing a presentation.",
     "videosTitulo": "Videos",
-    "videosTexto": "Record with the front or rear camera, in portrait or landscape. See yourself behind the text, in a movable window, or keep the camera view hidden while recording.",
+    // -22-11-2026- La tarjeta distingue los dos modos de grabar.
+    // Antes: "videosTexto": "Record with the front or rear camera, in portrait or landscape. See yourself behind the text, in a movable window, or keep the camera view hidden while recording.",
+    "videosTexto": "Record in Sigo with the front or rear camera, in portrait or landscape, and choose your captions before saving. If you prefer to record with your phone’s camera app, use the floating window to read your script while the text follows your voice.",
+    "videosEnlace": "How to use the floating window",
     "videosAlt": "Script with the camera in a movable window while recording",
     "clasesTitulo": "Classes",
     "clasesTexto": "Prepare your class script and read at your own pace. When you pause, the text waits.",

@@ -26,7 +26,10 @@ export default {
     "paraTitulo": "Para tus videos, clases, charlas y&nbsp;presentaciones.",
     "paraTexto": "Lee tu guion a tu ritmo mientras grabas un video, preparas una clase o ensayas una presentación.",
     "videosTitulo": "Videos",
-    "videosTexto": "Graba con la cámara frontal o trasera, en vertical o en horizontal. Elige ver tu imagen detrás del texto, en un recuadro que puedes mover, u ocultarla mientras grabas.",
+    // -22-11-2026- La tarjeta distingue los dos modos de grabar.
+    // Antes: "videosTexto": "Graba con la cámara frontal o trasera, en vertical o en horizontal. Elige ver tu imagen detrás del texto, en un recuadro que puedes mover, u ocultarla mientras grabas.",
+    "videosTexto": "Graba dentro de Sigo con la cámara frontal o trasera, en vertical u horizontal, y elige los subtítulos antes de guardar. Si prefieres grabar con la cámara de tu teléfono, usa la ventana flotante para leer el guion encima mientras el texto sigue tu voz.",
+    "videosEnlace": "Cómo usar la ventana flotante",
     "videosAlt": "Guion con la cámara en un recuadro mientras grabas",
     "clasesTitulo": "Clases",
     "clasesTexto": "Prepara el guion de tu clase y léelo a tu ritmo. Si haces una pausa, el texto te espera.",

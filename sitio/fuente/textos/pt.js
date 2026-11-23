@@ -36,7 +36,10 @@ export default {
     "paraTitulo": "Para seus vídeos, aulas, palestras e&nbsp;apresentações.",
     "paraTexto": "Leia seu roteiro no seu ritmo enquanto grava um vídeo, prepara uma aula ou ensaia uma apresentação.",
     "videosTitulo": "Vídeos",
-    "videosTexto": "Grave com a câmera frontal ou traseira, na vertical ou na horizontal. Veja sua imagem atrás do texto, em uma janela que você pode mover, ou deixe a imagem oculta enquanto grava.",
+    // -22-11-2026- La tarjeta distingue los dos modos de grabar.
+    // Antes: "videosTexto": "Grave com a câmera frontal ou traseira, na vertical ou na horizontal. Veja sua imagem atrás do texto, em uma janela que você pode mover, ou deixe a imagem oculta enquanto grava.",
+    "videosTexto": "Grave no Sigo com a câmera frontal ou traseira, na vertical ou na horizontal, e escolha as legendas antes de salvar. Se preferir gravar com o app de câmera do celular, use a janela flutuante para ler seu roteiro enquanto o texto acompanha sua voz.",
+    "videosEnlace": "Como usar a janela flutuante",
     "videosAlt": "Roteiro com a câmera em uma janela durante a gravação",
     "clasesTitulo": "Aulas",
     "clasesTexto": "Prepare o roteiro da sua aula e leia no seu ritmo. Quando você faz uma pausa, o texto espera.",
