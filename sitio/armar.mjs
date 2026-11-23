@@ -278,8 +278,18 @@ function textos(html, t, donde) {
     // muestra debajo del texto, con s.alt; las demás siguen solo con texto y su s.captura dice qué foto falta.
     // Las fotos salen del emulador y viven en sitio/fuente/capturas: abajo se copian a public/capturas.
     // Antes: 'ayuda.secciones': t.ayuda.secciones.map((s) => `<h2>${s.titulo}</h2>\n  ${s.parrafos.map((x) => `<p>${x}</p>`).join('\n  ')}`).join('\n  ')
-    'ayuda.secciones': t.ayuda.secciones.map((s) => `<h2>${s.titulo}</h2>\n  ${s.parrafos.map((x) => `<p>${x}</p>`).join('\n  ')}` +
-      (s.imagen ? `\n  <figure class="captura"><img src="/capturas/${s.imagen}" alt="${s.alt}" width="540" height="1111" loading="lazy" decoding="async"></figure>` : '')).join('\n  ')
+    // -22-11-2026- Un enlace desde la portada identifica una sección y su captura tiene otra proporción.
+    // Antes:
+    // 'ayuda.secciones': t.ayuda.secciones.map((s) => `<h2>${s.titulo}</h2>\n  ${s.parrafos.map((x) => `<p>${x}</p>`).join('\n  ')}` +
+    // (s.imagen ? `\n  <figure class="captura"><img src="/capturas/${s.imagen}" alt="${s.alt}" width="540" height="1111" loading="lazy" decoding="async"></figure>` : '')).join('\n  ')
+    'ayuda.secciones': t.ayuda.secciones.map((s) => {
+      const id = s.id ? ` id="${s.id}"` : ''
+      const parrafos = s.parrafos.map((x) => `<p>${x}</p>`).join('\n  ')
+      const captura = s.imagen
+        ? `\n  <figure class="captura"><img src="/capturas/${s.imagen}" alt="${s.alt}" width="${s.ancho ?? 540}" height="${s.alto ?? 1111}" loading="lazy" decoding="async"></figure>`
+        : ''
+      return `<h2${id}>${s.titulo}</h2>\n  ${parrafos}${captura}`
+    }).join('\n  ')
   }
   return html.replace(/\{\{([\w.]+)\}\}/g, (_, clave) => {
     if (clave in derivados) return derivados[clave]

@@ -26,7 +26,10 @@ export default {
     "paraTitulo": "Para tus videos, clases, charlas y&nbsp;presentaciones.",
     "paraTexto": "Lee tu guion a tu ritmo mientras grabas un video, preparas una clase o ensayas una presentación.",
     "videosTitulo": "Videos",
-    "videosTexto": "Graba con la cámara frontal o trasera, en vertical o en horizontal. Elige ver tu imagen detrás del texto, en un recuadro que puedes mover, u ocultarla mientras grabas.",
+    // -22-11-2026- La tarjeta distingue los dos modos de grabar.
+    // Antes: "videosTexto": "Graba con la cámara frontal o trasera, en vertical o en horizontal. Elige ver tu imagen detrás del texto, en un recuadro que puedes mover, u ocultarla mientras grabas.",
+    "videosTexto": "Graba dentro de Sigo con la cámara frontal o trasera, en vertical u horizontal, y elige los subtítulos antes de guardar. Si prefieres grabar con la cámara de tu teléfono, usa la ventana flotante para leer el guion encima mientras el texto sigue tu voz.",
+    "videosEnlace": "Cómo usar la ventana flotante",
     "videosAlt": "Guion con la cámara en un recuadro mientras grabas",
     "clasesTitulo": "Clases",
     "clasesTexto": "Prepara el guion de tu clase y léelo a tu ritmo. Si haces una pausa, el texto te espera.",
@@ -56,6 +59,12 @@ export default {
     "guionesTexto": "Escribe, pega texto o importa archivos .txt, .md y .docx. Puedes usar Sigo sin iniciar sesión.",
     "guionesRespaldo": "Si quieres respaldar tus guiones y recuperarlos en otro teléfono, entra con Google.",
     "guionesAlt": "Ajustes con cuenta Google y respaldo de guiones",
+    "planesTitulo": "Sigo gratis y Sigo+",
+    "planesGratis": "Con Sigo gratis, cada lectura por voz, también en la ventana flotante, y cada grabación dentro de Sigo tienen un tiempo máximo. Los videos guardados desde Sigo llevan marca de agua. En la app ves los límites vigentes, que pueden cambiar.",
+    "planesPlus": "Con Sigo+ puedes leer por voz y grabar dentro de Sigo sin límite de tiempo, y guardar tus videos sin marca de agua.",
+    "planesTerminos": "Consulta las condiciones de Sigo y Sigo+",
+    // Única mención de la plataforma: cuando salga la versión para iPhone se cambia aquí
+    "disponibilidad": "Disponible en Android.",
     "cierreDisponible": "Pronto en Google Play",
     "cierreInvita": "Prueba Sigo antes que nadie. Escríbenos con el correo de tu cuenta de Google y te enviamos la invitación.",
     "cerrar": "Cerrar",
@@ -67,7 +76,9 @@ export default {
     "playAlt": "Descargar en Google Play",
     "playBoton": "Descargar en Google Play",
     "playAviso": "Google Play y el logotipo de Google Play son marcas de Google LLC.",
-    "metaPublicada": "Sigo es el teleprompter que sigue tu voz: lees en voz alta y el texto avanza contigo. Si te detienes, te espera.",
+    // -22-11-2026- La descripción breve coincide con la ficha de Play de este idioma.
+    // Antes: "metaPublicada": "Sigo es el teleprompter que sigue tu voz: lees en voz alta y el texto avanza contigo. Si te detienes, te espera.",
+    "metaPublicada": "Tú hablas, Sigo te sigue. Si te detienes, el texto te espera.",
     "ogPublicada": "El teleprompter que sigue tu voz.",
     "activos": "/activos/es"
 },
@@ -83,6 +94,10 @@ export default {
   rutas: { portada: '/', privacidad: '/privacidad', terminos: '/terminos', soporte: '/soporte', ayuda: '/ayuda', borrarCuenta: '/borrar-cuenta' },
 
   meta: {
+    // -22-11-2026- Primera propuesta de título de la portada, con disponibilidad en el nombre.
+    // Antes: titulo: 'Sigo — Teleprompter de voz',
+    // decisión de Javier, 22-11-2026: sin plataforma, por la futura versión para iPhone
+    // Antes: titulo: "Sigo — Teleprompter de voz para Android",
     titulo: 'Sigo — Teleprompter de voz',
     descripcion: 'Sigo es el teleprompter que sigue tu voz: lees en voz alta y el texto avanza contigo. Si te detienes, te espera. Pronto en Google Play.',
     ogDescripcion: 'El teleprompter que sigue tu voz. Pronto en Google Play.',
@@ -105,6 +120,9 @@ export default {
   capitulosEtiqueta: 'Capítulos',
   inicio: 'Sigo, inicio',
 
+  // -22-11-2026- Decisión de Javier: la frase de marca vuelve a su redacción original.
+  // Antes: entrada: { titular: 'El teleprompter que sigue&nbsp;tu&nbsp;voz.' },
+  // Antes: entrada: { titular: "El teleprompter para Android que sigue tu voz." },
   entrada: { titular: 'El teleprompter que sigue&nbsp;tu&nbsp;voz.' },
 
   e1: { capitulo: 'Leer', titular: 'Sigue tu voz.', bajada: 'Hablas y el texto avanza contigo. Sin tocar nada.' },
@@ -229,6 +247,17 @@ export default {
       // { titulo: 'Con la voz o con velocidad fija', parrafos: ['En Ajustes, elige Con la voz o Velocidad fija. Con la voz, el texto sigue lo que dices. Con Velocidad fija, sube solo, al ritmo que eliges.'], captura: '[CAPTURA: panel de Ajustes, selector Con la voz / Velocidad fija]' },
       { titulo: 'Con la voz o con velocidad fija', parrafos: ['Antes de empezar, toca la ficha que dice Con la voz y elige Con la voz o Velocidad fija. También se cambia en Ajustes. Con la voz, el texto sigue lo que dices. Con Velocidad fija, sube solo, al ritmo que eliges.'], captura: '[CAPTURA: LISTO, ficha del modo abierta con Con la voz / Velocidad fija]', imagen: 'con-la-voz-o-velocidad-fija.webp', alt: 'La ficha del modo abierta, con Con la voz y Velocidad fija' },
       { titulo: 'La cámara', parrafos: ['En Grabar puedes verte Detrás del texto, en un Recuadro, o con la cámara Oculta. El recuadro se arrastra. Voltear cambia de cámara. Calidad y Estabilizar están en el panel de Ajustes de la toma.'], captura: '[CAPTURA: LISTO de Grabar, panel de cámara abierto con Detrás, Recuadro y Oculta]', imagen: 'la-camara.webp', alt: 'El panel de la cámara, con Detrás, Recuadro y Oculta' },
+      // -22-11-2026- Grabar con la cámara del teléfono requiere su propio recorrido de ayuda.
+      {
+        id: "ventana-flotante",
+        titulo: "Cómo usar Sigo encima de la cámara de tu teléfono",
+        parrafos: ["En Android, abre tu guion en Sigo, toca <strong>Leer</strong> y elige <strong>Con la voz</strong> y <strong>Ventana flotante</strong> antes de empezar. La primera vez, toca <strong>Abrir Accesibilidad</strong>, activa «Sigo · ventana flotante» y vuelve a Sigo. Inicia la lectura, abre la cámara de tu teléfono y graba con esa app.", "Sigo usa un servicio de accesibilidad para mostrar tu texto sobre otras apps y seguir tu voz mientras grabas. No lee tu pantalla ni lo que escribes, y tu voz no sale del teléfono.", "La app que usas para grabar guarda el video. Esa toma queda sin subtítulos ni marca de agua de Sigo. Para añadir subtítulos de Sigo, graba dentro de Sigo y elígelos en el visor antes de guardar."],
+        captura: "[CAPTURA: Guion de Sigo en una ventana flotante sobre la cámara del teléfono, con los controles de grabación visibles]",
+        imagen: "ventana-flotante-es.webp",
+        alt: "Guion de Sigo en una ventana flotante sobre la cámara del teléfono, con los controles de grabación visibles",
+        ancho: 540,
+        alto: 1200,
+      },
       { titulo: 'Control por gestos', parrafos: ['En el panel de la cámara, enciende Control por gestos. Solo funciona con la cámara frontal. La palma pausa o sigue. Para seguir, baja la mano y muéstrala de nuevo: cuenta 3 segundos. En pausa, la V termina la toma.'], captura: '[CAPTURA: panel de cámara, fila Control por gestos encendida]' },
       { titulo: 'Subtítulos y filtro', parrafos: ['Se eligen en el visor, al terminar la toma, antes de guardar. Cada toma parte sin subtítulos. Una vez guardada, ya no se pueden poner. Lo que ves es lo que se guarda.'], captura: '[CAPTURA: visor de una toma sin guardar, con Subtítulos y Filtro a la vista]' },
       // -ayuda-album, 04-11-2026- «Películas» no era exacto: la app guarda en Movies/Sigo

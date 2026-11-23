@@ -53,7 +53,9 @@ LA INVITACION: despues del cierre -"Pronto en Google Play."- y antes del pie. No
 
       <!-- E0 -->
       <header class="entrada" data-escena="0">
-        <h1 class="marca-gigante"><!--@marca--></h1>
+        <!-- -22-11-2026- El encabezado da el nombre de la app a los lectores de pantalla.
+        Antes: <h1 class="marca-gigante">símbolo Sigo</h1>. -->
+        <h1 class="marca-gigante" aria-label="{{meta.titulo}}"><!--@marca--></h1>
         <p class="titular-entrada">{{entrada.titular}}</p>
       </header>
 
@@ -131,6 +133,7 @@ LA INVITACION: despues del cierre -"Pronto en Google Play."- y antes del pie. No
         <div class="uso-copy">
           <h3>{{nuevaPortada.videosTitulo}}</h3>
           <p>{{nuevaPortada.videosTexto}}</p>
+          <p class="uso-enlace"><a href="{{rutas.ayuda}}#ventana-flotante">{{nuevaPortada.videosEnlace}}</a></p>
         </div>
         <div class="uso-pantalla">
           <div class="proto-tel">
@@ -243,10 +246,21 @@ LA INVITACION: despues del cierre -"Pronto en Google Play."- y antes del pie. No
     </div>
   </section>
 
+  <!-- -22-11-2026- Resumen de los planes antes de la descarga, con enlace a las condiciones. -->
+  <section class="seccion" id="planes" aria-labelledby="planes-titulo">
+    <div class="interno">
+      <h2 class="titular" id="planes-titulo">{{nuevaPortada.planesTitulo}}</h2>
+      <p class="bajada">{{nuevaPortada.planesGratis}}</p>
+      <p class="bajada">{{nuevaPortada.planesPlus}}</p>
+      <p class="bajada"><a href="{{rutas.terminos}}">{{nuevaPortada.planesTerminos}}</a></p>
+    </div>
+  </section>
+
   <!-- 7. Cierre: una sola acción clara — invitación a la prueba -->
   <section class="cierre" id="cierre" aria-labelledby="cierre-frase">
     <div class="marca-cierre"><!--@marca-cierre--></div>
     <p class="cierre-frase" id="cierre-frase">{{cierre.frase}}</p>
+    <p class="bajada">{{nuevaPortada.disponibilidad}}</p>
     <!--@accion-play-->
   </section>
 </main>

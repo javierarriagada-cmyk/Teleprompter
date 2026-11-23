@@ -36,7 +36,10 @@ export default {
     "paraTitulo": "Para seus vídeos, aulas, palestras e&nbsp;apresentações.",
     "paraTexto": "Leia seu roteiro no seu ritmo enquanto grava um vídeo, prepara uma aula ou ensaia uma apresentação.",
     "videosTitulo": "Vídeos",
-    "videosTexto": "Grave com a câmera frontal ou traseira, na vertical ou na horizontal. Veja sua imagem atrás do texto, em uma janela que você pode mover, ou deixe a imagem oculta enquanto grava.",
+    // -22-11-2026- La tarjeta distingue los dos modos de grabar.
+    // Antes: "videosTexto": "Grave com a câmera frontal ou traseira, na vertical ou na horizontal. Veja sua imagem atrás do texto, em uma janela que você pode mover, ou deixe a imagem oculta enquanto grava.",
+    "videosTexto": "Grave no Sigo com a câmera frontal ou traseira, na vertical ou na horizontal, e escolha as legendas antes de salvar. Se preferir gravar com o app de câmera do celular, use a janela flutuante para ler seu roteiro enquanto o texto acompanha sua voz.",
+    "videosEnlace": "Como usar a janela flutuante",
     "videosAlt": "Roteiro com a câmera em uma janela durante a gravação",
     "clasesTitulo": "Aulas",
     "clasesTexto": "Prepare o roteiro da sua aula e leia no seu ritmo. Quando você faz uma pausa, o texto espera.",
@@ -66,6 +69,12 @@ export default {
     "guionesTexto": "Escreva, cole um texto ou importe arquivos .txt, .md e .docx. Você pode usar o Sigo sem entrar em uma conta.",
     "guionesRespaldo": "Para fazer backup dos roteiros e recuperá-los em outro celular, entre com o Google.",
     "guionesAlt": "Ajustes com conta Google e backup dos roteiros",
+    "planesTitulo": "Sigo grátis e Sigo+",
+    "planesGratis": "No Sigo grátis, cada leitura com acompanhamento de voz, inclusive na janela flutuante, e cada gravação feita no Sigo têm um limite de tempo. Os vídeos salvos pelo Sigo têm marca d’água. Confira no app os limites atuais, que podem mudar.",
+    "planesPlus": "Com o Sigo+, você pode ler com acompanhamento de voz e gravar no Sigo sem limite de tempo, além de salvar seus vídeos sem marca d’água.",
+    "planesTerminos": "Consulte os termos do Sigo e do Sigo+",
+    // Única mención de la plataforma: cuando salga la versión para iPhone se cambia aquí
+    "disponibilidad": "Disponível para Android.",
     "cierreDisponible": "Em breve no Google Play",
     "cierreInvita": "Experimente o Sigo antes do lançamento. Escreva para nós com o e-mail da sua conta Google e enviaremos o convite.",
     "cerrar": "Fechar",
@@ -77,7 +86,9 @@ export default {
     "playAlt": "Disponível no Google Play",
     "playBoton": "Baixar no Google Play",
     "playAviso": "Google Play e o logotipo do Google Play são marcas da Google LLC.",
-    "metaPublicada": "O Sigo é o teleprompter que acompanha sua voz: leia em voz alta e o texto avança com você. Quando você faz uma pausa, ele espera.",
+    // -22-11-2026- La descripción breve coincide con la ficha de Play de este idioma.
+    // Antes: "metaPublicada": "O Sigo é o teleprompter que acompanha sua voz: leia em voz alta e o texto avança com você. Quando você faz uma pausa, ele espera.",
+    "metaPublicada": "Você fala, o Sigo segue você. Se você parar, o texto espera.",
     "ogPublicada": "O teleprompter que acompanha sua voz.",
     "activos": "/activos/pt"
 },
@@ -93,6 +104,10 @@ export default {
     // -portugues-sitio, 2026-10-24, decisión de Javier- El nombre del producto es el mismo que en la marca y en la
     // ficha de Play: «Sigo — Teleprompter de voz», aunque en portugués suene más natural «por voz». Antes:
     // titulo: 'Sigo — Teleprompter por voz',
+    // -22-11-2026- Primera propuesta de título de la portada, con disponibilidad en el nombre.
+    // Antes: titulo: 'Sigo — Teleprompter de voz',
+    // decisión de Javier, 22-11-2026: sin plataforma, por la futura versión para iPhone
+    // Antes: titulo: "Sigo — Teleprompter por voz para Android",
     titulo: 'Sigo — Teleprompter de voz',
     descripcion: 'O Sigo é o teleprompter que acompanha a sua voz: você lê em voz alta e o texto anda junto. Se você para, ele espera. Em breve no Google Play.',
     ogDescripcion: 'O teleprompter que acompanha a sua voz. Em breve no Google Play.',
@@ -113,6 +128,9 @@ export default {
   capitulosEtiqueta: 'Capítulos',
   inicio: 'Sigo, início',
 
+  // -22-11-2026- Decisión de Javier: la frase de marca vuelve a su redacción original.
+  // Antes: entrada: { titular: 'O teleprompter que acompanha a&nbsp;sua&nbsp;voz.' },
+  // Antes: entrada: { titular: "O teleprompter para Android que acompanha sua voz." },
   entrada: { titular: 'O teleprompter que acompanha a&nbsp;sua&nbsp;voz.' },
 
   e1: { capitulo: 'Ler', titular: 'Acompanha a sua voz.', bajada: 'Você fala e o texto anda junto. Sem tocar em nada.' },
@@ -222,6 +240,14 @@ export default {
       { titulo: 'Se o texto se adiantar', parrafos: ['Se você pular uma parte, arraste o texto com o dedo até onde você está. Ele continua dali. Antes de começar, também dá para arrastar e escolher de onde ele parte.'], captura: '[CAPTURA: PRONTO, com o texto arrastado para baixo]' },
       { titulo: 'Com a voz ou com velocidade fixa', parrafos: ['Antes de começar, toque na ficha que diz Com a voz e escolha Com a voz ou Velocidade fixa. Também dá para mudar em Configurações. Com a voz, o texto acompanha o que você diz. Com Velocidade fixa, ele sobe sozinho, na velocidade que você escolher.'], captura: '[CAPTURA: PRONTO, ficha do modo aberta com Com a voz / Velocidade fixa]' },
       { titulo: 'A câmera', parrafos: ['Em Gravar, você pode se ver Atrás do texto, em uma Janela pequena, ou com a câmera Oculta. A janela pode ser arrastada. Virar troca de câmera. Qualidade e Estabilizar ficam no painel de Configurações do take.'], captura: '[CAPTURA: PRONTO de Gravar, painel da câmera aberto com Atrás do texto, Janela pequena e Oculta]' },
+      // -22-11-2026- Grabar con la cámara del teléfono requiere su propio recorrido de ayuda.
+      {
+        id: "ventana-flotante",
+        titulo: "Como usar o Sigo por cima da câmera do seu celular",
+        parrafos: ["No Android, abra seu roteiro no Sigo, toque em <strong>Ler</strong> e selecione <strong>Com a voz</strong> e <strong>Janela flutuante</strong> antes de começar. Na primeira vez, toque em <strong>Abrir Acessibilidade</strong>, ative “Sigo · janela flutuante” e volte ao Sigo. Inicie a leitura, abra o app de câmera do celular e grave por lá.", "O Sigo usa um serviço de acessibilidade para mostrar seu texto sobre outros apps e acompanhar sua voz enquanto você grava. Ele não lê a tela nem o que você digita, e sua voz não sai do celular.", "O app que você usa para gravar salva o vídeo. Essa gravação fica sem legendas e sem marca d’água do Sigo. Para adicionar legendas do Sigo, grave no Sigo e escolha as legendas no visualizador antes de salvar."],
+        captura: "[CAPTURA: Roteiro do Sigo em uma janela flutuante sobre o app de câmera do celular, com os controles de gravação visíveis]",
+        alt: "Roteiro do Sigo em uma janela flutuante sobre o app de câmera do celular, com os controles de gravação visíveis",
+      },
       { titulo: 'Controle por gestos', parrafos: ['No painel da câmera, ative o Controle por gestos. Só funciona com a câmera frontal. A palma pausa ou continua. Para continuar, abaixe a mão e mostre de novo: ela conta 3 segundos. Em pausa, o V encerra o take.'], captura: '[CAPTURA: painel da câmera, linha Controle por gestos ativada]' },
       { titulo: 'Legendas e filtro', parrafos: ['Você escolhe no visualizador, ao terminar o take, antes de salvar. Cada take começa sem legendas. Depois de salvo, não dá mais para colocar. O que você vê é o que fica salvo.'], captura: '[CAPTURA: visualizador de um take sem salvar, com Legendas e Filtro à vista]' },
       // -ayuda-album, 04-11-2026- Ver textos/es.js. Antes:

@@ -1395,6 +1395,9 @@ html:not(.js) .franja-cerrar { display: none; }
   max-width: 32ch;
 }
 
+/* -22-11-2026- El enlace a la ayuda de la ventana flotante va debajo del texto de Videos. */
+.uso-copy .uso-enlace { margin-top: 0.75rem; color: var(--crema); }
+
 /* ---------- La app: carrusel grande con peek; 08 landscape aparte ---------- */
 .galeria-carrusel {
   padding: 0.85rem 0 0.25rem;

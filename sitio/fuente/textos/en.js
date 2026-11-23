@@ -24,7 +24,10 @@ export default {
     "paraTitulo": "For your videos, classes, talks and&nbsp;presentations.",
     "paraTexto": "Read your script at your own pace while recording a video, preparing a class or rehearsing a presentation.",
     "videosTitulo": "Videos",
-    "videosTexto": "Record with the front or rear camera, in portrait or landscape. See yourself behind the text, in a movable window, or keep the camera view hidden while recording.",
+    // -22-11-2026- La tarjeta distingue los dos modos de grabar.
+    // Antes: "videosTexto": "Record with the front or rear camera, in portrait or landscape. See yourself behind the text, in a movable window, or keep the camera view hidden while recording.",
+    "videosTexto": "Record in Sigo with the front or rear camera, in portrait or landscape, and choose your captions before saving. If you prefer to record with your phone’s camera app, use the floating window to read your script while the text follows your voice.",
+    "videosEnlace": "How to use the floating window",
     "videosAlt": "Script with the camera in a movable window while recording",
     "clasesTitulo": "Classes",
     "clasesTexto": "Prepare your class script and read at your own pace. When you pause, the text waits.",
@@ -54,6 +57,12 @@ export default {
     "guionesTexto": "Write, paste text or import .txt, .md and .docx files. You can use Sigo without signing in.",
     "guionesRespaldo": "To back up your scripts and recover them on another phone, sign in with Google.",
     "guionesAlt": "Settings with Google sign-in and script backup",
+    "planesTitulo": "Sigo Free and Sigo+",
+    "planesGratis": "With Sigo Free, each voice-following reading session, including in the floating window, and each recording in Sigo has a time limit. Videos saved from Sigo have a watermark. You can see the current limits in the app, and they may change.",
+    "planesPlus": "With Sigo+, you can read with voice following and record in Sigo with no time limit, and save your videos without a watermark.",
+    "planesTerminos": "See the terms for Sigo and Sigo+",
+    // Única mención de la plataforma: cuando salga la versión para iPhone se cambia aquí
+    "disponibilidad": "Available on Android.",
     "cierreDisponible": "Coming soon to Google Play",
     "cierreInvita": "Be among the first to try Sigo. Email us from your Google account and we’ll send you an invitation.",
     "cerrar": "Close",
@@ -65,7 +74,9 @@ export default {
     "playAlt": "Get it on Google Play",
     "playBoton": "Get it on Google Play",
     "playAviso": "Google Play and the Google Play logo are trademarks of Google LLC.",
-    "metaPublicada": "Sigo is the teleprompter that follows your voice: read aloud and the text moves with you. When you pause, it waits.",
+    // -22-11-2026- La descripción breve coincide con la ficha de Play de este idioma.
+    // Antes: "metaPublicada": "Sigo is the teleprompter that follows your voice: read aloud and the text moves with you. When you pause, it waits.",
+    "metaPublicada": "You speak, Sigo follows. If you pause, the script waits for you.",
     "ogPublicada": "The teleprompter that follows your voice.",
     "activos": "/activos/en"
 },
@@ -78,7 +89,11 @@ export default {
   rutas: { portada: '/en', privacidad: '/en/privacy', terminos: '/en/terms', soporte: '/en/support', ayuda: '/en/help', borrarCuenta: '/en/delete-account' },
 
   meta: {
-    titulo: 'Sigo — The teleprompter that follows your voice',
+    // -22-11-2026- Primera propuesta de título de la portada, con disponibilidad en el nombre.
+    // Antes: titulo: 'Sigo — The teleprompter that follows your voice',
+    // decisión de Javier, 22-11-2026: sin plataforma, por la futura versión para iPhone
+    // Antes: titulo: "Sigo — Voice Teleprompter for Android",
+    titulo: 'Sigo — Voice Teleprompter',
     descripcion: 'Sigo is the teleprompter that follows your voice: read out loud and the text keeps pace with you. Pause, and it waits. Coming soon to Google Play.',
     ogDescripcion: 'The teleprompter that follows your voice. Coming soon to Google Play.',
     privacidadTitulo: 'Privacy — Sigo',
@@ -100,6 +115,9 @@ export default {
   capitulosEtiqueta: 'Chapters',
   inicio: 'Sigo, home',
 
+  // -22-11-2026- Decisión de Javier: la frase de marca vuelve a su redacción original.
+  // Antes: entrada: { titular: 'The teleprompter that follows your&nbsp;voice.' },
+  // Antes: entrada: { titular: "The Android teleprompter that follows your voice." },
   entrada: { titular: 'The teleprompter that follows your&nbsp;voice.' },
 
   e1: { capitulo: 'Read', titular: 'You talk. It&nbsp;follows.', bajada: 'Speak, and the text moves with you. No hands, no scrolling.' },
@@ -218,6 +236,14 @@ export default {
       // { titulo: 'With voice or fixed speed', parrafos: ['In Settings, choose With voice or Fixed speed. With voice, the text follows what you say. With Fixed speed, it scrolls on its own, at the pace you choose.'], captura: '[CAPTURA: Settings panel, With voice / Fixed speed selector]' },
       { titulo: 'With your voice or fixed speed', parrafos: ['Before you start, tap the chip that says With your voice and choose With your voice or Fixed speed. You can also change it in Settings. With your voice, the text follows what you say. With Fixed speed, it scrolls on its own, at the pace you choose.'], captura: '[CAPTURA: LISTO, mode chip open with With your voice / Fixed speed]' },
       { titulo: 'The camera', parrafos: ['In Record you can see yourself Behind the text, in a Frame, or with the camera Hidden. The frame can be dragged. Flip switches cameras. Quality and Stabilize are in the take Settings panel.'], captura: '[CAPTURA: Grabar LISTO, camera panel open with Behind, Frame and Hidden]' },
+      // -22-11-2026- Grabar con la cámara del teléfono requiere su propio recorrido de ayuda.
+      {
+        id: "ventana-flotante",
+        titulo: "How to use Sigo over your phone’s camera app",
+        parrafos: ["On Android, open your script in Sigo, tap <strong>Read</strong>, then select <strong>With your voice</strong> and <strong>Floating window</strong> before you start. The first time, tap <strong>Open Accessibility settings</strong>, turn on “Sigo · floating window”, and return to Sigo. Start reading, open your phone’s camera app, and record there.", "Sigo uses an accessibility service to show your script over other apps and follow your voice while you record. It doesn’t read your screen or what you type, and your voice never leaves your phone.", "The app you record with saves the video. That recording has no Sigo captions or watermark. To add Sigo captions, record in Sigo and choose them in the viewer before saving."],
+        captura: "[CAPTURA: Sigo’s script in a floating window over the phone’s camera app, with recording controls visible]",
+        alt: "Sigo’s script in a floating window over the phone’s camera app, with recording controls visible",
+      },
       { titulo: 'Gesture control', parrafos: ['In the camera panel, turn on Gesture control. It only works with the front camera. The palm pauses or resumes. To resume, lower your hand and show it again: it counts down 3 seconds. While paused, the V ends the take.'], captura: '[CAPTURA: camera panel, Gesture control row turned on]' },
       { titulo: 'Captions and filter', parrafos: ['They are chosen in the viewer, when the take ends, before saving. Each take starts with no captions. Once saved, they cannot be added. What you see is what gets saved.'], captura: '[CAPTURA: viewer of an unsaved take, with Captions and Filter visible]' },
       // -ayuda-album, 04-11-2026- Ver textos/es.js. Antes:
