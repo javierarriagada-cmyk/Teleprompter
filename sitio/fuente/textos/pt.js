@@ -243,8 +243,8 @@ export default {
       // -22-11-2026- Grabar con la cámara del teléfono requiere su propio recorrido de ayuda.
       {
         id: "ventana-flotante",
-        titulo: "Como usar o Sigo por cima da câmera do seu Android",
-        parrafos: ["Abra seu roteiro no Sigo, toque em <strong>Ler</strong> e selecione <strong>Com a voz</strong> e <strong>Janela flutuante</strong> antes de começar. Na primeira vez, toque em <strong>Abrir Acessibilidade</strong>, ative “Sigo · janela flutuante” e volte ao Sigo. Inicie a leitura, abra o app de câmera do celular e grave por lá.", "O Sigo usa um serviço de acessibilidade para mostrar seu texto sobre outros apps e acompanhar sua voz enquanto você grava. Ele não lê a tela nem o que você digita, e sua voz não sai do celular.", "O app que você usa para gravar salva o vídeo. Essa gravação fica sem legendas e sem marca d’água do Sigo. Para adicionar legendas do Sigo, grave no Sigo e escolha as legendas na tela de prévia antes de salvar."],
+        titulo: "Como usar o Sigo por cima da câmera do seu celular",
+        parrafos: ["No Android, abra seu roteiro no Sigo, toque em <strong>Ler</strong> e selecione <strong>Com a voz</strong> e <strong>Janela flutuante</strong> antes de começar. Na primeira vez, toque em <strong>Abrir Acessibilidade</strong>, ative “Sigo · janela flutuante” e volte ao Sigo. Inicie a leitura, abra o app de câmera do celular e grave por lá.", "O Sigo usa um serviço de acessibilidade para mostrar seu texto sobre outros apps e acompanhar sua voz enquanto você grava. Ele não lê a tela nem o que você digita, e sua voz não sai do celular.", "O app que você usa para gravar salva o vídeo. Essa gravação fica sem legendas e sem marca d’água do Sigo. Para adicionar legendas do Sigo, grave no Sigo e escolha as legendas na tela de prévia antes de salvar."],
         captura: "[CAPTURA: Roteiro do Sigo em uma janela flutuante sobre o app de câmera do celular, com os controles de gravação visíveis]",
         alt: "Roteiro do Sigo em uma janela flutuante sobre o app de câmera do celular, com os controles de gravação visíveis",
       },

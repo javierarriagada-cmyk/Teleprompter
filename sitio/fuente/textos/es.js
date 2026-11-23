@@ -250,8 +250,8 @@ export default {
       // -22-11-2026- Grabar con la cámara del teléfono requiere su propio recorrido de ayuda.
       {
         id: "ventana-flotante",
-        titulo: "Cómo usar Sigo encima de la cámara de tu Android",
-        parrafos: ["Abre tu guion en Sigo, toca <strong>Leer</strong> y elige <strong>Con la voz</strong> y <strong>Ventana flotante</strong> antes de empezar. La primera vez, toca <strong>Abrir Accesibilidad</strong>, activa «Sigo · ventana flotante» y vuelve a Sigo. Inicia la lectura, abre la cámara de tu teléfono y graba con esa app.", "Sigo usa un servicio de accesibilidad para mostrar tu texto sobre otras apps y seguir tu voz mientras grabas. No lee tu pantalla ni lo que escribes, y tu voz no sale del teléfono.", "La app que usas para grabar guarda el video. Esa toma queda sin subtítulos ni marca de agua de Sigo. Para añadir subtítulos de Sigo, graba dentro de Sigo y elígelos en el visor antes de guardar."],
+        titulo: "Cómo usar Sigo encima de la cámara de tu teléfono",
+        parrafos: ["En Android, abre tu guion en Sigo, toca <strong>Leer</strong> y elige <strong>Con la voz</strong> y <strong>Ventana flotante</strong> antes de empezar. La primera vez, toca <strong>Abrir Accesibilidad</strong>, activa «Sigo · ventana flotante» y vuelve a Sigo. Inicia la lectura, abre la cámara de tu teléfono y graba con esa app.", "Sigo usa un servicio de accesibilidad para mostrar tu texto sobre otras apps y seguir tu voz mientras grabas. No lee tu pantalla ni lo que escribes, y tu voz no sale del teléfono.", "La app que usas para grabar guarda el video. Esa toma queda sin subtítulos ni marca de agua de Sigo. Para añadir subtítulos de Sigo, graba dentro de Sigo y elígelos en el visor antes de guardar."],
         captura: "[CAPTURA: Guion de Sigo en una ventana flotante sobre la cámara del teléfono, con los controles de grabación visibles]",
         imagen: "ventana-flotante-es.webp",
         alt: "Guion de Sigo en una ventana flotante sobre la cámara del teléfono, con los controles de grabación visibles",
