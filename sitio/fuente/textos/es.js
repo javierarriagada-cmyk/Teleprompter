@@ -74,7 +74,9 @@ export default {
     "playAlt": "Descargar en Google Play",
     "playBoton": "Descargar en Google Play",
     "playAviso": "Google Play y el logotipo de Google Play son marcas de Google LLC.",
-    "metaPublicada": "Sigo es el teleprompter que sigue tu voz: lees en voz alta y el texto avanza contigo. Si te detienes, te espera.",
+    // -22-11-2026- La descripción breve coincide con la ficha de Play de este idioma.
+    // Antes: "metaPublicada": "Sigo es el teleprompter que sigue tu voz: lees en voz alta y el texto avanza contigo. Si te detienes, te espera.",
+    "metaPublicada": "Tú hablas, Sigo te sigue. Si te detienes, el texto te espera.",
     "ogPublicada": "El teleprompter que sigue tu voz.",
     "activos": "/activos/es"
 },
@@ -90,7 +92,9 @@ export default {
   rutas: { portada: '/', privacidad: '/privacidad', terminos: '/terminos', soporte: '/soporte', ayuda: '/ayuda', borrarCuenta: '/borrar-cuenta' },
 
   meta: {
-    titulo: 'Sigo — Teleprompter de voz',
+    // -22-11-2026- El título identifica el producto y su plataforma en el idioma de la portada.
+    // Antes: titulo: 'Sigo — Teleprompter de voz',
+    titulo: "Sigo — Teleprompter de voz para Android",
     descripcion: 'Sigo es el teleprompter que sigue tu voz: lees en voz alta y el texto avanza contigo. Si te detienes, te espera. Pronto en Google Play.',
     ogDescripcion: 'El teleprompter que sigue tu voz. Pronto en Google Play.',
     privacidadTitulo: 'Privacidad — Sigo',
@@ -112,7 +116,9 @@ export default {
   capitulosEtiqueta: 'Capítulos',
   inicio: 'Sigo, inicio',
 
-  entrada: { titular: 'El teleprompter que sigue&nbsp;tu&nbsp;voz.' },
+  // -22-11-2026- La entrada indica de inmediato que Sigo es para Android.
+  // Antes: entrada: { titular: 'El teleprompter que sigue&nbsp;tu&nbsp;voz.' },
+  entrada: { titular: "El teleprompter para Android que sigue tu voz." },
 
   e1: { capitulo: 'Leer', titular: 'Sigue tu voz.', bajada: 'Hablas y el texto avanza contigo. Sin tocar nada.' },
   e2: { capitulo: 'Te espera', titular: 'Los demás corren. <span class="acento">Sigo te espera.</span>', bajada: 'Si te detienes a pensar, el texto espera. Cuando vuelves a hablar, sigue contigo.' },

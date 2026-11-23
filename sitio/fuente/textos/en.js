@@ -72,7 +72,9 @@ export default {
     "playAlt": "Get it on Google Play",
     "playBoton": "Get it on Google Play",
     "playAviso": "Google Play and the Google Play logo are trademarks of Google LLC.",
-    "metaPublicada": "Sigo is the teleprompter that follows your voice: read aloud and the text moves with you. When you pause, it waits.",
+    // -22-11-2026- La descripción breve coincide con la ficha de Play de este idioma.
+    // Antes: "metaPublicada": "Sigo is the teleprompter that follows your voice: read aloud and the text moves with you. When you pause, it waits.",
+    "metaPublicada": "You speak, Sigo follows. If you pause, the script waits for you.",
     "ogPublicada": "The teleprompter that follows your voice.",
     "activos": "/activos/en"
 },
@@ -85,7 +87,9 @@ export default {
   rutas: { portada: '/en', privacidad: '/en/privacy', terminos: '/en/terms', soporte: '/en/support', ayuda: '/en/help', borrarCuenta: '/en/delete-account' },
 
   meta: {
-    titulo: 'Sigo — The teleprompter that follows your voice',
+    // -22-11-2026- El título identifica el producto y su plataforma en el idioma de la portada.
+    // Antes: titulo: 'Sigo — The teleprompter that follows your voice',
+    titulo: "Sigo — Voice Teleprompter for Android",
     descripcion: 'Sigo is the teleprompter that follows your voice: read out loud and the text keeps pace with you. Pause, and it waits. Coming soon to Google Play.',
     ogDescripcion: 'The teleprompter that follows your voice. Coming soon to Google Play.',
     privacidadTitulo: 'Privacy — Sigo',
@@ -107,7 +111,9 @@ export default {
   capitulosEtiqueta: 'Chapters',
   inicio: 'Sigo, home',
 
-  entrada: { titular: 'The teleprompter that follows your&nbsp;voice.' },
+  // -22-11-2026- La entrada indica de inmediato que Sigo es para Android.
+  // Antes: entrada: { titular: 'The teleprompter that follows your&nbsp;voice.' },
+  entrada: { titular: "The Android teleprompter that follows your voice." },
 
   e1: { capitulo: 'Read', titular: 'You talk. It&nbsp;follows.', bajada: 'Speak, and the text moves with you. No hands, no scrolling.' },
   e2: { capitulo: 'It waits', titular: 'Others keep scrolling. <span class="acento">Sigo waits.</span>', bajada: 'Stop to think, and the text waits for you. Start talking again, and it picks up right where you are.' },

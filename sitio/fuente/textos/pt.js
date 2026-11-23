@@ -84,7 +84,9 @@ export default {
     "playAlt": "Disponível no Google Play",
     "playBoton": "Baixar no Google Play",
     "playAviso": "Google Play e o logotipo do Google Play são marcas da Google LLC.",
-    "metaPublicada": "O Sigo é o teleprompter que acompanha sua voz: leia em voz alta e o texto avança com você. Quando você faz uma pausa, ele espera.",
+    // -22-11-2026- La descripción breve coincide con la ficha de Play de este idioma.
+    // Antes: "metaPublicada": "O Sigo é o teleprompter que acompanha sua voz: leia em voz alta e o texto avança com você. Quando você faz uma pausa, ele espera.",
+    "metaPublicada": "Você fala, o Sigo segue você. Se você parar, o texto espera.",
     "ogPublicada": "O teleprompter que acompanha sua voz.",
     "activos": "/activos/pt"
 },
@@ -100,7 +102,9 @@ export default {
     // -portugues-sitio, 2026-10-24, decisión de Javier- El nombre del producto es el mismo que en la marca y en la
     // ficha de Play: «Sigo — Teleprompter de voz», aunque en portugués suene más natural «por voz». Antes:
     // titulo: 'Sigo — Teleprompter por voz',
-    titulo: 'Sigo — Teleprompter de voz',
+    // -22-11-2026- El título identifica el producto y su plataforma en el idioma de la portada.
+    // Antes: titulo: 'Sigo — Teleprompter de voz',
+    titulo: "Sigo — Teleprompter por voz para Android",
     descripcion: 'O Sigo é o teleprompter que acompanha a sua voz: você lê em voz alta e o texto anda junto. Se você para, ele espera. Em breve no Google Play.',
     ogDescripcion: 'O teleprompter que acompanha a sua voz. Em breve no Google Play.',
     privacidadTitulo: 'Privacidade — Sigo',
@@ -120,7 +124,9 @@ export default {
   capitulosEtiqueta: 'Capítulos',
   inicio: 'Sigo, início',
 
-  entrada: { titular: 'O teleprompter que acompanha a&nbsp;sua&nbsp;voz.' },
+  // -22-11-2026- La entrada indica de inmediato que Sigo es para Android.
+  // Antes: entrada: { titular: 'O teleprompter que acompanha a&nbsp;sua&nbsp;voz.' },
+  entrada: { titular: "O teleprompter para Android que acompanha sua voz." },
 
   e1: { capitulo: 'Ler', titular: 'Acompanha a sua voz.', bajada: 'Você fala e o texto anda junto. Sem tocar em nada.' },
   e2: { capitulo: 'Espera você', titular: 'Os outros correm. <span class="acento">O Sigo espera.</span>', bajada: 'Se você para para pensar, o texto espera. Quando volta a falar, ele continua junto.' },
