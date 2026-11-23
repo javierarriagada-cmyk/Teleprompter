@@ -218,6 +218,14 @@ export default {
       // { titulo: 'With voice or fixed speed', parrafos: ['In Settings, choose With voice or Fixed speed. With voice, the text follows what you say. With Fixed speed, it scrolls on its own, at the pace you choose.'], captura: '[CAPTURA: Settings panel, With voice / Fixed speed selector]' },
       { titulo: 'With your voice or fixed speed', parrafos: ['Before you start, tap the chip that says With your voice and choose With your voice or Fixed speed. You can also change it in Settings. With your voice, the text follows what you say. With Fixed speed, it scrolls on its own, at the pace you choose.'], captura: '[CAPTURA: LISTO, mode chip open with With your voice / Fixed speed]' },
       { titulo: 'The camera', parrafos: ['In Record you can see yourself Behind the text, in a Frame, or with the camera Hidden. The frame can be dragged. Flip switches cameras. Quality and Stabilize are in the take Settings panel.'], captura: '[CAPTURA: Grabar LISTO, camera panel open with Behind, Frame and Hidden]' },
+      // -22-11-2026- Grabar con la cámara del teléfono requiere su propio recorrido de ayuda.
+      {
+        id: "ventana-flotante",
+        titulo: "How to use Sigo over your Android camera app",
+        parrafos: ["Open your script in Sigo, tap <strong>Read</strong>, then select <strong>With your voice</strong> and <strong>Floating window</strong> before you start. The first time, tap <strong>Open Accessibility settings</strong>, turn on “Sigo · floating window”, and return to Sigo. Start reading, open your phone’s camera app, and record there.", "Sigo uses an accessibility service to show your script over other apps and follow your voice while you record. It doesn’t read your screen or what you type, and your voice never leaves your phone.", "The app you record with saves the video. That recording has no Sigo captions or watermark. To add Sigo captions, record in Sigo and choose them on the preview screen before saving."],
+        captura: "[CAPTURA: Sigo’s script in a floating window over the phone’s camera app, with recording controls visible]",
+        alt: "Sigo’s script in a floating window over the phone’s camera app, with recording controls visible",
+      },
       { titulo: 'Gesture control', parrafos: ['In the camera panel, turn on Gesture control. It only works with the front camera. The palm pauses or resumes. To resume, lower your hand and show it again: it counts down 3 seconds. While paused, the V ends the take.'], captura: '[CAPTURA: camera panel, Gesture control row turned on]' },
       { titulo: 'Captions and filter', parrafos: ['They are chosen in the viewer, when the take ends, before saving. Each take starts with no captions. Once saved, they cannot be added. What you see is what gets saved.'], captura: '[CAPTURA: viewer of an unsaved take, with Captions and Filter visible]' },
       // -ayuda-album, 04-11-2026- Ver textos/es.js. Antes:

@@ -229,6 +229,17 @@ export default {
       // { titulo: 'Con la voz o con velocidad fija', parrafos: ['En Ajustes, elige Con la voz o Velocidad fija. Con la voz, el texto sigue lo que dices. Con Velocidad fija, sube solo, al ritmo que eliges.'], captura: '[CAPTURA: panel de Ajustes, selector Con la voz / Velocidad fija]' },
       { titulo: 'Con la voz o con velocidad fija', parrafos: ['Antes de empezar, toca la ficha que dice Con la voz y elige Con la voz o Velocidad fija. También se cambia en Ajustes. Con la voz, el texto sigue lo que dices. Con Velocidad fija, sube solo, al ritmo que eliges.'], captura: '[CAPTURA: LISTO, ficha del modo abierta con Con la voz / Velocidad fija]', imagen: 'con-la-voz-o-velocidad-fija.webp', alt: 'La ficha del modo abierta, con Con la voz y Velocidad fija' },
       { titulo: 'La cámara', parrafos: ['En Grabar puedes verte Detrás del texto, en un Recuadro, o con la cámara Oculta. El recuadro se arrastra. Voltear cambia de cámara. Calidad y Estabilizar están en el panel de Ajustes de la toma.'], captura: '[CAPTURA: LISTO de Grabar, panel de cámara abierto con Detrás, Recuadro y Oculta]', imagen: 'la-camara.webp', alt: 'El panel de la cámara, con Detrás, Recuadro y Oculta' },
+      // -22-11-2026- Grabar con la cámara del teléfono requiere su propio recorrido de ayuda.
+      {
+        id: "ventana-flotante",
+        titulo: "Cómo usar Sigo encima de la cámara de tu Android",
+        parrafos: ["Abre tu guion en Sigo, toca <strong>Leer</strong> y elige <strong>Con la voz</strong> y <strong>Ventana flotante</strong> antes de empezar. La primera vez, toca <strong>Abrir Accesibilidad</strong>, activa «Sigo · ventana flotante» y vuelve a Sigo. Inicia la lectura, abre la cámara de tu teléfono y graba con esa app.", "Sigo usa un servicio de accesibilidad para mostrar tu texto sobre otras apps y seguir tu voz mientras grabas. No lee tu pantalla ni lo que escribes, y tu voz no sale del teléfono.", "La app que usas para grabar guarda el video. Esa toma queda sin subtítulos ni marca de agua de Sigo. Para añadir subtítulos de Sigo, graba dentro de Sigo y elígelos en el visor antes de guardar."],
+        captura: "[CAPTURA: Guion de Sigo en una ventana flotante sobre la cámara del teléfono, con los controles de grabación visibles]",
+        imagen: "ventana-flotante-es.webp",
+        alt: "Guion de Sigo en una ventana flotante sobre la cámara del teléfono, con los controles de grabación visibles",
+        ancho: 540,
+        alto: 1200,
+      },
       { titulo: 'Control por gestos', parrafos: ['En el panel de la cámara, enciende Control por gestos. Solo funciona con la cámara frontal. La palma pausa o sigue. Para seguir, baja la mano y muéstrala de nuevo: cuenta 3 segundos. En pausa, la V termina la toma.'], captura: '[CAPTURA: panel de cámara, fila Control por gestos encendida]' },
       { titulo: 'Subtítulos y filtro', parrafos: ['Se eligen en el visor, al terminar la toma, antes de guardar. Cada toma parte sin subtítulos. Una vez guardada, ya no se pueden poner. Lo que ves es lo que se guarda.'], captura: '[CAPTURA: visor de una toma sin guardar, con Subtítulos y Filtro a la vista]' },
       // -ayuda-album, 04-11-2026- «Películas» no era exacto: la app guarda en Movies/Sigo
