@@ -39,6 +39,7 @@ import path from 'node:path'
 // Antes: import { fileURLToPath } from 'node:url'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build, createServer } from 'vite'
+import { JSDOM } from 'jsdom'
 
 // Una sola decisión habilita la tienda, sus metadatos y su aviso legal; queda apagada hasta aprobación.
 // -04-11-2026- ENCENDIDA: ese día Sigo quedó pública en Play, con la 1.0 (792) en 37 países.
@@ -484,11 +485,43 @@ for (const t of Object.values(IDIOMAS)) {
   fs.copyFileSync(path.join(RAIZ, 'docs/play/ficha/video', archivo), path.join(PUBLICO, 'activos/video', archivo))
 }
 
+// -23-11-2026- Las notas internas se quedan en la fuente. Se quitan después de resolver los marcadores,
+// usando sus posiciones en el HTML original para conservar intactos scripts, estilos y espacios.
+function quitarComentariosHtml(html) {
+  const dom = new JSDOM(html, { includeNodeLocations: true })
+  const { document, NodeFilter } = dom.window
+  const rangos = []
+  const recorrer = (raiz) => {
+    const nodos = document.createTreeWalker(raiz, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_COMMENT)
+    for (let nodo = nodos.nextNode(); nodo; nodo = nodos.nextNode()) {
+      if (nodo.nodeType === dom.window.Node.COMMENT_NODE) {
+        const rango = dom.nodeLocation(nodo)
+        if (html.startsWith('<!--', rango.startOffset)) rangos.push(rango)
+      } else if (nodo.localName === 'template' && nodo.content) {
+        recorrer(nodo.content)
+      }
+    }
+  }
+  recorrer(document)
+  dom.window.close()
+
+  const partes = []
+  let desde = 0
+  for (const { startOffset, endOffset } of rangos.sort((a, b) => a.startOffset - b.startOffset)) {
+    partes.push(html.slice(desde, startOffset))
+    desde = endOffset
+  }
+  partes.push(html.slice(desde))
+  return partes.join('')
+}
+
 for (const [archivo, html] of Object.entries(paginas)) {
   fs.mkdirSync(path.dirname(path.join(PUBLICO, archivo)), { recursive: true })
   // Se eliminan blancos finales del HTML generado, sin borrar los comentarios de la fuente.
-  fs.writeFileSync(path.join(PUBLICO, archivo), html.replace(/[ \t]+$/gm, ''))
-  console.log(`sitio/public/${archivo}`, Buffer.byteLength(html), 'bytes')
+  // Antes: fs.writeFileSync(path.join(PUBLICO, archivo), html.replace(/[ \t]+$/gm, ''))
+  const limpio = quitarComentariosHtml(html.replace(/[ \t]+$/gm, ''))
+  fs.writeFileSync(path.join(PUBLICO, archivo), limpio)
+  console.log(`sitio/public/${archivo}`, Buffer.byteLength(limpio), 'bytes')
 }
 fs.writeFileSync(path.join(PUBLICO, 'sitio.js'), codigo)
 console.log('sitio/public/sitio.js', Buffer.byteLength(codigo), 'bytes')
