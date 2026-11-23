@@ -126,9 +126,10 @@ export default {
   capitulosEtiqueta: 'Capítulos',
   inicio: 'Sigo, início',
 
-  // -22-11-2026- La entrada indica de inmediato que Sigo es para Android.
+  // -22-11-2026- Decisión de Javier: la frase de marca vuelve a su redacción original.
   // Antes: entrada: { titular: 'O teleprompter que acompanha a&nbsp;sua&nbsp;voz.' },
-  entrada: { titular: "O teleprompter para Android que acompanha sua voz." },
+  // Antes: entrada: { titular: "O teleprompter para Android que acompanha sua voz." },
+  entrada: { titular: 'O teleprompter que acompanha a&nbsp;sua&nbsp;voz.' },
 
   e1: { capitulo: 'Ler', titular: 'Acompanha a sua voz.', bajada: 'Você fala e o texto anda junto. Sem tocar em nada.' },
   e2: { capitulo: 'Espera você', titular: 'Os outros correm. <span class="acento">O Sigo espera.</span>', bajada: 'Se você para para pensar, o texto espera. Quando volta a falar, ele continua junto.' },
