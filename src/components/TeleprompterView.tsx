@@ -783,7 +783,8 @@ export default function TeleprompterView({
   // columna cambia sin que el contenedor cambie de tamaño, y el ResizeObserver no se entera.
   // 30-09-2026, tarea 83: y al cambiar de diseño -girar la tableta en plena toma-, para que el
   // renglón vivo se ancle de nuevo en su palabra con la columna nueva.
-  // 24-11-2026, donde-lees-mide: y al cambiar «Dónde lees» -topBanda- y la tipografía -tipoFuente-.
+  // 24-11-2026, donde-lees-mide: y al cambiar dónde se lee -anclajeZona, que mueve topBanda- y la
+  // tipografía -tipoFuente-.
   // El contenedor lleva paddingTop: topBanda y un paddingBottom que le resta topBanda, así que su
   // alto no cambia y el ResizeObserver no se entera; la tipografía cambia dónde se corta cada
   // renglón sin cambiar el tamaño del contenedor. Con los renglones viejos, un cliente con la 1.2
