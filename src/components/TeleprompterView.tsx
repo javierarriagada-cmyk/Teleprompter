@@ -783,7 +783,15 @@ export default function TeleprompterView({
   // columna cambia sin que el contenedor cambie de tamaño, y el ResizeObserver no se entera.
   // 30-09-2026, tarea 83: y al cambiar de diseño -girar la tableta en plena toma-, para que el
   // renglón vivo se ancle de nuevo en su palabra con la columna nueva.
-  }, [script, fontSize, columnaAngosta, marginPercent, recalcularGeometria, horizontal, esquinaRecuadroH, fondoToma, camaraEncendida, diseno])
+  // 24-11-2026, donde-lees-mide: y al cambiar dónde se lee -anclajeZona, que mueve topBanda- y la
+  // tipografía -tipoFuente-.
+  // El contenedor lleva paddingTop: topBanda y un paddingBottom que le resta topBanda, así que su
+  // alto no cambia y el ResizeObserver no se entera; la tipografía cambia dónde se corta cada
+  // renglón sin cambiar el tamaño del contenedor. Con los renglones viejos, un cliente con la 1.2
+  // pasó de Al medio a Arriba y el texto quedó pegado arriba: al soltarlo, tokenEnLaBanda()
+  // devolvía un token unas 11 líneas más adelante y la toma partía de ahí.
+  // Antes: }, [script, fontSize, columnaAngosta, marginPercent, recalcularGeometria, horizontal, esquinaRecuadroH, fondoToma, camaraEncendida, diseno])
+  }, [script, fontSize, columnaAngosta, marginPercent, recalcularGeometria, horizontal, esquinaRecuadroH, fondoToma, camaraEncendida, diseno, topBanda, tipoFuente])
 
   // Donde quedo dibujado el hueco del recuadro -RecuadroCamara, onRect-: la camara va ahi.
   const [rectRecuadro, setRectRecuadro] = React.useState<{ x: number; y: number; width: number; height: number } | undefined>(undefined)

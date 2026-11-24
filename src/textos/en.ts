@@ -397,7 +397,8 @@ export const en: Textos = {
   consecuenciaFlotante: 'Read on top of the camera or another app',
   accesibilidadFlotanteInactivo: '“Sigo · floating window” is still off.',
   lecturaEnVentanaFlotante: 'Your reading is in the floating window',
-  cerrarLaVentana: 'Close the window',
+  // -24-11-2026, donde-lees-mide- Se quitó el botón «Cerrar la ventana» del panel de Sigo: se presta a
+  // confusión; para salir quedan el «×» de la ventana y «Volver a Sigo». Antes: cerrarLaVentana: 'Close the window',
   volverASigo: 'Back to Sigo',
   avisoMicrofonoQuitado: 'Android took the microphone from Sigo. The text is waiting here.',
   // -9-nov-2026, orden t160u, punto 5-
