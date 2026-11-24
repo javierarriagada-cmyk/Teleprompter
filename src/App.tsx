@@ -2343,12 +2343,15 @@ export default function App({ motor, repoOverride }: AppProps) {
     }
   }
 
-  async function cerrarVentanaDesdeSigo() {
-    const token = tokenAlVolver(motorAvance?.leerEstado().posicion ?? 0, totalTokens)
-    sesionFlotanteRef.current = null
-    try { await VentanaDePrueba.cerrar() } catch (e) { console.warn('SigoFlotante', 'cerrar desde Sigo', e) }
-    await volverDesdeFlotante(token)
-  }
+  // -24-11-2026, donde-lees-mide- Se quitó el botón «Cerrar la ventana» del panel de Sigo -flotante-panel-sigo-:
+  // Javier, se presta a confusión. Para salir de la ventana flotante quedan su «×» y «Volver a Sigo», y esta
+  // función quedó sin uso. Antes:
+  // async function cerrarVentanaDesdeSigo() {
+  //   const token = tokenAlVolver(motorAvance?.leerEstado().posicion ?? 0, totalTokens)
+  //   sesionFlotanteRef.current = null
+  //   try { await VentanaDePrueba.cerrar() } catch (e) { console.warn('SigoFlotante', 'cerrar desde Sigo', e) }
+  //   await volverDesdeFlotante(token)
+  // }
 
   function handleVolverDesdeListo() {
     hapticaToqueMedio()
@@ -4184,9 +4187,11 @@ export default function App({ motor, repoOverride }: AppProps) {
               {/* -banda A, 09-11-2026- El ícono y el aviso abajo, donde la banda -arriba- no los tapa. Antes: sin ícono. */}
               <IconoVentanaFlotante tamano={36} />
               <p>{t('lecturaEnVentanaFlotante')}</p>
+              {/* -24-11-2026, donde-lees-mide- Sin el botón «Cerrar la ventana»: Javier, se presta a confusión. Para
+                  salir de la ventana flotante quedan su «×» y «Volver a Sigo». Antes:
               <button type="button" className="boton-dialogo lleno" onClick={() => void cerrarVentanaDesdeSigo()}>
                 {t('cerrarLaVentana')}
-              </button>
+              </button> */}
             </div>
           )}
           {/* -controles-que-se-desvanecen- Montados mientras faseControles no es null: también mientras se

@@ -428,7 +428,8 @@ export const es = {
   consecuenciaFlotante: 'Lees encima de la cámara u otra app',
   accesibilidadFlotanteInactivo: '«Sigo · ventana flotante» sigue desactivado.',
   lecturaEnVentanaFlotante: 'La lectura está en la ventana flotante',
-  cerrarLaVentana: 'Cerrar la ventana',
+  // -24-11-2026, donde-lees-mide- Se quitó el botón «Cerrar la ventana» del panel de Sigo: se presta a
+  // confusión; para salir quedan el «×» de la ventana y «Volver a Sigo». Antes: cerrarLaVentana: 'Cerrar la ventana',
   volverASigo: 'Volver a Sigo',
   avisoMicrofonoQuitado: 'Android le quitó el micrófono a Sigo. El texto espera aquí.',
   // -9-nov-2026, orden t160u, punto 5- Los dos fallos que se pueden reintentar, aparte del micrófono quitado:

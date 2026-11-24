@@ -349,7 +349,8 @@ export const pt: Textos = {
   consecuenciaFlotante: 'Leia por cima da câmera ou de outro app',
   accesibilidadFlotanteInactivo: '“Sigo · janela flutuante” ainda está desativado.',
   lecturaEnVentanaFlotante: 'A leitura está na janela flutuante',
-  cerrarLaVentana: 'Fechar a janela',
+  // -24-11-2026, donde-lees-mide- Se quitó el botón «Cerrar la ventana» del panel de Sigo: se presta a
+  // confusión; para salir quedan el «×» de la ventana y «Volver a Sigo». Antes: cerrarLaVentana: 'Fechar a janela',
   volverASigo: 'Voltar ao Sigo',
   avisoMicrofonoQuitado: 'O Android tirou o microfone do Sigo. O texto está esperando aqui.',
   // -9-nov-2026, orden t160u, punto 5-
