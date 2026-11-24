@@ -1,14 +1,14 @@
-Versión 1.2 (818), subida a la prueba interna el 22-11-2026. Aprobadas por Javier: «si subela».
-Antes: las notas de la 1.1 (810) -la ventana flotante, calificar y compartir, el editor vacío con su ejemplo, la hora en las tarjetas, borde a borde y el cierre al guardar en Android 11-.
+Versión 1.3 (823), armada el 24-11-2026. Aprobadas por Javier: «Sí, empuja».
+Antes: las notas de la 1.2 (818) -el cierre de la cámara y Sigo+ a la vista al pagar-.
 <es-419>
-• Arreglamos un cierre al abrir y cerrar la cámara en algunos teléfonos.
-• Cuando activas Sigo+, ahora lo ves: te damos la bienvenida, aparece la placa Plus y tu plan queda a la vista en Ajustes.
+• Arreglamos que el texto quedara en el renglón equivocado al cambiar «Dónde lees» o la tipografía.
+• Ventana flotante más simple: sales con la × de la ventana o con «Volver a Sigo».
 </es-419>
 <en-US>
-• We fixed a crash when opening and closing the camera on some phones.
-• When you activate Sigo+, you now see it: a welcome screen, the Plus badge, and your plan shown in Settings.
+• We fixed the text landing on the wrong line after changing "Where you read" or the typeface.
+• A simpler floating window: leave it with the window's × or with "Back to Sigo".
 </en-US>
 <pt-BR>
-• Corrigimos um fechamento ao abrir e fechar a câmera em alguns celulares.
-• Ao ativar o Sigo+, agora você vê: uma tela de boas-vindas, o selo Plus e seu plano à vista em Configurações.
+• Corrigimos o texto que ficava na linha errada ao mudar «Onde você lê» ou a fonte.
+• Janela flutuante mais simples: saia pelo × da janela ou por «Voltar ao Sigo».
 </pt-BR>
