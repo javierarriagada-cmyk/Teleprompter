@@ -98,7 +98,19 @@ export default {
   // og:locale. El hreflang es «pt», sin país: así lo encuentra también Portugal -armar.mjs-.
   locale: 'pt_BR',
   // Las mismas rutas que ya usa la app en portugués.
-  rutas: { portada: '/pt', privacidad: '/pt/privacidade', terminos: '/pt/termos', soporte: '/pt/suporte', ayuda: '/pt/ajuda', borrarCuenta: '/pt/excluir-conta' },
+  rutas: { guia: '/pt/gravar-video-lendo-um-roteiro', portada: '/pt', privacidad: '/pt/privacidade', terminos: '/pt/termos', soporte: '/pt/suporte', ayuda: '/pt/ajuda', borrarCuenta: '/pt/excluir-conta' },
+
+  guia: {
+    "titulo": "Como se gravar no celular enquanto lê um roteiro",
+    "intro": "Você pode gravar no Sigo e adicionar legendas ou ler o roteiro por cima do app de câmera do celular com a janela flutuante.",
+    "dentro": "Gravar no Sigo",
+    "preparar": "Abra o roteiro e toque em <strong>Gravar</strong>. Escolha <strong>Com a voz</strong> e deixe o celular na altura dos olhos. Mantenha o texto perto da lente para olhar na direção da câmera enquanto lê.",
+    "guardar": "Toque no círculo para iniciar a contagem de três segundos. Quando terminar, escolha as legendas no visualizador se quiser incluí-las e salve a gravação.",
+    "camara": "Gravar com a câmera do celular",
+    "flotar": "No Android, abra o roteiro no Sigo e toque em <strong>Ler</strong>. Escolha <strong>Com a voz</strong> e <strong>Janela flutuante</strong>. Na primeira vez, siga as instruções do app para ativar o serviço de acessibilidade do Sigo.",
+    "grabar": "Inicie a leitura, abra o app de câmera e grave por lá. O app de câmera salva o vídeo sem as legendas nem a marca d’água do Sigo.",
+    "enlaceAyuda": "Como configurar a janela flutuante"
+  },
 
   meta: {
     // -portugues-sitio, 2026-10-24, decisión de Javier- El nombre del producto es el mismo que en la marca y en la
@@ -235,7 +247,7 @@ export default {
     intro: 'O Sigo acompanha a sua voz. Você lê em voz alta e o texto anda junto. Se você para, ele espera.',
     escribirnos: 'Como falar com a gente',
     secciones: [
-      { titulo: 'Ler e gravar', parrafos: ['Abra um roteiro e toque em Ler ou Gravar. Na tela, toque no círculo para começar. Ele conta 3 segundos e começa.'], captura: '[CAPTURA: tela PRONTO de Gravar, com o círculo vermelho e a contagem de 3]' },
+      { enlaceGuia: true, titulo: 'Ler e gravar', parrafos: ['Abra um roteiro e toque em Ler ou Gravar. Na tela, toque no círculo para começar. Ele conta 3 segundos e começa.'], captura: '[CAPTURA: tela PRONTO de Gravar, com o círculo vermelho e a contagem de 3]' },
       { titulo: 'Pausar e parar', parrafos: ['Ao ler ou gravar, Pausar e Parar ficam escondidos. Toque no texto e eles aparecem. Com a voz, eles se escondem sozinhos depois de alguns segundos.', 'O que acontece durante a pausa não fica no vídeo. Em pausa, a lixeira descarta o take. O gesto de voltar do Android encerra o take e salva.'], captura: '[CAPTURA: lendo, com os controles à vista depois de tocar no texto]' },
       { titulo: 'Se o texto se adiantar', parrafos: ['Se você pular uma parte, arraste o texto com o dedo até onde você está. Ele continua dali. Antes de começar, também dá para arrastar e escolher de onde ele parte.'], captura: '[CAPTURA: PRONTO, com o texto arrastado para baixo]' },
       { titulo: 'Com a voz ou com velocidade fixa', parrafos: ['Antes de começar, toque na ficha que diz Com a voz e escolha Com a voz ou Velocidade fixa. Também dá para mudar em Configurações. Com a voz, o texto acompanha o que você diz. Com Velocidade fixa, ele sobe sozinho, na velocidade que você escolher.'], captura: '[CAPTURA: PRONTO, ficha do modo aberta com Com a voz / Velocidade fixa]' },
