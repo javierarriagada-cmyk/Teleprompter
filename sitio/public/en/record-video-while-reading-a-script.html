@@ -1306,18 +1306,31 @@ html:not(.js) .franja-cerrar { display: none; }
   justify-content: center;
 }
 .galeria-puntos button {
-  width: 0.5rem;
-  height: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  flex-shrink: 0;
   padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: rgba(240, 234, 228, 0.28);
+  background: transparent;
   cursor: pointer;
+}
+.galeria-puntos button::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: rgba(240, 234, 228, 0.28);
   transition: background 160ms ease, transform 160ms ease;
 }
-.galeria-puntos button[aria-current="true"] {
+.galeria-puntos button[aria-current="true"]::before {
   background: var(--crema);
   transform: scale(1.25);
+}
+.galeria-puntos button:focus-visible {
+  outline: 2px solid var(--crema);
+  outline-offset: -2px;
 }
 .galeria-contador {
   margin: 0;
@@ -1729,7 +1742,8 @@ footer.pie {
   <p>Start reading, open your camera app and record there. That app saves the video without Sigo captions or a Sigo watermark.</p>
 
   <p><a href="/en/help#ventana-flotante">How to set up the floating window</a></p>
-  <a class="cierre-play" href="https://play.google.com/store/apps/details?id=com.sigoteleprompter.app&amp;referrer=utm_source%3Dweb%26utm_campaign%3Dinsignia"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_English.svg" alt="Get it on Google Play" height="56"></a>
+  <p><a href="/en#planes">What you get with Sigo Free</a></p>
+  <a class="cierre-play" href="https://play.google.com/store/apps/details?id=com.sigoteleprompter.app&amp;referrer=utm_source%3Dweb%26utm_campaign%3Dguia-grabar"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_English.svg" alt="Get it on Google Play" width="189" height="56"></a>
 </main>
 <footer class="pie">
   <ul class="pie-links"><li><a href="/en/help">Help</a></li><li><a href="/en/support">Support</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/en/terms">Terms</a></li><li><a href="/en/delete-account">Delete account</a></li></ul>

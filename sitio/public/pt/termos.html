@@ -1306,18 +1306,31 @@ html:not(.js) .franja-cerrar { display: none; }
   justify-content: center;
 }
 .galeria-puntos button {
-  width: 0.5rem;
-  height: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  flex-shrink: 0;
   padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: rgba(240, 234, 228, 0.28);
+  background: transparent;
   cursor: pointer;
+}
+.galeria-puntos button::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: rgba(240, 234, 228, 0.28);
   transition: background 160ms ease, transform 160ms ease;
 }
-.galeria-puntos button[aria-current="true"] {
+.galeria-puntos button[aria-current="true"]::before {
   background: var(--crema);
   transform: scale(1.25);
+}
+.galeria-puntos button:focus-visible {
+  outline: 2px solid var(--crema);
+  outline-offset: -2px;
 }
 .galeria-contador {
   margin: 0;
