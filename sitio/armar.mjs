@@ -296,10 +296,11 @@ function franja(t) {
 }
 
 // Las tres insignias son los SVG oficiales sin cambios; el idioma decide cuál se sirve.
-function accionPlay(t) {
+// Antes (26-11-2026): guía y portada compartían la etiqueta insignia.
+function accionPlay(t, lugar = 'insignia') {
   if (!PLAY_PUBLICADO) return textos(leer('sitio/fuente/invitacion.html'), t, 'invitacion.html')
   const idioma = { es: 'Spanish-LATAM', en: 'English', pt: 'Portuguese-Brazil' }[t.idioma]
-  return `<a class="cierre-play" href="${playCon('insignia')}"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_${idioma}.svg" alt="${t.nuevaPortada.playAlt}" height="56"></a>`
+  return `<a class="cierre-play" href="${playCon(lugar)}"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_${idioma}.svg" alt="${t.nuevaPortada.playAlt}" height="56"></a>`
 }
 
 function capturaSeccion(s) {
@@ -446,7 +447,7 @@ for (const [idioma, t] of Object.entries(IDIOMAS)) {
   paginas[archivoDe(t.rutas.guia)] = llenar(textos(leer('sitio/fuente/guia.html'), t, 'guia.html'), {
     ...comunes('guia'),
     '<!--@marca-->': marcaInterior,
-    '<!--@accion-play-->': accionPlay(t),
+    '<!--@accion-play-->': accionPlay(t, 'guia-grabar'),
     '<!--@captura-grabar-->': capturaSeccion(t.ayuda.secciones.find(s => s.enlaceGuia)),
     '<!--@captura-flotante-->': capturaSeccion(t.ayuda.secciones.find(s => s.id === 'ventana-flotante'))
   }, 'guia.html (' + idioma + ')')
