@@ -300,7 +300,7 @@ function franja(t) {
 function accionPlay(t, lugar = 'insignia') {
   if (!PLAY_PUBLICADO) return textos(leer('sitio/fuente/invitacion.html'), t, 'invitacion.html')
   const idioma = { es: 'Spanish-LATAM', en: 'English', pt: 'Portuguese-Brazil' }[t.idioma]
-  return `<a class="cierre-play" href="${playCon(lugar)}"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_${idioma}.svg" alt="${t.nuevaPortada.playAlt}" height="56"></a>`
+  return `<a class="cierre-play" href="${playCon(lugar)}"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_${idioma}.svg" alt="${t.nuevaPortada.playAlt}" width="189" height="56"></a>`
 }
 
 function capturaSeccion(s) {
