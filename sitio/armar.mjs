@@ -163,7 +163,7 @@ function datosEstructuradosPortada(t) {
 }
 
 // -sitio-cuenta, 20-10-2026- Suma borrarCuenta. Antes: const PAGINAS = ['portada', 'privacidad', 'soporte', 'ayuda']
-const PAGINAS = ['portada', 'privacidad', 'terminos', 'soporte', 'ayuda', 'borrarCuenta']
+const PAGINAS = ['portada', 'privacidad', 'terminos', 'soporte', 'ayuda', 'borrarCuenta', 'guia']
 // La ruta publica -/en/privacy- al archivo que la sirve con cleanUrls -en/privacy.html-. La
 // portada en ingles es en.html y no en/index.html: asi /en se sirve sin redirigir a /en/.
 const archivoDe = (ruta) => (ruta === '/' ? 'index.html' : `${ruta.slice(1)}.html`)
@@ -302,6 +302,12 @@ function accionPlay(t) {
   return `<a class="cierre-play" href="${playCon('insignia')}"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_${idioma}.svg" alt="${t.nuevaPortada.playAlt}" height="56"></a>`
 }
 
+function capturaSeccion(s) {
+  return s.imagen
+    ? `\n  <figure class="captura"><img src="/capturas/${s.imagen}" alt="${s.alt}" width="${s.ancho ?? 540}" height="${s.alto ?? 1111}" loading="lazy" decoding="async"></figure>`
+    : ''
+}
+
 // Llena las marcas {{clave}} con los textos del idioma. Las listas de privacidad y soporte se
 // arman aca. Si una marca no tiene texto, se para.
 function textos(html, t, donde) {
@@ -324,10 +330,9 @@ function textos(html, t, donde) {
     'ayuda.secciones': t.ayuda.secciones.map((s) => {
       const id = s.id ? ` id="${s.id}"` : ''
       const parrafos = s.parrafos.map((x) => `<p>${x}</p>`).join('\n  ')
-      const captura = s.imagen
-        ? `\n  <figure class="captura"><img src="/capturas/${s.imagen}" alt="${s.alt}" width="${s.ancho ?? 540}" height="${s.alto ?? 1111}" loading="lazy" decoding="async"></figure>`
-        : ''
-      return `<h2${id}>${s.titulo}</h2>\n  ${parrafos}${captura}`
+      const captura = capturaSeccion(s)
+      const enlace = s.enlaceGuia ? `<p><a href="${t.rutas.guia}">${t.guia.titulo}</a></p>` : ''
+      return `<h2${id}>${s.titulo}</h2>\n  ${parrafos}${enlace}${captura}`
     }).join('\n  ')
   }
   return html.replace(/\{\{([\w.]+)\}\}/g, (_, clave) => {
@@ -438,6 +443,13 @@ for (const [idioma, t] of Object.entries(IDIOMAS)) {
     '<!--@telefono-comun-->': telefono('comun', t.nuevaPortada.rotuloComun),
     '/*@datos*/': JSON.stringify({ ...lectura.datos, estilos: t.estilos })
   }, `portada.html (${idioma})`)
+  paginas[archivoDe(t.rutas.guia)] = llenar(textos(leer('sitio/fuente/guia.html'), t, 'guia.html'), {
+    ...comunes('guia'),
+    '<!--@marca-->': marcaInterior,
+    '<!--@accion-play-->': accionPlay(t),
+    '<!--@captura-grabar-->': capturaSeccion(t.ayuda.secciones.find(s => s.enlaceGuia)),
+    '<!--@captura-flotante-->': capturaSeccion(t.ayuda.secciones.find(s => s.id === 'ventana-flotante'))
+  }, 'guia.html (' + idioma + ')')
   paginas[archivoDe(t.rutas.privacidad)] = llenar(textos(leer('sitio/fuente/privacidad.html'), t, 'privacidad.html'), { ...comunes('privacidad'), '<!--@marca-->': marcaInterior }, `privacidad.html (${idioma})`)
   paginas[archivoDe(t.rutas.terminos)] = llenar(textos(leer('sitio/fuente/terminos.html'), t, 'terminos.html'), { ...comunes('terminos'), '<!--@marca-->': marcaInterior }, `terminos.html (${idioma})`)
   paginas[archivoDe(t.rutas.soporte)] = llenar(textos(leer('sitio/fuente/soporte.html'), t, 'soporte.html'), { ...comunes('soporte'), '<!--@marca-->': marcaInterior }, `soporte.html (${idioma})`)

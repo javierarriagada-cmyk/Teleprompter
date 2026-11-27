@@ -86,7 +86,19 @@ export default {
   locale: 'en_US',
   // -sitio-cuenta, 20-10-2026- Suma la página para borrar la cuenta. Antes:
   // rutas: { portada: '/en', privacidad: '/en/privacy', soporte: '/en/support', ayuda: '/en/help' },
-  rutas: { portada: '/en', privacidad: '/en/privacy', terminos: '/en/terms', soporte: '/en/support', ayuda: '/en/help', borrarCuenta: '/en/delete-account' },
+  rutas: { guia: '/en/record-video-while-reading-a-script', portada: '/en', privacidad: '/en/privacy', terminos: '/en/terms', soporte: '/en/support', ayuda: '/en/help', borrarCuenta: '/en/delete-account' },
+
+  guia: {
+    "titulo": "How to record yourself on your phone while reading a script",
+    "intro": "Record in Sigo to add captions, or read your script over your phone’s camera app using the floating window.",
+    "dentro": "Record in Sigo",
+    "preparar": "Open your script and tap <strong>Record</strong>. Choose <strong>With your voice</strong> and set your phone at eye level. Keep the text close to the lens so you can look toward the camera as you read.",
+    "guardar": "Tap the circle to start the three-second countdown. When you finish, choose captions in the viewer if you want them, then save your take.",
+    "camara": "Record with your phone’s camera app",
+    "flotar": "On Android, open your script in Sigo and tap <strong>Read</strong>. Choose <strong>With your voice</strong> and <strong>Floating window</strong>. The first time, follow the prompts to turn on Sigo’s accessibility service.",
+    "grabar": "Start reading, open your camera app and record there. That app saves the video without Sigo captions or a Sigo watermark.",
+    "enlaceAyuda": "How to set up the floating window"
+  },
 
   meta: {
     // -22-11-2026- Primera propuesta de título de la portada, con disponibilidad en el nombre.
@@ -228,7 +240,7 @@ export default {
     intro: 'Sigo follows your voice. You read out loud and the text keeps pace with you. Pause, and it waits.',
     escribirnos: 'How to write to us',
     secciones: [
-      { titulo: 'Read and record', parrafos: ['Open a script and tap Read or Record. On the screen, tap the circle to start. It counts down 3 seconds and begins.'], captura: '[CAPTURA: Grabar LISTO screen, with the red circle and the 3-second countdown]' },
+      { enlaceGuia: true, titulo: 'Read and record', parrafos: ['Open a script and tap Read or Record. On the screen, tap the circle to start. It counts down 3 seconds and begins.'], captura: '[CAPTURA: Grabar LISTO screen, with the red circle and the 3-second countdown]' },
       { titulo: 'Pause and stop', parrafos: ['While reading or recording, Pause and Stop are hidden. Tap the text and they appear. With voice they hide on their own after a few seconds.', 'What happens during the pause stays out of the video. While paused, the trash icon discards the take. The Android back gesture stops the take and saves it.'], captura: '[CAPTURA: reading, with controls visible after tapping the text]' },
       { titulo: 'If the text gets ahead', parrafos: ['If you skip a part, drag the text with your finger to where you are. Continue from there. Before starting, you can also drag to choose where it begins.'], captura: '[CAPTURA: LISTO, with the text scrolled down]' },
       // -18-10-2026- The mode is chosen mainly on the chip of the screen before starting; Settings on the home

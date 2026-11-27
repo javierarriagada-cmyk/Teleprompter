@@ -91,7 +91,19 @@ export default {
   // se sirve de privacidad.html.
   // -sitio-cuenta, 20-10-2026- Suma la página para borrar la cuenta. Antes:
   // rutas: { portada: '/', privacidad: '/privacidad', soporte: '/soporte', ayuda: '/ayuda' },
-  rutas: { portada: '/', privacidad: '/privacidad', terminos: '/terminos', soporte: '/soporte', ayuda: '/ayuda', borrarCuenta: '/borrar-cuenta' },
+  rutas: { guia: '/grabar-video-leyendo-un-guion', portada: '/', privacidad: '/privacidad', terminos: '/terminos', soporte: '/soporte', ayuda: '/ayuda', borrarCuenta: '/borrar-cuenta' },
+
+  guia: {
+    "titulo": "Cómo grabarte con el celular mientras lees un guion",
+    "intro": "Puedes grabar dentro de Sigo y añadir subtítulos, o leer el guion sobre la cámara de tu teléfono con la ventana flotante.",
+    "dentro": "Grabar dentro de Sigo",
+    "preparar": "Abre tu guion y toca <strong>Grabar</strong>. Elige <strong>Con la voz</strong> y coloca el teléfono a la altura de los ojos. Acerca el texto al lente para que puedas mirar a cámara mientras lees.",
+    "guardar": "Toca el círculo para iniciar la cuenta de tres segundos. Cuando termines, elige los subtítulos en el visor si quieres incluirlos y guarda la toma.",
+    "camara": "Grabar con la cámara de tu teléfono",
+    "flotar": "En Android, abre el guion en Sigo y toca <strong>Leer</strong>. Elige <strong>Con la voz</strong> y <strong>Ventana flotante</strong>. La primera vez, activa el servicio de accesibilidad de Sigo siguiendo las instrucciones de la app.",
+    "grabar": "Inicia la lectura, abre tu cámara y empieza a grabar desde ahí. La cámara guarda el video sin subtítulos ni marca de agua de Sigo.",
+    "enlaceAyuda": "Cómo configurar la ventana flotante"
+  },
 
   meta: {
     // -22-11-2026- Primera propuesta de título de la portada, con disponibilidad en el nombre.
@@ -239,7 +251,7 @@ export default {
     intro: 'Sigo sigue tu voz. Lees en voz alta y el texto avanza contigo. Si te detienes, te espera.',
     escribirnos: 'Cómo escribirnos',
     secciones: [
-      { titulo: 'Leer y grabar', parrafos: ['Abre un guion y toca Leer o Grabar. En la pantalla, toca el círculo para empezar. Cuenta 3 segundos y empieza.'], captura: '[CAPTURA: pantalla LISTO de Grabar, con el círculo rojo y la cuenta de 3]', imagen: 'leer-y-grabar.webp', alt: 'Grabar, antes de empezar: el guion, los controles y el círculo rojo' },
+      { enlaceGuia: true, titulo: 'Leer y grabar', parrafos: ['Abre un guion y toca Leer o Grabar. En la pantalla, toca el círculo para empezar. Cuenta 3 segundos y empieza.'], captura: '[CAPTURA: pantalla LISTO de Grabar, con el círculo rojo y la cuenta de 3]', imagen: 'leer-y-grabar.webp', alt: 'Grabar, antes de empezar: el guion, los controles y el círculo rojo' },
       { titulo: 'Pausar y parar', parrafos: ['Al leer o grabar, Pausa y Parar están ocultos. Toca el texto y aparecen. Con la voz se ocultan solos a los pocos segundos.', 'Lo que pasa durante la pausa no queda en el video. En pausa, el tacho descarta la toma. El gesto de atrás de Android detiene la toma y la guarda.'], captura: '[CAPTURA: leyendo, con los controles a la vista después de tocar el texto]', imagen: 'pausar-y-parar.webp', alt: 'Leyendo, con Pausa y Parar a la vista después de tocar el texto' },
       { titulo: 'Si el texto se adelanta', parrafos: ['Si te saltas una parte, arrastra el texto con el dedo hasta donde vas. Sigue desde ahí. Antes de empezar, también se arrastra para elegir desde dónde parte.'], captura: '[CAPTURA: LISTO, con el texto desplazado hacia abajo]', imagen: 'si-el-texto-se-adelanta.webp', alt: 'El texto arrastrado con el dedo para empezar más adelante' },
       // -18-10-2026- El modo se elige sobre todo en la ficha de la pantalla de antes de empezar; Ajustes de la
