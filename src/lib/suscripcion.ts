@@ -3,6 +3,8 @@ import type { CustomerInfo, PurchasesPlugin } from '@revenuecat/purchases-capaci
 import { CLAVE_REVENUECAT_PLAY, ID_DERECHO } from './revenuecatConfig'
 import { estadoCuenta, sesionActual, suscribirCuenta, type EstadoCuenta } from './cuenta'
 import { idiomaApp, suscribirIdioma, type IdiomaApp } from './idioma'
+// -analytics-embudo, 30-11-2026- El ID de instancia de Firebase para RevenueCat -lib/analitica.ts-.
+import { idInstancia } from './analitica'
 
 // LA SUSCRIPCIÓN DE SIGO -orden 1 «Los cimientos del cobro», 26-10-2026-. El único lugar del código que
 // dice si la persona tiene la suscripción. Todavía no hay pantallas, avisos, topes ni botones: en esta
@@ -106,12 +108,33 @@ function cargarPlugin(): Promise<{ plugin: PurchasesPlugin } | null> {
   return pluginPromesa
 }
 
+// EL ID DE INSTANCIA DE FIREBASE PARA REVENUECAT -orden «Sigo mide su embudo», 30-11-2026-. Sin el
+// $firebaseAppInstanceId, RevenueCat no le puede pasar a Firebase -ni de ahí a Google Ads- las pruebas y las
+// compras. Va después de que configure termina bien, UNA vez por arranque -configurar no vuelve a correr con
+// configurado puesto-, y sin await: la configuración de RevenueCat no lo espera. Sin ID -web, sin el plugin, o
+// Analytics no lo da-, un console.warn y nada más. Un fallo nunca toca el estado de la suscripción.
+async function pasarIdFirebase(p: PurchasesPlugin): Promise<void> {
+  try {
+    const firebaseAppInstanceID = await idInstancia()
+    if (!firebaseAppInstanceID) {
+      console.warn('[suscripcion]', 'sin ID de instancia de Firebase: RevenueCat no lo recibe en este arranque')
+      return
+    }
+    await p.setFirebaseAppInstanceID({ firebaseAppInstanceID })
+  } catch (e) {
+    console.warn('[suscripcion]', 'setFirebaseAppInstanceID:', e)
+  }
+}
+
 // Se configura UNA sola vez, sin appUserID: el SDK reusa el último ID que guardó.
 let configurado: Promise<void> | null = null
 function configurar(p: PurchasesPlugin): Promise<void> {
   if (!configurado) {
+    // -analytics-embudo, 30-11-2026- Al terminar bien, el ID de Firebase para RevenueCat -pasarIdFirebase, sin await-.
+    // Antes: .then(() => { console.info('[suscripcion] configurado') })
     configurado = p.configure({ apiKey: CLAVE_REVENUECAT_PLAY }).then(() => {
       console.info('[suscripcion] configurado')
+      void pasarIdFirebase(p)
     })
     configurado.catch((e) => {
       console.warn('[suscripcion]', e)
