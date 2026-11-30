@@ -72,8 +72,14 @@
                 android:value="true" />
         </service>
 
-        <!-- SIN ENVÍO DE ESTADÍSTICAS A GOOGLE -2026-10-04, tarea 88, decisión de Javier-. Sigo declara
-             en Play que no recopila datos. MediaPipe -tasks-core, RemoteLoggingClient- manda estadísticas
+        <!-- -analytics-embudo, 30-11-2026, decisión de Javier- Desde esta versión Sigo SÍ usa Firebase Analytics
+             -lib/analitica.ts- y ya no declara en Play que no recopila datos: la ficha de seguridad de los datos se
+             pone al día antes de subir -docs/play/ANTES-DE-SUBIR.txt, punto 12-. Lo de abajo sigue igual y sigue
+             sirviendo: Analytics no sube por datatransport ni por "cct" -sus POM, play-services-measurement* 23.0.0,
+             no dependen de él-, así que quitar ese registro no lo toca; lo que corta sigue siendo el envío de
+             MediaPipe y de ML Kit. Antes -hasta el 30-11-2026-, la primera línea decía: «SIN ENVÍO DE ESTADÍSTICAS A
+             GOOGLE -2026-10-04, tarea 88, decisión de Javier-. Sigo declara en Play que no recopila datos.»
+             SIN ENVÍO DE ESTADÍSTICAS DE MEDIAPIPE NI DE ML KIT A GOOGLE -2026-10-04, tarea 88, decisión de Javier-. MediaPipe -tasks-core, RemoteLoggingClient- manda estadísticas
              de uso por datatransport, y el que las sube es el backend "cct" -CctBackendFactory, de
              transport-backend-cct-. Aquí se quita SOLO ese registro del manifiesto combinado: el servicio
              TransportBackendDiscovery se mezcla -tools:node="merge"- y su meta-data se saca. Las clases
@@ -118,4 +124,11 @@
     <!-- WRITE_EXTERNAL_STORAGE solo hace falta hasta Android 9 (API 28). Desde Android 10 (API 29) Sigo guarda en la galeria por MediaStore sin necesitar este permiso -28-09-2026-. -->
     <!-- 29-09-2026: el permiso se fue. Con Android 10 como mínimo -variables.gradle- ningún
          teléfono que pueda instalar Sigo lo usaba: quedaba escrito sin efecto. -->
+    <!-- EL ID DE PUBLICIDAD SE QUEDA -analytics-embudo, 30-11-2026, decisión de Javier-: Google Ads lo usa para
+         atribuir las conversiones de la campaña. Ya llega solo al manifiesto unido con Firebase Analytics
+         -play-services-measurement-api 23.0.0 y play-services-ads-identifier 18.0.0 lo declaran-; se escribe
+         también aquí para que la decisión se vea y no dependa de lo que traiga una versión futura de la
+         biblioteca. No se pone google_analytics_adid_collection_enabled en false ni se quita con tools:node.
+         Play exige la declaración del ID de publicidad al día -ANTES-DE-SUBIR.txt, punto 12-. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 </manifest>
