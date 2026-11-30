@@ -1,0 +1,173 @@
+import { Capacitor } from '@capacitor/core'
+import type { LugarOferta } from './oferta'
+
+// LA ANALÍTICA DEL EMBUDO -orden «Sigo mide su embudo», 30-11-2026, decisión de Javier-. Google Ads decía que
+// Sigo no convierte: RevenueCat no le podía pasar las pruebas y las compras sin el ID de instancia de Firebase, y
+// Sigo no tenía Firebase Analytics nativo. Además, 6 de cada 10 personas abrían Sigo sin terminar una lectura y
+// no se sabía en qué paso se caían.
+//
+// UNA SOLA PUERTA: registrar(evento, params) e idInstancia(). Nadie más habla con el plugin.
+//   - Se mide SOLO en Android nativo. El plugin -@capacitor-firebase/analytics- se carga con import() la primera
+//     vez, y solo si Capacitor.isNativePlatform() y Capacitor.isPluginAvailable('FirebaseAnalytics'), igual que
+//     oferta.ts carga RevenueCatUI. En la web, o sin el plugin, todo es un no-op sin aviso: no es un fallo, es
+//     que ahí no se mide.
+//   - Un fallo se anota con console.warn('[analitica]', …) y Sigo sigue igual. Quien llama nunca espera:
+//     registrar va con void, y nunca bloquea ni retrasa una lectura, una grabación ni la oferta.
+//   - Los parámetros son SOLO los de PARAMETROS, con valores de una lista cerrada. Nunca texto del guion, ni lo
+//     que oyó el reconocedor, ni nombres, correos o rutas: el aviso de accesibilidad dice que la voz no sale del
+//     teléfono, y eso sigue siendo cierto. Un parámetro de más se quita; un valor fuera de la lista anula el
+//     evento con su console.warn.
+//   - Abrir la app no tiene evento propio: first_open y session_start los registra Analytics solo.
+//   - Los nombres van tal cual, en minúsculas y con guion bajo. RevenueCat manda purchase y rc_trial_start
+//     desde su servidor: los nuestros llevan otro nombre para no mezclarse.
+
+export type SiNo = 'si' | 'no'
+export type ResultadoOferta = 'PURCHASED' | 'CANCELLED' | 'RESTORED' | 'ERROR' | 'NOT_PRESENTED'
+
+export type ParametrosDe = {
+  microfono_permiso: { concedido: SiNo }
+  toma_terminada: { tipo: 'lectura' | 'grabacion'; primera: SiNo }
+  oferta_vista: { lugar: LugarOferta }
+  oferta_resultado: { lugar: LugarOferta; resultado: ResultadoOferta }
+  prueba_iniciada: { lugar: LugarOferta }
+  compra_hecha: { lugar: LugarOferta }
+}
+export type EventoAnalitica = keyof ParametrosDe
+
+// Los lugares de la oferta, en tiempo de ejecución. Es una COPIA de LugarOferta -oferta.ts-: el Record obliga a
+// TypeScript a avisar si se agrega un lugar allá y no aquí.
+const LUGARES: Record<LugarOferta, true> = {
+  inicial: true,
+  limiteLectura: true,
+  limiteGrabacion: true,
+  marca: true,
+  ajustes: true,
+  antesDeGrabar: true,
+  antesDeLeer: true
+}
+const SI_NO: readonly string[] = ['si', 'no']
+const RESULTADOS: readonly ResultadoOferta[] = ['PURCHASED', 'CANCELLED', 'RESTORED', 'ERROR', 'NOT_PRESENTED']
+const VALORES = {
+  concedido: SI_NO,
+  primera: SI_NO,
+  tipo: ['lectura', 'grabacion'],
+  lugar: Object.keys(LUGARES),
+  resultado: RESULTADOS
+} as const
+
+// Los parámetros de cada evento: ninguno más.
+export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[E] & keyof typeof VALORES)[] } = {
+  microfono_permiso: ['concedido'],
+  toma_terminada: ['tipo', 'primera'],
+  oferta_vista: ['lugar'],
+  oferta_resultado: ['lugar', 'resultado'],
+  prueba_iniciada: ['lugar'],
+  compra_hecha: ['lugar']
+}
+
+function avisar(...cosas: unknown[]) {
+  console.warn('[analitica]', ...cosas)
+}
+
+// Solo los parámetros del evento, y solo con valores de la lista. null si falta uno o trae un valor ajeno.
+export function limpiarParametros<E extends EventoAnalitica>(evento: E, params: ParametrosDe[E]): Record<string, string> | null {
+  const permitidos = PARAMETROS[evento]
+  if (!permitidos) {
+    avisar(`evento desconocido: ${String(evento)}`)
+    return null
+  }
+  const limpios: Record<string, string> = {}
+  for (const clave of permitidos) {
+    const valor = (params as Record<string, unknown> | null | undefined)?.[clave]
+    if (typeof valor !== 'string' || !(VALORES[clave] as readonly string[]).includes(valor)) {
+      // No se escribe el valor: podría ser justo lo que no tiene que salir.
+      avisar(`${evento} descartado: ${clave} fuera de la lista`)
+      return null
+    }
+    limpios[clave] = valor
+  }
+  return limpios
+}
+
+type PluginAnalitica = {
+  logEvent: (o: { name: string; params?: Record<string, string> }) => Promise<void>
+  getAppInstanceId: () => Promise<{ appInstanceId?: string }>
+}
+
+let pluginPromesa: Promise<{ plugin: PluginAnalitica } | null> | null = null
+function cargarPlugin(): Promise<{ plugin: PluginAnalitica } | null> {
+  if (pluginPromesa) return pluginPromesa
+  pluginPromesa = (async () => {
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('FirebaseAnalytics')) return null
+    const mod = await import('@capacitor-firebase/analytics')
+    // El proxy de Capacitor expone «then»; el envoltorio impide que async lo asimile -como oferta.ts-.
+    return { plugin: mod.FirebaseAnalytics as unknown as PluginAnalitica }
+  })()
+  pluginPromesa.catch(() => { pluginPromesa = null })
+  return pluginPromesa
+}
+
+// Registra un evento. Nunca lanza; quien llama no espera -void registrar(...)-.
+export async function registrar<E extends EventoAnalitica>(evento: E, params: ParametrosDe[E]): Promise<void> {
+  try {
+    const limpios = limpiarParametros(evento, params)
+    if (!limpios) return
+    const cargado = await cargarPlugin()
+    if (!cargado) return
+    await cargado.plugin.logEvent({ name: evento, params: limpios })
+  } catch (e) {
+    avisar(evento, e)
+  }
+}
+
+// El ID de instancia de la app que da Analytics -el $firebaseAppInstanceId de RevenueCat-. null en la web, sin el
+// plugin, si Analytics no lo da o si falla. Nunca lanza.
+export async function idInstancia(): Promise<string | null> {
+  try {
+    const cargado = await cargarPlugin()
+    if (!cargado) return null
+    const r = await cargado.plugin.getAppInstanceId()
+    return typeof r?.appInstanceId === 'string' && r.appInstanceId !== '' ? r.appInstanceId : null
+  } catch (e) {
+    avisar('getAppInstanceId:', e)
+    return null
+  }
+}
+
+// LAS MARCAS DE «PRIMERA VEZ», en localStorage. true solo la primera vez en la instalación; la marca queda
+// puesta en el acto. Si no se puede leer o escribir, false con su aviso: mejor perder una «primera» que
+// contarla dos veces.
+export const CLAVE_PRIMERA_TOMA = 'sigo_analitica_primera_toma'
+export const CLAVE_PERMISO_MICROFONO = 'sigo_analitica_permiso_microfono'
+function primeraVez(clave: string): boolean {
+  try {
+    if (localStorage.getItem(clave) === '1') return false
+    localStorage.setItem(clave, '1')
+    return true
+  } catch (e) {
+    avisar(`sin localStorage para ${clave}:`, e)
+    return false
+  }
+}
+
+// microfono_permiso -decisión de Javier, 30-11-2026-: solo la PRIMERA vez que Sigo pide el permiso en la
+// instalación, no en cada Empezar. Ya dado, pedirMicrofono vuelve true sin preguntar y el evento diría «si»
+// en cada lectura. Con sinOido no se pide el permiso: App no llama aquí.
+export function registrarPermisoMicrofono(concedido: boolean): void {
+  if (!primeraVez(CLAVE_PERMISO_MICROFONO)) return
+  void registrar('microfono_permiso', { concedido: concedido ? 'si' : 'no' })
+}
+
+// toma_terminada -decisiones de Javier, 30-11-2026-. Solo si la toma de verdad partió, pasada la cuenta
+// regresiva: el atrás o Salir durante la cuenta también pasan por handleStop y no cuentan. El corte por límite
+// gratis SÍ cuenta -pasa por handleStop con la toma andando-. La grabación de menos de 1 s que se borra -tarea
+// 88, punto 9- NO cuenta. tipo: 'grabacion' con cámara, 'lectura' sin ella.
+export function decidirTomaTerminada(t: { partio: boolean; cortaBorrada: boolean; conCamara: boolean }): 'lectura' | 'grabacion' | null {
+  if (!t.partio || t.cortaBorrada) return null
+  return t.conCamara ? 'grabacion' : 'lectura'
+}
+export function registrarTomaTerminada(t: { partio: boolean; cortaBorrada: boolean; conCamara: boolean }): void {
+  const tipo = decidirTomaTerminada(t)
+  if (!tipo) return
+  void registrar('toma_terminada', { tipo, primera: primeraVez(CLAVE_PRIMERA_TOMA) ? 'si' : 'no' })
+}
