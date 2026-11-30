@@ -71,6 +71,8 @@ import { discoMicrofonoVisible } from './lib/nivelVoz'
 // Antes: import { pausaUsaMotorFijo, tokenSeguidorAlVolverAVoz } from './lib/lecturaForzada'
 // 27-10-2026: vía forzada a fija retirada; al límite se pausa (accionAlLimiteLectura).
 import { abrirOferta, abrirOfertaInicialSiCorresponde, decidirOfertaAlLimite } from './lib/oferta'
+// -analytics-embudo, 30-11-2026- El embudo: permiso del micrófono y toma terminada -lib/analitica.ts-.
+import { registrarPermisoMicrofono, registrarTomaTerminada } from './lib/analitica'
 import { opcionesAvisoQuedaMinuto } from './lib/avisoLimite'
 import { tocaAvisoFinPrueba, marcarAvisoFinPrueba, tocaAvisoSinConexion, marcarAvisoSinConexionHoy, fechaPruebaEnIdioma } from './lib/avisosPortada'
 import { RepositorioGrabaciones } from './datos/RepositorioGrabaciones'
@@ -1311,6 +1313,10 @@ export default function App({ motor, repoOverride }: AppProps) {
   const limiteAplicadoRef = useRef(false)
   // Hubo una lectura o toma esta sesión: los avisos de portada -punto 8- solo después de eso.
   const huboTomaRef = useRef(false)
+  // -analytics-embudo, 30-11-2026- La toma de verdad partió: pasada la cuenta regresiva del comienzo. Se pone
+  // al terminar la cuenta -handleStart- y handleStopUnaVez la lee y la baja: toma_terminada solo cuenta las
+  // tomas que partieron -lib/analitica.ts, decidirTomaTerminada-. La cuenta de la pausa no la toca.
+  const tomaPartioRef = useRef(false)
   const pendienteAvisosPortadaRef = useRef(false)
   // -tarea 88, 04-10-2026- LA PAUSA ES UNA MÁQUINA -lib/pausaToma.ts-: el botón, el tacho y los gestos
   // entran por despachar() -más abajo- y App ejecuta lo que devuelve. enPausa y confirmandoDescarte se
@@ -1770,6 +1776,8 @@ export default function App({ motor, repoOverride }: AppProps) {
     // Antes: start()
     if (!fija) start()
     cuentaFlotanteCompletaRef.current = false
+    // -analytics-embudo- Una toma nueva todavía no parte: recién al terminar la cuenta.
+    tomaPartioRef.current = false
     setCuentaRegresiva(3)
     if (sesionFlotanteRef.current !== null) cuentaFlotanteInicioRef.current = performance.now()
 
@@ -1799,6 +1807,8 @@ export default function App({ motor, repoOverride }: AppProps) {
         avisoLimiteGrabRef.current = false
         limiteAplicadoRef.current = false
         huboTomaRef.current = true
+        // -analytics-embudo- Pasada la cuenta, la toma partió.
+        tomaPartioRef.current = true
         // -tarea 106- Con Velocidad fija el texto empieza a subir al terminar la cuenta.
         if (fija) motorFijo.seguir(performance.now())
         // start() ya no va aca: arranca al empezar la cuenta -ver arriba, 28-09-2026-.
@@ -1931,6 +1941,9 @@ export default function App({ motor, repoOverride }: AppProps) {
     // en silencio aquí (microfonoYaConcedidoParaPrueba) y Leer partía sin ventana.
     // Ahora el intento sigue: pedirMicrofono muestra el diálogo de siempre y, si lo da, se abre la ventana.
     const concedido = sinOido ? true : await pedirMicrofono()
+    // -analytics-embudo, 30-11-2026- microfono_permiso, solo la primera vez que Sigo pide el permiso en la
+    // instalación -decisión de Javier: no en cada Empezar-. Con sinOido no se pide, así que no va. Sin await.
+    if (!sinOido) registrarPermisoMicrofono(concedido)
     if (!concedido) {
       setMostrarDialogoMicrofono(true)
       return
@@ -2608,12 +2621,17 @@ export default function App({ motor, repoOverride }: AppProps) {
   }
 
   async function handleStopUnaVez(): Promise<ResumenGrabacion | null> {
+    // -analytics-embudo- Se lee antes de cortar y se baja: un segundo Parar no cuenta la misma toma dos veces.
+    const tomaPartio = tomaPartioRef.current
+    tomaPartioRef.current = false
     cancelarCuentaRegresiva()
     setTInicioLecturaMs(null)
     // -tarea 88- Antes: setEnPausa(false).
     ponerEstadoPausa({ tipo: 'grabando' })
     // Antes: const resumen = await cortarTomaSiHay(false).
     let resumen = await cortarTomaSiHay(false)
+    // -analytics-embudo- La toma de menos de 1 s que se borra aquí no cuenta como terminada.
+    let tomaCortaBorrada = false
     // -tarea 88, punto 9- Si después de cortar lo pausado queda menos de 1 s, la toma se trata como hoy
     // se trata una toma sin video: no se abre el visor, se borra del disco y del índice, y el que llamó
     // muestra el aviso de fin de siempre. Sin mensajes nuevos.
@@ -2627,7 +2645,11 @@ export default function App({ motor, repoOverride }: AppProps) {
         console.warn('[App] no se pudo borrar la toma sin video:', e)
       }
       resumen = null
+      tomaCortaBorrada = true
     }
+    // -analytics-embudo, 30-11-2026- toma_terminada: solo si la toma partió -pasada la cuenta-, el corte por límite
+    // gratis sí cuenta y la de menos de 1 s que se borró no. Sin await: no retrasa el cierre de la toma.
+    registrarTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara })
     await stop()
     // El audio se corta DESPUES del motor, no antes: si se cortara primero, los ultimos
     // calces quedarian anotados con un milisegundo que ya no existe en el archivo.
