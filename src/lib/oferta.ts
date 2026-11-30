@@ -1,7 +1,11 @@
 import { Capacitor } from '@capacitor/core'
-import { tieneSuscripcion, asegurarConfigurado, sincronizarLocaleUiPurchases } from './suscripcion'
+// -analytics-embudo, 30-11-2026- estadoSuscripcion: el periodo del derecho -TRIAL o no- para prueba_iniciada o
+// compra_hecha. Antes: import { tieneSuscripcion, asegurarConfigurado, sincronizarLocaleUiPurchases } from './suscripcion'
+import { tieneSuscripcion, asegurarConfigurado, sincronizarLocaleUiPurchases, estadoSuscripcion } from './suscripcion'
 // -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar -bienvenidaSigoMas.ts-.
 import { anunciarCompra } from './bienvenidaSigoMas'
+// -analytics-embudo, 30-11-2026- Los eventos de la oferta -lib/analitica.ts-.
+import { registrar, type ResultadoOferta } from './analitica'
 
 // LA PANTALLA DE OFERTA -orden 2 «Sigo+ en la app», punto 5, 26-10-2026-. Abre el paywall de
 // RevenueCat -RevenueCatUI.presentPaywall- con la oferta vigente. Si ya hay suscripción, no hace nada.
@@ -92,8 +96,24 @@ export async function abrirOferta(lugar: LugarOferta): Promise<boolean> {
     // suscripcion.ts confirma el derecho -anunciarCompra, bienvenidaSigoMas.ts-. No se espera ese derecho
     // aquí: quien llama sigue recibiendo true apenas la oferta se presentó, y Sigo queda donde estaba.
     // Antes: await ui.presentPaywall() -sin mirar el resultado: un cliente pagó y no supo si había pagado-.
+    // -analytics-embudo, 30-11-2026- oferta_vista justo antes de presentPaywall, ya con el plugin, y
+    // oferta_resultado apenas vuelve, con el «result» tal cual. Sin await: la oferta no espera a la analítica.
+    void registrar('oferta_vista', { lugar })
     const respuesta = await ui.presentPaywall()
-    void anunciarCompra(lugar, respuesta?.result).catch(avisar)
+    void registrar('oferta_resultado', { lugar, resultado: respuesta?.result as ResultadoOferta })
+    // -analytics-embudo, 30-11-2026, decisión de Javier- prueba_iniciada o compra_hecha cuando anunciarCompra
+    // confirma el derecho activo -el mismo punto donde queda la bienvenida, sin tocar bienvenidaSigoMas.ts-:
+    // prueba_iniciada si el periodo es TRIAL, compra_hecha si no. Con RESTORED, CANCELLED, ERROR, NOT_PRESENTED o
+    // sin derecho a tiempo, anunciarCompra da false y no sale ninguno: una restauración no es una compra.
+    // Antes: void anunciarCompra(lugar, respuesta?.result).catch(avisar)
+    void anunciarCompra(lugar, respuesta?.result)
+      .then((confirmada) => {
+        if (!confirmada) return
+        const e = estadoSuscripcion()
+        const prueba = e.tipo === 'conSuscripcion' && e.periodo === 'TRIAL'
+        void registrar(prueba ? 'prueba_iniciada' : 'compra_hecha', { lugar })
+      })
+      .catch(avisar)
     return true
   } catch (e) {
     avisar(e)
