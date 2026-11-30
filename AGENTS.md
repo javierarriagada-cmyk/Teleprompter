@@ -1,7 +1,13 @@
 # Teleprompter
 
-Teleprompter que sigue la voz del lector. React + Vite + TypeScript. Todo ocurre en el
-dispositivo: no hay servidor, no hay cuentas, no hay telemetria, y no los va a haber.
+Teleprompter que sigue la voz del lector. React + Vite + TypeScript. La voz, los guiones y las
+tomas se quedan en el dispositivo. Desde el 30-11-2026 -orden «Sigo mide su embudo», decisión de
+Javier- Sigo mide su embudo con Firebase Analytics, solo en Android nativo: eventos con parámetros de
+lista cerrada y el ID de publicidad para Google Ads -`src/lib/analitica.ts`, docs/decisiones-de-diseno.txt
+AN1-. Nunca la voz, el audio, el texto del guion ni lo que oyó el reconocedor.
+Antes -hasta el 30-11-2026-: «Todo ocurre en el dispositivo: no hay servidor, no hay cuentas, no hay
+telemetria, y no los va a haber.» Las cuentas ya habían llegado el 20-10-2026 -Entrar con Google-, y la
+telemetría llegó con Analytics para que Google Ads pueda medir la campaña.
 
 Destino: aplicacion Android publicada en Google Play, empaquetada con Capacitor.
 
@@ -71,6 +77,7 @@ ni con el motor de voz.
 | `src/textos/` | los textos de la app: `es.ts` y `en.ts` con las mismas claves, `t()` y el gancho `useTextos`. |
 | `src/lib/idioma.ts` | el idioma de la APP: sigue al telefono, se cambia en el cajon del engranaje. |
 | `src/lib/detectarIdioma.ts` | el idioma de cada GUION, detectado al escribir o pegar. |
+| `src/lib/analitica.ts` | LA ÚNICA PUERTA A FIREBASE ANALYTICS: `registrar(evento, params)` e `idInstancia()`. Solo Android nativo; parámetros de lista cerrada. |
 | `src/lib/atrasPredictivo.ts` | el atrás predictivo: si hay adónde volver, cuándo se anima, el plugin. Receptor único: `MainActivity.java`. |
 
 Antes -la tabla hasta el 15-10-2026-: «`src/hooks/useASR.ts` | consume `MotorDeVoz`. No sabe nada de

@@ -1,8 +1,11 @@
 # Sigo — Teleprompter de voz
 
 Teleprompter que sigue la voz del que lee. React + Vite + TypeScript, empaquetado
-para Android con Capacitor. Todo ocurre en el dispositivo: no hay servidor, no hay
-cuentas, no hay telemetria, y no los va a haber.
+para Android con Capacitor. La voz, los guiones y las tomas se quedan en el dispositivo. Desde
+el 30-11-2026 Sigo mide su embudo con Firebase Analytics -src/lib/analitica.ts-, solo en Android.
+Antes -hasta el 30-11-2026-: «Todo ocurre en el dispositivo: no hay servidor, no hay cuentas, no
+hay telemetria, y no los va a haber.» Ya había cuentas opcionales desde el 20-10-2026, y la
+telemetría llegó con la orden «Sigo mide su embudo», decisión de Javier.
 
 Para el mapa completo del codigo (capas, que no tocar, reglas de la casa) ver
 [AGENTS.md](AGENTS.md). Este archivo es solo como levantar y probar el proyecto.
