@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "505619935722",
+    "project_id": "sigoteleprompter",
+    "storage_bucket": "sigoteleprompter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:505619935722:android:449893e0c5d723d98d8293",
+        "android_client_info": {
+          "package_name": "com.sigoteleprompter.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "505619935722-ola0vhgilrbhmkbq8lr3pn44a5s35c9g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpEDA8ooJPEFpFu3GVvYkveaAlywfDmQk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "505619935722-ola0vhgilrbhmkbq8lr3pn44a5s35c9g.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
