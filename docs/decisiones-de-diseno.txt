@@ -1482,3 +1482,39 @@ S1  LO QUE SE QUEDA COMO ESTÁ.                                  CERRADA / 5 oct
       - SIN AJUSTE DE VIBRACIÓN: respeta la del sistema -E1-;
       - la TIPOGRAFÍA y el ANCHO, solo en Ajustes -A1, B2, E1-;
       - las COMILLAS CURVAS al pegar no se tocan -D5-.
+
+===============================================================================
+AGREGADO DEL 30 DE NOVIEMBRE DE 2026 -rama analytics-embudo-
+===============================================================================
+
+AN1 SIGO MIDE SU EMBUDO.                                         CERRADA / 30 nov 2026, Javier
+    Por qué: Google Ads decía que Sigo no convierte. RevenueCat no le podía pasar las pruebas y las
+    compras sin el $firebaseAppInstanceId, y Sigo no tenía Firebase Analytics nativo. Además, 6 de cada
+    10 personas abrían Sigo sin terminar una lectura y no se sabía en qué paso se caían. Es lo único de
+    la versión que sigue; la campaña queda en pausa hasta que salga.
+    Lo decidido:
+      - Firebase Analytics nativo -@capacitor-firebase/analytics 8.6.0-, SOLO en Android. En la web y
+        sin el plugin, un no-op. Una sola puerta: src/lib/analitica.ts. Su peer firebase ^12.6.0 choca
+        con firebase ^13: se resuelve con "overrides" en package.json -{ firebase: "$firebase" }-,
+        nunca con --legacy-peer-deps. Su versión web usa getAnalytics, logEvent y otras cuatro, y
+        firebase 13 las exporta igual.
+      - Los eventos, con su ancla: first_open y session_start, que Analytics registra solo;
+        microfono_permiso -concedido-, tras pedirMicrofono en handleEmpezarDesdeListo, solo la primera
+        vez que Sigo pide el permiso en la instalación y nunca con sinOido; toma_terminada -tipo,
+        primera-, en handleStop, solo si la toma partió pasada la cuenta: el corte por límite gratis
+        cuenta y la grabación de menos de 1 s que se borra no; oferta_vista -lugar- antes de
+        presentPaywall; oferta_resultado -lugar, resultado- apenas vuelve; prueba_iniciada o
+        compra_hecha -lugar- en oferta.ts cuando anunciarCompra confirma el derecho, según el periodo
+        TRIAL. Parámetros de lista cerrada: nunca texto del guion, ni lo que oyó el reconocedor, ni
+        nombres, correos o rutas.
+      - suscripcion.ts le pasa a RevenueCat el ID de instancia -setFirebaseAppInstanceID- después de
+        configure, una vez por arranque y sin frenarla.
+      - EL ID DE PUBLICIDAD SE QUEDA: Google Ads lo usa para atribuir. AD_ID en el manifiesto, la
+        declaración del ID de publicidad y la ficha de seguridad de los datos al día antes de subir
+        -docs/play/ANTES-DE-SUBIR.txt, A3 y punto 13-.
+      - google-services sube a la 4.5.0 -AGP 9-; el try/catch de app/build.gradle sigue, y por eso
+        ANTES-DE-SUBIR comprueba que google_app_id quede en el paquete.
+      - Las compras llegan tres veces -in_app_purchase de Analytics, purchase de RevenueCat y
+        compra_hecha-: se resuelve en Google Ads eligiendo una sola conversión, no en el código.
+      - La política de privacidad del sitio, en es, en y pt, la aprueba Javier en el PR antes de mezclar.
+    PENDIENTE DE JAVIER: el consentimiento en la UE -ANTES-DE-SUBIR, punto 13 g-.

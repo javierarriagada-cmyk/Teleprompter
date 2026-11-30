@@ -26,7 +26,9 @@ vi.mock('@revenuecat/purchases-capacitor-ui', () => ({
 vi.mock('../lib/suscripcion', () => ({
   tieneSuscripcion: () => sim.tiene,
   asegurarConfigurado: () => sim.asegurarConfigurado(),
-  sincronizarLocaleUiPurchases: () => sim.sincronizarLocaleUiPurchases()
+  sincronizarLocaleUiPurchases: () => sim.sincronizarLocaleUiPurchases(),
+  // -analytics-embudo, 30-11-2026- oferta.ts lee el periodo para prueba_iniciada o compra_hecha.
+  estadoSuscripcion: () => (sim.tiene ? { tipo: 'conSuscripcion', vence: null, periodo: 'NORMAL', pedidoEn: null } : { tipo: 'sinSuscripcion' })
 }))
 
 async function cargar() {

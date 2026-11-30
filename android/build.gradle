@@ -11,7 +11,12 @@ buildscript {
         // según la tabla oficial -developer.android.com/build/releases/gradle-plugin-. Play lo recomienda para que R8
         // optimice más. Antes -10-11-2026-: classpath 'com.android.tools.build:gradle:8.13.0'
         classpath 'com.android.tools.build:gradle:9.5.1'
-        classpath 'com.google.gms:google-services:4.4.4'
+        // -analytics-embudo, 30-11-2026, decisión de Javier- google-services sube a la 4.5.0. La 4.4.4 es de octubre de 2025,
+        // anterior a AGP 9, y nunca había corrido en Sigo: hasta esta versión no existía android/app/google-services.json.
+        // La guía de Capacitor para AGP 9 la sube a la 4.5.0. Ojo: app/build.gradle la aplica dentro de un try/catch
+        // que se traga cualquier error -el armado sale verde y Firebase no arranca-; por eso ANTES-DE-SUBIR comprueba
+        // que google_app_id quede en el APK. Antes -hasta el 30-11-2026-: classpath 'com.google.gms:google-services:4.4.4'
+        classpath 'com.google.gms:google-services:4.5.0'
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files

@@ -43,8 +43,12 @@ REGLA A FUEGO -Javier, 05-10-2026-: LAS PRUEBAS SOLO CUBREN LOGICA QUE NO SE VE.
   lo que se decide de la pantalla de lectura se contesta desde ahi: cuanto se agarra en
   un vistazo, cuanto cuesta volver a encontrar el lugar.
 
-  TODO OCURRE EN EL TELEFONO. Sin servidor, sin cuentas, sin telemetria. El
-  reconocedor es Vosk compilado para Android -src/motor/MotorNativo.ts y
+  LA VOZ OCURRE EN EL TELEFONO. -30-11-2026, orden «Sigo mide su embudo», decisión de Javier- Sigo
+  mide su embudo con Firebase Analytics, solo en Android nativo -src/lib/analitica.ts, una sola puerta,
+  parámetros de lista cerrada- y manda el ID de publicidad para Google Ads; nunca la voz, el audio, el
+  guion ni lo que oyó el reconocedor. Las cuentas son opcionales desde el 20-10-2026.
+  Antes -hasta el 30-11-2026-: «TODO OCURRE EN EL TELEFONO. Sin servidor, sin cuentas, sin telemetria.»
+  El reconocedor es Vosk compilado para Android -src/motor/MotorNativo.ts y
   VoskNativoPlugin.java-, con el modelo espanol dentro del APK. Funciona sin internet.
   -Nota, tarea 104: en la version de Play la voz ya no viene dentro: se baja sola de Play la
   primera vez que se abre la app y despues funciona sin internet. La APK de prueba la trae dentro.-

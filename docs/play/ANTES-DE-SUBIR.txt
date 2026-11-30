@@ -175,6 +175,40 @@ Cada punto salió de un error real. Se agrega uno nuevo cada vez que algo se esc
    con producción: mirar en su «Administrar segmento» > «Países o regiones» si queda con esos mismos 11 o si
    está aparte.»
 
+13. FIREBASE ANALYTICS -analytics-embudo, desde la rama analytics-embudo, 30-11-2026, decisión de Javier: «no
+   subir hasta tener la declaración del ID de publicidad y la ficha de seguridad de los datos al día»-. La
+   versión mide el embudo -lib/analitica.ts- y le pasa a RevenueCat el ID de instancia de Firebase. NO SUBIR A
+   PLAY hasta tener:
+   a. LA DECLARACIÓN DEL ID DE PUBLICIDAD al día: Contenido de la app → ID de publicidad → Sí, la app lo usa,
+      para analítica y para publicidad o marketing -Google Ads atribuye las conversiones-. Con targetSdk 33 o
+      más, Play rechaza la versión si el manifiesto trae AD_ID y la declaración dice que no.
+   b. LA FICHA DE SEGURIDAD DE LOS DATOS al día: Contenido de la app → Seguridad de los datos. Lo que llega
+      a Firebase Analytics: actividad en la app -interacciones: los eventos del embudo y los que Analytics
+      registra solo-, información de la app y rendimiento -modelo, versión de Android y de la app-, IDs del
+      dispositivo -el ID de instancia de la app y el ID de publicidad- y compras -Analytics registra solo las
+      compras de Google Play; «Historial de compras» ya estaba por RevenueCat-. Para qué: analítica y
+      publicidad o marketing. Se comparte con Google Ads para medir los anuncios. Lo decide Javier.
+   c. LA POLÍTICA DE PRIVACIDAD DEL SITIO publicada con el texto nuevo en los tres idiomas -sitio/fuente/textos-,
+      aprobado por Javier en el PR de analytics-embudo.
+   d. LOS PERMISOS NUEVOS del manifiesto unido, explicados -punto A3-. Firebase Analytics trae seis:
+      com.google.android.gms.permission.AD_ID -el ID de publicidad, para Google Ads-;
+      android.permission.ACCESS_ADSERVICES_ATTRIBUTION y android.permission.ACCESS_ADSERVICES_AD_ID -la
+      atribución y el ID de publicidad de Privacy Sandbox en Android 13 o más-;
+      com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE -de qué anuncio vino la
+      instalación-; android.permission.ACCESS_NETWORK_STATE y android.permission.WAKE_LOCK -para subir los
+      eventos cuando hay red-. Los dos últimos pueden venir ya de otra biblioteca: lo que cuenta es la
+      comparación con el AAB anterior.
+   e. FIREBASE ARRANCA DE VERDAD en el AAB: google_app_id en el paquete -punto A3-.
+   f. FUERA DEL REPOSITORIO -Javier-: la integración de Firebase en el panel de RevenueCat, Firebase enlazado
+      con Google Ads y UNA sola conversión elegida en Ads -las compras llegan tres veces: in_app_purchase que
+      Analytics registra solo, purchase de RevenueCat y compra_hecha-.
+   g. PENDIENTE DE DECISIÓN DE JAVIER: Sigo se distribuye en los 27 países de la UE -punto 12-. La política de
+      consentimiento de usuarios de la UE de Google pide consentimiento para usar el ID de publicidad y medir
+      anuncios con usuarios del Espacio Económico Europeo -modo de consentimiento de Firebase-. Esta versión no
+      pide consentimiento.
+   Ayuda oficial: ID de publicidad, support.google.com/googleplay/android-developer/answer/6048248; seguridad
+   de los datos, support.google.com/googleplay/android-developer/answer/10787469.
+
 Conocido y aceptado: la advertencia de símbolos de depuración por las .so de Vosk, que vienen sin
 símbolos. No bloquea.
 
@@ -244,12 +278,29 @@ A. EN EL PC -Claude-
        @android:versionCode el número. bundletool está en .herramientas/.
      - Los permisos: `bundletool dump manifest --bundle=<aab> --xpath=/manifest/uses-permission/@android:name`,
        comparados con los del AAB anterior. Cada permiso nuevo se explica antes de subir. Tiene que estar
-       com.android.vending.BILLING y NO com.google.android.gms.permission.AD_ID: si AD_ID aparece, se para
-       y se le avisa a Javier, porque cambia la ficha de seguridad de los datos -26-10-2026, la 0.11.1-.
+       com.android.vending.BILLING y, DESDE LA VERSIÓN CON FIREBASE ANALYTICS -analytics-embudo, 30-11-2026,
+       decisión de Javier-, TAMBIÉN com.google.android.gms.permission.AD_ID: Google Ads lo usa para atribuir
+       las conversiones de la campaña. Si AD_ID NO aparece, se para y se le avisa a Javier: Ads se queda sin
+       atribuir. Los permisos nuevos de esa versión, y la ficha que piden, están en el punto 13.
+       Antes -hasta el 30-11-2026-: «Tiene que estar com.android.vending.BILLING y NO
+       com.google.android.gms.permission.AD_ID: si AD_ID aparece, se para y se le avisa a Javier, porque cambia
+       la ficha de seguridad de los datos -26-10-2026, la 0.11.1-.» Sigo no medía nada y declaraba que no
+       recopilaba datos; con Analytics para Google Ads eso cambió.
+     - FIREBASE ARRANCA DE VERDAD -analytics-embudo, 30-11-2026-: android/app/build.gradle aplica el plugin
+       google-services dentro de un try/catch que se traga cualquier error. Si falla, el armado sale verde y
+       Analytics no mide nada, sin aviso. En el registro de Gradle tiene que aparecer la tarea
+       processReleaseGoogleServices, y en el paquete tiene que estar google_app_id con el ID de la app de
+       Android, 1:505619935722:android:449893e0c5d723d98d8293: en el AAB, `java -jar
+       .herramientas\bundletool-all-1.18.3.jar dump resources --bundle=<aab>
+       --resource=com.sigoteleprompter.app:string/google_app_id --values`; en la APK gemela, `aapt2 dump
+       resources <apk>` -de las build-tools del SDK- y buscar google_app_id. Si no está, se para.
      - Con su nombre en android/app/build/outputs/mapping/release/mapping.txt -la línea «X -> X:»-, lo que
        se busca por nombre y revisarR8.mjs no mira: com.sigoteleprompter.app.CuentaGooglePlugin,
-       GestosPlugin y VoskNativoPlugin, com.revenuecat.purchases.capacitor.PurchasesPlugin, y de Play
+       GestosPlugin y VoskNativoPlugin, com.revenuecat.purchases.capacitor.PurchasesPlugin,
+       io.capawesome.capacitorjs.plugins.firebase.analytics.FirebaseAnalyticsPlugin -analytics-embudo,
+       30-11-2026: sin él, Analytics no mide y idInstancia() vuelve vacío-, y de Play
        Billing ProxyBillingActivity y ProxyBillingActivityV2, como piden las reglas de billing-8.3.0.aar.
+       Antes -hasta el 30-11-2026-: la lista sin FirebaseAnalyticsPlugin.
        Flogger -punto 2- y CredentialProviderPlayServicesImpl ya los revisa npm run play.
      Antes -hasta el 27-10-2026-: «Las revisiones a mano, sobre ese mismo AAB -los archivos se sacan del
      .aab con unzip-: - 16 KB en cada .so de base/lib/arm64-v8a, con las dos condiciones del punto 4. […]
