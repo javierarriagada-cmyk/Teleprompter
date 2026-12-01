@@ -304,6 +304,27 @@ export const es = {
   avisoLimiteGrabar: "Grabar {corto}",
   avisoLimiteLeer: "Leer {corto}",
   avisoLimiteVerSigoMas: "Ver Sigo+",
+  // -orden «Consentimiento en Europa», 01-12-2026, decisiones de Javier- EL AVISO DE CONSENTIMIENTO -AvisoConsentimiento.tsx-
+  // y su fila en Acerca de Sigo. El cuerpo nombra los anuncios personalizados y el ID de publicidad, como pide la lista
+  // de Google para la primera capa -user-consent-policy-help-, y la frase de la voz es la de Javier del 01-12-2026: los
+  // guiones se respaldan en Firestore con sesión, así que no se puede decir que «nunca salen del teléfono». Antes -el
+  // cuerpo de la orden, que no llegó a la app-: «Sigo usa Google Analytics para saber cómo se usa la app, y Google Ads
+  // para medir sus anuncios y mostrarlos a quienes ya la usaron. Tu voz, tus guiones y tus videos nunca salen del
+  // teléfono. Puedes cambiar tu respuesta cuando quieras en Ajustes.» consentimientoComoUsaGoogle enlaza
+  // policies.google.com/technologies/partner-sites -decisión de Javier-.
+  consentimientoTitulo: 'Tu privacidad',
+  consentimientoCuerpo: 'Sigo usa Google Analytics para saber cómo se usa la app, y Google Ads para medir sus anuncios y mostrar anuncios personalizados de Sigo a quienes ya la usaron, con el ID de publicidad del teléfono. Tu voz nunca sale del teléfono, y Google Analytics y Google Ads nunca reciben tus guiones ni tus videos. Puedes cambiar tu respuesta cuando quieras en Ajustes, en Acerca de Sigo.',
+  consentimientoAceptar: 'Aceptar',
+  consentimientoRechazar: 'Rechazar',
+  consentimientoElegir: 'Elegir',
+  consentimientoGuardar: 'Guardar',
+  consentimientoMedir: 'Medir cómo se usa Sigo',
+  consentimientoMedirDetalle: 'Aperturas, lecturas, grabaciones y la oferta. Nunca tu voz ni tus guiones.',
+  consentimientoAnuncios: 'Anuncios de Sigo',
+  consentimientoAnunciosDetalle: 'Medir los anuncios de Sigo y mostrártelos en otras apps y sitios.',
+  consentimientoPolitica: 'Política de privacidad',
+  consentimientoComoUsaGoogle: 'Cómo usa Google tus datos',
+  privacidadYAnuncios: 'Privacidad y anuncios',
   privacidad: 'Privacidad',
   soporte: 'Soporte',
   licencias: 'Licencias de código abierto',

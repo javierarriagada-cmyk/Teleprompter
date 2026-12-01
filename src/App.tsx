@@ -73,6 +73,8 @@ import { discoMicrofonoVisible } from './lib/nivelVoz'
 import { abrirOferta, abrirOfertaInicialSiCorresponde, decidirOfertaAlLimite } from './lib/oferta'
 // -analytics-embudo, 30-11-2026- El embudo: permiso del micrófono y toma terminada -lib/analitica.ts-.
 import { registrarPermisoMicrofono, registrarTomaTerminada } from './lib/analitica'
+import { aplicarConsentimiento, guardarRespuesta, suscribirAbrirAviso, accionDelAtras } from './lib/consentimiento'
+import { AvisoConsentimiento } from './components/AvisoConsentimiento'
 import { opcionesAvisoQuedaMinuto } from './lib/avisoLimite'
 import { tocaAvisoFinPrueba, marcarAvisoFinPrueba, tocaAvisoSinConexion, marcarAvisoSinConexionHoy, fechaPruebaEnIdioma } from './lib/avisosPortada'
 import { RepositorioGrabaciones } from './datos/RepositorioGrabaciones'
@@ -311,6 +313,11 @@ export default function App({ motor, repoOverride }: AppProps) {
   const [mostrarDialogoMicrofono, setMostrarDialogoMicrofono] = useState(false)
   // -proxima-version, 2026-11-07- El aviso de límite gratis antes de empezar: el tipo y los números, o null.
   const [avisoLimiteGratis, setAvisoLimiteGratis] = useState<{ tipo: TipoToma; limiteSeg: number; segundosGuion: number } | null>(null)
+  // -consentimiento-ue, 01-12-2026- EL AVISO DE CONSENTIMIENTO. pendiente: aplicarConsentimiento lo pidió al abrir y
+  // espera a que no haya una toma andando. abierto: 'inicio' -la primera vez; el atrás cuenta como Rechazar- o
+  // 'ajustes' -desde Acerca de Sigo, directo en la segunda capa; el atrás cierra sin cambiar nada-.
+  const [avisoConsentimientoPendiente, setAvisoConsentimientoPendiente] = useState(false)
+  const [avisoConsentimiento, setAvisoConsentimiento] = useState<'inicio' | 'ajustes' | null>(null)
   // La cámara negada, igual que el micrófono -tarea 84, F-: lib/camara.ts avisa y se abre el
   // mismo diálogo, con su título y su explicación.
   const [mostrarDialogoCamara, setMostrarDialogoCamara] = useState(false)
@@ -744,9 +751,18 @@ export default function App({ motor, repoOverride }: AppProps) {
   }, [repoOverride])
 
   // -orden 2, punto 2- Los límites desde Remote Config. Con repoOverride -pruebas- no se pide.
+  // -consentimiento-ue, 01-12-2026- Apenas termina, el consentimiento: consentimiento_requerido llega en la misma
+  // carga y aplicarConsentimiento decide -setConsent y después setEnabled- y dice si va el aviso.
+  // Antes: void cargarLimites()
+  // Con repoOverride -pruebas- Remote Config sigue sin pedirse, pero el consentimiento igual se decide: sin
+  // cargarLimites, consentimientoRequerido() queda en null y aplicarConsentimiento lo trata como «no se sabe».
+  // Así consentimientoApp.test.tsx prueba el aviso a través de <App>. Antes: if (repoOverride) return, antes de todo.
   useEffect(() => {
-    if (repoOverride) return
-    void cargarLimites()
+    let vigente = true
+    void (repoOverride ? Promise.resolve() : cargarLimites())
+      .then(() => aplicarConsentimiento())
+      .then((r) => { if (vigente && r.mostrarAviso) setAvisoConsentimientoPendiente(true) })
+    return () => { vigente = false }
   }, [repoOverride])
 
   // Cargar/Migrar al arrancar
@@ -2766,6 +2782,13 @@ export default function App({ motor, repoOverride }: AppProps) {
   const handleVolverAtrasRef = useRef<() => Promise<void> | void>(() => {})
   useEffect(() => {
     handleVolverAtrasRef.current = async () => {
+      // -consentimiento-ue, 01-12-2026, decisión de Javier- El aviso de consentimiento es lo PRIMERO: la primera vez el
+      // atrás cuenta como Rechazar; abierto desde Ajustes, cierra sin cambiar nada -accionDelAtras-.
+      if (avisoConsentimiento) {
+        if (accionDelAtras(avisoConsentimiento) === 'rechazar') responderConsentimientoRef.current(false, false)
+        else setAvisoConsentimiento(null)
+        return
+      }
       // -proxima-version, 2026-11-07- El aviso de límite gratis: el atrás lo cierra y queda en LISTO, sin empezar.
       if (avisoLimiteGratis) {
         setAvisoLimiteGratis(null)
@@ -2974,6 +2997,26 @@ export default function App({ motor, repoOverride }: AppProps) {
   //   }
   // }, [])
 
+  // -consentimiento-ue, 01-12-2026- EL AVISO DE CONSENTIMIENTO SE MUESTRA cuando aplicarConsentimiento lo pidió y no
+  // hay una toma andando -leyendo, grabando o en la cuenta-: Remote Config puede tardar hasta 60 s en responder y
+  // el aviso no puede caer encima de una lectura. Si hay toma, espera a que termine; sale en la vista donde esté
+  // -los accesos directos abren directo en Leer o Grabar-. Desde Ajustes -Acerca de Sigo, «Privacidad y
+  // anuncios»- se abre directo en la segunda capa.
+  const tomaAndandoParaAviso = estadoToma === 'leyendo' || isRecording || cuentaRegresiva !== null
+  useEffect(() => {
+    if (!avisoConsentimientoPendiente || tomaAndandoParaAviso || avisoConsentimiento) return
+    setAvisoConsentimientoPendiente(false)
+    setAvisoConsentimiento('inicio')
+  }, [avisoConsentimientoPendiente, tomaAndandoParaAviso, avisoConsentimiento])
+  useEffect(() => suscribirAbrirAviso(() => setAvisoConsentimiento('ajustes')), [])
+  // Al responder: se guarda, se aplica -setConsent y después setEnabled- y se cierra. Sin await: el aviso se cierra ya.
+  const responderConsentimiento = (medir: boolean, anuncios: boolean) => {
+    setAvisoConsentimiento(null)
+    void guardarRespuesta(medir, anuncios)
+  }
+  const responderConsentimientoRef = useRef(responderConsentimiento)
+  responderConsentimientoRef.current = responderConsentimiento
+
   // LO QUE DECIDE EL ATRÁS. Lo mismo que recorre handleVolverAtras, en el mismo orden: primero lo abierto
   // -diálogos, el menú de la biblioteca, Ajustes, el panel del corpus, el visor-, después la toma, después
   // la vista. Con esto se sabe si hay adónde volver y si el gesto se anima.
@@ -2982,7 +3025,9 @@ export default function App({ motor, repoOverride }: AppProps) {
     // -proxima-version, 2026-11-07- y el aviso de límite gratis. Antes:
     // algoAbierto: mostrarDialogoMicrofono || mostrarDialogoCamara || menuBibliotecaAbierto || seleccionEditorAbierta || ajustesAbiertos
     //   || mostrarPanelCorpus || grabacionAbierta !== null,
-    algoAbierto: avisoLimiteGratis !== null || mostrarDialogoMicrofono || mostrarDialogoCamara || menuBibliotecaAbierto || seleccionEditorAbierta || ajustesAbiertos
+    // -consentimiento-ue, 01-12-2026- y el aviso de consentimiento: sin él, en la portada sin nada más abierto el
+    // atrás saldría de la app sin dejar la respuesta. Antes: algoAbierto: avisoLimiteGratis !== null || mostrarDialogoMicrofono || …
+    algoAbierto: avisoConsentimiento !== null || avisoLimiteGratis !== null || mostrarDialogoMicrofono || mostrarDialogoCamara || menuBibliotecaAbierto || seleccionEditorAbierta || ajustesAbiertos
       || mostrarPanelCorpus || grabacionAbierta !== null,
     tomaAndando: estadoToma === 'leyendo' || isRecording || cuentaRegresiva !== null,
     movimientoApagado: movimientoApagado()
@@ -4889,6 +4934,12 @@ export default function App({ motor, repoOverride }: AppProps) {
             )}
           </div>
         </div>
+      )}
+
+      {/* -consentimiento-ue, 01-12-2026- El aviso de consentimiento, encima de todo lo demás -misma capa que los
+          diálogos, z-index 300-. */}
+      {avisoConsentimiento && (
+        <AvisoConsentimiento origen={avisoConsentimiento} onResponder={responderConsentimiento} />
       )}
 
       {avisoLimiteGratis && (

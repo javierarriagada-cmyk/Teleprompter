@@ -1517,4 +1517,45 @@ AN1 SIGO MIDE SU EMBUDO.                                         CERRADA / 30 no
       - Las compras llegan tres veces -in_app_purchase de Analytics, purchase de RevenueCat y
         compra_hecha-: se resuelve en Google Ads eligiendo una sola conversión, no en el código.
       - La política de privacidad del sitio, en es, en y pt, la aprueba Javier en el PR antes de mezclar.
-    PENDIENTE DE JAVIER: el consentimiento en la UE -ANTES-DE-SUBIR, punto 13 g-.
+    Antes -hasta el 01-12-2026-: «PENDIENTE DE JAVIER: el consentimiento en la UE -ANTES-DE-SUBIR,
+    punto 13 g-.» Lo decidió Javier el 01-12-2026: AN2. Y el ID para RevenueCat ya no va después de
+    configure: depende de «Medir» -AN2-.
+
+===============================================================================
+
+AN2 EL CONSENTIMIENTO EN EUROPA.                                 CERRADA / 1 dic 2026, Javier
+    Por qué: desde AN1 Sigo mide con Firebase Analytics y Google Ads usa esos datos, también para
+    mostrar anuncios de Sigo a quienes ya lo usaron. La política de consentimiento de usuarios de la UE
+    de Google pide el consentimiento en el Espacio Económico Europeo, el Reino Unido y Suiza, y Sigo se
+    distribuye ahí. Sigo no muestra anuncios: no hace falta una plataforma certificada, pero sí el modo de
+    consentimiento.
+    Lo decidido:
+      - EL MANIFIESTO ARRANCA APAGADO: firebase_analytics_collection_enabled false y los cuatro
+        google_analytics_default_allow_* false, como red de seguridad. Al abrir, apenas termina
+        cargarLimites: primero setConsent de los cuatro, DESPUÉS setEnabled. Sin país -primera apertura sin
+        red- la recolección queda apagada esa sesión. Medido en el emulador el 01-12-2026: first_open se
+        registra igual cuando la recolección se enciende después -«Recording app launch after enabling
+        measurement for the first time», deferred_analytics_collection=1-.
+      - SI HAY QUE PEDIRLO lo dice Remote Config, consentimiento_requerido, con una condición de 32 países
+        -ANTES-DE-SUBIR 13 g-. Solo cuenta el valor del servidor; sin red, el último recibido; si nunca hubo,
+        null, que se trata como «no se sabe».
+      - LA REGLA: una respuesta guardada vale siempre, en cualquier país. Sin respuesta: false concede las
+        cuatro; true o null las niegan explícitamente, y con true va el aviso. Medir es ANALYTICS_STORAGE;
+        Anuncios, AD_STORAGE, AD_USER_DATA y AD_PERSONALIZATION. La recolección se enciende si se concedió
+        una de las dos.
+      - EL AVISO ES UN DIÁLOGO, con la forma de DialogoPermiso y DialogoLimiteGratis: Rechazar y Aceptar
+        del mismo tamaño, Elegir abre dos interruptores que parten apagados. Nombra los anuncios
+        personalizados y el ID de publicidad, enlaza la política de Sigo y
+        policies.google.com/technologies/partner-sites, y dice «Tu voz nunca sale del teléfono, y Google
+        Analytics y Google Ads nunca reciben tus guiones ni tus videos.» La respuesta se guarda con la
+        fecha y la versión del aviso: si la versión sube, se vuelve a preguntar. Si hay una toma andando,
+        espera a que termine.
+      - EL ATRÁS: la primera vez cuenta como Rechazar; abierto desde Ajustes, cierra sin cambios.
+      - LA FILA «Privacidad y anuncios» va en Acerca de Sigo, antes de Privacidad. Se ve si hay que pedirlo
+        o si hay una respuesta guardada.
+      - EL ID PARA REVENUECAT depende solo de «Medir»: concedido, el ID, una vez por sesión; retirado, null.
+      - La frase de la política «Sigo te pide permiso antes de medir» queda exacta: con las dos negadas, la
+        recolección está apagada.
+    Conocido y aceptado: las marcas de primera vez de AN1 -microfono_permiso, la primera toma- se gastan
+    aunque la recolección esté apagada; y quien viaja guarda su respuesta, que se aplica antes de que
+    Remote Config conteste en el país nuevo.

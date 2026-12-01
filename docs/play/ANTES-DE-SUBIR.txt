@@ -202,10 +202,20 @@ Cada punto salió de un error real. Se agrega uno nuevo cada vez que algo se esc
    f. FUERA DEL REPOSITORIO -Javier-: la integración de Firebase en el panel de RevenueCat, Firebase enlazado
       con Google Ads y UNA sola conversión elegida en Ads -las compras llegan tres veces: in_app_purchase que
       Analytics registra solo, purchase de RevenueCat y compra_hecha-.
-   g. PENDIENTE DE DECISIÓN DE JAVIER: Sigo se distribuye en los 27 países de la UE -punto 12-. La política de
-      consentimiento de usuarios de la UE de Google pide consentimiento para usar el ID de publicidad y medir
-      anuncios con usuarios del Espacio Económico Europeo -modo de consentimiento de Firebase-. Esta versión no
-      pide consentimiento.
+   g. EL CONSENTIMIENTO EN EUROPA -rama consentimiento-ue, 01-12-2026, decisión de Javier, decisiones AN2-. La
+      app pide permiso en el Espacio Económico Europeo, el Reino Unido y Suiza -lib/consentimiento.ts y el aviso
+      AvisoConsentimiento.tsx-. Antes de subir, en la consola de Firebase → Remote Config:
+      - el parámetro consentimiento_requerido, booleano, con valor por omisión false;
+      - una condición por país -Región o país, device.country- con valor true, con estos 32 códigos: los 27 de
+        la UE, AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE; los otros tres
+        del Espacio Económico Europeo, IS LI NO; el Reino Unido, GB; y Suiza, CH;
+      - publicado. Sin el parámetro en la consola, la app no concede nada en ningún país y la recolección
+        queda apagada: solo cuenta el valor del servidor -lib/limites.ts-.
+      Antes -hasta el 01-12-2026-: «g. PENDIENTE DE DECISIÓN DE JAVIER: Sigo se distribuye en los 27 países de
+      la UE -punto 12-. La política de consentimiento de usuarios de la UE de Google pide consentimiento para
+      usar el ID de publicidad y medir anuncios con usuarios del Espacio Económico Europeo -modo de
+      consentimiento de Firebase-. Esta versión no pide consentimiento.» Se reemplaza porque la versión ya lo
+      pide.
    Ayuda oficial: ID de publicidad, support.google.com/googleplay/android-developer/answer/6048248; seguridad
    de los datos, support.google.com/googleplay/android-developer/answer/10787469.
 
