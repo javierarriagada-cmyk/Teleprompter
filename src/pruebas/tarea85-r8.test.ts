@@ -137,6 +137,18 @@ describe('T85f R8 y el núcleo de Capacitor', () => {
     expect(revisarR8(conInit.replace('-> <init>', '-> a'), USAGE_BIEN)).toEqual([`${texto} quedó con otro nombre en el mapping`])
   })
 
+  // -01-12-2026, revisión de armado-seguro- La forma real del usage.txt de la 808 -06-entregas/1.1-808/r8-: la
+  // clase viene dos veces, primero con el constructor quitado y después, en otra pasada de R8, sin él. Antes de
+  // arreglar leerUsage la segunda borraba la primera y esta prueba no marcaba nada.
+  test('la revisión marca el constructor de la 808 aunque WorkDatabase_Impl venga dos veces en usage.txt', async () => {
+    const revisarR8 = await cargarRevisar()
+    const usage808 = USAGE_BIEN +
+      '\r\nandroidx.work.impl.WorkDatabase_Impl:\r\n    private volatile androidx.work.impl.model.RawWorkInfoDao _rawWorkInfoDao\r\n    public void <init>()\r\n    public void clearAllTables()' +
+      '\r\nandroidx.work.impl.WorkDatabase_Impl$1:\r\n    public final int version' +
+      '\r\nandroidx.work.impl.WorkDatabase_Impl:\r\n    public void clearAllTables()'
+    expect(revisarR8(MAPPING_BIEN, usage808)).toEqual(['WorkDatabase_Impl() -el constructor vacío-: R8 lo quitó -usage.txt-'])
+  })
+
   test('proguard-rules.pro conserva el núcleo de Capacitor y sus anotaciones', () => {
     const reglas = fs.readFileSync(path.join(RAIZ, 'android', 'app', 'proguard-rules.pro'), 'utf-8')
     // Solo cuentan las reglas de verdad, no lo que dicen los comentarios.

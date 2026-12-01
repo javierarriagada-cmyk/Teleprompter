@@ -101,7 +101,12 @@ function leerUsage(usage) {
       if (actual && quitado[actual]) quitado[actual].push(l)
     } else if (l.trimEnd().endsWith(':')) {
       actual = l.trimEnd().slice(0, -1)
-      quitado[actual] = []
+      // -01-12-2026, revisión de armado-seguro- Una clase puede venir DOS veces en usage.txt, una por cada
+      // pasada de R8: en la 1.1 -808- androidx.work.impl.WorkDatabase_Impl está en la línea 44899, con
+      // «public void <init>()», y otra vez en la 104061, sin él. La segunda se suma a la primera.
+      // Antes: quitado[actual] = [], que borraba la primera, y la revisión no veía el constructor quitado
+      // de la 808 -comprobado contra su usage.txt real-. Si ya estaba quitada entera -null-, sigue así.
+      if (!(actual in quitado)) quitado[actual] = []
     } else {
       actual = null
       quitado[l.trim()] = null
