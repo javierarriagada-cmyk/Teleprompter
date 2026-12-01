@@ -46,11 +46,12 @@ function zip(archivos: Record<string, string | Buffer>): Buffer {
 }
 
 // Una .so ELF64 mínima con un LOAD alineado a 16 KB y sin RELRO: lo que elf16k.mjs da por buena.
+// BigInt(...) y no 64n: el tsconfig apunta a menos de ES2020 y npx tsc no acepta los literales.
 function so16k(): Buffer {
   const b = Buffer.alloc(64 + 56)
   b.writeUInt32BE(0x7f454c46, 0); b[4] = 2
-  b.writeBigUInt64LE(64n, 0x20); b.writeUInt16LE(56, 0x36); b.writeUInt16LE(1, 0x38)
-  b.writeUInt32LE(1, 64); b.writeBigUInt64LE(0x1000n, 64 + 40); b.writeBigUInt64LE(0x4000n, 64 + 48)
+  b.writeBigUInt64LE(BigInt(64), 0x20); b.writeUInt16LE(56, 0x36); b.writeUInt16LE(1, 0x38)
+  b.writeUInt32LE(1, 64); b.writeBigUInt64LE(BigInt(0x1000), 64 + 40); b.writeBigUInt64LE(BigInt(0x4000), 64 + 48)
   return b
 }
 
