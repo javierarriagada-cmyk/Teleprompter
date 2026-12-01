@@ -172,6 +172,8 @@ export const es = {
   galeriaGuardada: 'Tu video quedó guardado.',
   galeriaNoSeGuardo: 'No se pudo guardar en la galería',
   galeriaNoSeGuardoPorque: 'No se pudo guardar en la galería: {detalle}',
+  // C10, 01-12-2026: el {detalle} cuando el plugin rechaza con el código «exportacion».
+  galeriaDetalleExportacion: 'no se pudo preparar el video',
   noSeCompartio: 'No se pudo compartir',
   // -tomas-grandes- La toma grande se abre con otra aplicación y no hay ninguna que abra video.
   sinAppParaVideo: 'No hay una aplicación para ver el video',
