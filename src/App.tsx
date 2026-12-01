@@ -754,10 +754,12 @@ export default function App({ motor, repoOverride }: AppProps) {
   // -consentimiento-ue, 01-12-2026- Apenas termina, el consentimiento: consentimiento_requerido llega en la misma
   // carga y aplicarConsentimiento decide -setConsent y después setEnabled- y dice si va el aviso.
   // Antes: void cargarLimites()
+  // Con repoOverride -pruebas- Remote Config sigue sin pedirse, pero el consentimiento igual se decide: sin
+  // cargarLimites, consentimientoRequerido() queda en null y aplicarConsentimiento lo trata como «no se sabe».
+  // Así consentimientoApp.test.tsx prueba el aviso a través de <App>. Antes: if (repoOverride) return, antes de todo.
   useEffect(() => {
-    if (repoOverride) return
     let vigente = true
-    void cargarLimites()
+    void (repoOverride ? Promise.resolve() : cargarLimites())
       .then(() => aplicarConsentimiento())
       .then((r) => { if (vigente && r.mostrarAviso) setAvisoConsentimientoPendiente(true) })
     return () => { vigente = false }
