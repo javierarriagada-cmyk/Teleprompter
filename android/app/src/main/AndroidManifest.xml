@@ -26,6 +26,33 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/AppTheme">
 
+        <!-- CONSENTIMIENTO EN EUROPA -orden «Consentimiento en Europa», consentimiento-ue, 01-12-2026, decisión de
+             Javier-. Google exige el consentimiento de quienes usan Sigo en el Espacio Económico Europeo, el Reino
+             Unido y Suiza -google.com/about/company/user-consent-policy- y Sigo no sabe el país hasta que responde
+             Remote Config -consentimiento_requerido, src/lib/limites.ts-.
+             RECOLECCIÓN APAGADA AL ABRIR: con firebase_analytics_collection_enabled en false el SDK no recolecta
+             nada -ni first_open ni session_start- hasta que src/lib/consentimiento.ts decide: primero setConsent
+             con lo que corresponde y DESPUÉS setEnabled(true) del plugin, en el orden que pide
+             firebase.google.com/docs/analytics/configure-data-collection?platform=android. Sin país -primera
+             apertura sin red-, queda apagada esa sesión. Por qué no el modo con todo negado y recolección
+             encendida: con él, first_open sale sin el ID de instancia en todo el mundo -Chile y México incluidos- y
+             Google Ads necesita esa instalación con su ID para atribuir las compras -decisión de Javier,
+             01-12-2026-. setEnabled queda guardado entre aperturas: esta clave solo vale hasta la primera
+             decisión. La clave está en play-services-measurement-impl 23.0.0, la que trae Sigo. -->
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <!-- LAS CUATRO DEL MODO DE CONSENTIMIENTO, NEGADAS: red de seguridad -decisión de Javier, 01-12-2026-. Si la
+             recolección se encendiera sin que consentimiento.ts alcanzara a decidir, nada se guarda ni se usa
+             para anuncios. setConsent las reemplaza y queda guardado entre aperturas
+             -developers.google.com/tag-platform/security/guides/app-consent?platform=android-.
+             analytics_storage: el ID de instancia y lo que mide Analytics -«Medir» en el aviso-. -->
+        <meta-data android:name="google_analytics_default_allow_analytics_storage" android:value="false" />
+        <!-- ad_storage: el ID de publicidad y lo que guarda Google Ads -«Anuncios» en el aviso-. -->
+        <meta-data android:name="google_analytics_default_allow_ad_storage" android:value="false" />
+        <!-- ad_user_data: mandar a Google datos de uso para anuncios -«Anuncios»-. -->
+        <meta-data android:name="google_analytics_default_allow_ad_user_data" android:value="false" />
+        <!-- ad_personalization: los anuncios personalizados, mostrar Sigo a quienes ya lo usaron -«Anuncios»-. -->
+        <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
+
         <!-- layoutDirection -27-09-2026-: cambiar el idioma de la app -IdiomaAppPlugin- trae
              locale Y layoutDirection. Sin el segundo, Android reinicia la actividad y la
              pagina se recarga en medio de lo que se estaba haciendo. -->
