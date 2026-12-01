@@ -546,7 +546,9 @@ public class CamaraNativaPlugin extends Plugin {
                                 "id", idMedicion, "resultado", "error", "msTransformer", MedicionExport.msDesde(nanoInicio),
                                 "msCopia", null, "msGuardado", MedicionExport.msDesde(nanoInicio), "bytes_salida", null,
                                 "cuadros", null, "bitrate_salida_bps", null, "error", e.getMessage()));
-                            call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), e);
+                            // C10, 01-12-2026: el código «exportacion» hace que el aviso use galeriaDetalleExportacion.
+                            // Antes: call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), e);
+                            call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), "exportacion", e);
                         }
                     })
                     .build();
@@ -570,7 +572,9 @@ public class CamaraNativaPlugin extends Plugin {
                     "id", idMedicion, "resultado", "error", "msTransformer", null, "msCopia", null,
                     "msGuardado", MedicionExport.msDesde(nanoInicio), "bytes_salida", null, "cuadros", null,
                     "bitrate_salida_bps", null, "error", e.getMessage()));
-                call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), e);
+                // C10, 01-12-2026: el código «exportacion» hace que el aviso use galeriaDetalleExportacion.
+                // Antes: call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), e);
+                call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), "exportacion", e);
             }
         });
     }
@@ -643,11 +647,30 @@ public class CamaraNativaPlugin extends Plugin {
             call.reject("subtitulos ilegibles: " + e.getMessage(), e);
             return;
         }
+        // C10, 01-12-2026: se quitan los tramos que empiezan después de la última muestra de
+        // audio, antes de composicionConTramos. En el g86 esos tramos colgaban a Media3 y el
+        // muxer abortaba. finAudioMs y cuadroAudioMs salen de la pista de audio con
+        // MediaExtractor. Si no hay audio (finAudioMs <= 0), los tramos quedan tal cual.
+        // No se usa setMaxDelayBetweenMuxerSamplesMs ni experimentalSetForceAudioTrack:
+        // ninguno de los dos está probado, y el primero solo esconde la espera.
+        final long[][] tramosOriginales = receta.tramosMs;
+        final long[][] sacoAudio;
+        final RecetaExportacion recetaExport;
+        if (receta.tramosMs != null) {
+            long[] audio = duracionYCuadroAudioMs(origen);
+            TramosConAudio.Resultado filtrado = TramosConAudio.tramosConAudio(receta.tramosMs, audio[0], audio[1]);
+            sacoAudio = filtrado.saco;
+            recetaExport = filtrado.queda != receta.tramosMs ? receta.conTramos(filtrado.queda) : receta;
+        } else {
+            sacoAudio = new long[0][];
+            recetaExport = receta;
+        }
         // -tarea 88- Los tramos de la receta, al logcat, y la capa anota en qué reloj recibe cada uno.
         // Solo en la APK de prueba.
-        if (midiendo && receta.tramosMs != null) {
-            android.util.Log.i("Sigo88", "receta tramos=" + ExportadorDeTomas.tramosTexto(receta.tramosMs) + " estilo=" + receta.estilo + " subtitulos=" + receta.cantidadSubtitulos);
-            if (capa != null) capa.anotarTramos(ExportadorDeTomas.iniciosEnSalidaUs(receta.tramosMs));
+        // Antes: receta.tramosMs, sin filtrar los que no traen audio.
+        if (midiendo && recetaExport.tramosMs != null) {
+            android.util.Log.i("Sigo88", "receta tramos=" + ExportadorDeTomas.tramosTexto(recetaExport.tramosMs) + " estilo=" + recetaExport.estilo + " subtitulos=" + recetaExport.cantidadSubtitulos);
+            if (capa != null) capa.anotarTramos(ExportadorDeTomas.iniciosEnSalidaUs(recetaExport.tramosMs));
         }
         // -tarea 96, 05-10-2026- El filtro de la receta, al logcat: el tono y los 16 números que van a
         // MatrizDeColor, para comprobar en el teléfono que llegó lo que se eligió. Solo en la APK de
@@ -728,13 +751,22 @@ public class CamaraNativaPlugin extends Plugin {
                                 "id", idMedicion, "resultado", "error", "msTransformer", MedicionExport.msDesde(nanoInicio),
                                 "msCopia", null, "msGuardado", MedicionExport.msDesde(nanoInicio), "bytes_salida", null,
                                 "cuadros", null, "bitrate_salida_bps", null, "error", e.getMessage()));
-                            call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), e);
+                            // C10, 01-12-2026: el registro con los tramos y lo que sacó tramosConAudio, sin el guion.
+                            registrarErrorAlGuardar(e, tramosOriginales, sacoAudio);
+                            // C10, 01-12-2026: el código «exportacion» hace que el aviso use galeriaDetalleExportacion.
+                            // Antes: call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), e);
+                            call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), "exportacion", e);
                         }
                     })
                     .build();
                 // -tarea 88- Con tramos, la Composition de ExportadorDeTomas: un MediaItem por tramo que
                 // queda. Sin tramos, el EditedMediaItem de siempre. Antes: t[0].start(item, ...) a secas.
-                if (receta.tramosMs != null) t[0].start(ExportadorDeTomas.composicionConTramos(origen, receta, capa, rotacion), salida.getAbsolutePath());
+                // C10: si tramosConAudio no deja ninguno, no se arma una exportación vacía.
+                // Antes: if (receta.tramosMs != null) t[0].start(ExportadorDeTomas.composicionConTramos(origen, receta, capa, rotacion), salida.getAbsolutePath());
+                if (receta.tramosMs != null && (recetaExport.tramosMs == null || recetaExport.tramosMs.length == 0)) {
+                    throw new IllegalStateException("No quedan tramos con audio");
+                }
+                if (recetaExport.tramosMs != null) t[0].start(ExportadorDeTomas.composicionConTramos(origen, recetaExport, capa, rotacion), salida.getAbsolutePath());
                 else t[0].start(item, salida.getAbsolutePath());
                 androidx.media3.transformer.ProgressHolder avance = new androidx.media3.transformer.ProgressHolder();
                 hilo.postDelayed(new Runnable() {
@@ -755,7 +787,11 @@ public class CamaraNativaPlugin extends Plugin {
                     "id", idMedicion, "resultado", "error", "msTransformer", null, "msCopia", null,
                     "msGuardado", MedicionExport.msDesde(nanoInicio), "bytes_salida", null, "cuadros", null,
                     "bitrate_salida_bps", null, "error", e.getMessage()));
-                call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), e);
+                // C10, 01-12-2026: el registro con los tramos y lo que sacó tramosConAudio, sin el guion.
+                registrarErrorAlGuardar(e, tramosOriginales, sacoAudio);
+                // C10, 01-12-2026: el código «exportacion» hace que el aviso use galeriaDetalleExportacion.
+                // Antes: call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), e);
+                call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), "exportacion", e);
             }
         });
     }
@@ -773,6 +809,52 @@ public class CamaraNativaPlugin extends Plugin {
         JSObject d = new JSObject();
         d.put("linea", linea);
         notifyListeners("medicion", d);
+    }
+
+    // C10, 01-12-2026: una línea SigoGuardar en el onError y en el catch de exportarToma.
+    // Lleva e.errorCode -si es ExportException-, el mensaje, los tramos y lo que sacó
+    // tramosConAudio. Nada del guion.
+    private static void registrarErrorAlGuardar(Exception e, long[][] tramosMs, long[][] saco) {
+        String codigo = "-";
+        if (e instanceof androidx.media3.transformer.ExportException) {
+            codigo = String.valueOf(((androidx.media3.transformer.ExportException) e).errorCode);
+        }
+        Log.w("SigoGuardar", "errorCode=" + codigo
+            + " mensaje=" + e.getMessage()
+            + " tramos=" + (tramosMs == null ? "" : ExportadorDeTomas.tramosTexto(tramosMs))
+            + " saco=" + (saco == null || saco.length == 0 ? "" : ExportadorDeTomas.tramosTexto(saco)));
+    }
+
+    // C10, 01-12-2026: duración y cuadro de la pista de audio, para tramosConAudio.
+    // KEY_DURATION viene en microsegundos; se pasa a milisegundos. cuadroAudioMs =
+    // 1024 * 1000 / KEY_SAMPLE_RATE, redondeado hacia arriba. Sin pista de audio, o si
+    // MediaExtractor falla, 0 y 0: tramosConAudio deja los tramos tal cual.
+    private static long[] duracionYCuadroAudioMs(File f) {
+        MediaExtractor ex = new MediaExtractor();
+        try {
+            ex.setDataSource(f.getAbsolutePath());
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                MediaFormat fmt = ex.getTrackFormat(i);
+                String mime = fmt.getString(MediaFormat.KEY_MIME);
+                if (mime == null || !mime.startsWith("audio/")) continue;
+                long finAudioMs = 0;
+                if (fmt.containsKey(MediaFormat.KEY_DURATION)) {
+                    finAudioMs = fmt.getLong(MediaFormat.KEY_DURATION) / 1000;
+                }
+                long cuadroAudioMs = 0;
+                if (fmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                    int hz = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE);
+                    if (hz > 0) cuadroAudioMs = (1024L * 1000 + hz - 1) / hz;
+                }
+                return new long[] { finAudioMs, cuadroAudioMs };
+            }
+            return new long[] { 0, 0 };
+        } catch (Exception e) {
+            Log.w("SigoGuardar", "no se pudo leer la pista de audio: " + e.getMessage());
+            return new long[] { 0, 0 };
+        } finally {
+            ex.release();
+        }
     }
 
     // [rotación en grados, duración en ms] del archivo; 0 si no se leen.

@@ -137,4 +137,11 @@ final class RecetaExportacion {
         boolean sinSubtitulos = "no".equals(estilo) || cantidadSubtitulos == 0;
         return sinSubtitulos && tramosMs == null && filtroMatriz == null && !marca;
     }
+
+    // C10, 01-12-2026: la misma receta con los tramos que quedan tras tramosConAudio.
+    // El resto no cambia. No vuelve a validar: los tramos ya eran válidos y solo se
+    // quitan los que no traen audio.
+    RecetaExportacion conTramos(long[][] tramosMs) {
+        return new RecetaExportacion(estilo, subtitulosJson, cantidadSubtitulos, tramosMs, filtroTono, filtroMatriz, marca);
+    }
 }
