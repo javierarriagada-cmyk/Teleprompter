@@ -127,3 +127,29 @@ export async function guardarRespuesta(medir: boolean, anuncios: boolean): Promi
     avisar(e)
   }
 }
+
+// EL AVISO, DE AFUERA HACIA ADENTRO. Dos cosas que decide la lógica y no el componente -AvisoConsentimiento.tsx-:
+//   - Los interruptores de la segunda capa: la primera vez parten APAGADOS -el RGPD no acepta casillas
+//     premarcadas, considerando 32-; desde Ajustes, como quedó la respuesta guardada.
+//   - El atrás del sistema: la primera vez cuenta como Rechazar; desde Ajustes cierra sin cambiar nada -decisión
+//     de Javier, 01-12-2026: si no, volver atrás borraría un consentimiento ya dado-.
+export type OrigenAviso = 'inicio' | 'ajustes'
+export function interruptoresIniciales(origen: OrigenAviso, guardada: RespuestaConsentimiento | null = leerRespuesta()): { medir: boolean; anuncios: boolean } {
+  if (origen === 'ajustes' && guardada) return { medir: guardada.medir, anuncios: guardada.anuncios }
+  return { medir: false, anuncios: false }
+}
+export function accionDelAtras(origen: OrigenAviso): 'rechazar' | 'cerrar' {
+  return origen === 'inicio' ? 'rechazar' : 'cerrar'
+}
+
+// La fila de Acerca de Sigo le pide a App que abra el aviso, directo en la segunda capa. Un oyente, como
+// suscribirCuenta: así PanelAjustes no tiene que recibir el aviso por sus dos envoltorios.
+const oyentesAviso = new Set<() => void>()
+export function suscribirAbrirAviso(fn: () => void): () => void {
+  oyentesAviso.add(fn)
+  return () => { oyentesAviso.delete(fn) }
+}
+export function abrirAvisoDesdeAjustes(): void {
+  if (oyentesAviso.size === 0) avisar('nadie escucha la fila «Privacidad y anuncios»: el aviso no se abre')
+  for (const fn of oyentesAviso) fn()
+}

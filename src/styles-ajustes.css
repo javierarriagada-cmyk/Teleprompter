@@ -705,6 +705,55 @@
   background: var(--empezar-fondo);
   color: var(--empezar-icono);
 }
+/* -orden «Consentimiento en Europa», 01-12-2026- EL AVISO DE CONSENTIMIENTO -AvisoConsentimiento.tsx-. «Rechazar» y
+   «Aceptar» con el mismo tamaño y el mismo peso: los dos .par, con el mismo fondo de fila y el borde de la app,
+   ninguno lleno -un botón más visible empuja la respuesta, y las autoridades europeas lo miran-. Cada uno ocupa la
+   mitad. «Elegir» queda como botón de texto, debajo. 40 de alto y el toque llega a 48 con el ::after de
+   .boton-dialogo. */
+.boton-dialogo.par {
+  flex: 1 1 0;
+  background: var(--bg-fila);
+  border: 1px solid var(--color-borde);
+}
+.botones-dialogo.consentimiento-elegir {
+  justify-content: center;
+  margin-top: 8px;
+}
+.fila-consentimiento {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 0;
+}
+.fila-consentimiento-textos {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fila-consentimiento-nombre {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-texto);
+  margin-bottom: 4px;
+}
+.enlaces-consentimiento {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 16px;
+  margin-top: 16px;
+}
+/* Enlaces de 48 de alto: los dos son botones de verdad, para TalkBack, con aspecto de enlace. */
+.enlace-consentimiento {
+  min-height: 48px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--color-apagado);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .dialogo-ajustes {
   width: 100%;
   max-width: 480px;

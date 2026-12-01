@@ -29,6 +29,7 @@ import { PantallaLicencias } from './PantallaLicencias'
 import { IdiomaApp, idiomaApp, fijarIdioma } from '../lib/idioma'
 // -proxima-version, 2026-11-07- Antes: import { ENLACES_SITIO } from '../lib/enlacesSitio'
 import { ENLACES_SITIO, ENLACE_PLAY, enlaceCompartirSigo } from '../lib/enlacesSitio'
+import { abrirAvisoDesdeAjustes, filaPrivacidadVisible } from '../lib/consentimiento'
 import { compartirTexto } from '../lib/archivosNativos'
 // -cuenta-google, orden A- Entrar con Google, salir y borrar la cuenta.
 import { configuracionLista } from '../lib/firebaseConfig'
@@ -493,6 +494,19 @@ export function PanelAjustes({
                   nombre={t('compartirSigo')}
                   onClick={() => { void compartirTexto(t('textoCompartirSigo', { url: enlaceCompartirSigo() })) }}
                 />
+                {/* -orden «Consentimiento en Europa», 01-12-2026, decisión de Javier- «Privacidad y anuncios», justo antes de
+                    Privacidad: abre el aviso de consentimiento directo en la segunda capa, con los interruptores como
+                    quedó la respuesta, para que retirarlo sea tan fácil como darlo -RGPD, art. 7.3-. Se ve si hay que
+                    pedirlo o si ya hay una respuesta guardada -filaPrivacidadVisible-. Mismo candado que Privacidad: no
+                    hay otro ícono de privacidad en IconosApp. */}
+                {filaPrivacidadVisible() && (
+                  <FilaAjuste
+                    testid="fila-privacidad-anuncios"
+                    icono={<IconoCandado tamano={22} />}
+                    nombre={t('privacidadYAnuncios')}
+                    onClick={() => abrirAvisoDesdeAjustes()}
+                  />
+                )}
                 <FilaAjuste
                   testid="fila-privacidad"
                   icono={<IconoCandado tamano={22} />}
