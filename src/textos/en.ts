@@ -158,6 +158,8 @@ export const en: Textos = {
   galeriaGuardada: 'Your video is saved.',
   galeriaNoSeGuardo: 'Couldn’t save to your gallery',
   galeriaNoSeGuardoPorque: 'Couldn’t save to your gallery: {detalle}',
+  // C10, 01-12-2026: ver textos/es.ts.
+  galeriaDetalleExportacion: 'the video couldn’t be prepared',
   noSeCompartio: 'Couldn’t share',
   sinAppParaVideo: 'No app can play this video',
   noSeAbrioVideo: 'Couldn’t open the video',

@@ -604,7 +604,11 @@ export default function ReproductorGrabacion({
       // El motivo va a la vista, con la frase en el idioma de la app. El detalle lo escribe
       // el plugin nativo -CamaraNativaPlugin.java- y hoy esta en espanol: traducir esos
       // rechazos es trabajo del lado nativo.
-      onGuardadoEnGaleria?.(false, t('galeriaNoSeGuardoPorque', { detalle: e?.message || String(e) }))
+      // C10, 01-12-2026: si el rechazo trae el código «exportacion», el {detalle} sale de
+      // galeriaDetalleExportacion, en el idioma de la app, no del mensaje nativo.
+      // Antes: onGuardadoEnGaleria?.(false, t('galeriaNoSeGuardoPorque', { detalle: e?.message || String(e) }))
+      const detalle = e?.code === 'exportacion' ? t('galeriaDetalleExportacion') : (e?.message || String(e))
+      onGuardadoEnGaleria?.(false, t('galeriaNoSeGuardoPorque', { detalle }))
       return null
     } finally {
       setGuardando(false)

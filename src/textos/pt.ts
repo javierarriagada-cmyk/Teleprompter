@@ -137,6 +137,8 @@ export const pt: Textos = {
   galeriaGuardada: 'Seu vídeo foi salvo.',
   galeriaNoSeGuardo: 'Não deu para salvar na galeria',
   galeriaNoSeGuardoPorque: 'Não deu para salvar na galeria: {detalle}',
+  // C10, 01-12-2026: ver textos/es.ts.
+  galeriaDetalleExportacion: 'não foi possível preparar o vídeo',
   noSeCompartio: 'Não deu para compartilhar',
   sinAppParaVideo: 'Nenhum app consegue abrir este vídeo',
   noSeAbrioVideo: 'Não deu para abrir o vídeo',
