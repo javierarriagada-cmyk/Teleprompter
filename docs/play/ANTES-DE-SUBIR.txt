@@ -248,8 +248,13 @@ A. EN EL PC -Claude-
      `tar -xf`, que Windows trae:
      - EL CONTENIDO, con `node scripts/revisarContenidoPlay.mjs <aab> <carpeta de entrega>\revisarContenidoPlay`:
        paneles, registro del motor, service worker, la contraprueba guardando-toma, el audio de diagnóstico
-       apagado y los 16 KB de cada .so. Tiene que terminar sin error. npm run play todavía no lo llama:
-       conectarlo queda para una orden. 12-11-2026, sobre la 808: todo en OK.
+       apagado y los 16 KB de cada .so. Tiene que terminar sin error. DESDE LA 1.4 -armado-seguro,
+       01-12-2026- npm run play lo corre solo, después de la revisión de R8 y también con -- sinR8, sobre el
+       AAB recién armado: la línea «contenido del AAB» tiene que salir en OK, y su evidencia -contenido.json,
+       elf16k.txt y las .so- queda en .herramientas\evidencia-play\<versionCode>\, que se copia a la carpeta
+       de entrega como revisarContenidoPlay. A mano sigue sirviendo para un AAB ya copiado.
+       Antes -hasta el 01-12-2026-: «npm run play todavía no lo llama: conectarlo queda para una orden.»
+       12-11-2026, sobre la 808: todo en OK.
      - La ventana flotante: sus entradas y componentes tienen que estar en el modo Play, sin depender de un
        interruptor de herramientas de prueba. flotante.html no puede registrar service worker.
      - EL PAQUETE EN UN TELÉFONO -12-11-2026-: la 1.1 (808) pasó todo lo de arriba y se cerraba al abrir en
@@ -295,13 +300,23 @@ A. EN EL PC -Claude-
        --resource=com.sigoteleprompter.app:string/google_app_id --values`; en la APK gemela, `aapt2 dump
        resources <apk>` -de las build-tools del SDK- y buscar google_app_id. Si no está, se para.
      - Con su nombre en android/app/build/outputs/mapping/release/mapping.txt -la línea «X -> X:»-, lo que
-       se busca por nombre y revisarR8.mjs no mira: com.sigoteleprompter.app.CuentaGooglePlugin,
-       GestosPlugin y VoskNativoPlugin, com.revenuecat.purchases.capacitor.PurchasesPlugin,
-       io.capawesome.capacitorjs.plugins.firebase.analytics.FirebaseAnalyticsPlugin -analytics-embudo,
-       30-11-2026: sin él, Analytics no mide y idInstancia() vuelve vacío-, y de Play
-       Billing ProxyBillingActivity y ProxyBillingActivityV2, como piden las reglas de billing-8.3.0.aar.
+       se busca por nombre: DESDE LA 1.4 -armado-seguro, 01-12-2026- lo revisa npm run play en la línea de
+       R8 -scripts/revisarR8.mjs-, además de Flogger -punto 2- y CredentialProviderPlayServicesImpl:
+       com.sigoteleprompter.app.CuentaGooglePlugin, GestosPlugin y VoskNativoPlugin,
+       com.revenuecat.purchases.capacitor.PurchasesPlugin y com.revenuecat.purchases.capacitor.ui.
+       RevenueCatUIPlugin -la compra-, io.capawesome.capacitorjs.plugins.firebase.analytics.
+       FirebaseAnalyticsPlugin -sin él, Analytics no mide y idInstancia() vuelve vacío-, de Play Billing
+       com.android.billingclient.api.ProxyBillingActivity y ProxyBillingActivityV2, y
+       androidx.work.impl.WorkDatabase_Impl con su constructor vacío -la caída de la 808, punto de arriba-.
+       Si la línea de R8 sale en FALLA, se para. A mano ya no hace falta mirarlas.
+       Antes -hasta el 01-12-2026-: «lo que se busca por nombre y revisarR8.mjs no mira:
+       com.sigoteleprompter.app.CuentaGooglePlugin, GestosPlugin y VoskNativoPlugin,
+       com.revenuecat.purchases.capacitor.PurchasesPlugin, io.capawesome.capacitorjs.plugins.firebase.
+       analytics.FirebaseAnalyticsPlugin -analytics-embudo, 30-11-2026: sin él, Analytics no mide y
+       idInstancia() vuelve vacío-, y de Play Billing ProxyBillingActivity y ProxyBillingActivityV2, como
+       piden las reglas de billing-8.3.0.aar. Flogger -punto 2- y CredentialProviderPlayServicesImpl ya los
+       revisa npm run play.» VoskNativoPlugin ya lo revisaba npm run play desde la tarea 85.
        Antes -hasta el 30-11-2026-: la lista sin FirebaseAnalyticsPlugin.
-       Flogger -punto 2- y CredentialProviderPlayServicesImpl ya los revisa npm run play.
      Antes -hasta el 27-10-2026-: «Las revisiones a mano, sobre ese mismo AAB -los archivos se sacan del
      .aab con unzip-: - 16 KB en cada .so de base/lib/arm64-v8a, con las dos condiciones del punto 4. […]
      - Sin service worker: ni registerSW ni sw.js en el .aab. - versionName: `bundletool dump manifest
