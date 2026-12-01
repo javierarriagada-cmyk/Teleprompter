@@ -77,7 +77,8 @@ ni con el motor de voz.
 | `src/textos/` | los textos de la app: `es.ts` y `en.ts` con las mismas claves, `t()` y el gancho `useTextos`. |
 | `src/lib/idioma.ts` | el idioma de la APP: sigue al telefono, se cambia en el cajon del engranaje. |
 | `src/lib/detectarIdioma.ts` | el idioma de cada GUION, detectado al escribir o pegar. |
-| `src/lib/analitica.ts` | LA ÚNICA PUERTA A FIREBASE ANALYTICS: `registrar(evento, params)` e `idInstancia()`. Solo Android nativo; parámetros de lista cerrada. |
+| `src/lib/analitica.ts` | LA ÚNICA PUERTA A FIREBASE ANALYTICS: `registrar(evento, params)`, `idInstancia()` y `fijarConsentimiento()` -consentimiento-ue, 01-12-2026; antes, solo los dos primeros-. Solo Android nativo; parámetros de lista cerrada. |
+| `src/lib/consentimiento.ts` | el consentimiento en Europa: qué se concede según `consentimiento_requerido` y la respuesta guardada, y el aviso `AvisoConsentimiento.tsx`. Decisiones AN2. |
 | `src/lib/atrasPredictivo.ts` | el atrás predictivo: si hay adónde volver, cuándo se anima, el plugin. Receptor único: `MainActivity.java`. |
 
 Antes -la tabla hasta el 15-10-2026-: «`src/hooks/useASR.ts` | consume `MotorDeVoz`. No sabe nada de
