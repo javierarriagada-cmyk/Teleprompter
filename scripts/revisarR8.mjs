@@ -31,7 +31,29 @@ const CLASES_CON_SU_NOMBRE = [
   'com.google.common.flogger.backend.system.DefaultPlatform',
   // -20-10-2026, cuenta-google- Credential Manager busca su parte de Play Services por su nombre: si R8
   // la renombra, Entrar con Google falla solo en la versión de Play -proguard-rules.pro, CREDENTIAL MANAGER-.
-  'androidx.credentials.playservices.CredentialProviderPlayServicesImpl'
+  'androidx.credentials.playservices.CredentialProviderPlayServicesImpl',
+  // -01-12-2026, armado-seguro- Lo que llegó con #186 y lo que hasta ahora se miraba a mano en el mapping
+  // -docs/play/ANTES-DE-SUBIR.txt, paso A3-. Antes: la lista terminaba en CredentialProviderPlayServicesImpl.
+  // El plugin de Analytics -@capacitor-firebase/analytics 8.6.0, llegó en #186- es un @CapacitorPlugin
+  // -nombre FirebaseAnalytics- y Capacitor lo busca por su nombre: sin él, Analytics no mide y
+  // idInstancia() vuelve vacío. Ya lo protege proguard-rules.pro -las reglas de @CapacitorPlugin, :38 y
+  // :87, y la de los que extienden Plugin, :44-, pero nadie lo comprobaba en el mapping.
+  'io.capawesome.capacitorjs.plugins.firebase.analytics.FirebaseAnalyticsPlugin',
+  // La compra: los dos plugins de RevenueCat -@revenuecat/purchases-capacitor y -ui, 13.7.6, en Kotlin-.
+  // Capacitor los busca por su nombre, como a todo @CapacitorPlugin. Si R8 los rompe, Sigo no vende.
+  'com.revenuecat.purchases.capacitor.PurchasesPlugin',
+  'com.revenuecat.purchases.capacitor.ui.RevenueCatUIPlugin',
+  // Dos plugins propios que MainActivity registra por clase y JavaScript llama por nombre
+  // -proguard-rules.pro, com.sigoteleprompter.app.**-.
+  'com.sigoteleprompter.app.CuentaGooglePlugin',
+  'com.sigoteleprompter.app.GestosPlugin',
+  // Play Billing abre estas actividades por su nombre: billing-8.3.0.aar trae -keepnames para las dos.
+  'com.android.billingclient.api.ProxyBillingActivity',
+  'com.android.billingclient.api.ProxyBillingActivityV2',
+  // La 1.1 -808- se cerraba al abrir: Room busca androidx.work.impl.WorkDatabase_Impl por su nombre
+  // -el de WorkDatabase con «_Impl»- y la crea con su constructor vacío -proguard-rules.pro, ROOM-. El
+  // nombre se revisa aquí; el constructor, en MIEMBROS.
+  'androidx.work.impl.WorkDatabase_Impl'
 ]
 
 // Los miembros que la caída de Grabar necesitaba, cada uno en su clase. El mapping solo nombra un
@@ -43,7 +65,13 @@ const MIEMBROS = [
   { clase: 'com.getcapacitor.Plugin', nombre: 'getPermissionStates', firma: 'getPermissionStates()', siempre: true, texto: 'Plugin.getPermissionStates()' },
   { clase: 'com.getcapacitor.PluginHandle', nombre: 'pluginAnnotation', firma: 'pluginAnnotation', siempre: false, texto: 'PluginHandle.pluginAnnotation' },
   { clase: 'com.getcapacitor.PluginHandle', nombre: 'getPluginAnnotation', firma: 'getPluginAnnotation()', siempre: true, texto: 'PluginHandle.getPluginAnnotation()' },
-  { clase: 'com.getcapacitor.annotation.CapacitorPlugin', nombre: 'permissions', firma: 'permissions()', siempre: false, texto: 'CapacitorPlugin.permissions()' }
+  { clase: 'com.getcapacitor.annotation.CapacitorPlugin', nombre: 'permissions', firma: 'permissions()', siempre: false, texto: 'CapacitorPlugin.permissions()' },
+  // -01-12-2026, armado-seguro- El constructor vacío de WorkDatabase_Impl, el que R8 quitó en la 1.1 -808-
+  // -android/gradle.properties y proguard-rules.pro, ROOM-. En el mapping un constructor se llama <init>;
+  // en usage.txt va con el nombre corto de la clase -«public WorkDatabase_Impl()»-, por eso trae su propia
+  // forma de reconocerse ahí -enUsage-. No es «siempre»: si conserva su código sin cambios puede no
+  // aparecer en el mapping, y lo que delata que falta es usage.txt.
+  { clase: 'androidx.work.impl.WorkDatabase_Impl', nombre: '<init>', firma: '<init>()', siempre: false, texto: 'WorkDatabase_Impl() -el constructor vacío-', enUsage: /\s(WorkDatabase_Impl|<init>)\(\)/ }
 ]
 
 // Lo que el compilador inventa y R8 puede quitar sin que nadie lo eche de menos: las clases de
@@ -93,7 +121,11 @@ export function revisarR8(mapping, usage) {
   for (const m of MIEMBROS) {
     const lineas = (seccion(mapping, m.clase) || '').split('\n').filter((l) => /^\s/.test(l) && l.includes(' ' + m.firma))
     const deClase = quitado[m.clase]
-    if (deClase === null || (deClase && deClase.some((l) => new RegExp(`\\s${m.nombre}(\\(|\\s*$)`).test(l)))) {
+    // -01-12-2026, armado-seguro- Un miembro puede traer su propia forma de reconocerse en usage.txt
+    // -enUsage, el constructor de WorkDatabase_Impl-. Antes: siempre new RegExp(`\\s${m.nombre}(\\(|\\s*$)`),
+    // que con '<init>' nunca encontraría «WorkDatabase_Impl()».
+    const enUsage = m.enUsage || new RegExp(`\\s${m.nombre}(\\(|\\s*$)`)
+    if (deClase === null || (deClase && deClase.some((l) => enUsage.test(l)))) {
       problemas.push(`${m.texto}: R8 lo quitó -usage.txt-`)
     } else if (lineas.some((l) => !l.trimEnd().endsWith('-> ' + m.nombre))) {
       problemas.push(`${m.texto} quedó con otro nombre en el mapping`)

@@ -37,7 +37,16 @@ const CLASES = [
   // -18-10-2026- La plataforma de Flogger, que se busca por su nombre: sin ella MediaPipe no arranca.
   'com.google.common.flogger.backend.system.DefaultPlatform',
   // -20-10-2026, cuenta-google- La parte de Play Services de Credential Manager, que se busca por su nombre.
-  'androidx.credentials.playservices.CredentialProviderPlayServicesImpl'
+  'androidx.credentials.playservices.CredentialProviderPlayServicesImpl',
+  // -01-12-2026, armado-seguro- Las mismas que sumó scripts/revisarR8.mjs: el plugin de Analytics de #186,
+  // los dos de la compra -RevenueCat-, dos plugins propios, las actividades de Play Billing y la base de
+  // datos de WorkManager, la que se cerraba al abrir en la 1.1 -808-. Antes: la lista terminaba en
+  // CredentialProviderPlayServicesImpl.
+  'io.capawesome.capacitorjs.plugins.firebase.analytics.FirebaseAnalyticsPlugin',
+  'com.revenuecat.purchases.capacitor.PurchasesPlugin', 'com.revenuecat.purchases.capacitor.ui.RevenueCatUIPlugin',
+  'com.sigoteleprompter.app.CuentaGooglePlugin', 'com.sigoteleprompter.app.GestosPlugin',
+  'com.android.billingclient.api.ProxyBillingActivity', 'com.android.billingclient.api.ProxyBillingActivityV2',
+  'androidx.work.impl.WorkDatabase_Impl'
 ]
 const MIEMBROS_BIEN: Record<string, string[]> = {
   'com.getcapacitor.Plugin': [
@@ -85,6 +94,47 @@ describe('T85f R8 y el núcleo de Capacitor', () => {
     expect(revisarR8(roto, USAGE_BIEN)).toEqual([
       'com.google.common.flogger.backend.system.DefaultPlatform quedó renombrada: com.google.common.flogger.backend.system.DefaultPlatform -> v7.b:'
     ])
+  })
+
+  // -01-12-2026, armado-seguro- El plugin de Analytics llegó en #186 y Capacitor lo busca por su nombre.
+  test('la revisión del mapping marca FirebaseAnalyticsPlugin renombrado, y nada si quedó con su nombre', async () => {
+    const revisarR8 = await cargarRevisar()
+    const clase = 'io.capawesome.capacitorjs.plugins.firebase.analytics.FirebaseAnalyticsPlugin'
+    expect(MAPPING_BIEN).toContain(`${clase} -> ${clase}:`)
+    expect(revisarR8(MAPPING_BIEN, USAGE_BIEN)).toEqual([])
+    const roto = MAPPING_BIEN.replace(`${clase} -> ${clase}:`, `${clase} -> m3.a:`)
+    expect(revisarR8(roto, USAGE_BIEN)).toEqual([`${clase} quedó renombrada: ${clase} -> m3.a:`])
+    // Y si R8 la quitó entera, tampoco pasa.
+    const sinElla = MAPPING_BIEN.split('\n').filter((l) => !l.startsWith(clase + ' -> ')).join('\n')
+    expect(revisarR8(sinElla, USAGE_BIEN)).toEqual([`${clase} no está en el mapping`])
+  })
+
+  test('la revisión del mapping marca los plugins de la compra y las demás clases nuevas si quedaron renombradas', async () => {
+    const revisarR8 = await cargarRevisar()
+    for (const clase of [
+      'com.revenuecat.purchases.capacitor.PurchasesPlugin', 'com.revenuecat.purchases.capacitor.ui.RevenueCatUIPlugin',
+      'com.sigoteleprompter.app.CuentaGooglePlugin', 'com.sigoteleprompter.app.GestosPlugin',
+      'com.android.billingclient.api.ProxyBillingActivity', 'com.android.billingclient.api.ProxyBillingActivityV2',
+      'androidx.work.impl.WorkDatabase_Impl'
+    ]) {
+      const roto = MAPPING_BIEN.replace(`${clase} -> ${clase}:`, `${clase} -> q.b:`)
+      expect(revisarR8(roto, USAGE_BIEN), clase).toEqual([`${clase} quedó renombrada: ${clase} -> q.b:`])
+    }
+  })
+
+  // La caída de la 1.1 -808-: R8 le quitó a WorkDatabase_Impl su constructor vacío y Room no la pudo crear.
+  test('la revisión marca el constructor de WorkDatabase_Impl quitado, en usage.txt o renombrado en el mapping', async () => {
+    const revisarR8 = await cargarRevisar()
+    const texto = 'WorkDatabase_Impl() -el constructor vacío-'
+    const quitado = USAGE_BIEN + '\nandroidx.work.impl.WorkDatabase_Impl:\n    public WorkDatabase_Impl()'
+    expect(revisarR8(MAPPING_BIEN, quitado)).toEqual([`${texto}: R8 lo quitó -usage.txt-`])
+    // Otros miembros quitados de la misma clase no son el constructor.
+    expect(revisarR8(MAPPING_BIEN, USAGE_BIEN + '\nandroidx.work.impl.WorkDatabase_Impl:\n    public void clearAllTables()')).toEqual([])
+    // Con el constructor en el mapping con su nombre, pasa; con otro nombre, no.
+    const clase = 'androidx.work.impl.WorkDatabase_Impl'
+    const conInit = MAPPING_BIEN.replace(`${clase} -> ${clase}:`, `${clase} -> ${clase}:\n    1:1:void <init>():23:23 -> <init>`)
+    expect(revisarR8(conInit, USAGE_BIEN)).toEqual([])
+    expect(revisarR8(conInit.replace('-> <init>', '-> a'), USAGE_BIEN)).toEqual([`${texto} quedó con otro nombre en el mapping`])
   })
 
   test('proguard-rules.pro conserva el núcleo de Capacitor y sus anotaciones', () => {
