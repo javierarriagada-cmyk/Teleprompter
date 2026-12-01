@@ -10,6 +10,8 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+// -01-12-2026, armado-seguro- El texto general de Apache y el copyright de cada paquete -scripts/textoApache.mjs-.
+import { leerTextoApache, notaApache, compararConOficial, bajarOficial } from './textoApache.mjs'
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SALIDA = path.join(RAIZ, 'public', 'licencias.json')
@@ -179,6 +181,10 @@ function extras() {
   return JSON.parse(fs.readFileSync(archivo, 'utf8')).map((e) => ({ ...e, origen: 'extra' }))
 }
 
+// -01-12-2026, armado-seguro, decisión de Javier- Un componente Apache no guarda su propio texto -la pantalla
+// le muestra el general-, así que el copyright de su archivo de licencia va a su nota -notaApache,
+// scripts/textoApache.mjs-: «Copyright 2022 Robin Genz» queda en @capacitor-firebase/analytics y no en el
+// texto de todos. Antes: nota: x.nota || ''.
 function armar(lista, textoApache) {
   const componentes = lista.map((x) => ({
     nombre: x.nombre,
@@ -186,7 +192,7 @@ function armar(lista, textoApache) {
     licencia: x.licencia,
     origen: x.origen,
     fuente: x.fuente || '',
-    nota: x.nota || '',
+    nota: notaApache(x),
     texto: x.licencia === 'Apache-2.0' ? '' : x.texto
   }))
   return { apache: textoApache, componentes }
@@ -199,10 +205,23 @@ const lista = [...js, ...android, ...extras()]
 // firebase llegó primero un aviso corto de James Coglan -«Copyright 2014-2020», que solo nombra la
 // «Apache License»- y quedó como el texto de Apache de toda la app.
 // Antes: let textoApache = (lista.find((x) => x.licencia === 'Apache-2.0' && x.texto && x.texto.includes('Apache License')) || {}).texto || ''
-let textoApache = (lista.find((x) => x.licencia === 'Apache-2.0' && x.texto && x.texto.includes('TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION')) || {}).texto || ''
-if (!textoApache) {
-  const r = await fetch('https://www.apache.org/licenses/LICENSE-2.0.txt')
-  textoApache = r.ok ? await r.text() : ''
+// -01-12-2026, armado-seguro- Antes de esta rama:
+// let textoApache = (lista.find((x) => x.licencia === 'Apache-2.0' && x.texto && x.texto.includes('TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION')) || {}).texto || ''
+// if (!textoApache) {
+//   const r = await fetch('https://www.apache.org/licenses/LICENSE-2.0.txt')
+//   textoApache = r.ok ? await r.text() : ''
+// }
+// Se cambió porque el «primer paquete con los términos completos» pasó a ser @capacitor-firebase/analytics
+// -#186- y su «Copyright 2022 Robin Genz» quedó como el texto de Apache de toda la app. Ahora el texto
+// general es siempre la copia oficial guardada en scripts/textos/apache-2.0.txt, y el fetch solo comprueba
+// que apache.org no la cambió: si es distinta, AVISO; sin red, nada. Ninguno de los dos corta el comando
+// -tampoco --verificar, que igual necesita red para los POM de Android-.
+const textoApache = leerTextoApache()
+const comparacion = await compararConOficial(textoApache, bajarOficial)
+if (comparacion === 'distinto') {
+  console.warn('AVISO  scripts/textos/apache-2.0.txt ya no es igual al de https://www.apache.org/licenses/LICENSE-2.0.txt: revisa qué cambió antes de reemplazarlo.')
+} else if (comparacion === 'sin red') {
+  console.warn('(no se pudo bajar el texto de Apache de apache.org para compararlo; se usa el guardado)')
 }
 const generado = armar(lista, textoApache)
 const json = JSON.stringify(generado, null, 2) + '\n'

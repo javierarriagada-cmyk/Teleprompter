@@ -122,3 +122,79 @@ describe('armado seguro: la revisión del contenido en npm run play', () => {
     expect(bloque).not.toContain('sinR8')
   })
 })
+
+// EL TEXTO GENERAL DE APACHE -scripts/textoApache.mjs-. Desde #186 public/licencias.json mostraba como texto
+// de Apache 2.0 de toda la app la copia de @capacitor-firebase/analytics, con «Copyright 2022 Robin Genz».
+const RUTA_TEXTO_APACHE = path.join(RAIZ, 'scripts', 'textoApache.mjs')
+type TextoApache = {
+  RUTA_APACHE: string
+  leerTextoApache: (ruta?: string) => string
+  copyrightDe: (texto: string) => string[]
+  notaApache: (x: { licencia: string; texto?: string; nota?: string }) => string
+  compararConOficial: (guardado: string, bajar: () => Promise<string | null>) => Promise<'igual' | 'distinto' | 'sin red'>
+}
+const cargarApache = async (): Promise<TextoApache> => (await import(/* @vite-ignore */ RUTA_TEXTO_APACHE)) as TextoApache
+// Un año de verdad después de «Copyright»: el apéndice oficial trae el molde «[yyyy]», que no es un autor.
+const AUTOR = /Copyright\s+(\(c\)\s*|©\s*)?(19|20)\d{2}/i
+
+describe('armado seguro: el texto general de Apache', () => {
+  test('el texto general de licencias.json es el de scripts/textos/apache-2.0.txt y no nombra a ningún autor', async () => {
+    const { RUTA_APACHE, leerTextoApache } = await cargarApache()
+    expect(RUTA_APACHE).toBe(path.join(RAIZ, 'scripts', 'textos', 'apache-2.0.txt'))
+    const guardado = fs.readFileSync(RUTA_APACHE, 'utf8').replace(/\r\n/g, '\n')
+    expect(leerTextoApache()).toBe(guardado)
+    const licencias = JSON.parse(fs.readFileSync(path.join(RAIZ, 'public', 'licencias.json'), 'utf8'))
+    expect(licencias.apache).toBe(guardado)
+    expect(guardado).toContain('TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION')
+    expect(guardado).toContain('Copyright [yyyy] [name of copyright owner]')
+    expect(guardado).not.toMatch(AUTOR)
+    expect(guardado).not.toContain('Robin Genz')
+  })
+
+  test('el copyright de cada paquete Apache queda en la nota de su entrada', async () => {
+    const licencias = JSON.parse(fs.readFileSync(path.join(RAIZ, 'public', 'licencias.json'), 'utf8'))
+    const analytics = licencias.componentes.find((c: { nombre: string }) => c.nombre === '@capacitor-firebase/analytics')
+    expect(analytics.licencia).toBe('Apache-2.0')
+    expect(analytics.nota).toContain('Copyright 2022 Robin Genz')
+    const { notaApache } = await cargarApache()
+    const texto = 'Apache License\n      copyright notice that is included\n   Copyright 2022 Robin Genz\n   Copyright [yyyy] [name of copyright owner]'
+    expect(notaApache({ licencia: 'Apache-2.0', texto, nota: '' })).toBe('Su archivo de licencia dice: Copyright 2022 Robin Genz')
+    // Lo que no es Apache guarda su propio texto: la nota no cambia.
+    expect(notaApache({ licencia: 'MIT', texto: 'Copyright 2020 Alguien', nota: 'x' })).toBe('x')
+  })
+
+  test('el molde del apéndice y el cuerpo de la licencia no cuentan como copyright', async () => {
+    const { copyrightDe, leerTextoApache } = await cargarApache()
+    expect(copyrightDe(leerTextoApache())).toEqual([])
+    expect(copyrightDe('   Copyright {yyyy} {name of copyright owner}\r\n   Copyright 2010-2021 James Coglan\r\n')).toEqual(['Copyright 2010-2021 James Coglan'])
+  })
+
+  test('los finales de línea de Windows no cambian el texto', async () => {
+    const { leerTextoApache, RUTA_APACHE, compararConOficial } = await cargarApache()
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'apache-'))
+    const conCrlf = path.join(dir, 'apache-2.0.txt')
+    fs.writeFileSync(conCrlf, fs.readFileSync(RUTA_APACHE, 'utf8').replace(/\n/g, '\r\n'))
+    expect(leerTextoApache(conCrlf)).toBe(leerTextoApache())
+    fs.rmSync(dir, { recursive: true, force: true })
+    expect(await compararConOficial(leerTextoApache(), async () => leerTextoApache().replace(/\n/g, '\r\n'))).toBe('igual')
+  })
+
+  test('la comparación con apache.org avisa si cambió y no falla sin red', async () => {
+    const { compararConOficial, leerTextoApache } = await cargarApache()
+    const guardado = leerTextoApache()
+    expect(await compararConOficial(guardado, async () => guardado)).toBe('igual')
+    expect(await compararConOficial(guardado, async () => guardado + 'otra cosa')).toBe('distinto')
+    expect(await compararConOficial(guardado, async () => { throw new Error('fetch failed') })).toBe('sin red')
+    expect(await compararConOficial(guardado, async () => null)).toBe('sin red')
+  })
+
+  test('licencias.mjs ya no toma el texto de Apache de un paquete', () => {
+    const fuente = fs.readFileSync(path.join(RAIZ, 'scripts', 'licencias.mjs'), 'utf8')
+    const activas = fuente.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')
+    expect(activas).toContain('const textoApache = leerTextoApache()')
+    expect(activas).not.toContain("x.texto.includes('TERMS AND CONDITIONS")
+    // La comparación con apache.org no corta el comando: no hay process.exit en ese camino.
+    const desde = activas.indexOf('const comparacion')
+    expect(activas.slice(desde, activas.indexOf('const generado', desde))).not.toContain('process.exit')
+  })
+})
