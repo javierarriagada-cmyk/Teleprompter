@@ -6,7 +6,9 @@ import type { LugarOferta } from './oferta'
 // Sigo no tenía Firebase Analytics nativo. Además, 6 de cada 10 personas abrían Sigo sin terminar una lectura y
 // no se sabía en qué paso se caían.
 //
-// UNA SOLA PUERTA: registrar(evento, params) e idInstancia(). Nadie más habla con el plugin.
+// UNA SOLA PUERTA: registrar(evento, params), idInstancia() y -consentimiento-ue, 01-12-2026- fijarConsentimiento().
+// Nadie más habla con el plugin: consentimiento.ts decide QUÉ se concede y aquí se le dice al plugin.
+// Antes: «UNA SOLA PUERTA: registrar(evento, params) e idInstancia(). Nadie más habla con el plugin.»
 //   - Se mide SOLO en Android nativo. El plugin -@capacitor-firebase/analytics- se carga con import() la primera
 //     vez, y solo si Capacitor.isNativePlatform() y Capacitor.isPluginAvailable('FirebaseAnalytics'), igual que
 //     oferta.ts carga RevenueCatUI. En la web, o sin el plugin, todo es un no-op sin aviso: no es un fallo, es
@@ -89,9 +91,13 @@ export function limpiarParametros<E extends EventoAnalitica>(evento: E, params: 
   return limpios
 }
 
+// -consentimiento-ue- setConsent y setEnabled, de @capacitor-firebase/analytics 8.6.0 -definitions.d.ts-. Antes: solo
+// logEvent y getAppInstanceId.
 type PluginAnalitica = {
   logEvent: (o: { name: string; params?: Record<string, string> }) => Promise<void>
   getAppInstanceId: () => Promise<{ appInstanceId?: string }>
+  setConsent: (o: { type: TipoConsentimiento; status: 'GRANTED' | 'DENIED' }) => Promise<void>
+  setEnabled: (o: { enabled: boolean }) => Promise<void>
 }
 
 let pluginPromesa: Promise<{ plugin: PluginAnalitica } | null> | null = null
@@ -131,6 +137,30 @@ export async function idInstancia(): Promise<string | null> {
   } catch (e) {
     avisar('getAppInstanceId:', e)
     return null
+  }
+}
+
+// EL CONSENTIMIENTO, AL PLUGIN -orden «Consentimiento en Europa», 01-12-2026, decisión de Javier-. Los cuatro
+// tipos del modo de consentimiento v2, con los nombres de ConsentType del plugin. El plugin recibe uno por
+// llamada. El ORDEN es el de la ayuda de Firebase -configure-data-collection?platform=android-: primero los
+// cuatro setConsent y DESPUÉS setEnabled; así nada se recolecta con el consentimiento de antes. El manifiesto
+// abre con la recolección apagada -firebase_analytics_collection_enabled false-. Los dos ajustes quedan
+// guardados entre aperturas. true si el plugin aceptó todo; false en la web, sin el plugin o con un fallo
+// -con su console.warn-. Nunca lanza.
+export type TipoConsentimiento = 'ANALYTICS_STORAGE' | 'AD_STORAGE' | 'AD_USER_DATA' | 'AD_PERSONALIZATION'
+export const TIPOS_CONSENTIMIENTO: readonly TipoConsentimiento[] = ['ANALYTICS_STORAGE', 'AD_STORAGE', 'AD_USER_DATA', 'AD_PERSONALIZATION']
+export async function fijarConsentimiento(estados: Record<TipoConsentimiento, boolean>, recolectar: boolean): Promise<boolean> {
+  try {
+    const cargado = await cargarPlugin()
+    if (!cargado) return false
+    for (const type of TIPOS_CONSENTIMIENTO) {
+      await cargado.plugin.setConsent({ type, status: estados[type] ? 'GRANTED' : 'DENIED' })
+    }
+    await cargado.plugin.setEnabled({ enabled: recolectar })
+    return true
+  } catch (e) {
+    avisar('setConsent/setEnabled:', e)
+    return false
   }
 }
 

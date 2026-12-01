@@ -113,16 +113,48 @@ function cargarPlugin(): Promise<{ plugin: PurchasesPlugin } | null> {
 // compras. Va después de que configure termina bien, UNA vez por arranque -configurar no vuelve a correr con
 // configurado puesto-, y sin await: la configuración de RevenueCat no lo espera. Sin ID -web, sin el plugin, o
 // Analytics no lo da-, un console.warn y nada más. Un fallo nunca toca el estado de la suscripción.
-async function pasarIdFirebase(p: PurchasesPlugin): Promise<void> {
+// -consentimiento-ue, 01-12-2026, decisión de Javier- Desde el consentimiento en Europa ya NO se manda solo después
+// de configure: con ANALYTICS_STORAGE negado Firebase no entrega el ID -getAppInstanceId da null, referencia de
+// FirebaseAnalytics para Android-. Lo manda pasarIdFirebaseSegunMedir, abajo, cuando consentimiento.ts deja
+// «Medir» concedido o negado. Devuelve true si RevenueCat lo recibió.
+// Antes: async function pasarIdFirebase(p: PurchasesPlugin): Promise<void>, llamada sin await desde configurar,
+// con el aviso «sin ID de instancia de Firebase: RevenueCat no lo recibe en este arranque».
+async function pasarIdFirebase(p: PurchasesPlugin): Promise<boolean> {
   try {
     const firebaseAppInstanceID = await idInstancia()
     if (!firebaseAppInstanceID) {
-      console.warn('[suscripcion]', 'sin ID de instancia de Firebase: RevenueCat no lo recibe en este arranque')
-      return
+      console.warn('[suscripcion]', 'sin ID de instancia de Firebase: RevenueCat no lo recibe por ahora')
+      return false
     }
     await p.setFirebaseAppInstanceID({ firebaseAppInstanceID })
+    return true
   } catch (e) {
     console.warn('[suscripcion]', 'setFirebaseAppInstanceID:', e)
+    return false
+  }
+}
+
+// EL ID SEGÚN «MEDIR» -orden «Consentimiento en Europa», punto 4, decisión de Javier del 01-12-2026-. Depende SOLO de
+// ANALYTICS_STORAGE. Concedido: el ID, UNA vez por sesión -al abrir o al aceptar en el aviso-. Negado o retirado:
+// null, que borra el atributo en RevenueCat -definitions.d.ts:706, «Empty String or null will delete the
+// subscriber attribute»-; si no, RevenueCat seguiría mandando a Firebase las renovaciones con el ID viejo. También
+// una vez por sesión. Espera a que configure termine -setFirebaseAppInstanceID lo exige- y nunca la frena ni lanza.
+let idEnviado: 'id' | 'null' | null = null
+export async function pasarIdFirebaseSegunMedir(medir: boolean): Promise<void> {
+  if ((medir && idEnviado === 'id') || (!medir && idEnviado === 'null')) return
+  try {
+    const cargado = await cargarPlugin()
+    const p = cargado?.plugin ?? null
+    if (!p) return
+    await configurar(p)
+    if (medir) {
+      if (await pasarIdFirebase(p)) idEnviado = 'id'
+      return
+    }
+    await p.setFirebaseAppInstanceID({ firebaseAppInstanceID: null })
+    idEnviado = 'null'
+  } catch (e) {
+    console.warn('[suscripcion]', 'el ID de Firebase según el consentimiento:', e)
   }
 }
 
@@ -130,11 +162,12 @@ async function pasarIdFirebase(p: PurchasesPlugin): Promise<void> {
 let configurado: Promise<void> | null = null
 function configurar(p: PurchasesPlugin): Promise<void> {
   if (!configurado) {
-    // -analytics-embudo, 30-11-2026- Al terminar bien, el ID de Firebase para RevenueCat -pasarIdFirebase, sin await-.
-    // Antes: .then(() => { console.info('[suscripcion] configurado') })
+    // -consentimiento-ue, 01-12-2026- El ID de Firebase ya no sale de aquí: lo manda pasarIdFirebaseSegunMedir cuando
+    // el consentimiento deja «Medir» decidido. Antes -analytics-embudo, 30-11-2026-: «Al terminar bien, el ID de
+    // Firebase para RevenueCat -pasarIdFirebase, sin await-», con void pasarIdFirebase(p) después del console.info.
+    // Antes de eso: .then(() => { console.info('[suscripcion] configurado') })
     configurado = p.configure({ apiKey: CLAVE_REVENUECAT_PLAY }).then(() => {
       console.info('[suscripcion] configurado')
-      void pasarIdFirebase(p)
     })
     configurado.catch((e) => {
       console.warn('[suscripcion]', e)

@@ -73,6 +73,7 @@ import { discoMicrofonoVisible } from './lib/nivelVoz'
 import { abrirOferta, abrirOfertaInicialSiCorresponde, decidirOfertaAlLimite } from './lib/oferta'
 // -analytics-embudo, 30-11-2026- El embudo: permiso del micrófono y toma terminada -lib/analitica.ts-.
 import { registrarPermisoMicrofono, registrarTomaTerminada } from './lib/analitica'
+import { aplicarConsentimiento } from './lib/consentimiento'
 import { opcionesAvisoQuedaMinuto } from './lib/avisoLimite'
 import { tocaAvisoFinPrueba, marcarAvisoFinPrueba, tocaAvisoSinConexion, marcarAvisoSinConexionHoy, fechaPruebaEnIdioma } from './lib/avisosPortada'
 import { RepositorioGrabaciones } from './datos/RepositorioGrabaciones'
@@ -311,6 +312,11 @@ export default function App({ motor, repoOverride }: AppProps) {
   const [mostrarDialogoMicrofono, setMostrarDialogoMicrofono] = useState(false)
   // -proxima-version, 2026-11-07- El aviso de límite gratis antes de empezar: el tipo y los números, o null.
   const [avisoLimiteGratis, setAvisoLimiteGratis] = useState<{ tipo: TipoToma; limiteSeg: number; segundosGuion: number } | null>(null)
+  // -consentimiento-ue, 01-12-2026- EL AVISO DE CONSENTIMIENTO. pendiente: aplicarConsentimiento lo pidió al abrir y
+  // espera a que no haya una toma andando. abierto: 'inicio' -la primera vez; el atrás cuenta como Rechazar- o
+  // 'ajustes' -desde Acerca de Sigo, directo en la segunda capa; el atrás cierra sin cambiar nada-.
+  const [avisoConsentimientoPendiente, setAvisoConsentimientoPendiente] = useState(false)
+  const [avisoConsentimiento, setAvisoConsentimiento] = useState<'inicio' | 'ajustes' | null>(null)
   // La cámara negada, igual que el micrófono -tarea 84, F-: lib/camara.ts avisa y se abre el
   // mismo diálogo, con su título y su explicación.
   const [mostrarDialogoCamara, setMostrarDialogoCamara] = useState(false)
@@ -744,9 +750,16 @@ export default function App({ motor, repoOverride }: AppProps) {
   }, [repoOverride])
 
   // -orden 2, punto 2- Los límites desde Remote Config. Con repoOverride -pruebas- no se pide.
+  // -consentimiento-ue, 01-12-2026- Apenas termina, el consentimiento: consentimiento_requerido llega en la misma
+  // carga y aplicarConsentimiento decide -setConsent y después setEnabled- y dice si va el aviso.
+  // Antes: void cargarLimites()
   useEffect(() => {
     if (repoOverride) return
+    let vigente = true
     void cargarLimites()
+      .then(() => aplicarConsentimiento())
+      .then((r) => { if (vigente && r.mostrarAviso) setAvisoConsentimientoPendiente(true) })
+    return () => { vigente = false }
   }, [repoOverride])
 
   // Cargar/Migrar al arrancar

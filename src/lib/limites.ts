@@ -56,11 +56,49 @@ export function limitesActuales(): Limites {
   return limites
 }
 // Para las pruebas: vuelve a los de omisión.
+// -consentimiento-ue, 01-12-2026- También olvida consentimiento_requerido y vuelve a permitir la carga.
+// Antes: solo limites = LIMITES_POR_OMISION.
 export function olvidarLimites() {
   limites = LIMITES_POR_OMISION
+  requerido = null
+  cargando = null
+}
+
+// SI HAY QUE PEDIR EL CONSENTIMIENTO -orden «Consentimiento en Europa», 01-12-2026, decisión de Javier-. Remote
+// Config trae consentimiento_requerido, booleano: por omisión false, y la consola lo pone en true con una
+// condición de países -device.country, que el servidor saca de la IP de quien pide: el Espacio Económico
+// Europeo, el Reino Unido y Suiza, ANTES-DE-SUBIR.txt punto 13 g-. Se lee en la MISMA carga de cargarLimites,
+// sin un segundo fetch.
+//   - SOLO CUENTA EL VALOR DEL SERVIDOR -getSource() === 'remote', como los límites-. Si el parámetro no
+//     existe en la consola, el SDK devuelve el de omisión -false- y eso concedería todo en Europa: vale null.
+//   - Si falla la red, vale el ÚLTIMO VALOR RECIBIDO, guardado en localStorage. Si nunca hubo uno, null.
+//   - null mientras no hay respuesta. consentimiento.ts trata null como «no se sabe»: todo negado y la
+//     recolección apagada esa sesión.
+export const CLAVE_CONSENTIMIENTO_REMOTA = 'consentimiento_requerido'
+export const CLAVE_ULTIMO_REQUERIDO = 'sigo_consentimiento_requerido_ultimo'
+let requerido: boolean | null = null
+export function consentimientoRequerido(): boolean | null {
+  return requerido
+}
+function guardarUltimoRequerido(v: boolean) {
+  try {
+    localStorage.setItem(CLAVE_ULTIMO_REQUERIDO, v ? '1' : '0')
+  } catch (e) {
+    console.warn('[limites] no se guardó consentimiento_requerido:', e)
+  }
+}
+function leerUltimoRequerido(): boolean | null {
+  try {
+    const v = localStorage.getItem(CLAVE_ULTIMO_REQUERIDO)
+    return v === '1' ? true : v === '0' ? false : null
+  } catch {
+    return null
+  }
 }
 
 // Pide los valores una vez. Nunca lanza: cualquier fallo deja los de omisión.
+// -consentimiento-ue, 01-12-2026- Y consentimiento_requerido: el del servidor o, si la red falla, el último
+// recibido -arriba, consentimientoRequerido-.
 let cargando: Promise<void> | null = null
 export function cargarLimites(): Promise<void> {
   if (cargando) return cargando
@@ -73,17 +111,36 @@ export function cargarLimites(): Promise<void> {
       // La misma app que cuenta.ts: si ya está, se usa; si no, se abre con firebaseConfig.
       const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig)
       const config = rc.getRemoteConfig(app)
+      // -consentimiento-ue- consentimiento_requerido con su omisión, false: el valor de omisión NO cuenta -arriba-.
+      // Antes: el defaultConfig sin consentimiento_requerido.
       config.defaultConfig = {
         [CLAVES_REMOTAS.lectura]: LIMITES_POR_OMISION.lecturaSeg,
         [CLAVES_REMOTAS.grabacion]: LIMITES_POR_OMISION.grabacionSeg,
-        [CLAVES_REMOTAS.aviso]: LIMITES_POR_OMISION.avisoAntesSeg
+        [CLAVES_REMOTAS.aviso]: LIMITES_POR_OMISION.avisoAntesSeg,
+        [CLAVE_CONSENTIMIENTO_REMOTA]: false
       }
-      await rc.fetchAndActivate(config)
+      try {
+        await rc.fetchAndActivate(config)
+      } catch (e) {
+        // -consentimiento-ue- Sin red: el último consentimiento_requerido recibido, y los límites siguen en los
+        // de omisión, como antes. Antes: el fallo del fetch caía directo al catch de afuera.
+        requerido = leerUltimoRequerido()
+        console.warn('[limites]', 'sin respuesta de Remote Config; consentimiento_requerido', requerido === null ? 'sin valor anterior' : 'del último recibido', e)
+        return
+      }
       const leer = (clave: string) => {
         const v = rc.getValue(config, clave)
         return v.getSource() === 'remote' ? v.asNumber() : null
       }
       limites = armarLimites({ lectura: leer(CLAVES_REMOTAS.lectura), grabacion: leer(CLAVES_REMOTAS.grabacion), aviso: leer(CLAVES_REMOTAS.aviso) })
+      const consentimiento = rc.getValue(config, CLAVE_CONSENTIMIENTO_REMOTA)
+      if (consentimiento.getSource() === 'remote') {
+        requerido = consentimiento.asBoolean()
+        guardarUltimoRequerido(requerido)
+      } else {
+        requerido = null
+        console.warn('[limites]', 'consentimiento_requerido no viene del servidor: falta en la consola de Remote Config')
+      }
     } catch (e) {
       console.warn('[limites]', e)
     }
