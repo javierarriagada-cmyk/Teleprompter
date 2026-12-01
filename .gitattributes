@@ -5,3 +5,6 @@ docs/play/ficha/textos-*.txt -text
 docs/play/ficha/herramientas/entradas/** -text
 docs/play/ficha/herramientas/contenidos.json -text
 docs/play/ficha/aprobacion-20261030/** -text
+# -01-12-2026, revisión de armado-seguro- El texto oficial de Apache se guarda con \n en toda copia de
+# trabajo: con autocrlf quedaba con \r\n en Windows y armadoSeguro.test.ts fallaba en el PC de Javier.
+scripts/textos/*.txt text eol=lf

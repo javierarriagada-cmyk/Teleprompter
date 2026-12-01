@@ -16,7 +16,8 @@
 //   3. gradlew bundleRelease -PparaPlay
 //                               el AAB: release, con R8, firmado con la llave de subida si está
 //                               android/keystore.properties, y los modelos en sus paquetes
-//   4. las comprobaciones de A4, que dicen OK o FALLA
+//   4. las comprobaciones de A4, que dicen OK o FALLA -desde el 01-12-2026, armado-seguro, también la
+//      revisión del contenido del AAB, scripts/revisarContenidoPlay.mjs-
 //
 // NINGUNA LLAVE NI CONTRASEÑA PASA POR ESTE ARCHIVO. La firma la hace Gradle leyendo
 // android/keystore.properties, que git ignora. Aquí solo se lee ese archivo para comprobar la firma
@@ -31,6 +32,9 @@ import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { revisarR8 } from './revisarR8.mjs'
 import { parcharCamara } from './parcharCamara.mjs'
+// -01-12-2026, armado-seguro- Lo que decide la revisión del contenido, en un módulo aparte que las pruebas
+// pueden importar: este archivo corre entero al importarlo.
+import { numeroDeVersion, resultadoContenido } from './comprobacionesPlay.mjs'
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ANDROID = path.join(RAIZ, 'android')
@@ -191,11 +195,34 @@ if (args.includes('sinR8')) {
   } else {
     const problemas = revisarR8(fs.readFileSync(mappingTxt, 'utf8'), fs.readFileSync(usageTxt, 'utf8'))
     if (problemas.length === 0) {
-      anotarResultado(true, 'R8 conservó el núcleo de Capacitor, @CapacitorPlugin y Plugin.getPermissionState con su nombre')
+      // -01-12-2026, armado-seguro- Antes: 'R8 conservó el núcleo de Capacitor, @CapacitorPlugin y
+      // Plugin.getPermissionState con su nombre'. Desde esta rama revisa también los plugins de Analytics y
+      // de la compra, Play Billing y WorkDatabase_Impl con su constructor -scripts/revisarR8.mjs-.
+      anotarResultado(true, 'R8 conservó el núcleo de Capacitor, @CapacitorPlugin, Plugin.getPermissionState, los plugins -Analytics y la compra incluidos-, Play Billing y WorkDatabase_Impl con su constructor')
     } else {
       for (const p of problemas) anotarResultado(false, 'R8: ' + p + ' -ver android/app/proguard-rules.pro-')
     }
   }
+}
+
+// EL CONTENIDO DEL AAB, REVISADO EN CADA ARMADO -armado-seguro, 01-12-2026-. scripts/revisarContenidoPlay.mjs
+// mira el AAB recién armado: que no viajen los paneles de prueba, el registro del motor ni el service
+// worker; la contraprueba -guardando-toma tiene que estar-; el audio de diagnóstico apagado, y los 16 KB
+// de cada .so con scripts/elf16k.mjs. Es node puro: no pide bundletool, ni Java, ni teléfono. Corre igual
+// con -- sinR8, porque mira el paquete y no los informes de R8.
+// Antes: se corría a mano después de npm run play -ANTES-DE-SUBIR.txt, paso A3- y la 1.1 -808- mostró lo
+// que pasa con lo que nadie revisa solo.
+// La evidencia va a .herramientas/evidencia-play/<versionCode>/ -ignorada por git-. El versionCode sale
+// con la regla de Gradle -scripts/comprobacionesPlay.mjs-, porque el del AAB lo lee bundletool más abajo.
+// Antes de cada corrida se vacía su carpeta de .so: si se arma dos veces el mismo commit, elf16k.mjs
+// revisaría también las .so del armado anterior.
+{
+  const versionCode = numeroDeVersion(process.env, () => execFileSync('git', ['rev-list', '--count', 'HEAD'], { cwd: RAIZ, encoding: 'utf8' }))
+  const evidencia = path.join(HERRAMIENTAS, 'evidencia-play', String(versionCode))
+  fs.rmSync(path.join(evidencia, 'arm64-v8a'), { recursive: true, force: true })
+  const r = spawnSync(process.execPath, [path.join(RAIZ, 'scripts', 'revisarContenidoPlay.mjs'), AAB, evidencia], { cwd: RAIZ, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  const { ok, texto } = resultadoContenido(r, path.relative(RAIZ, evidencia))
+  anotarResultado(ok, texto)
 }
 
 if (await asegurarBundletool()) {
