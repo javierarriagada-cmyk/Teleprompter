@@ -27,6 +27,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  *   va a animar y la cámara está prendida detrás del texto o en el recuadro. Con eso MainActivity
  *   achica la vista previa nativa en cada avance, sin esperar a la web. Si la web llama sin el campo,
  *   camara vale false.
+ *
+ *   -A10, 02-12-2026- En Android 12 o anterior el atrás ya no depende del último aviso: MainActivity
+ *   se lo manda a la web como 'confirmado' en cuanto llega -CaminoDelAtras-, y si no hay adónde volver
+ *   la web llama a salir, que hace lo de Android con el callback inactivo.
  */
 @CapacitorPlugin(name = "AtrasPredictivo")
 public class AtrasPredictivoPlugin extends Plugin {
@@ -63,5 +67,28 @@ public class AtrasPredictivoPlugin extends Plugin {
     // Del nativo a la web. notifyListeners es protegido en Plugin: MainActivity pasa por acá.
     void avisar(String evento, JSObject datos) {
         notifyListeners(evento, datos);
+    }
+
+    // -A10, 02-12-2026- ¿La web ya escucha el atrás? hasListeners también es protegido en Plugin. Con false
+    // -el arranque, antes de que App.tsx registre sus oyentes-, MainActivity.onBackPressed deja decidir al
+    // despachador de siempre: mandarle 'confirmado' a nadie dejaría el atrás sin efecto.
+    boolean webEscuchaElAtras() {
+        return hasListeners("confirmado");
+    }
+
+    // -A10, 02-12-2026- De la web al nativo: el atrás llegó y no hay adónde volver. MainActivity sale como lo
+    // haría Android con el callback inactivo -salirComoAndroid-. Va en el hilo de la pantalla, como setEnabled.
+    @PluginMethod
+    public void salir(PluginCall call) {
+        if (!(getActivity() instanceof MainActivity)) {
+            Log.w(ETIQUETA, "salir: la actividad no es MainActivity");
+            call.reject("la actividad no es MainActivity");
+            return;
+        }
+        final MainActivity actividad = (MainActivity) getActivity();
+        actividad.runOnUiThread(() -> {
+            call.resolve();
+            actividad.salirComoAndroid();
+        });
     }
 }

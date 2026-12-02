@@ -231,6 +231,52 @@ public class MainActivity extends BridgeActivity {
         Log.i(AtrasPredictivoPlugin.ETIQUETA, "hayAdondeVolver=" + hay + " camara=" + camara);
     }
 
+    // EL ATRÁS EN ANDROID 12 O ANTERIOR LO DECIDE LA WEB EN EL MOMENTO -A10, 02-12-2026-.
+    //
+    // Bajo el 13 no hay gesto predictivo: el atrás es una tecla y llega acá al soltar. Hasta hoy pasaba siempre
+    // por el despachador -super.onBackPressed-, que mira si atrasPredictivo está activo, es decir, el último
+    // aviso hayAdondeVolver que llegó. En el Galaxy A10 -Android 10, WebView 81-, tras cerrar la oferta, la web
+    // tenía Ajustes abierto y el atrás salió al inicio, como si el aviso no hubiera llegado. Ahora, con la web
+    // escuchando, el atrás va directo a ella como 'confirmado' y decide con lo que tiene abierto en este
+    // instante -handleVolverAtras-; si no hay adónde volver, pide salir como Android -salirComoAndroid-.
+    // Desde el 13 el sistema no llama acá con la tecla: anima el gesto con OnBackInvokedCallback y ahí sigue el
+    // callback con el aviso. Sin la web escuchando -el arranque-, el despachador de siempre.
+    // La regla está en CaminoDelAtras -CaminoDelAtrasTest-. onBackPressed está en desuso desde el 13: aquí solo
+    // vale para el 12 o anterior, donde Activity.onKeyUp lo sigue llamando.
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        AtrasPredictivoPlugin plugin = pluginAtras();
+        boolean webEscucha = plugin != null && plugin.webEscuchaElAtras();
+        if (CaminoDelAtras.directoALaWeb(Build.VERSION.SDK_INT, webEscucha)) {
+            Log.i(AtrasPredictivoPlugin.ETIQUETA, "atrás en SDK " + Build.VERSION.SDK_INT
+                + ": directo a la web -el callback estaba " + (atrasPredictivo.isEnabled() ? "activo" : "inactivo") + "-");
+            plugin.avisar("confirmado", new JSObject());
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    // SALIR COMO ANDROID -A10, 02-12-2026-. Lo pide la web -AtrasPredictivoPlugin.salir- cuando el atrás llegó y no
+    // hay adónde volver. Es lo que hace Android con el callback inactivo: el despachador sin nadie activo corre su
+    // respaldo, el onBackPressed de Activity -en el 10 y el 11 cierra la pantalla; desde el 12 manda la tarea
+    // atrás sin cerrarla-. Por eso no es CapacitorApp.exitApp, que siempre cierra. El callback vuelve a quedar como
+    // estaba: si Sigo sigue viva -12 o más-, al volver el atrás funciona igual que antes de salir.
+    void salirComoAndroid() {
+        boolean estaba = atrasPredictivo.isEnabled();
+        atrasPredictivo.setEnabled(false);
+        Log.i(AtrasPredictivoPlugin.ETIQUETA, "salir como Android: el atrás de Activity");
+        getOnBackPressedDispatcher().onBackPressed();
+        atrasPredictivo.setEnabled(estaba);
+    }
+
+    // El plugin del atrás, o null si el puente no lo trae. Lo usan avisarAtras y onBackPressed.
+    private AtrasPredictivoPlugin pluginAtras() {
+        PluginHandle handle = this.bridge != null ? this.bridge.getPlugin("AtrasPredictivo") : null;
+        if (handle == null || !(handle.getInstance() instanceof AtrasPredictivoPlugin)) return null;
+        return (AtrasPredictivoPlugin) handle.getInstance();
+    }
+
     // No procesar la acción si la actividad se recrea (savedInstanceState != null) ni si viene de Recientes.
     // Antes:
     // private void procesarIntentAccion(android.content.Intent intent) {
@@ -261,13 +307,22 @@ public class MainActivity extends BridgeActivity {
         procesarIntentAccion(null, intent);
     }
 
+    // -A10, 02-12-2026- Busca el plugin con pluginAtras, que ahora usa también onBackPressed. Antes:
+    // private void avisarAtras(String evento, JSObject datos) {
+    //     PluginHandle handle = this.bridge != null ? this.bridge.getPlugin("AtrasPredictivo") : null;
+    //     if (handle == null || !(handle.getInstance() instanceof AtrasPredictivoPlugin)) {
+    //         Log.w(AtrasPredictivoPlugin.ETIQUETA, "gesto '" + evento + "' sin el plugin AtrasPredictivo: la web no se entera");
+    //         return;
+    //     }
+    //     ((AtrasPredictivoPlugin) handle.getInstance()).avisar(evento, datos);
+    // }
     private void avisarAtras(String evento, JSObject datos) {
-        PluginHandle handle = this.bridge != null ? this.bridge.getPlugin("AtrasPredictivo") : null;
-        if (handle == null || !(handle.getInstance() instanceof AtrasPredictivoPlugin)) {
+        AtrasPredictivoPlugin plugin = pluginAtras();
+        if (plugin == null) {
             Log.w(AtrasPredictivoPlugin.ETIQUETA, "gesto '" + evento + "' sin el plugin AtrasPredictivo: la web no se entera");
             return;
         }
-        ((AtrasPredictivoPlugin) handle.getInstance()).avisar(evento, datos);
+        plugin.avisar(evento, datos);
     }
 
 
