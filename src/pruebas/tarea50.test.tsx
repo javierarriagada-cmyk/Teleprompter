@@ -303,6 +303,38 @@ describe('Pruebas TAREA 50 - Un Solo Mundo (T240-T252)', () => {
     expect(fuenteApp).toMatch(/vista === 'editor'\)\s*\{\s*await salirDelEditor\(\)/)
   })
 
+  // -T253, 01-12-2026- EL AUTOGUARDADO NO PUEDE RESUCITAR UN GUION QUE SE DESCARTO.
+  //
+  // Es el mecanismo por el que fallaba T253 con la maquina cargada: el efecto de App.tsx guarda guionActual
+  // 500 ms despues de cada cambio, y salirDelEditor lo borra al volver. Si la limpieza del efecto no corre
+  // al hacer setGuionActual(null), el timer sigue vivo y guarda el guion viejo DESPUES del borrar.
+  // T253 ya no lo mira -espera el resultado y sale-, asi que lo cuidan estas dos, que esperan MAS que el
+  // autoguardado antes de mirar. Una vuelve enseguida -el timer nunca llega a correr- y la otra vuelve
+  // despues de que el autoguardado ya corrio una vez -el guion estaba guardado dos veces antes de borrarse-.
+  async function abrirEditorYVolver(esperaEnElEditorMs: number) {
+    const repo = new RepositorioMemoria()
+    render(<App repoOverride={repo} />)
+    fireEvent.click(await screen.findByTestId('btn-crear-guion'))
+    await screen.findByTestId('editor-guion')
+    expect((await repo.listar()).length, 'el guion no se llego a crear').toBe(1)
+    if (esperaEnElEditorMs > 0) await new Promise((r) => setTimeout(r, esperaEnElEditorMs))
+    fireEvent.click(screen.getByRole('button', { name: /Guiones/ }))
+    await waitFor(async () => {
+      expect((await repo.listar()).length, 'no se descarto el guion').toBe(0)
+    })
+    // Mas que los 500 ms del autoguardado: si algo lo resucita, ya tuvo tiempo.
+    await new Promise((r) => setTimeout(r, 700))
+    expect((await repo.listar()).length, 'el autoguardado resucito un guion que se descarto').toBe(0)
+  }
+
+  test('T253b - VOLVER ENSEGUIDA: EL AUTOGUARDADO NO RESUCITA EL GUION.', async () => {
+    await abrirEditorYVolver(0)
+  })
+
+  test('T253c - VOLVER DESPUES DEL AUTOGUARDADO: EL GUION SE BORRA Y NO VUELVE.', async () => {
+    await abrirEditorYVolver(650)
+  })
+
   test('T252 - LOS DOS COLORS.XML DEFINEN LOS MISMOS CUATRO NOMBRES Y VALORES.', () => {
     const xmlDay = fs.readFileSync(pathColorsXml, 'utf8')
     const xmlNight = fs.readFileSync(pathColorsNightXml, 'utf8')
