@@ -1043,7 +1043,34 @@ export default function App({ motor, repoOverride }: AppProps) {
   // Un guion nuevo nace en el idioma de la app -D2-. Al escribir o pegar, el editor lo
   // corrige si el texto es de otro idioma -EditorView, detectarIdioma-.
   // Antes: async function handleCrearNuevoGuion() {
+  // DOS TOQUES EN "+" DEJAN UN SOLO GUION -01-12-2026-.
+  // handleCrearNuevoGuion espera cargarBiblioteca() antes de setVista('editor'). Si se
+  // aprieta "+" dos veces mientras esa lista todavía no volvió, el llamado corría dos
+  // veces: se guardaban dos guiones y al volver solo se borraba el último. Se midió con
+  // la lista demorada 30 ms: quedaba uno vacío.
+  // Mientras está en curso, un segundo llamado se ignora y devuelve null. Un ref, no un
+  // estado: dos toques dentro del mismo render ven el mismo estado. Se libera siempre al
+  // terminar, también si falla.
+  // Antes:
+  // async function handleCrearNuevoGuion(): Promise<Guion | null> {
+  //   const nuevo = guionNuevo(idiomaApp())
+  //   try {
+  //     await repoRef.current.guardar(nuevo)
+  //     setGuionActual(nuevo)
+  //     guionActualRef.current = nuevo
+  //     await cargarBiblioteca()
+  //     setVista('editor')
+  //     return nuevo
+  //   } catch (e) {
+  //     console.warn('[App] Error al crear nuevo guion:', e)
+  //     return null
+  //   }
+  // }
+  const creandoGuionRef = useRef<boolean>(false)
   async function handleCrearNuevoGuion(): Promise<Guion | null> {
+    // Antes: no había guarda; el llamado corría siempre hasta el final.
+    if (creandoGuionRef.current) return null
+    creandoGuionRef.current = true
     const nuevo = guionNuevo(idiomaApp())
     try {
       await repoRef.current.guardar(nuevo)
@@ -1055,6 +1082,9 @@ export default function App({ motor, repoOverride }: AppProps) {
     } catch (e) {
       console.warn('[App] Error al crear nuevo guion:', e)
       return null
+    } finally {
+      // Antes: el catch devolvía null y no había finally.
+      creandoGuionRef.current = false
     }
   }
 
