@@ -335,6 +335,38 @@ describe('Pruebas TAREA 50 - Un Solo Mundo (T240-T252)', () => {
     await abrirEditorYVolver(650)
   })
 
+  // DOS TOQUES EN "+" DEJAN UN SOLO GUION -01-12-2026-.
+  //
+  // handleCrearNuevoGuion espera cargarBiblioteca() antes de abrir el editor. Si se aprieta
+  // "+" dos veces mientras esa lista todavía no volvió, el llamado corre dos veces: se
+  // guardan dos guiones y al volver solo se borra el último. Se midió con repo.listar
+  // demorado 30 ms: quedaba uno vacío. El arreglo ignora el segundo llamado mientras el
+  // primero está en curso. Esta prueba reproduce esos dos toques y exige que, al volver
+  // sin escribir, no quede ninguno.
+  test('DOS TOQUES EN "+" DEJAN UN SOLO GUION.', async () => {
+    // Antes: const repo = new RepositorioMemoria()
+    class RepositorioListarLento extends RepositorioMemoria {
+      async listar() {
+        const lista = await super.listar()
+        await new Promise((r) => setTimeout(r, 30))
+        return lista
+      }
+    }
+    const repo = new RepositorioListarLento()
+    render(<App repoOverride={repo} />)
+
+    const btnCrear = await screen.findByTestId('btn-crear-guion')
+    fireEvent.click(btnCrear)
+    await new Promise((r) => setTimeout(r, 5))
+    fireEvent.click(btnCrear)
+    await screen.findByTestId('editor-guion')
+
+    fireEvent.click(screen.getByRole('button', { name: /Guiones/ }))
+    await waitFor(async () => {
+      expect((await repo.listar()).length, 'quedo un guion fantasma despues de un doble toque en "+"').toBe(0)
+    })
+  })
+
   test('T252 - LOS DOS COLORS.XML DEFINEN LOS MISMOS CUATRO NOMBRES Y VALORES.', () => {
     const xmlDay = fs.readFileSync(pathColorsXml, 'utf8')
     const xmlNight = fs.readFileSync(pathColorsNightXml, 'utf8')
