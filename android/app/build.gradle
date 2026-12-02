@@ -87,7 +87,11 @@ android {
         // placa Plus y la tarjeta C1 de Ajustes-. Sale sin Firebase Analytics. Antes: versionName "1.1"
         // -24-11-2026- 1.3, decisión de Javier: «Dónde lees» y la tipografía vuelven a medir los renglones -#183, C7- y
         // el panel de Sigo ya no trae «Cerrar la ventana» con la ventana flotante abierta. Antes: versionName "1.2"
-        versionName "1.3"
+        // -02-12-2026- 1.4, pedida por Javier: Firebase Analytics nativo con sus eventos y el ID para RevenueCat -#186-,
+        // el armado seguro -#187-, el consentimiento en Europa -#188-, el guardado de tomas con pausas -#189, C10-, la
+        // prueba T253 -#190- y dos toques en «+» que dejan un solo guion -#191-. Las 1.4 anteriores, 834 y 836, se
+        // descartaron. Antes: versionName "1.3"
+        versionName "1.4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // SOLO LOS PROCESADORES DE LOS TELEFONOS -24-09-2026-. Las bibliotecas nativas -Vosk,
         // la camara- venian para seis arquitecturas, y las x86 son solo de emuladores: 21 MB
