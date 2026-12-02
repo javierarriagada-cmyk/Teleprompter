@@ -1,6 +1,8 @@
 import React from 'react'
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import { render, screen, act, fireEvent } from '@testing-library/react'
+// Antes: import { render, screen, act, fireEvent } from '@testing-library/react'
+// -T253, 01-12-2026- Suma waitFor: la prueba espera el resultado en vez de dormir un tiempo fijo.
+import { render, screen, act, fireEvent, waitFor } from '@testing-library/react'
 import fs from 'fs'
 import path from 'path'
 import 'fake-indexeddb/auto'
@@ -243,15 +245,40 @@ describe('Pruebas TAREA 50 - Un Solo Mundo (T240-T252)', () => {
   // vuelta -el boton y el gesto de atras de Android- pasen por la misma funcion. La
   // parte estatica existe porque el gesto no se puede disparar desde aca sin fingir
   // el plugin, y arreglar un solo camino deja el fantasma entrando por el otro.
+  //
+  // -T253, 01-12-2026- LA PRUEBA FALLABA A RATOS, CORRIDA SOLA Y CON LA MAQUINA CARGADA: «quedo un
+  // guion fantasma en el repositorio: expected 1 to be +0». NO ERA LA APP, ERA LA PRUEBA. Lo que pasaba:
+  //  1. El guion nuevo arma su autoguardado -App.tsx, el efecto de 500 ms sobre guionActual-.
+  //  2. La prueba apretaba «Guiones» DENTRO de un act(async) que ademas dormia 50 ms. Dentro de un act
+  //     asincrono React no confirma el render hasta que el act termina, asi que salirDelEditor ya habia
+  //     hecho setGuionActual(null) y borrar, pero el efecto del autoguardado seguia vivo: su limpieza
+  //     -clearTimeout- todavia no habia corrido.
+  //  3. Si la espera entre abrir el editor y apretar «Guiones» -dos getByRole, que en jsdom cuestan cientos
+  //     de ms con la maquina cargada- hacia caer los 500 ms del autoguardado dentro de ese act, el timer
+  //     disparaba guardar(guion viejo) DESPUES del borrar: el guion volvia al repositorio.
+  //  Se midio -ver el PR-: con la maquina cargada la secuencia era guardar, borrar, guardar. Fuera de un
+  //  act -como en el telefono, donde el toque confirma el render al terminar el evento- no se reprodujo en
+  //  ninguno de los barridos alrededor de los 500 ms, ni con el boton ni con el gesto de atras.
+  //
+  // Lo que se hace ahora: se espera al editor con findByTestId en vez de dormir 50 ms, se aprieta
+  // «Guiones» con un fireEvent suelto -confirma el render y corre la limpieza del autoguardado antes de
+  // seguir- y se espera el resultado con waitFor. NO se baja ninguna comprobacion: sigue exigiendo que el
+  // guion exista antes y que no quede despues.
+  //
+  // Una pista que se probo y NO era la causa: que cargar la lista tarde y «Guiones» caiga en la biblioteca.
+  // En la biblioteca no existe ningun boton «Guiones» -es un titulo-, asi que con la lista demorada la
+  // prueba falla distinto -«Unable to find an accessible element with the role "button"»-, no con el
+  // guion fantasma.
+  //
   test('T253 - UN GUION QUE NO SE ESCRIBIO NO SE QUEDA.', async () => {
     const repo = new RepositorioMemoria()
     render(<App repoOverride={repo} />)
 
     const btnCrear = await screen.findByTestId('btn-crear-guion')
-    await act(async () => {
-      fireEvent.click(btnCrear)
-      await new Promise((r) => setTimeout(r, 50))
-    })
+    // Antes: await act(async () => { fireEvent.click(btnCrear); await new Promise((r) => setTimeout(r, 50)) })
+    fireEvent.click(btnCrear)
+    // Se espera al editor abierto: handleCrearNuevoGuion guarda, recarga la lista y recien ahi abre.
+    await screen.findByTestId('editor-guion')
 
     // PRIMERO SE COMPRUEBA QUE EXISTE. Sin esto la prueba pasa sola: si el guion
     // nunca llego a crearse, al final hay cero igual y no se comprueba nada. Se vio
@@ -262,13 +289,13 @@ describe('Pruebas TAREA 50 - Un Solo Mundo (T240-T252)', () => {
     // Estamos en el editor, sin escribir nada
     expect(screen.getByRole('button', { name: /Guiones/ })).not.toBeNull()
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Guiones/ }))
-      await new Promise((r) => setTimeout(r, 50))
-    })
+    // Antes: await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Guiones/ })); await new Promise((r) => setTimeout(r, 50)) })
+    fireEvent.click(screen.getByRole('button', { name: /Guiones/ }))
 
-    const guardados = await repo.listar()
-    expect(guardados.length, 'quedo un guion fantasma en el repositorio').toBe(0)
+    // Antes: const guardados = await repo.listar(); expect(guardados.length, '...').toBe(0)
+    await waitFor(async () => {
+      expect((await repo.listar()).length, 'quedo un guion fantasma en el repositorio').toBe(0)
+    })
 
     // Y los dos caminos de vuelta usan la misma salida
     const fuenteApp = fs.readFileSync(path.join(rootDir, 'src/App.tsx'), 'utf8')
