@@ -57,6 +57,8 @@ final class VentanaDePrueba {
     static final String PREFS = "sigo_flotante";
 
     private static final Handler PRINCIPAL = new Handler(Looper.getMainLooper());
+    // C12, 03-12-2026: qué pedidos del servicio de micrófono están en camino y las reglas de su primer plano.
+    static final PrimerPlanoDelServicio PRIMER_PLANO = new PrimerPlanoDelServicio();
     private static volatile Sesion actual;
     private static volatile long generacion;
     private static volatile boolean volvioSolo;
@@ -415,31 +417,54 @@ final class VentanaDePrueba {
             };
             audioManager.registerAudioRecordingCallback(callback, PRINCIPAL);
             consultar("inicial");
-            if (conServicio) {
-                anotar(numero, "micrófono pedido");
-                servicioPedido = true;
-                try {
-                    ContextCompat.startForegroundService(contexto, new Intent(contexto, MicrofonoDePrueba.class).putExtra("sesion", numero));
-                } catch (Exception e) {
-                    estadoServicio = "servicio: falló";
-                    anotar(numero, "micrófono falló al pedir error=" + e);
-                }
-            }
-            if (accesibilidad != null) mostrarWeb();
-            receptorPantalla = new BroadcastReceiver() {
-                @Override public void onReceive(Context c, Intent i) {
-                    if (Intent.ACTION_SCREEN_OFF.equals(i.getAction()) && vigente()) {
-                        // Antes -2026-11-09-: anotar(numero, "pantalla apagada: se pide pausa y se guarda el marcador token=" + ultimoToken);
-                        // Antes -2026-11-09-: plugin.accion(numero, "pausa", ultimoToken);
-                        // Motivo: la pausa la hace Android -la página de Sigo puede estar dormida-. Al encender, no sigue sola.
-                        anotar(numero, "pantalla apagada: pausa en Android token=" + ultimoToken);
-                        pausarEnAndroid("pantalla apagada");
+            // C12, 03-12-2026: el servicio de micrófono se pide AL FINAL, cuando la ventana ya abrió. Si algo de abrir la
+            // ventana falla, abrir() llama a cerrar() y este llega a stopService con el pedido todavía en camino: Android
+            // baja el servicio sin su startForeground y cierra la app -ForegroundServiceDidNotStartInTimeException-.
+            // Antes -hasta el 03-12-2026-: el servicio se pedía aquí, ANTES de mostrarWeb():
+            // if (conServicio) {
+            //     anotar(numero, "micrófono pedido");
+            //     servicioPedido = true;
+            //     try {
+            //         ContextCompat.startForegroundService(contexto, new Intent(contexto, MicrofonoDePrueba.class).putExtra("sesion", numero));
+            //     } catch (Exception e) {
+            //         estadoServicio = "servicio: falló";
+            //         anotar(numero, "micrófono falló al pedir error=" + e);
+            //     }
+            // }
+            // Razón: «no se pide el servicio si la ventana no se va a abrir».
+            PrimerPlanoDelServicio.abrirYLuegoPedir(() -> {
+                if (accesibilidad != null) mostrarWeb();
+                receptorPantalla = new BroadcastReceiver() {
+                    @Override public void onReceive(Context c, Intent i) {
+                        if (Intent.ACTION_SCREEN_OFF.equals(i.getAction()) && vigente()) {
+                            // Antes -2026-11-09-: anotar(numero, "pantalla apagada: se pide pausa y se guarda el marcador token=" + ultimoToken);
+                            // Antes -2026-11-09-: plugin.accion(numero, "pausa", ultimoToken);
+                            // Motivo: la pausa la hace Android -la página de Sigo puede estar dormida-. Al encender, no sigue sola.
+                            anotar(numero, "pantalla apagada: pausa en Android token=" + ultimoToken);
+                            pausarEnAndroid("pantalla apagada");
+                        }
                     }
-                }
-            };
-            contexto.registerReceiver(receptorPantalla, new IntentFilter(Intent.ACTION_SCREEN_OFF));
-            pintar(true);
-            PRINCIPAL.post(cuadro);
+                };
+                contexto.registerReceiver(receptorPantalla, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+                pintar(true);
+                PRINCIPAL.post(cuadro);
+            }, conServicio && accesibilidad != null, this::pedirServicio);
+        }
+
+        // El pedido del servicio de micrófono, aparte para que sea lo último que hace abrir().
+        private void pedirServicio() {
+            anotar(numero, "micrófono pedido");
+            // Antes -hasta el 03-12-2026-: servicioPedido = true; -antes del try, aunque startForegroundService lanzara-.
+            // Razón: si el pedido no salió, no hay servicio que esperar ni que detener.
+            try {
+                ContextCompat.startForegroundService(contexto, new Intent(contexto, MicrofonoDePrueba.class).putExtra("sesion", numero));
+                servicioPedido = true;
+                PRIMER_PLANO.pedidoEnviado(numero);
+            } catch (Exception e) {
+                estadoServicio = "servicio: falló";
+                anotar(numero, "micrófono falló al pedir error=" + e);
+                pintar(true);
+            }
         }
 
         // Antes -2026-11-09-: @SuppressLint("SetJavaScriptEnabled"). Motivo: ahora la banda tiene un OnTouchListener que
@@ -1771,7 +1796,17 @@ final class VentanaDePrueba {
                 catch (Exception e) { anotar(numero, "no se pudo soltar receptor de pantalla: " + e); }
                 receptorPantalla = null;
             }
-            if (servicioPedido) {
+            // C12, 03-12-2026: con el pedido del servicio todavía en camino, stopService hace que Android lo baje sin su
+            // startForeground y cierre la app. Entonces no se llama: el servicio, al llegar, entra a primer plano, ve que
+            // esta sesión ya no es la actual y se detiene solo -PrimerPlanoDelServicio.alLlegarElPedido-.
+            // Antes -hasta el 03-12-2026-:
+            //     if (servicioPedido) {
+            //         try { contexto.stopService(new Intent(contexto, MicrofonoDePrueba.class)); }
+            //         catch (Exception e) { anotar(numero, "no se pudo parar servicio: " + e); }
+            //     }
+            if (servicioPedido && PRIMER_PLANO.hayPedidoEnCamino()) {
+                anotar(numero, "servicio sin detener ahora: su pedido aún no llegó, se detendrá solo al llegar");
+            } else if (servicioPedido) {
                 try { contexto.stopService(new Intent(contexto, MicrofonoDePrueba.class)); }
                 catch (Exception e) { anotar(numero, "no se pudo parar servicio: " + e); }
             }
