@@ -10,7 +10,8 @@ import java.util.function.BooleanSupplier;
  * o porque el servicio se detiene antes- cierra la app con ForegroundServiceDidNotStartInTimeException. Tres caminos
  * dejaban eso sin cumplir, y los tres se cierran aquí:
  *   1. onStartCommand descartaba el pedido de una sesión vieja sin entrar a primer plano.
- *   2. onStartCommand, si startForeground fallaba, hacía stopSelf sin haber entrado.
+ *   2. onStartCommand, si startForeground fallaba, hacía stopSelf sin haber entrado. DESCARTADO como causa del cierre: medido en
+ *      Android 15 sin RECORD_AUDIO, startForeground lanza SecurityException y la app NO se cierra; solo se conserva el orden.
  *   3. La sesión llamaba a stopService mientras el pedido todavía no llegaba a onStartCommand -Android baja el servicio
  *      con el primer plano pendiente y mata la app aunque onStartCommand ya tuviera startForeground en la primera línea-.
  */
@@ -62,8 +63,8 @@ final class PrimerPlanoDelServicio {
         try {
             servicio.entrarAPrimerPlano();
         } catch (Exception e) {
-            // Con startForeground fallido no hay arreglo posible desde el servicio: se detiene y se dice por qué. Lo que
-            // lo evita es no pedir el servicio sin permiso -sePuedePedir-.
+            // Con startForeground fallido no hay arreglo posible desde el servicio: se detiene y se dice por qué. Medido en
+            // Android 15 sin RECORD_AUDIO: startForeground lanza SecurityException y stopSelf NO cierra la app.
             ultimoError = e.toString();
             servicio.detener(startId);
             return Resultado.FALLO;
@@ -88,13 +89,5 @@ final class PrimerPlanoDelServicio {
         if (!conServicio) return false;
         pedirServicio.run();
         return true;
-    }
-
-    /**
-     * En Android 14 o más, startForeground con tipo micrófono lanza SecurityException si falta RECORD_AUDIO, y eso deja el
-     * pedido sin primer plano. Sin el permiso no se pide el servicio. Solo se lee el permiso: no se pide ni se cambia.
-     */
-    static boolean sePuedePedir(int sdk, boolean permisoDeMicrofono) {
-        return sdk < 34 || permisoDeMicrofono;
     }
 }

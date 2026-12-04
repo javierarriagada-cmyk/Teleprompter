@@ -456,15 +456,6 @@ final class VentanaDePrueba {
             anotar(numero, "micrófono pedido");
             // Antes -hasta el 03-12-2026-: servicioPedido = true; -antes del try, aunque startForegroundService lanzara-.
             // Razón: si el pedido no salió, no hay servicio que esperar ni que detener.
-            // Android 14 o más lanza SecurityException en startForeground si falta RECORD_AUDIO: sin el permiso no se pide.
-            // Solo se lee el permiso; no se pide ni se cambia.
-            if (!PrimerPlanoDelServicio.sePuedePedir(Build.VERSION.SDK_INT,
-                    ContextCompat.checkSelfPermission(contexto, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED)) {
-                estadoServicio = "servicio: falló";
-                anotar(numero, "micrófono no se pidió: falta el permiso RECORD_AUDIO");
-                pintar(true); // la ventana ya se pintó con «servicio pedido»: se corrige el aviso
-                return;
-            }
             try {
                 ContextCompat.startForegroundService(contexto, new Intent(contexto, MicrofonoDePrueba.class).putExtra("sesion", numero));
                 servicioPedido = true;

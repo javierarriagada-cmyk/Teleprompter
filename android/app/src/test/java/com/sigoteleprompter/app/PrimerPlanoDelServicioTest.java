@@ -69,8 +69,8 @@ public class PrimerPlanoDelServicioTest {
     }
 
     @Test public void siStartForegroundFalla_seIntentoYSeDice() {
-        // Camino b: el catch. Falla el tipo o falta el permiso: no se puede arreglar desde el servicio, pero tiene que
-        // haberse intentado primero y quedar el motivo.
+        // Camino b: el catch. Falla el tipo o falta el permiso. En Android 15 esto NO cierra la app -medido en el emulador-;
+        // aquí solo se fija que startForeground se intentó primero y que queda el motivo.
         PrimerPlanoDelServicio p = new PrimerPlanoDelServicio();
         Registro r = new Registro();
         r.falla = new SecurityException("sin RECORD_AUDIO");
@@ -130,14 +130,5 @@ public class PrimerPlanoDelServicioTest {
         hechas.clear();
         assertFalse(PrimerPlanoDelServicio.abrirYLuegoPedir(() -> hechas.add("ventana"), false, () -> hechas.add("servicio")));
         assertEquals(Arrays.asList("ventana"), hechas);
-    }
-
-    @Test public void sinPermisoDeMicrofono_enAndroid14OMas_noSePideElServicio() {
-        assertFalse(PrimerPlanoDelServicio.sePuedePedir(34, false));
-        assertFalse(PrimerPlanoDelServicio.sePuedePedir(35, false));
-        assertTrue(PrimerPlanoDelServicio.sePuedePedir(35, true));
-        // Antes de Android 14 la falta del permiso no lanza en startForeground: se pide como siempre.
-        assertTrue(PrimerPlanoDelServicio.sePuedePedir(29, false));
-        assertTrue(PrimerPlanoDelServicio.sePuedePedir(33, false));
     }
 }
