@@ -2872,7 +2872,22 @@ export default function App({ motor, repoOverride }: AppProps) {
         return
       }
       // 4. En la biblioteca, salir de la aplicación
+      // -A10, 02-12-2026- Como Android: en Android 12 o anterior todo atrás llega aquí -CaminoDelAtras.java-, también
+      // el de la biblioteca sin nada abierto, y salir() hace lo que Android hace con el callback inactivo -en el 12
+      // manda la tarea atrás sin cerrarla-. exitApp siempre cierra: queda para un nativo sin salir o si falla. Antes:
+      // if (vista === 'biblioteca') {
+      //   CapacitorApp.exitApp()
+      // }
       if (vista === 'biblioteca') {
+        const p = pluginAtras()
+        if (p && typeof p.salir === 'function') {
+          try {
+            await p.salir()
+            return
+          } catch (e) {
+            console.warn('[atras] salir como Android falló; sale con exitApp:', e)
+          }
+        }
         CapacitorApp.exitApp()
       }
     }

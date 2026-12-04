@@ -11,6 +11,8 @@ import 'fake-indexeddb/auto'
 
 // -corrección del PR 94, 11-10-2026- Suma camara -lo que la web le manda al nativo junto con hay- y la
 // cámara fingida: prendida o no, y de qué lado. Antes: sin camara, encendida ni lado.
+// -A10, 02-12-2026- Suma salidas -cuántas veces la web le pidió al nativo salir como Android- y salirFalla, para el
+// caso en que salir() rechaza. Antes: sin salidas ni salirFalla.
 const h = vi.hoisted(() => ({
   oyentes: {} as Record<string, Array<(d?: unknown) => void>>,
   hay: [] as boolean[],
@@ -19,7 +21,9 @@ const h = vi.hoisted(() => ({
   exitApp: null as null | ((...a: unknown[]) => void),
   toggle: null as null | ((...a: unknown[]) => unknown),
   encendida: false,
-  lado: 'frontal' as 'frontal' | 'trasera'
+  lado: 'frontal' as 'frontal' | 'trasera',
+  salidas: 0,
+  salirFalla: false
 }))
 
 vi.mock('@capacitor/app', () => {
@@ -50,6 +54,11 @@ vi.mock('../lib/atrasPredictivo', async (importOriginal) => {
     addListener: async (evento: string, cb: (d?: unknown) => void) => {
       ;(h.oyentes[evento] = h.oyentes[evento] || []).push(cb)
       return { remove: async () => {} }
+    },
+    // -A10, 02-12-2026- El nativo nuevo: salir como Android. Antes: el plugin fingido terminaba en addListener.
+    salir: async () => {
+      h.salidas++
+      if (h.salirFalla) throw new Error('salir fingido que falla')
     }
   }
   return { ...real, pluginAtras: () => plugin }
@@ -142,6 +151,9 @@ describe('Atrás predictivo: la lógica, a través de <App>', () => {
     h.camara = []
     h.encendida = false
     h.eventosCapacitor = []
+    // -A10, 02-12-2026- Antes: sin estas dos líneas.
+    h.salidas = 0
+    h.salirFalla = false
     localStorage.clear()
   })
 
@@ -301,6 +313,55 @@ describe('Atrás predictivo: la lógica, a través de <App>', () => {
     const biblioteca = fila.closest('[aria-hidden="true"]') as HTMLElement | null
     expect(biblioteca).not.toBeNull()
     expect(biblioteca!.style.pointerEvents).toBe('none')
+  })
+
+  // -A10, 02-12-2026- ATRÁS TRAS CERRAR LA OFERTA. En Android 12 o anterior el nativo manda 'confirmado' en cuanto llega
+  // la tecla, sin mirar el último aviso -CaminoDelAtras.java-. Aquí se finge lo que vio Test Lab en el Galaxy A10: la
+  // web con Ajustes abierto y el nativo con el último aviso en false, como si el de abrir Ajustes no hubiera llegado.
+  test('A10: con Ajustes abierto y el último aviso en false, el confirmado cierra Ajustes y no sale', async () => {
+    await abrirApp()
+    await act(async () => { fireEvent.click(screen.getByTestId('btn-menu-superior-biblioteca')) })
+    expect(screen.getByTestId('panel-ajustes-flotante')).toBeTruthy()
+    // El nativo se quedó con false: lo que diga el callback ya no decide en Android 10.
+    h.hay.push(false)
+    await nativo('confirmado')
+    await esperar(50)
+    expect(screen.queryByTestId('panel-ajustes-flotante')).toBeNull()
+    expect(h.salidas).toBe(0)
+    expect(h.exitApp).not.toHaveBeenCalled()
+  })
+
+  // Lo nuevo de la web: en Android 12 o anterior también llega el atrás de la biblioteca sin nada abierto, y ahí
+  // sale como Android -salir()-, no con exitApp, que en el 12 cerraría Sigo en vez de mandarla atrás. Sin el
+  // arreglo, este atrás llamaba a exitApp.
+  test('En la biblioteca sin nada abierto, el confirmado sale como Android con salir(), no con exitApp', async () => {
+    await abrirApp()
+    expect(ultimoHay()).toBe(false)
+    await nativo('confirmado')
+    await esperar(50)
+    expect(h.salidas).toBe(1)
+    expect(h.exitApp).not.toHaveBeenCalled()
+    expect(screen.getByTestId('fila-guion-g-atras')).toBeTruthy()
+  })
+
+  test('Si salir() falla, la biblioteca sale con exitApp como antes', async () => {
+    await abrirApp()
+    h.salirFalla = true
+    await nativo('confirmado')
+    await esperar(50)
+    expect(h.salidas).toBe(1)
+    expect(h.exitApp).toHaveBeenCalledTimes(1)
+  })
+
+  // Los otros caminos con el confirmado directo: el editor vuelve a la biblioteca y no sale.
+  test('Desde el editor, el confirmado sin gesto vuelve a la biblioteca sin salir', async () => {
+    await abrirApp()
+    await entrarAlEditor()
+    await nativo('confirmado')
+    await esperar(100)
+    expect(enElEditor()).toBe(false)
+    expect(h.salidas).toBe(0)
+    expect(h.exitApp).not.toHaveBeenCalled()
   })
 
   test('La decisión, sin pantalla: hay adónde volver y cuándo se anima', () => {

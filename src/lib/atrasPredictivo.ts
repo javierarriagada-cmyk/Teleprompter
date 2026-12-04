@@ -9,6 +9,9 @@
 //     inactivo, y Android hace su propia animación de volver al inicio del teléfono.
 //     -corrección del PR 94, 11-10-2026- Ahora { hay, camara }: con camara en true, MainActivity achica
 //     también la vista previa nativa con el mismo avance -ver camaraConElGesto-.
+//   - -A10, 02-12-2026- en Android 12 o anterior el atrás no espera ese aviso: MainActivity manda 'confirmado' en
+//     cuanto llega la tecla -CaminoDelAtras.java- y la web decide con lo que tiene abierto; si no hay adónde
+//     volver, llama a salir() y el nativo hace lo de Android.
 //
 // Lo que hace el atrás NO cambia: 'confirmado' corre handleVolverAtras de App.tsx, el mismo que antes
 // corría el 'backButton' de Capacitor. Lo nuevo es la animación mientras el dedo se desliza.
@@ -25,6 +28,9 @@ export interface PluginAtrasPredictivo {
   // hayAdondeVolver(opciones: { hay: boolean }): Promise<void>
   hayAdondeVolver(opciones: { hay: boolean; camara?: boolean }): Promise<void>
   addListener(evento: EventoAtras, oyente: (datos: unknown) => void): Promise<PluginListenerHandle>
+  // -A10, 02-12-2026- El atrás llegó y no hay adónde volver: el nativo sale como Android con el callback inactivo
+  // -MainActivity.salirComoAndroid-. Opcional: un nativo sin el método sigue con CapacitorApp.exitApp.
+  salir?(): Promise<void>
 }
 
 // registerPlugin se llama UNA vez -Capacitor avisa si el mismo plugin se registra dos-, y solo si el
