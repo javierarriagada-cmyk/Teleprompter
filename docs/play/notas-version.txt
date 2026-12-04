@@ -1,17 +1,14 @@
-Versión 1.4 (837), subida a la prueba interna el 02-12-2026. Aprobadas por Javier: «Sí, empuja y sube».
-Antes: las notas de la 1.3 (823) -«Dónde lees» y la tipografía, y la ventana flotante más simple-, que ya está en producción.
+﻿Versión 1.5 (841), a producción al 100 % el 04-12-2026. Aprobadas por Javier: «Sí, notas y subir».
+Antes: las notas de la 1.4 (837) -tomas con pausas guardadas con filtro, dos toques en «+» y el aviso de privacidad en Europa-, que ya está en producción al 20 %.
 <es-419>
-• Arreglamos que una toma con pausas no se guardara con filtro en la galería.
-• Dos toques en «+» ahora dejan un solo guion.
-• En Europa, Sigo te pregunta si aceptas medir cómo se usa y mostrarte sus anuncios. Lo cambias en Ajustes > Privacidad y anuncios.
+• Arreglamos que Sigo se cerrara al empezar o cancelar una grabación con voz en algunos teléfonos con Android 15.
+• Arreglamos que el botón atrás, después de cerrar la oferta de Sigo+, sacara la app en Android 12 o anterior.
 </es-419>
 <en-US>
-• We fixed saving a take with pauses to the gallery with a filter.
-• Two taps on "+" now leave a single script.
-• In Europe, Sigo asks whether you accept measuring how it's used and showing you its ads. Change it in Settings > Privacy and ads.
+• We fixed Sigo closing when starting or canceling a voice recording on some Android 15 phones.
+• We fixed the back button closing the app after dismissing the Sigo+ offer on Android 12 or older.
 </en-US>
 <pt-BR>
-• Corrigimos o salvamento na galeria, com filtro, de uma gravação com pausas.
-• Dois toques em «+» agora deixam um só roteiro.
-• Na Europa, o Sigo pergunta se você aceita medir como ele é usado e mostrar os anúncios dele. Mude em Configurações > Privacidade e anúncios.
+• Corrigimos o fechamento do Sigo ao iniciar ou cancelar uma gravação com voz em alguns celulares com Android 15.
+• Corrigimos o botão voltar, que fechava o app depois de fechar a oferta do Sigo+ no Android 12 ou anterior.
 </pt-BR>
