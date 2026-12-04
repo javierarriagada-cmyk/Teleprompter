@@ -91,7 +91,10 @@ android {
         // el armado seguro -#187-, el consentimiento en Europa -#188-, el guardado de tomas con pausas -#189, C10-, la
         // prueba T253 -#190- y dos toques en «+» que dejan un solo guion -#191-. Las 1.4 anteriores, 834 y 836, se
         // descartaron. Antes: versionName "1.3"
-        versionName "1.4"
+        // -03-12-2026- 1.5, pedida por Javier sobre la 1.4: el servicio de micrófono siempre entra a primer plano y nunca
+        // se detiene con el pedido en camino -#194, C12- y el atrás tras cerrar la oferta en Android 12 o anterior, donde
+        // decide la web -#192, A10-. Antes: versionName "1.4"
+        versionName "1.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // SOLO LOS PROCESADORES DE LOS TELEFONOS -24-09-2026-. Las bibliotecas nativas -Vosk,
         // la camara- venian para seis arquitecturas, y las x86 son solo de emuladores: 21 MB
