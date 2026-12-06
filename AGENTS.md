@@ -1,5 +1,33 @@
 # Teleprompter
 
+## ESTA COPIA ES EL TALLER DEL MOTOR -rama local `motor-modelo`, 06-12-2026, con el sí de Javier-
+
+Lee esto antes que el resto del archivo. Vale sobre cualquier otra regla de abajo que lo contradiga.
+
+- **Dónde estás:** `C:\Users\56990\Sigo-armado\motor-modelo`, rama `motor-modelo`, sacada de la 1.5
+  publicada (main `e2cb161`). Es la APK aparte «Sigo Motor» -`com.sigoteleprompter.app.motor`, sin
+  límites gratis-, que convive con la Sigo de Play en el teléfono.
+- **El motor de Play NO se toca.** Nada sale de esta rama: sin push, sin PR, sin mezclar con main.
+  Javier decide cuándo, y solo después de probarlo él leyendo.
+- **El plan es `C:\Users\56990\Desktop\teleprom\Motor de Sigo\METODO-2026-12.md`.** Léelo entero antes de
+  empezar. Los archivos de apoyo -`modelo.ts` (el prototipo), `vara.py`, `ilusion.ts`, los resultados- están
+  en `teleprom\Motor de Sigo\metodo-2026-12\`. Las órdenes son G1, G1b, G2, G3, G4 y G5, en la sección 4.2.
+  Haz SOLO la orden que te den, con su criterio de «terminado».
+- **Ningún cambio al motor entra si empeora algún número de la tabla 4.3**, en alguna situación, más allá de
+  la tolerancia de 4.1. Se mide con el banco, no con la sensación. El modelo nuevo va detrás del interruptor
+  `VITE_MOTOR_MODELO=1`; apagado, todo sigue igual que hoy.
+- **Commits** en esta rama, con `git -c user.name="Javier Arriagada" -c
+  user.email=javierarriagada-cmyk@users.noreply.github.com commit`. NUNCA una línea Co-Authored-By.
+- **Nada que gaste dinero ni que escriba afuera** -Play, Firebase, RevenueCat, Ads, GitHub- sin el sí de
+  Javier.
+- **Pruebas solo de lógica**: nada de posiciones en píxeles ni del orden visual; lo visual lo juzga Javier.
+- **Comentarios en castellano**, que expliquen por qué, citando el caso real. Lo que se cambia deja el «Antes:»
+  como en el resto del código.
+- **Pendiente conocido para armar la APK:** con el identificador `.motor`, `android/app/google-services.json`
+  puede no tener un cliente para ese paquete, y Firebase no armaría. Si pasa, avísalo antes de cambiar nada:
+  la APK del motor no necesita Analytics.
+- Habla con Javier en español, corto y claro. No es programador.
+
 Teleprompter que sigue la voz del lector. React + Vite + TypeScript. La voz, los guiones y las
 tomas se quedan en el dispositivo. Desde el 30-11-2026 -orden «Sigo mide su embudo», decisión de
 Javier- Sigo mide su embudo con Firebase Analytics, solo en Android nativo: eventos con parámetros de

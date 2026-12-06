@@ -53,7 +53,10 @@ android {
     namespace = "com.sigoteleprompter.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.sigoteleprompter.app"
+        // SIGO MOTOR -rama sigo-motor, 22-11-2026, con el si de Javier-: la APK aparte para grabar las
+        // lecturas del banco del motor. Otro identificador para que conviva con la Sigo de Play sin
+        // reemplazarla. Esta rama NUNCA va a main. Antes: applicationId "com.sigoteleprompter.app"
+        applicationId "com.sigoteleprompter.app.motor"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // EL NUMERO DE VERSION SUBE SOLO -28-09-2026-. Era versionCode 1 fijo: todas las APK salian

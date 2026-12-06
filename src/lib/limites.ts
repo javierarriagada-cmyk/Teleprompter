@@ -152,6 +152,8 @@ export type TipoToma = 'lectura' | 'grabacion'
 
 // El límite de la toma, en segundos, o null si no hay -con Sigo+-.
 export function limiteDe(tipo: TipoToma, l: Limites = limites, conSuscripcion: boolean = tieneSuscripcion()): number | null {
+  // SIGO MOTOR -rama sigo-motor, 22-11-2026-: sin limite, ver .env.android. Antes: solo conSuscripcion.
+  if (import.meta.env.VITE_SIGO_MOTOR === '1') return null
   if (conSuscripcion) return null
   return tipo === 'lectura' ? l.lecturaSeg : l.grabacionSeg
 }
