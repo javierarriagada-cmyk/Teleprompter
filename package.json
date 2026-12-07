@@ -18,7 +18,8 @@
     "licencias": "node scripts/licencias.mjs",
     "ficha": "node scripts/ficha.mjs",
     "calidad": "node scripts/calidad.mjs",
-    "banco": "vite-node scripts/banco-motor.ts"
+    "banco": "vite-node scripts/banco-motor.ts",
+    "ilusion": "vite-node scripts/ilusion.ts"
   },
   "dependencies": {
     "@capacitor-firebase/analytics": "8.6.0",
