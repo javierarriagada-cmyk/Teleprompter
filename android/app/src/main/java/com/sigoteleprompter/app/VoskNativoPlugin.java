@@ -594,6 +594,7 @@ public class VoskNativoPlugin extends Plugin {
             Thread hilo = new Thread(oido, "sigo-oido");
             oido.hilo = hilo;
             hilo.start();
+            VentanaDePrueba.avisarAperturaAudio(inicioEpochMs, rutaAudio, muestrasPorTrozo);
             JSObject r = new JSObject();
             r.put("inicioEpochMs", inicioEpochMs);
             r.put("muestrasPorTrozo", muestrasPorTrozo);
@@ -828,7 +829,9 @@ public class VoskNativoPlugin extends Plugin {
     private File archivoDeAudio(long inicioEpochMs) {
         File dir = new File(getContext().getFilesDir(), "oido");
         if (!dir.exists() && !dir.mkdirs()) return null;
-        File[] viejos = dir.listFiles();
+        // Solo cuentan los .pcm para el límite de 12: los .motor.txt no se borran.
+        // Antes -hasta G1b, 08-12-2026-: File[] viejos = dir.listFiles();
+        File[] viejos = dir.listFiles((d, name) -> name.endsWith(".pcm"));
         if (viejos != null && viejos.length >= AUDIOS_GUARDADOS) {
             Arrays.sort(viejos, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
             for (int i = 0; i <= viejos.length - AUDIOS_GUARDADOS; i++) viejos[i].delete();
@@ -1026,7 +1029,11 @@ public class VoskNativoPlugin extends Plugin {
     private void entregar(String evento, String hipotesis, long audioFinMs, long leidoEpochMs, long procesadoEpochMs, double rms) {
         JSObject d = new JSObject();
         d.put("json", hipotesis);
-        d.put("llegadaEpochMs", System.currentTimeMillis());
+        // -G1b, 08-12-2026- La misma hora para la app y para la ventana flotante: las dos anotan la
+        // llegada en su registro y tienen que dar el mismo numero.
+        // Antes: d.put("llegadaEpochMs", System.currentTimeMillis());
+        long llegadaEpochMs = System.currentTimeMillis();
+        d.put("llegadaEpochMs", llegadaEpochMs);
         d.put("audioFinMs", audioFinMs);
         d.put("leidoEpochMs", leidoEpochMs);
         d.put("procesadoEpochMs", procesadoEpochMs);
@@ -1034,7 +1041,10 @@ public class VoskNativoPlugin extends Plugin {
         Oido o = oido;
         if (o != null) d.put("relevos", o.relevos);
         notifyListeners(evento, d);
-        VentanaDePrueba.alOir(evento, hipotesis, rms, o != null ? o.relevos : 0, o != null ? o.grabadora.getAudioSessionId() : -1);
+        // -G1b, 08-12-2026- La ventana recibe los mismos tiempos que la app, para dejar el mismo registro.
+        // Antes: VentanaDePrueba.alOir(evento, hipotesis, rms, o != null ? o.relevos : 0, o != null ? o.grabadora.getAudioSessionId() : -1);
+        VentanaDePrueba.alOir(evento, hipotesis, rms, o != null ? o.relevos : 0, o != null ? o.grabadora.getAudioSessionId() : -1,
+            llegadaEpochMs, audioFinMs, leidoEpochMs, procesadoEpochMs);
     }
 
     /**

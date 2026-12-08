@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin, PluginListenerHandle } from '@capacitor/core'
 import { EventoFinal, EventoParcial, MotorDeVoz, ResultadoVoz } from './MotorDeVoz'
-import { anotar, msDelRegistro, generacionDiagnostico } from '../lib/diagnostico'
+import { anotarLlegada, anotarPalabras, type DatosResultadoVoz } from './registroVoz'
 import { HERRAMIENTAS } from '../lib/herramientas'
 // -portugues-voz, 2026-10-22- La única regla del idioma de la voz.
 import { idiomaDeVoz, IdiomaVoz } from '../lib/vozAPedido'
@@ -16,15 +16,7 @@ import { textoDe } from './textoDeVosk'
 // Sigue en true en la APK de prueba -src/lib/herramientas.ts-.
 const GUARDAR_AUDIO_DEL_OIDO = HERRAMIENTAS
 
-type DatosResultado = {
-  json: string
-  llegadaEpochMs?: number
-  audioFinMs?: number
-  leidoEpochMs?: number
-  procesadoEpochMs?: number
-  rms?: number
-  relevos?: number
-}
+type DatosResultado = DatosResultadoVoz
 
 // EL RECONOCEDOR NATIVO DE ANDROID. Es Vosk igual que la version web, pero compilado.
 //
@@ -359,23 +351,9 @@ export class MotorNativo implements MotorDeVoz {
 
   // CUANDO SALIO DEL LADO NATIVO, AL REGISTRO. Con 'oyo' -cuando llego aca- separa
   // lo que tarda Vosk de lo que tarda el cruce a JavaScript.
+  // -G1b, 08-12-2026- El cuerpo pasó a registroVoz.ts, para que la ventana flotante anote igual sin copiarlo.
   private anotarLlegada(d: DatosResultado, final: boolean): void {
-    if (typeof d.llegadaEpochMs !== 'number') return
-    const aRegistro = (epoch: number) => msDelRegistro(epoch - (Date.now() - performance.now()))
-    if (this.oidoInfo && this.ceroAudioPerf !== null && this.oidoAnotadoEn !== generacionDiagnostico()) {
-      anotar({ tipo: 'oido', inicio: msDelRegistro(this.ceroAudioPerf), ruta: this.oidoInfo.ruta, muestrasPorTrozo: this.oidoInfo.muestrasPorTrozo })
-      this.oidoAnotadoEn = generacionDiagnostico()
-    }
-    anotar({
-      tipo: 'llegada',
-      final,
-      nativo: aRegistro(d.llegadaEpochMs),
-      audio: typeof d.audioFinMs === 'number' && this.ceroAudioPerf !== null ? msDelRegistro(this.ceroAudioPerf + d.audioFinMs) : undefined,
-      leido: typeof d.leidoEpochMs === 'number' ? aRegistro(d.leidoEpochMs) : undefined,
-      procesado: typeof d.procesadoEpochMs === 'number' ? aRegistro(d.procesadoEpochMs) : undefined,
-      rms: d.rms,
-      relevos: d.relevos
-    })
+    this.oidoAnotadoEn = anotarLlegada(d, final, this.ceroAudioPerf, this.oidoInfo, this.oidoAnotadoEn)
   }
 
   // LAS PALABRAS CON SU TIEMPO, AL REGISTRO. Vosk las entrega con setWords en
@@ -385,25 +363,9 @@ export class MotorNativo implements MotorDeVoz {
   //
   // Los parciales ya no traen palabras con tiempo: setPartialWords los retrasaba 1,4 s
   // -VoskNativoPlugin.java-. Solo los finales las traen.
+  // -G1b, 08-12-2026- El cuerpo pasó a registroVoz.ts, común con la ventana flotante.
   private anotarPalabras(json: string, final: boolean): void {
-    if (this.ceroAudioPerf === null) return
-    try {
-      const o = JSON.parse(json)
-      const lista = final ? o.result : o.partial_result
-      if (!Array.isArray(lista) || lista.length === 0) return
-      const cero = this.ceroAudioPerf
-      anotar({
-        tipo: 'palabras',
-        final,
-        palabras: lista.map((p: { word: string; start: number; end: number }) => ({
-          w: String(p.word),
-          ini: msDelRegistro(cero + p.start * 1000),
-          fin: msDelRegistro(cero + p.end * 1000)
-        }))
-      })
-    } catch {
-      // Un JSON raro no puede tumbar la lectura: la vara es opcional.
-    }
+    anotarPalabras(json, final, this.ceroAudioPerf)
   }
 
   // Antes -9-nov-2026, orden t160u, punto 3-:

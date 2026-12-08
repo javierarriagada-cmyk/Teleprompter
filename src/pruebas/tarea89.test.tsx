@@ -91,7 +91,8 @@ describe('Tarea 89, defecto 1: el registro muestra lo que hoy no se ve', () => {
     // -mezcla con la 83, 04-10-2026- Con la tableta la línea anota el diseño entero -disenoRef-. Antes:
     // toMatch(/tipo: 'pantalla', diseno: horizontalRef\.current \? 'tel-h' : 'tel-v'/)
     expect(fuente('components/TeleprompterView.tsx')).toMatch(/tipo: 'pantalla', diseno: disenoRef\.current/)
-    expect(fuente('App.tsx')).toMatch(/# diseño: /)
+    // -G1b, 08-12-2026- La cabecera pasó a lib/cabeceraMotor.ts. Antes: expect(fuente('App.tsx')).toMatch(/# diseño: /)
+    expect(fuente('lib/cabeceraMotor.ts')).toMatch(/# diseño: /)
   })
 })
 

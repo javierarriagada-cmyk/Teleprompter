@@ -13,7 +13,11 @@ const fuente = (rel: string) => fs.readFileSync(path.join(__dirname, '..', rel),
 
 describe('Mezcla 83 + 89: el registro anota el diseño de la tableta', () => {
   test('la cabecera del registro del motor anota layout -tab-v / tab-h-, no solo tel-h / tel-v', () => {
-    expect(fuente('App.tsx')).toMatch(/`# diseño: \$\{layout\}, ventana /)
+    // -G1b, 08-12-2026- La cabecera pasó a lib/cabeceraMotor.ts, común con la ventana flotante: se mira que
+    // App le pase layout y que la función lo anote tal cual. Antes:
+    // expect(fuente('App.tsx')).toMatch(/`# diseño: \$\{layout\}, ventana /)
+    expect(fuente('App.tsx')).toMatch(/cabeceraMotor\(\{[\s\S]{0,200}?\blayout,/)
+    expect(fuente('lib/cabeceraMotor.ts')).toMatch(/`# diseño: \$\{d\.layout\}, ventana /)
   })
   test('la línea pantalla anota el diseño de la tableta', () => {
     expect(fuente('components/TeleprompterView.tsx')).toMatch(/tipo: 'pantalla', diseno: disenoRef\.current,/)

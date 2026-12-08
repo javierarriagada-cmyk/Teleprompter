@@ -21,6 +21,8 @@ import { MotorFlotante } from '../motor/MotorFlotante'
 // Antes -08-11-2026-: import { AjustesFlotante } from './AjustesFlotante' -el menú de Aa ahora es PanelAaFlotante.tsx-
 import { t, useTextos } from '../textos'
 import { opcionesAvisoQuedaMinuto } from '../lib/avisoLimite'
+import { activarDiagnostico, comoTexto, diagnosticoActivo } from '../lib/diagnostico'
+import { cabeceraMotor } from '../lib/cabeceraMotor'
 
 type Contrato = {
   tipo: 'contrato'
@@ -153,6 +155,9 @@ export function PaginaFlotante() {
       if (datos.tipo === 'estado') {
         const e = datos as unknown as EstadoApp
         setEstado(e)
+        if (e.escuchando && !e.enPausa && !diagnosticoActivo()) {
+          activarDiagnostico(true)
+        }
         // Antes -9-nov-2026, orden t163u, caso 3-:
         // if (e.cuenta === null && e.escuchando && !e.enPausa) {
         //   setTInicio((prev) => prev ?? performance.now())
@@ -206,7 +211,15 @@ export function PaginaFlotante() {
           sesion,
           evento: datos.evento === 'final' ? 'final' : 'parcial',
           json: typeof datos.json === 'string' ? datos.json : '',
-          rms: typeof datos.rms === 'number' ? datos.rms : undefined
+          rms: typeof datos.rms === 'number' ? datos.rms : undefined,
+          llegadaEpochMs: typeof datos.llegadaEpochMs === 'number' ? datos.llegadaEpochMs : undefined,
+          audioFinMs: typeof datos.audioFinMs === 'number' ? datos.audioFinMs : undefined,
+          leidoEpochMs: typeof datos.leidoEpochMs === 'number' ? datos.leidoEpochMs : undefined,
+          procesadoEpochMs: typeof datos.procesadoEpochMs === 'number' ? datos.procesadoEpochMs : undefined,
+          relevos: typeof datos.relevos === 'number' ? datos.relevos : undefined,
+          inicioEpochMs: typeof datos.inicioEpochMs === 'number' ? datos.inicioEpochMs : undefined,
+          rutaAudio: typeof datos.rutaAudio === 'string' ? datos.rutaAudio : undefined,
+          muestrasPorTrozo: typeof datos.muestrasPorTrozo === 'number' ? datos.muestrasPorTrozo : undefined
         })
       }
     }
@@ -250,6 +263,30 @@ export function PaginaFlotante() {
 
   // Antes -2026-11-09-: const accion = useCallback((tipo: 'pausa' | 'seguir' | 'volver' | 'cerrar') => {
   const accion = useCallback((tipo: 'pausa' | 'seguir' | 'volver' | 'cerrar' | 'verSigoMas') => {
+    if ((tipo === 'cerrar' || tipo === 'volver') && diagnosticoActivo() && contrato) {
+      const cab = cabeceraMotor({
+        engine: 'nativo',
+        fontSize: contrato.fontSize,
+        tipoFuente: contrato.tipoFuente,
+        columnaAngosta: contrato.columnaAngosta,
+        marginPercent: contrato.marginPercent,
+        anclajeZona: contrato.anclajeZona,
+        layout: 'flotante',
+        idioma: contrato.idioma,
+        guionTexto: contrato.guion.bloques.map((b) => b.texto).join('\n'),
+        camino: 'flotante'
+      })
+      const texto = cab + '\n' + comoTexto()
+      const TROZO = 30000
+      for (let i = 0; i < texto.length; i += TROZO) {
+        enviar({
+          tipo: 'registro',
+          sesion: contrato.sesion,
+          trozo: texto.slice(i, i + TROZO),
+          fin: i + TROZO >= texto.length
+        })
+      }
+    }
     enviar({ tipo, sesion: contrato?.sesion ?? 0, token: tokenActual() })
   }, [contrato, motorAvance])
 

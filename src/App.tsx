@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { fijarEstiloDeLaApp } from './lib/barrasDelSistema'
+import { cabeceraMotor } from './lib/cabeceraMotor'
 import { App as CapacitorApp } from '@capacitor/app'
 import useASR from './hooks/useASR'
 import { useSeguidor } from './hooks/useSeguidor'
@@ -1871,24 +1872,17 @@ export default function App({ motor, repoOverride }: AppProps) {
             calidad: calidadVideo,
             // Para leer el registro del motor despues -tomaVideo.ts-: con que motor,
             // que letra, que ancho y que guion se leyo.
-            cabeceraMotor: [
-              `# motor de voz: ${engine}`,
-              `# letra: ${fontSize} px, ${tipoFuente}`,
-              `# columna: ${columnaAngosta ? 'angosta' : 'completa'}, margen ${marginPercent}%`,
-              `# donde lees: ${anclajeZona}`,
-              // EL DISEÑO DE LA PANTALLA -tarea 89, 04-10-2026-. Para separar en el registro las
-              // tomas de pie -tel-v- de las de lado -tel-h-: de lado no avanzaba y desde el
-              // registro no se sabía cómo estaba el teléfono. Va con el tamaño de la ventana.
-              // -mezcla con la 83, 04-10-2026- El diseño entero, con la tableta: «horizontal» también
-              // es tab-h. Antes: ${horizontal ? 'tel-h' : 'tel-v'}.
-              `# diseño: ${layout}, ventana ${typeof window !== 'undefined' ? window.innerWidth : 0}x${typeof window !== 'undefined' ? window.innerHeight : 0}`,
-              // El idioma del guion -28-09-2026-: elige el reconocedor y, en ingles, la
-              // comparacion por sonido del seguidor. Sin esto habia que deducirlo del texto.
-              `# idioma: ${guionActual ? guionActual.idioma : '?'}`,
-              '# ---------- GUION, TAL CUAL SE LEYO ----------',
-              ...(guionActual ? guionActual.bloques.map((b) => b.texto) : []).join('\n').split('\n').map((l) => `# | ${l}`),
-              '# ---------------------------------------------'
-            ].join('\n')
+            cabeceraMotor: cabeceraMotor({
+              engine,
+              fontSize,
+              tipoFuente,
+              columnaAngosta,
+              marginPercent,
+              anclajeZona,
+              layout,
+              idioma: guionActual ? guionActual.idioma : '?',
+              guionTexto: guionActual ? guionActual.bloques.map((b) => b.texto).join('\n') : ''
+            }),
           }).then((ok) => {
             grabandoVideoRef.current = ok
             setGrabandoVideo(ok)

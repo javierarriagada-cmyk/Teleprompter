@@ -104,11 +104,38 @@ final class VentanaDePrueba {
         }
     }
 
-    static void alOir(String evento, String json, double rms, int relevos, int sesionAudio) {
+    // -G1b, 08-12-2026- Avisa a la página de cada apertura del micrófono, también al reabrir con Seguir:
+    // con el cero del audio y su .pcm, la ventana anota la fila 'oido' igual que la app y la vara
+    // puede alinear cada audio. Va por el hilo principal, como el resto de lo que se le manda a la
+    // página: escuchar() corre en el hilo del plugin, y el WebView solo acepta mensajes en el principal
+    // -fuera de él, postear lo atrapa y el aviso se pierde sin que nadie lo note-.
+    static void avisarAperturaAudio(long inicioEpochMs, String rutaAudio, int muestrasPorTrozo) {
+        PRINCIPAL.post(() -> {
+            Sesion s = actual;
+            if (s == null) return;
+            try {
+                JSONObject msg = new JSONObject();
+                msg.put("tipo", "voz");
+                msg.put("sesion", s.numero);
+                msg.put("evento", "parcial");
+                msg.put("json", "{}");
+                msg.put("inicioEpochMs", inicioEpochMs);
+                if (rutaAudio != null) msg.put("rutaAudio", rutaAudio);
+                msg.put("muestrasPorTrozo", muestrasPorTrozo);
+                s.enviar(msg.toString());
+            } catch (Exception e) {
+                anotar(s.numero, "no se pudo avisar la apertura del audio: " + e);
+            }
+        });
+    }
+
+    static void alOir(String evento, String json, double rms, int relevos, int sesionAudio,
+                      long llegadaEpochMs, long audioFinMs, long leidoEpochMs, long procesadoEpochMs) {
         Sesion s = actual;
         if (s == null) return;
         synchronized (s.pendientes) {
-            if (!s.cerrada) s.pendientes.add(new Dato(evento, json, rms, relevos, sesionAudio));
+            if (!s.cerrada) s.pendientes.add(new Dato(evento, json, rms, relevos, sesionAudio,
+                llegadaEpochMs, audioFinMs, leidoEpochMs, procesadoEpochMs));
         }
     }
 
@@ -276,7 +303,12 @@ final class VentanaDePrueba {
         final int relevos, audio;
         final long monotono = SystemClock.elapsedRealtime();
         final long hora = System.currentTimeMillis();
-        Dato(String e, String j, double r, int v, int a) { evento=e; json=j; rms=r; relevos=v; audio=a; }
+        final long llegadaEpochMs, audioFinMs, leidoEpochMs, procesadoEpochMs;
+        Dato(String e, String j, double r, int v, int a,
+             long llegada, long audioFin, long leido, long procesado) {
+            evento=e; json=j; rms=r; relevos=v; audio=a;
+            llegadaEpochMs=llegada; audioFinMs=audioFin; leidoEpochMs=leido; procesadoEpochMs=procesado;
+        }
     }
 
     private static final class Sesion {
@@ -1363,6 +1395,11 @@ final class VentanaDePrueba {
                         msg.put("evento", d.evento);
                         msg.put("json", d.json);
                         msg.put("rms", d.rms);
+                        msg.put("llegadaEpochMs", d.llegadaEpochMs);
+                        msg.put("audioFinMs", d.audioFinMs);
+                        msg.put("leidoEpochMs", d.leidoEpochMs);
+                        msg.put("procesadoEpochMs", d.procesadoEpochMs);
+                        msg.put("relevos", d.relevos);
                         enviar(msg.toString());
                     } catch (Exception ignored) {}
                 }
@@ -1448,8 +1485,13 @@ final class VentanaDePrueba {
         boolean deSigo(String json) {
             try {
                 JSONObject o = new JSONObject(json);
+                String tipo = o.optString("tipo", "");
+                if ("registro".equals(tipo)) {
+                    guardarRegistroVentana(o);
+                    return true;
+                }
                 EntradaDeSigo.Mensaje m = new EntradaDeSigo.Mensaje();
-                m.tipo = o.optString("tipo", "");
+                m.tipo = tipo;
                 m.sesion = o.has("sesion") && !o.isNull("sesion") ? o.optLong("sesion", -1) : -1;
                 JSONObject lim = o.optJSONObject("limite");
                 m.conLimite = lim != null;
@@ -1737,6 +1779,35 @@ final class VentanaDePrueba {
         String motivoDelAvisoMicro() {
             if (microFallo) return "noAbrio";
             return EstadoDelMicrofono.SILENCIADO.equals(estado) ? "silenciado" : "";
+        }
+
+        // EL REGISTRO DEL MOTOR DE LA VENTANA -G1b, 08-12-2026-. La página lo manda al cerrar o al volver, en
+        // trozos de 30.000 letras por el canal de siempre. Un archivo por lectura en files/oido, junto a sus
+        // .pcm: el nombre se fija con el primer trozo, los siguientes se agregan y fin=true lo cierra. En UTF-8
+        // explícito, porque el guion lleva tildes y eñes y la vara lo compara letra por letra.
+        File archivoRegistro = null;
+
+        void guardarRegistroVentana(JSONObject o) {
+            try {
+                String trozo = o.optString("trozo", "");
+                boolean fin = o.optBoolean("fin", false);
+                if (trozo.isEmpty()) return;
+                File dir = new File(contexto.getFilesDir(), "oido");
+                if (!dir.exists()) dir.mkdirs();
+                if (archivoRegistro == null) {
+                    archivoRegistro = new File(dir, System.currentTimeMillis() + ".motor.txt");
+                }
+                try (java.io.Writer w = new java.io.OutputStreamWriter(
+                        new java.io.FileOutputStream(archivoRegistro, true), java.nio.charset.StandardCharsets.UTF_8)) {
+                    w.write(trozo);
+                }
+                if (fin) {
+                    anotar(numero, "registro de ventana guardado: " + archivoRegistro.getName());
+                    archivoRegistro = null;
+                }
+            } catch (Exception e) {
+                anotar(numero, "no se pudo guardar el registro de ventana: " + e);
+            }
         }
 
         // EL CIERRE COMÚN -9-nov-2026, orden «Tres correcciones», fallo 3-. Todas las rutas llegan aquí: la X, volver,
