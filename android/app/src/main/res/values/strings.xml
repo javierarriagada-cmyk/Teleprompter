@@ -2,8 +2,10 @@
 <resources>
     <!-- SIGO MOTOR -rama sigo-motor-: nombre e identificador propios. Antes: Sigo, Sigo,
          com.sigoteleprompter.app, com.sigoteleprompter.app -->
-    <string name="app_name">Sigo Motor</string>
-    <string name="title_activity_main">Sigo Motor</string>
+    <!-- -G1b, 08-12-2026, pedido de Javier- El nombre dice la etapa del motor que trae, para no confundir
+         en el teléfono una APK de grabación con otra: «Sigo G1b», después «Sigo G3», etc. Antes: Sigo Motor -->
+    <string name="app_name">Sigo G1b</string>
+    <string name="title_activity_main">Sigo G1b</string>
     <string name="package_name">com.sigoteleprompter.app.motor</string>
     <string name="custom_url_scheme">com.sigoteleprompter.app.motor</string>
     <string name="acceso_nuevo_guion">Nuevo guion con lo copiado</string>

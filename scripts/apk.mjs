@@ -140,7 +140,8 @@ try {
   const escritorio = path.join(os.homedir(), 'Desktop')
   if (fs.existsSync(escritorio)) {
     // SIGO MOTOR -rama sigo-motor-: otro nombre, para no confundirla con la de Play. Antes: 'Sigo.apk'
-    const copia = path.join(escritorio, 'Sigo-Motor.apk')
+    // -G1b, 08-12-2026- Con la etapa en el nombre, igual que en el teléfono. Antes: 'Sigo-Motor.apk'
+    const copia = path.join(escritorio, 'Sigo-G1b.apk')
     // SE BORRA ANTES DE COPIAR -27-09-2026-. Copiar encima conserva la fecha de creacion de
     // la primera Sigo.apk -16-09- y el peso sale identico de una vez a otra -117.225.932
     // bytes-: Javier miraba el Escritorio y creia que la APK no se habia reemplazado.
