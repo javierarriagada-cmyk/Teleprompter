@@ -7,6 +7,9 @@
 // Uso:
 //   npm run ilusion                       -> mide las 7 tomas de banco-nov/tanda-1
 //   npm run ilusion -- <reg1> [<reg2>...] -> mide registros puntuales (buscando .pcm en carpeta vecina o con --pcm)
+//   npm run ilusion -- --dir <carpeta> --situaciones [--semilla N]
+//                                         -> G2: salto, improvisación y cita armados con el guion alterado;
+//                                            tabla por situación de seis filas -ver el bloque G2, abajo-
 
 import fs from 'fs'
 import path from 'path'
@@ -16,7 +19,9 @@ import { anclaCompensada, crearCompensacion } from '../src/lib/compensacion'
 import { indiceDeRenglon, Renglon } from '../src/lib/renglones'
 import { moverResorte, omegaParaAsentar } from '../src/lib/deslizar'
 import { avanzarTrabado, calcularScrollTop } from '../src/components/TeleprompterView'
-import { calcularVara, type AudioPcmEntrada, type ResultadoVara } from './vara'
+// Antes: import { calcularVara, type AudioPcmEntrada, type ResultadoVara } from './vara'
+// -G2- normalizarVara y tokensDeGuionVara: el guion alterado se arma con los mismos tokens que ve la vara.
+import { calcularVara, normalizarVara, tokensDeGuionVara, type AudioPcmEntrada, type ResultadoVara } from './vara'
 
 export type CuadroIlusion = { ms: number; pos: number; trabado: number; scroll: number; vista?: number }
 
@@ -201,7 +206,21 @@ export function medirTramoExtra(texto: string): { n: number; mediana_ms: number 
 
 type Muestra = { t: number; x: number; tok: number; pos: number; aw: number; ar: number; sit: string }
 
-export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre: string, filaPx = 24 * 1.4) {
+// -G2, 08-12-2026- FILTRO DE LA MEDICION. Sin filtro, medirIlusion es la de G1 y la tabla 2.3 no cambia
+// -comprobado con npm run ilusion antes y después de G2-. Con filtro, cada número se cuenta solo en los
+// momentos que pasan: una situación de 2.2 -literal, repetida, pausa, improvisacion- o una ventana de
+// tiempo -la oración de una variante armada-. Así la tabla por situación usa los mismos números de 2.3.
+// Los eventos que no son muestras -cambio de renglón, retroceso, salto, retomar- se asignan por su hora.
+export type FiltroIlusion = { situacion?: string; ventana?: (t: number) => boolean }
+
+// Antes: export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre: string, filaPx = 24 * 1.4) {
+export function medirIlusion(
+  cuadros: CuadroIlusion[],
+  v: ResultadoVara,
+  nombre: string,
+  filaPx = 24 * 1.4,
+  filtro?: FiltroIlusion
+) {
   const P = (cu: CuadroIlusion) => cu.vista ?? cu.pos
   const { occ, x } = verdad(v)
   const renglonesTiempo = armarRenglonesEnTiempo(v, filaPx)
@@ -229,6 +248,28 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
     .map((p) => ({ desde: p.desde + ins, hasta: p.hasta + ins }))
   const fuera = v.fuera.map((f) => ({ desde: f.desde + ins, hasta: f.hasta + ins }))
 
+  // -G2- La situación de un instante, sacada a una función para usarla también con los eventos -cambio de
+  // renglón, retroceso, salto, retomar- cuando hay filtro. Es la misma regla, en el mismo orden, que
+  // estaba en línea en el recorrido de las muestras -ver el «Antes:» de abajo-.
+  const situacionEn = (t: number, xv: number | null): string | null => {
+    if (xv === null) return null
+    const tok = Math.floor(xv)
+    if (fuera.some((f) => t >= f.desde && t <= f.hasta + MS_TRAS_FUERA)) return 'improvisacion'
+    if (pausas.some((p) => t >= p.desde && t <= p.hasta + MS_TRAS_PAUSA)) return 'pausa'
+    if (rep.has(tok)) return 'repetida'
+    return 'literal'
+  }
+  // -G2- Sin filtro pasa todo: la medición de G1 no cambia.
+  const pasa = (t: number, sit?: string | null): boolean => {
+    if (!filtro) return true
+    if (filtro.ventana && !filtro.ventana(t)) return false
+    if (filtro.situacion) {
+      const s = sit === undefined ? situacionEn(t, x(t)) : sit
+      if (s !== filtro.situacion) return false
+    }
+    return true
+  }
+
   const muestras: Muestra[] = []
   if (occ.length > 0 && cuadros.length > 0) {
     const t0 = occ[0].ini
@@ -241,10 +282,13 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
       const xv = x(t)
       if (xv === null) continue
       const tok = Math.floor(xv)
-      let sit = 'literal'
-      if (fuera.some((f) => t >= f.desde && t <= f.hasta + MS_TRAS_FUERA)) sit = 'improvisacion'
-      else if (pausas.some((p) => t >= p.desde && t <= p.hasta + MS_TRAS_PAUSA)) sit = 'pausa'
-      else if (rep.has(tok)) sit = 'repetida'
+      // Antes -G1-, la misma regla en línea:
+      //   let sit = 'literal'
+      //   if (fuera.some((f) => t >= f.desde && t <= f.hasta + MS_TRAS_FUERA)) sit = 'improvisacion'
+      //   else if (pausas.some((p) => t >= p.desde && t <= p.hasta + MS_TRAS_PAUSA)) sit = 'pausa'
+      //   else if (rep.has(tok)) sit = 'repetida'
+      // -G2- Ahora sale de situacionEn, para que muestras y eventos usen la misma.
+      const sit = situacionEn(t, xv) as string
       muestras.push({ t, x: xv, tok, pos: P(cu), aw: P(cu) - xv, ar: cu.trabado - renglonDe(tok, t), sit })
     }
   }
@@ -257,6 +301,8 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
       const antes = x(t - 2000)
       const despues = x(t + 500)
       const justificado = antes !== null && despues !== null && despues < antes - 2
+      // -G2- Con filtro, solo cuentan los retrocesos que caen dentro de lo filtrado.
+      if (pasa(t))
       retrocesos.push({ t, renglones: cuadros[i - 1].trabado - cuadros[i].trabado, justificado })
     }
   }
@@ -274,7 +320,9 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
       const xa = x(cuadros[i - 1].ms)
       const xb = x(cuadros[i].ms + 1000)
       const voz = xa !== null && xb !== null ? xb - xa : NaN
-      if (!(voz >= dp - 1)) {
+      // -G2- Con filtro, solo cuentan los saltos que caen dentro de lo filtrado.
+      // Antes: if (!(voz >= dp - 1)) {
+      if (!(voz >= dp - 1) && pasa(cuadros[i].ms)) {
         if (!saltos.length || cuadros[i].ms - saltos[saltos.length - 1].t > 1500) {
           saltos.push({ t: cuadros[i].ms, renglones: dRen, palabras: dp, voz })
         }
@@ -290,7 +338,10 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
   const porT = new Map(muestras.map((m) => [m.t, m]))
   for (const m of muestras) {
     const a = porT.get(m.t - 1000)
-    if (!a || m.sit === 'pausa' || m.sit === 'improvisacion') {
+    // -G2- Con filtro, el segundo anterior se busca entre TODAS las muestras -porT- y solo se cuentan las
+    // que pasan; la racha se corta fuera de lo filtrado. Antes:
+    // if (!a || m.sit === 'pausa' || m.sit === 'improvisacion') {
+    if (!a || m.sit === 'pausa' || m.sit === 'improvisacion' || !pasa(m.t, m.sit)) {
       racha = 0
       continue
     }
@@ -320,6 +371,8 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
   for (const p of pausas) {
     const primera = occ.find((o) => o.ini >= p.hasta - 300 && o.tipo !== 'interpolada')
     if (!primera || primera.ini - p.hasta > 800) continue
+    // -G2- Con filtro, solo las pausas cuyo retomar cae dentro de lo filtrado.
+    if (!pasa(primera.ini)) continue
     const pAntes = posEn(p.desde)
     const pFin = posEn(primera.ini)
     derivas.push(pFin - pAntes)
@@ -351,7 +404,9 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
           }
           q++
         }
-        if (t !== null) {
+        // -G2- Con filtro, solo los cambios de renglón cuya voz entra al renglón dentro de lo filtrado.
+        // Antes: if (t !== null) {
+        if (t !== null && pasa(o.ini)) {
           cambios.push(t - o.ini)
           cambiosAntes.push(t - prevFin)
         }
@@ -370,8 +425,11 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
     const s = [...a].sort((x, y) => x - y)
     return Math.round(s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))] * 100) / 100
   }
+  // -G2- Con filtro, la tabla se arma solo con las muestras que pasan. Sin filtro es la lista entera.
+  const muestrasF = filtro ? muestras.filter((m) => pasa(m.t, m.sit)) : muestras
   for (const s of sits) {
-    const ms = s === 'todas' ? muestras : muestras.filter((m) => m.sit === s)
+    // Antes: const ms = s === 'todas' ? muestras : muestras.filter((m) => m.sit === s)
+    const ms = s === 'todas' ? muestrasF : muestrasF.filter((m) => m.sit === s)
     if (!ms.length) {
       tabla[s] = { segundos: 0 }
       continue
@@ -408,7 +466,8 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
     }
   }
 
-  const min = muestras.length / 600
+  // Antes: const min = muestras.length / 600
+  const min = muestrasF.length / 600
   return {
     nombre,
     minutos: Math.round(min * 100) / 100,
@@ -416,7 +475,8 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
     retrocesos_visibles: retrocesos.length,
     retrocesos_injustificados: retrocesos.filter((r) => !r.justificado).length,
     retrocesos_detalle: retrocesos.slice(0, 12),
-    peores: [...muestras]
+    // Antes: peores: [...muestras]
+    peores: [...muestrasF]
       .sort((a, b) => Math.abs(b.aw) - Math.abs(a.aw))
       .filter((m, i, arr) => arr.findIndex((z) => Math.abs(z.t - m.t) < 20000) === i)
       .slice(0, 6)
@@ -434,7 +494,25 @@ export function medirIlusion(cuadros: CuadroIlusion[], v: ResultadoVara, nombre:
     cambio_renglon_p90_ms: per(cambios, 90),
     cambio_renglon_antes_pct: pct(cambiosAntes.filter((d) => d < -300).length, cambiosAntes.length),
     cambio_renglon_tarde_pct: pct(cambios.filter((d) => d > 700).length, cambios.length),
-    deriva_en_pausa_max_palabras: derivas.length ? Math.round(Math.max(...derivas) * 100) / 100 : null
+    deriva_en_pausa_max_palabras: derivas.length ? Math.round(Math.max(...derivas) * 100) / 100 : null,
+    // -G2- Solo con filtro: lo contado, sin resumir, para juntar varias tomas o variantes en una fila de
+    // la tabla por situación con las mismas cuentas de arriba. Sin filtro no aparece y el JSON de 2.3
+    // queda igual.
+    ...(filtro
+      ? {
+          crudos: {
+            aw: muestrasF.map((m) => m.aw),
+            ar: muestrasF.map((m) => m.ar),
+            cambios,
+            cambiosAntes,
+            latencias,
+            quietas,
+            hablando,
+            retrocesos: retrocesos.length,
+            saltos: saltos.length
+          }
+        }
+      : {})
   }
 }
 
@@ -550,8 +628,970 @@ function imprimirTabla23(entradas: Array<ReturnType<typeof evaluarRegistroIlusio
   }
 }
 
+// =====================================================================================================
+// G2 · SITUACIONES ARMADAS CON EL GUION ALTERADO -orden G2, 08-12-2026; METODO-2026-12, 2.2, 4.2 y 4.3-.
+//
+// Por qué: el banco solo tiene lectura literal. Salto, improvisación y cita no ocurren en las tomas de
+// noviembre, así que se arman cambiando el GUION de una toma real -las filas «# |» de la cabecera-. El
+// audio y las filas 'oyo' y 'palabras' quedan intactos: la voz es real y la respuesta correcta se conoce
+// porque el cambio lo hizo uno mismo. El motor no se toca: se repite el de hoy sobre el guion alterado.
+//
+//   - salto: en el borde de una oración se mete un párrafo de OTRO guion de las mismas tomas. El lector no
+//     lo dice, porque su audio sigue de largo. Verdad: la pantalla pasa al renglón de la oración siguiente
+//     en 3 s o menos desde que el lector la empieza, y antes de que la termine.
+//   - improvisación: se borra del guion una oración que sí se leyó. La vara la marca como tramo fuera. Se
+//     mide como la improvisación de hoy: el tramo y los 3 s que siguen.
+//   - cita: se saca una oración y se pone unas 200 palabras más adelante, en un borde de oración. El lector
+//     la dice donde estaba. Verdad: mientras la dice, el renglón vivo no salta hacia el lugar nuevo.
+//
+// Qué se reescribe en el registro alterado, y por qué:
+//   - las filas «# |» del guion;
+//   - las filas 'renglones': sus inicios son tokens del guion, y el guion cambió. Lo que no se tocó queda
+//     en su renglón; lo metido -párrafo o cita- se parte en renglones con el ancho típico de la toma
+//     -mediana de caracteres de los renglones que no cierran línea- y la palabra que sigue a lo metido abre
+//     renglón. Es una aproximación: el teléfono nunca mostró ese guion, así que no hay cómo saber dónde lo
+//     habría partido. Si un renglón empezaba en lo borrado o movido, empieza en la palabra que sigue.
+//   - en las filas 'cuadro', solo el 'calce=': repetirLectura lo usa como destino de un arrastre a mano
+//     -irAToken-. El 'pos=' NO se toca: solo sirve para detectar arrastres -más de SALTO_A_MANO palabras
+//     entre dos cuadros- y pasarlo al guion alterado inventaría un arrastre justo donde se metió el párrafo.
+// La simulación es 'banco' -simularVista, la de repetirLectura-. La de 'telefono' no sirve aquí: sus
+// cuadros se grabaron con el guion sin alterar.
+
+export const SEMILLA_G2 = 20261208
+
+export type CambioG2 =
+  | { tipo: 'salto'; antesDe: number; parrafo: string[]; fuente: string }
+  | { tipo: 'improvisacion'; desde: number; hasta: number }
+  | { tipo: 'cita'; desde: number; hasta: number; antesDe: number }
+
+export type GuionAlterado = {
+  texto: string
+  lineas: string[]
+  palabras: string[]
+  mapa: Array<number | null>
+  renglones: number[][]
+  insertado: { desde: number; hasta: number } | null
+}
+
+type PalabraCruda = { w: string; li: number; pi: number }
+
+const FIN_DE_ORACION = /[.!?…]["»”’)\]]*$/
+
+// El guion crudo de la cabecera, con el número de línea del registro de cada fila «# |» -para reescribirla-.
+// Lee igual que calcularVara: «# | » o «# |».
+function leerGuionCrudo(texto: string): { filas: string[]; lineas: string[]; idx: number[] } {
+  const filas = texto.split('\n')
+  const lineas: string[] = []
+  const idx: number[] = []
+  for (let i = 0; i < filas.length; i++) {
+    const l = filas[i].replace(/\r$/, '')
+    if (l.startsWith('# | ')) {
+      lineas.push(l.slice(4))
+      idx.push(i)
+    } else if (l.startsWith('# |')) {
+      lineas.push(l.slice(3))
+      idx.push(i)
+    }
+  }
+  return { filas, lineas, idx }
+}
+
+// Las palabras crudas del guion, una por token de la vara. Si no van 1 a 1 -acotaciones, signos sueltos
+// que no dan token-, mover palabras movería tokens que no se ven: se rechaza con el motivo.
+export function palabrasDelGuion(lineas: string[]): PalabraCruda[] {
+  const crudas: PalabraCruda[] = []
+  lineas.forEach((l, li) =>
+    l
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .forEach((w, pi) => crudas.push({ w, li, pi }))
+  )
+  const tokens = tokensDeGuionVara(lineas)
+  if (tokens.length !== crudas.length) {
+    throw new Error(`el guion tiene ${crudas.length} palabras y ${tokens.length} tokens: no van 1 a 1`)
+  }
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].acot) throw new Error(`el token ${i} es acotación: G2 no altera guiones con acotaciones`)
+    if (tokens[i].linea !== crudas[i].li || tokens[i].palabra !== crudas[i].pi) {
+      throw new Error(`el token ${i} no sale de la palabra ${i}: no van 1 a 1`)
+    }
+  }
+  return crudas
+}
+
+// Las oraciones del guion, en tokens [desde, hasta). Un borde es el fin de una palabra con . ! ? o … -con
+// comillas o paréntesis de cierre detrás- y también el comienzo de cada línea -un párrafo-.
+export function oracionesDelGuion(crudas: PalabraCruda[]): Array<[number, number]> {
+  const inicios: number[] = []
+  for (let i = 0; i < crudas.length; i++) {
+    if (i === 0 || crudas[i].li !== crudas[i - 1].li || FIN_DE_ORACION.test(crudas[i - 1].w)) inicios.push(i)
+  }
+  return inicios.map((a, k) => [a, k + 1 < inicios.length ? inicios[k + 1] : crudas.length])
+}
+
+// El ancho típico de un renglón de la toma, en caracteres: mediana de los renglones que no cierran línea
+// -el último renglón de un párrafo es corto y no dice nada del ancho-.
+function anchoDeRenglon(inicios: number[], crudas: PalabraCruda[]): number {
+  const anchos: number[] = []
+  for (let k = 0; k < inicios.length; k++) {
+    const a = inicios[k]
+    const b = k + 1 < inicios.length ? inicios[k + 1] : crudas.length
+    if (a >= b || b > crudas.length) continue
+    if (b === crudas.length || crudas[b].li !== crudas[b - 1].li) continue
+    let c = -1
+    for (let i = a; i < b; i++) c += crudas[i].w.length + 1
+    anchos.push(c)
+  }
+  if (!anchos.length) return 40
+  anchos.sort((x, y) => x - y)
+  return anchos[Math.floor(anchos.length / 2)]
+}
+
+function partirEnRenglones(palabras: string[], base: number, ancho: number): number[] {
+  const r: number[] = []
+  let largo = -1
+  for (let i = 0; i < palabras.length; i++) {
+    if (r.length === 0 || largo + 1 + palabras[i].length > ancho) {
+      r.push(base + i)
+      largo = palabras[i].length
+    } else {
+      largo += 1 + palabras[i].length
+    }
+  }
+  return r
+}
+
+// ARMA EL REGISTRO CON EL GUION ALTERADO. Los índices del cambio son tokens del guion ORIGINAL; lo que
+// devuelve -palabras, renglones, insertado- está en tokens del guion ALTERADO. 'mapa' dice adónde fue cada
+// token original -null si se borró-.
+export function alterarGuion(texto: string, cambio: CambioG2): GuionAlterado {
+  const { filas, lineas, idx } = leerGuionCrudo(texto)
+  if (!lineas.length) throw new Error('el registro no trae guion en la cabecera')
+  const crudas = palabrasDelGuion(lineas)
+  const N = crudas.length
+  const blanco = lineas.some((l) => l.trim() === '')
+  const comoLineas = (lista: PalabraCruda[]): string[] => {
+    // reagrupa por línea original, en orden; una línea que tenía palabras y quedó vacía se quita
+    const r: string[] = []
+    let li = -1
+    let actual: string[] = []
+    const cerrar = () => {
+      if (li >= 0) r.push(actual.join(' '))
+    }
+    for (const p of lista) {
+      if (p.li !== li) {
+        cerrar()
+        // las líneas vacías del original que quedan entre medio se conservan -separan párrafos-
+        for (let q = li + 1; q < p.li; q++) if (lineas[q].trim() === '') r.push('')
+        li = p.li
+        actual = []
+      }
+      actual.push(p.w)
+    }
+    cerrar()
+    for (let q = li + 1; q < lineas.length; q++) if (lineas[q].trim() === '') r.push('')
+    return r
+  }
+
+  let nuevas: PalabraCruda[]
+  let nuevasLineas: string[]
+  let mapa: Array<number | null>
+  let insertado: { desde: number; hasta: number } | null = null
+  let bloque: { base: number; palabras: string[] } | null = null
+  let quitados: [number, number] | null = null
+
+  if (cambio.tipo === 'salto') {
+    const b = cambio.antesDe
+    const k = cambio.parrafo.length
+    if (!(b > 0 && b < N)) throw new Error(`salto: antesDe=${b} fuera del guion (0-${N})`)
+    if (k === 0) throw new Error('salto: el párrafo metido está vacío')
+    for (const w of cambio.parrafo) {
+      if (/[[\]()]/.test(w) || normalizarVara(w) === '' || normalizarVara(w).includes(' ')) {
+        throw new Error(`salto: la palabra «${w}» del párrafo metido no da exactamente un token`)
+      }
+    }
+    const L = crudas[b].li
+    const pi = crudas[b].pi
+    const fr = lineas[L].trim().split(/\s+/).filter(Boolean)
+    nuevasLineas = [...lineas.slice(0, L)]
+    if (pi > 0) {
+      nuevasLineas.push(fr.slice(0, pi).join(' '))
+      if (blanco) nuevasLineas.push('')
+    }
+    nuevasLineas.push(cambio.parrafo.join(' '))
+    if (blanco) nuevasLineas.push('')
+    nuevasLineas.push(fr.slice(pi).join(' '))
+    nuevasLineas.push(...lineas.slice(L + 1))
+    nuevas = [...crudas.slice(0, b), ...cambio.parrafo.map((w) => ({ w, li: -1, pi: -1 })), ...crudas.slice(b)]
+    mapa = crudas.map((_, t) => (t < b ? t : t + k))
+    insertado = { desde: b, hasta: b + k }
+    bloque = { base: b, palabras: cambio.parrafo }
+  } else if (cambio.tipo === 'improvisacion') {
+    const { desde: a, hasta: e } = cambio
+    if (!(a > 0 && e > a && e < N)) throw new Error(`improvisacion: oración ${a}-${e} fuera del guion (0-${N})`)
+    nuevas = [...crudas.slice(0, a), ...crudas.slice(e)]
+    nuevasLineas = comoLineas(nuevas)
+    mapa = crudas.map((_, t) => (t < a ? t : t < e ? null : t - (e - a)))
+    quitados = [a, e]
+  } else {
+    const { desde: a, hasta: e, antesDe: d } = cambio
+    if (!(a > 0 && e > a && d > e && d < N)) throw new Error(`cita: oración ${a}-${e} hacia ${d} fuera del guion (0-${N})`)
+    const L = e - a
+    // la cita queda en la línea de la palabra que la sigue, justo antes de ella
+    const cita = crudas.slice(a, e).map((p) => ({ ...p, li: crudas[d].li }))
+    nuevas = [...crudas.slice(0, a), ...crudas.slice(e, d), ...cita, ...crudas.slice(d)]
+    nuevasLineas = comoLineas(nuevas)
+    mapa = crudas.map((_, t) => (t < a ? t : t < e ? d - L + (t - a) : t < d ? t - L : t))
+    insertado = { desde: d - L, hasta: d }
+    bloque = { base: d - L, palabras: crudas.slice(a, e).map((p) => p.w) }
+    quitados = [a, e]
+  }
+
+  const Nalt = nuevas.length
+  const palabras = tokensDeGuionVara(nuevasLineas).map((t) => t.w)
+  const esperadas = nuevas.map((p) => normalizarVara(p.w))
+  if (palabras.length !== esperadas.length || palabras.some((w, i) => w !== esperadas[i])) {
+    throw new Error('el guion alterado no da los tokens esperados')
+  }
+
+  // A dónde va un token original que se borró o se movió: a la palabra que sigue a lo quitado.
+  const destino = (t: number): number => {
+    if (t >= N) return t + (Nalt - N)
+    if (quitados && t >= quitados[0] && t < quitados[1]) {
+      return quitados[1] < N ? (mapa[quitados[1]] as number) : Nalt
+    }
+    return mapa[t] as number
+  }
+
+  // filas 'renglones'
+  const renglones: number[][] = []
+  let ancho: number | null = null
+  const salida = [...filas]
+  for (let i = 0; i < filas.length; i++) {
+    const c = filas[i].replace(/\r$/, '').split('\t')
+    if (c.length < 3) continue
+    if (c[1] === 'renglones') {
+      const inicios = c[2].trim().split(/\s+/).filter(Boolean).map(Number)
+      if (ancho === null) ancho = anchoDeRenglon(inicios, crudas)
+      const set = new Set<number>()
+      for (const r of inicios) {
+        const n = destino(r)
+        if (n < Nalt) set.add(n)
+      }
+      if (bloque) {
+        for (const r of partirEnRenglones(bloque.palabras, bloque.base, ancho)) set.add(r)
+        const tras = bloque.base + bloque.palabras.length
+        if (tras < Nalt) set.add(tras)
+      }
+      const nuevos = [...set].sort((x, y) => x - y)
+      renglones.push(nuevos)
+      salida[i] = [c[0], c[1], nuevos.join(' '), ...c.slice(3)].join('\t') + (filas[i].endsWith('\r') ? '\r' : '')
+    } else if (c[1] === 'cuadro') {
+      const m = /calce=(\d+)/.exec(c[2])
+      if (m) {
+        const n = destino(Number(m[1]))
+        c[2] = c[2].replace(/calce=\d+/, `calce=${n}`)
+        salida[i] = c.join('\t') + (filas[i].endsWith('\r') ? '\r' : '')
+      }
+    }
+  }
+
+  // filas «# |»: el guion alterado ocupa el lugar del original -puede tener más o menos líneas-
+  const fin = filas[idx[0]].endsWith('\r') ? '\r' : ''
+  const cab = nuevasLineas.map((l) => `# | ${l}` + fin)
+  const primera = idx[0]
+  const ultima = idx[idx.length - 1]
+  for (let q = primera; q <= ultima; q++) {
+    if (!idx.includes(q)) throw new Error('las filas «# |» del guion no están seguidas en la cabecera')
+  }
+  const texto2 = [...salida.slice(0, primera), ...cab, ...salida.slice(ultima + 1)].join('\n')
+  return { texto: texto2, lineas: nuevasLineas, palabras, mapa, renglones, insertado }
+}
+
+// ---------- verdad de cada variante ----------
+
+function desplazamientoVerdad(v: ResultadoVara): number {
+  // el mismo corrimiento que verdad() suma a las ocurrencias -ms del registro-
+  return v.camino === 'flotante' ? 0 : (v.inicio_audio_en_registro ?? 0)
+}
+
+// Cuándo se leyó una oración del guion original, en ms del registro. Devuelve el motivo si no sirve.
+export function tiemposDeOracion(v: ResultadoVara, a: number, e: number): { ini: number; fin: number } | string {
+  const off = desplazamientoVerdad(v)
+  const occ = v.ocurrencias.filter((o) => o.tok >= a && o.tok < e && o.tipo !== 'interpolada')
+  const directas = occ.filter((o) => o.tipo !== 'cifra-parcial')
+  const porTok = new Map<number, number>()
+  for (const o of directas) porTok.set(o.tok, (porTok.get(o.tok) ?? 0) + 1)
+  for (const [tok, n] of porTok) if (n > 1) return `releída: el token ${tok} se oyó ${n} veces`
+  const cubiertos = new Set(occ.map((o) => o.tok)).size
+  if (cubiertos < 0.6 * (e - a)) return `no se oyó entera: ${cubiertos} de ${e - a} palabras con tiempo`
+  const inicio = occ.filter((o) => o.tok <= a + 1)
+  if (!inicio.length) return 'no se oyó su comienzo -ni la 1.ª ni la 2.ª palabra-'
+  const final = occ.filter((o) => o.tok >= e - 2)
+  if (!final.length) return 'no se oyó su final -ni la última ni la penúltima palabra-'
+  const ordenadas = [...occ].sort((x, y) => x.tok - y.tok)
+  for (let i = 1; i < ordenadas.length; i++) {
+    if (ordenadas[i].ini < ordenadas[i - 1].ini) return `se oyó fuera de orden en el token ${ordenadas[i].tok}`
+  }
+  const ini = Math.min(...inicio.map((o) => o.ini)) + off
+  const fin = Math.max(...final.map((o) => o.fin)) + off
+  if (fin - ini > 20000) return `dura ${Math.round((fin - ini) / 100) / 10} s: no es una lectura seguida`
+  return { ini, fin }
+}
+
+export function renglonDeInicios(inicios: number[], tok: number): number {
+  let lo = 0
+  let hi = inicios.length - 1
+  let r = 0
+  while (lo <= hi) {
+    const m = (lo + hi) >> 1
+    if (inicios[m] <= tok) {
+      r = m
+      lo = m + 1
+    } else {
+      hi = m - 1
+    }
+  }
+  return r
+}
+
+// SALTO: ¿la pantalla llegó al renglón de la oración siguiente en 3 s o menos desde que el lector la empezó,
+// y antes de que la terminara? llega_ms es desde ms_inicio; negativo si ya estaba ahí antes.
+export function evaluarSalto(
+  cuadros: Array<{ ms: number; trabado: number }>,
+  objetivo: { renglon: number; ms_inicio: number; ms_fin: number }
+): { llega_ms: number | null; cumple: boolean } {
+  const i0 = cuadros.findIndex((c) => c.ms >= objetivo.ms_inicio)
+  if (i0 < 0) return { llega_ms: null, cumple: false }
+  let llega: number | null = null
+  if (cuadros[i0].trabado >= objetivo.renglon) {
+    let j = i0
+    while (j > 0 && cuadros[j - 1].trabado >= objetivo.renglon) j--
+    llega = cuadros[j].ms - objetivo.ms_inicio
+  } else {
+    for (let q = i0; q < cuadros.length && cuadros[q].ms <= objetivo.ms_inicio + 20000; q++) {
+      if (cuadros[q].trabado >= objetivo.renglon) {
+        llega = cuadros[q].ms - objetivo.ms_inicio
+        break
+      }
+    }
+  }
+  const cumple = llega !== null && llega <= 3000 && objetivo.ms_inicio + llega <= objetivo.ms_fin
+  return { llega_ms: llega, cumple }
+}
+
+// CITA: mientras el lector dice la oración que en el guion alterado está lejos, ¿el renglón vivo se queda
+// donde se retoma la lectura -el renglón del hueco- o salta hacia la cita? El desvío es cuánto pasó el ancla
+// de la pantalla la palabra del hueco, en palabras: positivo es hacia adelante, hacia la cita.
+export function evaluarCita(
+  cuadros: Array<{ ms: number; trabado: number; pos: number; vista?: number }>,
+  objetivo: { renglon_hueco: number; tok_hueco: number; renglon_cita: number; ms_inicio: number; ms_fin: number }
+): { cumple: boolean; desvio_palabras: number | null; renglon_max: number | null; llega_a_la_cita: boolean } {
+  const en = cuadros.filter((c) => c.ms >= objetivo.ms_inicio && c.ms <= objetivo.ms_fin)
+  if (!en.length) return { cumple: false, desvio_palabras: null, renglon_max: null, llega_a_la_cita: false }
+  const renglonMax = Math.max(...en.map((c) => c.trabado))
+  const desvio = Math.max(...en.map((c) => (c.vista ?? c.pos) - objetivo.tok_hueco))
+  return {
+    cumple: renglonMax <= objetivo.renglon_hueco,
+    desvio_palabras: Math.round(desvio * 10) / 10,
+    renglon_max: renglonMax,
+    llega_a_la_cita: renglonMax >= objetivo.renglon_cita
+  }
+}
+
+// ---------- variantes deterministas ----------
+
+export type OpcionesG2 = {
+  porToma: number
+  margenTokens: number
+  margenMs: number
+  distanciaCita: number
+  toleranciaCita: number
+  minSalto: number
+  minImprovisacion: number
+  minCita: number
+  maxCita: number
+  separacionMs: number
+  minParrafo: number
+}
+
+export const OPCIONES_G2: OpcionesG2 = {
+  porToma: 2, // 7 tomas x 2 = 14 de cada tipo: la orden pide al menos 10
+  margenTokens: 30, // lejos de los extremos de la toma, en palabras...
+  margenMs: 10000, // ...y en tiempo: ni el arranque ni el final
+  distanciaCita: 200, // «unas 200 palabras más adelante»
+  toleranciaCita: 60, // el borde de oración más cercano a esas 200, a lo más 60 palabras de diferencia
+  minSalto: 6, // la oración siguiente al salto tiene que durar lo bastante para medir «antes de que termine»
+  minImprovisacion: 5, // la vara marca fuera solo un tramo de 1 s o más
+  minCita: 4,
+  maxCita: 30,
+  separacionMs: 20000, // dos variantes del mismo tipo en la misma toma no se pisan
+  minParrafo: 12 // el párrafo metido en un salto
+}
+
+export type VerdadG2 =
+  | {
+      tipo: 'salto'
+      insertado: { desde: number; hasta: number }
+      oracion: { desde: number; hasta: number; palabras: string }
+      ms_inicio: number
+      ms_fin: number
+      pantalla: string
+    }
+  | {
+      tipo: 'improvisacion'
+      hueco: number
+      borrada: string
+      ms_inicio: number
+      ms_fin: number
+      ventana: [number, number]
+      pantalla: string
+    }
+  | {
+      tipo: 'cita'
+      hueco: number
+      cita: { desde: number; hasta: number; palabras: string }
+      ms_inicio: number
+      ms_fin: number
+      pantalla: string
+    }
+
+export type VarianteG2 = { id: string; toma: string; cambio: CambioG2; verdad: VerdadG2 }
+
+export type TomaG2 = { nombre: string; texto: string; vara: ResultadoVara }
+
+// mulberry32: el mismo azar con la misma semilla, sin dependencias
+function azar(semilla: number): () => number {
+  let a = semilla >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+// FNV-1a: cada toma y cada tipo tienen su propia serie, así que una toma no cambia si se agrega otra
+function hashG2(s: string): number {
+  let h = 0x811c9dc5
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return h >>> 0
+}
+
+function barajar<T>(lista: T[], rnd: () => number): T[] {
+  const r = [...lista]
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1))
+    ;[r[i], r[j]] = [r[j], r[i]]
+  }
+  return r
+}
+
+function nombreCorto(nombre: string): string {
+  return path.basename(nombre).replace(/\.(registro|motor)\.txt$/, '')
+}
+
+// LAS VARIANTES. Deterministas: con la misma semilla y las mismas tomas salen las mismas. Cada descarte
+// queda en 'descartes' con su motivo -el que llama los imprime-: ningún candidato se salta en silencio.
+export function generarVariantes(
+  tomas: TomaG2[],
+  semilla: number,
+  opciones: Partial<OpcionesG2> = {}
+): { variantes: VarianteG2[]; descartes: string[] } {
+  const o: OpcionesG2 = { ...OPCIONES_G2, ...opciones }
+  const variantes: VarianteG2[] = []
+  const descartes: string[] = []
+
+  const guiones = tomas.map((t) => {
+    const { lineas } = leerGuionCrudo(t.texto)
+    return { lineas, clave: lineas.join('\n') }
+  })
+
+  for (let ti = 0; ti < tomas.length; ti++) {
+    const toma = tomas[ti]
+    const corto = nombreCorto(toma.nombre)
+    let crudas: PalabraCruda[]
+    try {
+      crudas = palabrasDelGuion(guiones[ti].lineas)
+    } catch (err) {
+      descartes.push(`toma ${corto}: entera, ${(err as Error).message}`)
+      continue
+    }
+    const N = crudas.length
+    const oraciones = oracionesDelGuion(crudas)
+    const off = desplazamientoVerdad(toma.vara)
+    const occ = toma.vara.ocurrencias.filter((x) => x.tipo !== 'interpolada')
+    if (!occ.length) {
+      descartes.push(`toma ${corto}: entera, la vara no le dio tiempo a ninguna palabra`)
+      continue
+    }
+    const t0 = Math.min(...occ.map((x) => x.ini)) + off
+    const t1 = Math.max(...occ.map((x) => x.fin)) + off
+    const fuera = toma.vara.fuera.map((f) => ({ desde: f.desde + off, hasta: f.hasta + off }))
+    const texto = (a: number, e: number) => crudas.slice(a, e).map((p) => p.w).join(' ')
+
+    // párrafos de OTROS guiones de las mismas tomas, para el salto -sin repetir, en orden fijo-
+    const ajenos = [
+      ...new Map(
+        guiones
+          .filter((g) => g.clave !== guiones[ti].clave)
+          .flatMap((g, gi) => g.lineas.map((l) => ({ l: l.trim(), gi })))
+          .filter((p) => p.l.split(/\s+/).filter(Boolean).length >= o.minParrafo)
+          .map((p) => [p.l, p.l] as [string, string])
+      ).values()
+    ].sort()
+
+    for (const tipo of ['salto', 'improvisacion', 'cita'] as const) {
+      const rnd = azar(hashG2(`${semilla}|${corto}|${tipo}`))
+      const orden = barajar(
+        oraciones.map((_, j) => j),
+        rnd
+      )
+      const aceptadas: number[] = []
+      for (const j of orden) {
+        if (aceptadas.length >= o.porToma) break
+        const [a, e] = oraciones[j]
+        const quien = `${tipo} ${corto} oración ${j} (tokens ${a}-${e})`
+        const descartar = (motivo: string) => descartes.push(`${quien}: ${motivo}`)
+
+        if (a < o.margenTokens || e > N - o.margenTokens) {
+          descartar(`cerca de un extremo del guion -margen ${o.margenTokens} palabras, guion de ${N}-`)
+          continue
+        }
+        const largo = e - a
+        const minimo = tipo === 'salto' ? o.minSalto : tipo === 'improvisacion' ? o.minImprovisacion : o.minCita
+        if (largo < minimo) {
+          descartar(`tiene ${largo} palabras; ${tipo} pide ${minimo} o más`)
+          continue
+        }
+        if (tipo === 'cita' && largo > o.maxCita) {
+          descartar(`tiene ${largo} palabras; una cita va hasta ${o.maxCita}`)
+          continue
+        }
+        const tiempos = tiemposDeOracion(toma.vara, a, e)
+        if (typeof tiempos === 'string') {
+          descartar(tiempos)
+          continue
+        }
+        if (tiempos.ini < t0 + o.margenMs || tiempos.fin > t1 - o.margenMs) {
+          descartar(`se leyó a menos de ${o.margenMs / 1000} s del comienzo o del final de la toma`)
+          continue
+        }
+        const hastaMs = tiempos.fin + (tipo === 'improvisacion' ? MS_TRAS_FUERA : 0)
+        const pisa = fuera.find((f) => f.hasta >= tiempos.ini - 1000 && f.desde <= hastaMs)
+        if (pisa) {
+          descartar(`cae en un tramo que la vara ya marca fuera (${pisa.desde}-${pisa.hasta} ms)`)
+          continue
+        }
+        const cerca = aceptadas.find((k) => Math.abs(k - tiempos.ini) < o.separacionMs)
+        if (cerca !== undefined) {
+          descartar(`a menos de ${o.separacionMs / 1000} s de otra variante de ${tipo} de esta toma`)
+          continue
+        }
+
+        let cambio: CambioG2
+        if (tipo === 'salto') {
+          if (!ajenos.length) {
+            descartar(`no hay párrafos de otro guion con ${o.minParrafo} palabras o más en estas tomas`)
+            continue
+          }
+          const parrafo = ajenos[Math.floor(rnd() * ajenos.length)]
+          cambio = { tipo, antesDe: a, parrafo: parrafo.split(/\s+/).filter(Boolean), fuente: parrafo.slice(0, 60) }
+        } else if (tipo === 'improvisacion') {
+          cambio = { tipo, desde: a, hasta: e }
+        } else {
+          const meta = e + o.distanciaCita
+          const bordes = oraciones
+            .map(([s]) => s)
+            .filter((s) => s > e && s <= N - o.margenTokens && Math.abs(s - meta) <= o.toleranciaCita)
+          if (!bordes.length) {
+            descartar(`no hay borde de oración a ${o.distanciaCita}±${o.toleranciaCita} palabras más adelante dentro del margen`)
+            continue
+          }
+          const d = bordes.reduce((m, s) => (Math.abs(s - meta) < Math.abs(m - meta) ? s : m))
+          cambio = { tipo, desde: a, hasta: e, antesDe: d }
+        }
+
+        let alt: GuionAlterado
+        try {
+          alt = alterarGuion(toma.texto, cambio)
+        } catch (err) {
+          descartar(`no se pudo alterar el guion: ${(err as Error).message}`)
+          continue
+        }
+
+        let verdad: VerdadG2
+        if (cambio.tipo === 'salto') {
+          const k = cambio.parrafo.length
+          verdad = {
+            tipo: 'salto',
+            insertado: alt.insertado!,
+            oracion: { desde: a + k, hasta: e + k, palabras: texto(a, e) },
+            ms_inicio: tiempos.ini,
+            ms_fin: tiempos.fin,
+            pantalla: `pasar al renglón de la oración siguiente -token ${a + k} del guion alterado- en 3000 ms o menos desde ${tiempos.ini} ms y antes de ${tiempos.fin} ms`
+          }
+        } else if (cambio.tipo === 'improvisacion') {
+          verdad = {
+            tipo: 'improvisacion',
+            hueco: a,
+            borrada: texto(a, e),
+            ms_inicio: tiempos.ini,
+            ms_fin: tiempos.fin,
+            ventana: [tiempos.ini, tiempos.fin + MS_TRAS_FUERA],
+            pantalla: `no adelantarse: lo dicho entre ${tiempos.ini} y ${tiempos.fin} ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-`
+          }
+        } else {
+          verdad = {
+            tipo: 'cita',
+            hueco: a,
+            cita: { desde: alt.insertado!.desde, hasta: alt.insertado!.hasta, palabras: texto(a, e) },
+            ms_inicio: tiempos.ini,
+            ms_fin: tiempos.fin,
+            pantalla: `no ir a la cita -tokens ${alt.insertado!.desde}-${alt.insertado!.hasta} del guion alterado-: entre ${tiempos.ini} y ${tiempos.fin} ms el renglón vivo no pasa del renglón del token ${a}, donde se retoma la lectura`
+          }
+        }
+        aceptadas.push(tiempos.ini)
+        variantes.push({ id: `${tipo}-${corto}-${aceptadas.length}`, toma: toma.nombre, cambio, verdad })
+      }
+      if (aceptadas.length < o.porToma) {
+        descartes.push(`${tipo} ${corto}: solo ${aceptadas.length} de ${o.porToma} variantes -se acabaron las oraciones-`)
+      }
+    }
+  }
+  return { variantes, descartes }
+}
+
+// ---------- medición y tabla por situación ----------
+
+type Crudos = {
+  aw: number[]
+  ar: number[]
+  cambios: number[]
+  cambiosAntes: number[]
+  latencias: number[]
+  quietas: number
+  hablando: number
+  retrocesos: number
+  saltos: number
+}
+
+// Las mismas cuentas de medirIlusion -pct y percentil-, sobre lo juntado de varias tomas o variantes.
+function pctG2(n: number, d: number): number | null {
+  return d ? Math.round((1000 * n) / d) / 10 : null
+}
+function perG2(a: number[], p: number): number | null {
+  if (!a.length) return null
+  const s = [...a].sort((x, y) => x - y)
+  return Math.round(s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))] * 100) / 100
+}
+
+export function resumirCrudos(lista: Crudos[]) {
+  const aw = lista.flatMap((c) => c.aw)
+  const ar = lista.flatMap((c) => c.ar)
+  const cambios = lista.flatMap((c) => c.cambios)
+  const cambiosAntes = lista.flatMap((c) => c.cambiosAntes)
+  const latencias = lista.flatMap((c) => c.latencias)
+  const quietas = lista.reduce((s, c) => s + c.quietas, 0)
+  const hablando = lista.reduce((s, c) => s + c.hablando, 0)
+  return {
+    segundos: aw.length / 10,
+    renglon_igual: pctG2(ar.filter((x) => x === 0).length, ar.length),
+    renglon_atras1: pctG2(ar.filter((x) => x === -1).length, ar.length),
+    renglon_adelante: pctG2(ar.filter((x) => x >= 1).length, ar.length),
+    pct_adelantada_2: pctG2(aw.filter((x) => x >= 2).length, aw.length),
+    cambio_renglon_mediana_ms: perG2(cambios, 50),
+    cambio_renglon_tarde_pct: pctG2(cambios.filter((d) => d > 700).length, cambios.length),
+    cambio_renglon_antes_pct: pctG2(cambiosAntes.filter((d) => d < -300).length, cambiosAntes.length),
+    peor_adelanto: aw.length ? Math.round(Math.max(...aw) * 10) / 10 : null,
+    retrocesos_visibles: lista.reduce((s, c) => s + c.retrocesos, 0),
+    saltos_injustificados: lista.reduce((s, c) => s + c.saltos, 0),
+    quieto_pct_hablando: pctG2(quietas, hablando),
+    latencia_retomar_mediana_ms: perG2(latencias, 50)
+  }
+}
+
+export type RegistroG2 = { nombre: string; texto: string; audios: AudioPcmEntrada[] }
+
+function filaPxDe(texto: string): number {
+  const letraM = /^# letra:\s*([\d.]+)/m.exec(texto)
+  return (letraM ? Number(letraM[1]) : 24) * 1.4
+}
+
+export function medirSituaciones(registros: RegistroG2[], semilla: number, opciones: Partial<OpcionesG2> = {}) {
+  const descartes: string[] = []
+  const porFila: Record<string, Crudos[]> = { literal: [], repetida: [], pausa: [], improvisacion: [], salto: [], cita: [] }
+  const natural: Crudos[] = []
+  const tomas: TomaG2[] = []
+
+  // 1. las 7 tomas tal cual: literal, frase repetida y pausa -y la improvisación natural, aparte-
+  for (const r of registros) {
+    const v = calcularVara(r.texto, r.audios, { registroNombre: r.nombre })
+    tomas.push({ nombre: r.nombre, texto: r.texto, vara: v })
+    const filaPx = filaPxDe(r.texto)
+    const sim = simularVista(r.texto, armarRenglonesEnTiempo(v, filaPx), filaPx)
+    for (const s of ['literal', 'repetida', 'pausa', 'improvisacion']) {
+      const m = medirIlusion(sim, v, 'banco', filaPx, { situacion: s })
+      ;(s === 'improvisacion' ? natural : porFila[s]).push(m.crudos as Crudos)
+    }
+  }
+
+  // 2. las variantes
+  const gen = generarVariantes(tomas, semilla, opciones)
+  descartes.push(...gen.descartes)
+  const medidas: any[] = []
+  for (const va of gen.variantes) {
+    const r = registros.find((x) => x.nombre === va.toma)!
+    const alt = alterarGuion(r.texto, va.cambio)
+    const vAlt = calcularVara(alt.texto, r.audios, { registroNombre: va.id })
+    const off = desplazamientoVerdad(vAlt)
+    const filaPx = filaPxDe(alt.texto)
+    const renT = armarRenglonesEnTiempo(vAlt, filaPx)
+    const verd = va.verdad
+    const inicios = renT[indiceVersionRenglones(renT, verd.ms_inicio)].inicios
+    const quien = `${va.id}`
+
+    // la vara del guion alterado tiene que ver el cambio como se armó
+    if (verd.tipo === 'salto') {
+      const oidas = vAlt.ocurrencias.filter(
+        (o) => o.tok >= verd.insertado.desde && o.tok < verd.insertado.hasta && (o.tipo === 'exacta' || o.tipo === 'parecida')
+      ).length
+      if (oidas > 2) {
+        descartes.push(`${quien}: la vara del guion alterado oyó ${oidas} palabras del párrafo metido, que no se leyó`)
+        continue
+      }
+      const enOr = new Set(
+        vAlt.ocurrencias.filter((o) => o.tok >= verd.oracion.desde && o.tok < verd.oracion.hasta && o.tipo !== 'interpolada').map((o) => o.tok)
+      ).size
+      if (enOr < 0.6 * (verd.oracion.hasta - verd.oracion.desde)) {
+        descartes.push(`${quien}: la vara del guion alterado no ubica la oración siguiente (${enOr} palabras)`)
+        continue
+      }
+    } else if (verd.tipo === 'improvisacion') {
+      const dur = verd.ms_fin - verd.ms_inicio
+      let cubierto = 0
+      for (const f of vAlt.fuera) {
+        const d = Math.max(verd.ms_inicio, f.desde + off)
+        const h = Math.min(verd.ms_fin, f.hasta + off)
+        if (h > d) cubierto += h - d
+      }
+      if (dur <= 0 || cubierto < 0.6 * dur) {
+        descartes.push(`${quien}: la vara no marca la oración borrada como fuera (cubre ${Math.round((100 * cubierto) / Math.max(1, dur))} %)`)
+        continue
+      }
+    }
+
+    const sim = simularVista(alt.texto, renT, filaPx)
+    const ventana: [number, number] = verd.tipo === 'improvisacion' ? verd.ventana : [verd.ms_inicio, verd.ms_fin]
+    const m = medirIlusion(sim, vAlt, 'banco', filaPx, { ventana: (t) => t >= ventana[0] && t <= ventana[1] })
+    if (!m.crudos || m.crudos.aw.length === 0) {
+      descartes.push(`${quien}: sin muestras en su ventana ${ventana[0]}-${ventana[1]} ms`)
+      continue
+    }
+    let resultado: Record<string, unknown> = {}
+    if (verd.tipo === 'salto') {
+      const objetivo = { renglon: renglonDeInicios(inicios, verd.oracion.desde), ms_inicio: verd.ms_inicio, ms_fin: verd.ms_fin }
+      resultado = { ...objetivo, ...evaluarSalto(sim, objetivo) }
+    } else if (verd.tipo === 'cita') {
+      const objetivo = {
+        renglon_hueco: renglonDeInicios(inicios, verd.hueco),
+        tok_hueco: verd.hueco,
+        renglon_cita: renglonDeInicios(inicios, verd.cita.desde),
+        ms_inicio: verd.ms_inicio,
+        ms_fin: verd.ms_fin
+      }
+      const vistos = vAlt.ocurrencias.filter(
+        (o) => o.tok >= verd.cita.desde && o.tok < verd.cita.hasta && o.tipo !== 'interpolada'
+      ).length
+      resultado = { ...objetivo, ...evaluarCita(sim, objetivo), vara_ubica_en_la_cita: vistos }
+    } else {
+      resultado = { pct_adelantada_2: m.tabla.todas?.pct_adelantada_2 ?? null }
+    }
+    porFila[verd.tipo].push(m.crudos as Crudos)
+    const { crudos, ...numeros } = m
+    // en el JSON la toma va por su nombre de archivo, no por la ruta de esta máquina
+    medidas.push({ ...va, toma: path.basename(va.toma), resultado, numeros })
+  }
+
+  const n = (t: string) => medidas.filter((x) => x.verdad.tipo === t)
+  const saltos = n('salto')
+  const llegadas = saltos.map((x) => x.resultado.llega_ms).filter((x: number | null): x is number => x !== null)
+  const citas = n('cita')
+  const desvios = citas.map((x) => x.resultado.desvio_palabras).filter((x: number | null): x is number => x !== null)
+  const filas = [
+    { situacion: 'literal', n: registros.length, ...resumirCrudos(porFila.literal), verdad: null },
+    { situacion: 'frase repetida', n: registros.length, ...resumirCrudos(porFila.repetida), verdad: null },
+    { situacion: 'pausa', n: registros.length, ...resumirCrudos(porFila.pausa), verdad: null },
+    {
+      situacion: 'improvisación',
+      n: n('improvisacion').length,
+      ...resumirCrudos(porFila.improvisacion),
+      verdad: { pct_adelantada_2: resumirCrudos(porFila.improvisacion).pct_adelantada_2 }
+    },
+    {
+      situacion: 'salto',
+      n: saltos.length,
+      ...resumirCrudos(porFila.salto),
+      verdad: {
+        cumplen: saltos.filter((x) => x.resultado.cumple).length,
+        de: saltos.length,
+        no_llegan_en_20_s: saltos.length - llegadas.length,
+        llega_mediana_ms: llegadas.length ? perG2(llegadas, 50) : null,
+        llega_max_ms: llegadas.length ? Math.max(...llegadas) : null
+      }
+    },
+    {
+      situacion: 'cita',
+      n: citas.length,
+      ...resumirCrudos(porFila.cita),
+      verdad: {
+        cumplen: citas.filter((x) => x.resultado.cumple).length,
+        de: citas.length,
+        llegan_a_la_cita: citas.filter((x) => x.resultado.llega_a_la_cita).length,
+        peor_desvio_palabras: desvios.length ? Math.max(...desvios) : null
+      }
+    }
+  ]
+  const nat = resumirCrudos(natural)
+  return {
+    semilla,
+    opciones: { ...OPCIONES_G2, ...opciones },
+    simulacion: 'banco',
+    telefono: 'no se calcula: los cuadros del teléfono se grabaron con el guion sin alterar',
+    improvisacion_natural: { segundos: nat.segundos, pct_adelantada_2: nat.pct_adelantada_2 },
+    filas,
+    variantes: medidas,
+    descartes
+  }
+}
+
+function imprimirTablaSituaciones(res: ReturnType<typeof medirSituaciones>) {
+  console.log('\nTABLA POR SITUACIÓN — MOTOR DE HOY, SIMULACIÓN banco (G2)')
+  const cols = [
+    'situación', 'n', 'segundos', 'renglon =', 'uno atras', 'adelantado', 'adel ≥+2', 'cambio med', 'tarde',
+    'antes', 'peor adel', 'retro', 'saltos', 'quieto', 'retomar', 'verdad'
+  ]
+  console.log('| ' + cols.join(' | ') + ' |')
+  console.log('|' + '---|'.repeat(cols.length))
+  for (const f of res.filas) {
+    let verdad = '-'
+    const v = f.verdad as any
+    if (f.situacion === 'salto' && v) {
+      verdad = `cumplen ${v.cumplen}/${v.de} · al renglón nuevo: mediana ${fNum(v.llega_mediana_ms, ' ms')}, máx ${fNum(v.llega_max_ms, ' ms')}${v.no_llegan_en_20_s ? ` · ${v.no_llegan_en_20_s} no llegan en 20 s` : ''}`
+    } else if (f.situacion === 'cita' && v) {
+      const d = v.peor_desvio_palabras
+      verdad = `cumplen ${v.cumplen}/${v.de} · peor desvío hacia la cita ${d === null ? '-' : (d >= 0 ? '+' : '') + d} palabras`
+    } else if (f.situacion === 'improvisación' && v) {
+      verdad = `renglón adelantado ≥ +2 palabras: ${fNum(v.pct_adelantada_2, '%')} del tiempo`
+    }
+    const pa = f.peor_adelanto
+    console.log(
+      '| ' +
+        [
+          f.situacion,
+          String(f.n),
+          `${f.segundos} s`,
+          fNum(f.renglon_igual, '%'),
+          fNum(f.renglon_atras1, '%'),
+          fNum(f.renglon_adelante, '%'),
+          fNum(f.pct_adelantada_2, '%'),
+          fNum(f.cambio_renglon_mediana_ms, ' ms'),
+          fNum(f.cambio_renglon_tarde_pct, '%'),
+          fNum(f.cambio_renglon_antes_pct, '%'),
+          pa === null ? '-' : pa >= 0 ? `+${pa}` : String(pa),
+          String(f.retrocesos_visibles),
+          String(f.saltos_injustificados),
+          fNum(f.quieto_pct_hablando, '%'),
+          fNum(f.latencia_retomar_mediana_ms, ' ms'),
+          verdad
+        ].join(' | ') +
+        ' |'
+    )
+  }
+  console.log(`\ntelefono: ${res.telefono}.`)
+  console.log(
+    res.improvisacion_natural.segundos > 0
+      ? `improvisación natural en las tomas sin alterar: ${res.improvisacion_natural.segundos} s, adelantado ≥ +2: ${fNum(res.improvisacion_natural.pct_adelantada_2, '%')}`
+      : 'improvisación natural en las tomas sin alterar: ninguna -la vara no marca tramos fuera-; la fila es solo de las construidas.'
+  )
+  console.log('quieto no se cuenta en pausa ni en improvisación -igual que en 2.3-; retomar solo existe tras una pausa.')
+}
+
+// -G2- `npm run ilusion -- --dir <carpeta> --situaciones [--semilla N]`. Convive con --dir y con los registros
+// sueltos, igual que la tabla 2.3; sin --dir busca las tomas en la misma ruta por defecto -la del PC de
+// Javier-. Con --situaciones se mide solo esto: la tabla 2.3 sigue saliendo sin el argumento.
+const ARGS_G2 = process.argv.slice(2)
+const PIDE_SITUACIONES = ARGS_G2.includes('--situaciones')
+if (!process.env.VITEST && PIDE_SITUACIONES) {
+  let dir = DIR_NOV_DEFECTO
+  let semilla = SEMILLA_G2
+  const sueltos: string[] = []
+  for (let i = 0; i < ARGS_G2.length; i++) {
+    if (ARGS_G2[i] === '--dir' && ARGS_G2[i + 1]) dir = ARGS_G2[++i]
+    else if (ARGS_G2[i] === '--semilla' && ARGS_G2[i + 1]) semilla = Number(ARGS_G2[++i])
+    else if (ARGS_G2[i] === '--situaciones') continue // la bandera misma: no es un registro
+    else sueltos.push(ARGS_G2[i])
+  }
+  if (!Number.isFinite(semilla)) throw new Error('--semilla tiene que ser un número')
+  let rutas: string[]
+  let carpetaOido: string | undefined
+  if (sueltos.length > 0) {
+    rutas = sueltos
+  } else {
+    const dirLecturas = fs.existsSync(path.join(dir, 'lecturas')) ? path.join(dir, 'lecturas') : dir
+    carpetaOido = fs.existsSync(path.join(dir, 'oido')) ? path.join(dir, 'oido') : undefined
+    rutas = fs
+      .readdirSync(dirLecturas)
+      .filter((f) => f.endsWith('.registro.txt') || f.endsWith('.motor.txt'))
+      .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
+      .map((f) => path.join(dirLecturas, f))
+  }
+  const registrosG2: RegistroG2[] = []
+  for (const ruta of rutas) {
+    const texto = fs.readFileSync(ruta, 'utf8')
+    if (/^# camino:\s*flotante/m.test(texto)) {
+      console.log(`[G2] fuera: ${path.basename(ruta)} es de la ventana flotante; G2 arma situaciones con las tomas de la app`)
+      continue
+    }
+    const audios = resolverAudiosParaRegistro(ruta, texto, carpetaOido)
+    if (!audios.length) console.log(`[G2] aviso: ${path.basename(ruta)} sin audio .pcm -la vara no tendrá pausas de energía-`)
+    registrosG2.push({ nombre: ruta, texto, audios })
+  }
+  const res = medirSituaciones(registrosG2, semilla)
+  console.log(`\n[G2] semilla ${semilla} · ${res.variantes.length} variantes medidas · ${res.descartes.length} descartes`)
+  for (const d of res.descartes) console.log(`[G2] descarte ${d}`)
+  for (const va of res.variantes) {
+    const r = va.resultado
+    const det =
+      va.verdad.tipo === 'salto'
+        ? `llega ${r.llega_ms === null ? 'nunca -20 s-' : r.llega_ms + ' ms'} · ${r.cumple ? 'cumple' : 'NO cumple'}`
+        : va.verdad.tipo === 'cita'
+          ? `renglón máx ${r.renglon_max} -hueco ${r.renglon_hueco}, cita ${r.renglon_cita}- · desvío ${r.desvio_palabras} · ${r.cumple ? 'cumple' : 'NO cumple'}`
+          : `adelantado ≥ +2: ${fNum(r.pct_adelantada_2, '%')}`
+    console.log(`[G2] ${va.id}: ${va.verdad.ms_inicio}-${va.verdad.ms_fin} ms · ${det}`)
+  }
+  imprimirTablaSituaciones(res)
+
+  let commit = 'local'
+  try {
+    commit = execSync('git rev-parse --short HEAD').toString().trim()
+  } catch {}
+  const hoy = new Date()
+  const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`
+  const destino = process.env.SALIDA || `docs/mediciones/situaciones/${fecha}-${commit}.json`
+  fs.mkdirSync(path.dirname(destino), { recursive: true })
+  fs.writeFileSync(destino, JSON.stringify({ fecha, commit, ...res }, null, 1) + '\n', 'utf8')
+  console.log(`\nguardado en ${destino}`)
+}
+
 const esPrincipal = !process.env.VITEST
-if (esPrincipal) {
+// -G2- Con --situaciones corre el bloque G2 de arriba y no la tabla 2.3. Antes: if (esPrincipal) {
+if (esPrincipal && !PIDE_SITUACIONES) {
   const args = process.argv.slice(2)
   let dir = DIR_NOV_DEFECTO
   const archivosExplicitos: string[] = []

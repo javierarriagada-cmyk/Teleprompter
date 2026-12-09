@@ -223,6 +223,44 @@ export function analizarEnergiaPcm(
   return { energia, pausas }
 }
 
+// -G2, 08-12-2026- LOS TOKENS DEL GUION, como los ve la vara: acotaciones entre [] o () marcadas. Es el
+// mismo recorrido que tenía calcularVara en línea -ver su «Antes:»-, ahora exportado para que las situaciones
+// armadas -scripts/ilusion.ts, --situaciones- sepan qué token es cada palabra cruda del guion alterado.
+// Cada token anota la línea del guion -cada fila «# |» de la cabecera- y el número de palabra cruda
+// -separada por espacios- de la que salió: con eso G2 comprueba que palabra y token van 1 a 1 antes de
+// mover nada.
+export type TokenGuionVara = { w: string; acot: boolean; linea: number; palabra: number }
+
+export function tokensDeGuionVara(guion: string[]): TokenGuionVara[] {
+  const tokens: TokenGuionVara[] = []
+  let acot = false
+  for (let li = 0; li < guion.length; li++) {
+    const frags = guion[li].trim().split(/\s+/).filter(Boolean)
+    for (let pi = 0; pi < frags.length; pi++) {
+      const frag = frags[pi]
+      let buf = ''
+      const cerrar = () => {
+        const n = normalizarVara(buf)
+        if (n) tokens.push({ w: n, acot, linea: li, palabra: pi })
+        buf = ''
+      }
+      for (const ch of frag) {
+        if (ch === '[' || ch === '(') {
+          cerrar()
+          acot = true
+        } else if (ch === ']' || ch === ')') {
+          cerrar()
+          acot = false
+        } else {
+          buf += ch
+        }
+      }
+      cerrar()
+    }
+  }
+  return tokens
+}
+
 export function calcularVara(
   textoRegistro: string,
   audios: AudioPcmEntrada[] = [],
@@ -292,30 +330,34 @@ export function calcularVara(
   const inicio = oidos.length > 0 ? oidos[0].inicio : null
 
   // tokens del guion, igual que vara.py: acotaciones entre [] o () marcadas
-  const tokens: Array<{ w: string; acot: boolean }> = []
-  let acot = false
-  for (const linea of guion) {
-    for (const frag of linea.trim().split(/\s+/).filter(Boolean)) {
-      let buf = ''
-      const cerrar = () => {
-        const n = normalizarVara(buf)
-        if (n) tokens.push({ w: n, acot })
-        buf = ''
-      }
-      for (const ch of frag) {
-        if (ch === '[' || ch === '(') {
-          cerrar()
-          acot = true
-        } else if (ch === ']' || ch === ')') {
-          cerrar()
-          acot = false
-        } else {
-          buf += ch
-        }
-      }
-      cerrar()
-    }
-  }
+  // -G2, 08-12-2026- El recorrido se movió a tokensDeGuionVara -arriba-, sin cambiar nada, para que el
+  // guion alterado de scripts/ilusion.ts se arme con exactamente los mismos tokens que ve la vara.
+  // Antes: el mismo recorrido estaba aquí, en línea:
+  //   const tokens: Array<{ w: string; acot: boolean }> = []
+  //   let acot = false
+  //   for (const linea of guion) {
+  //     for (const frag of linea.trim().split(/\s+/).filter(Boolean)) {
+  //       let buf = ''
+  //       const cerrar = () => {
+  //         const n = normalizarVara(buf)
+  //         if (n) tokens.push({ w: n, acot })
+  //         buf = ''
+  //       }
+  //       for (const ch of frag) {
+  //         if (ch === '[' || ch === '(') {
+  //           cerrar()
+  //           acot = true
+  //         } else if (ch === ']' || ch === ')') {
+  //           cerrar()
+  //           acot = false
+  //         } else {
+  //           buf += ch
+  //         }
+  //       }
+  //       cerrar()
+  //     }
+  //   }
+  const tokens: Array<{ w: string; acot: boolean }> = tokensDeGuionVara(guion)
   const N = tokens.length
 
   // sub-tokens: una cifra se compara con las palabras con que se dice -«1971» = mil novecientos setenta y uno-

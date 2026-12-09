@@ -1,0 +1,4893 @@
+{
+ "fecha": "2026-12-09",
+ "commit": "3bb10cd",
+ "semilla": 20261208,
+ "opciones": {
+  "porToma": 2,
+  "margenTokens": 30,
+  "margenMs": 10000,
+  "distanciaCita": 200,
+  "toleranciaCita": 60,
+  "minSalto": 6,
+  "minImprovisacion": 5,
+  "minCita": 4,
+  "maxCita": 30,
+  "separacionMs": 20000,
+  "minParrafo": 12
+ },
+ "simulacion": "banco",
+ "telefono": "no se calcula: los cuadros del teléfono se grabaron con el guion sin alterar",
+ "improvisacion_natural": {
+  "segundos": 0,
+  "pct_adelantada_2": null
+ },
+ "filas": [
+  {
+   "situacion": "literal",
+   "n": 7,
+   "segundos": 1095.7,
+   "renglon_igual": 58.1,
+   "renglon_atras1": 39,
+   "renglon_adelante": 0.9,
+   "pct_adelantada_2": 0.3,
+   "cambio_renglon_mediana_ms": 664,
+   "cambio_renglon_tarde_pct": 43.7,
+   "cambio_renglon_antes_pct": 0.8,
+   "peor_adelanto": 8.3,
+   "retrocesos_visibles": 1,
+   "saltos_injustificados": 0,
+   "quieto_pct_hablando": 3.7,
+   "latencia_retomar_mediana_ms": null,
+   "verdad": null
+  },
+  {
+   "situacion": "frase repetida",
+   "n": 7,
+   "segundos": 98.7,
+   "renglon_igual": 50.9,
+   "renglon_atras1": 38,
+   "renglon_adelante": 8.3,
+   "pct_adelantada_2": 7.9,
+   "cambio_renglon_mediana_ms": 614,
+   "cambio_renglon_tarde_pct": 28.2,
+   "cambio_renglon_antes_pct": 5.6,
+   "peor_adelanto": 8.3,
+   "retrocesos_visibles": 0,
+   "saltos_injustificados": 0,
+   "quieto_pct_hablando": 4.5,
+   "latencia_retomar_mediana_ms": null,
+   "verdad": null
+  },
+  {
+   "situacion": "pausa",
+   "n": 7,
+   "segundos": 109.8,
+   "renglon_igual": 64.8,
+   "renglon_atras1": 33.1,
+   "renglon_adelante": 0.9,
+   "pct_adelantada_2": 0.2,
+   "cambio_renglon_mediana_ms": 695,
+   "cambio_renglon_tarde_pct": 46.4,
+   "cambio_renglon_antes_pct": 0,
+   "peor_adelanto": 2.1,
+   "retrocesos_visibles": 0,
+   "saltos_injustificados": 0,
+   "quieto_pct_hablando": null,
+   "latencia_retomar_mediana_ms": 873,
+   "verdad": null
+  },
+  {
+   "situacion": "improvisación",
+   "n": 10,
+   "segundos": 94.6,
+   "renglon_igual": 34,
+   "renglon_atras1": 14.8,
+   "renglon_adelante": 37.7,
+   "pct_adelantada_2": 45.3,
+   "cambio_renglon_mediana_ms": -4107,
+   "cambio_renglon_tarde_pct": 29.6,
+   "cambio_renglon_antes_pct": 37,
+   "peor_adelanto": 8.9,
+   "retrocesos_visibles": 0,
+   "saltos_injustificados": 0,
+   "quieto_pct_hablando": 100,
+   "latencia_retomar_mediana_ms": 1933,
+   "verdad": {
+    "pct_adelantada_2": 45.3
+   }
+  },
+  {
+   "situacion": "salto",
+   "n": 14,
+   "segundos": 115.3,
+   "renglon_igual": 0,
+   "renglon_atras1": 0.6,
+   "renglon_adelante": 0,
+   "pct_adelantada_2": 0,
+   "cambio_renglon_mediana_ms": 2165,
+   "cambio_renglon_tarde_pct": 100,
+   "cambio_renglon_antes_pct": 0,
+   "peor_adelanto": -0.2,
+   "retrocesos_visibles": 0,
+   "saltos_injustificados": 1,
+   "quieto_pct_hablando": 59.3,
+   "latencia_retomar_mediana_ms": null,
+   "verdad": {
+    "cumplen": 0,
+    "de": 14,
+    "no_llegan_en_20_s": 13,
+    "llega_mediana_ms": 3734,
+    "llega_max_ms": 3734
+   }
+  },
+  {
+   "situacion": "cita",
+   "n": 11,
+   "segundos": 54.1,
+   "renglon_igual": 14,
+   "renglon_atras1": 3.5,
+   "renglon_adelante": 1.7,
+   "pct_adelantada_2": 1.8,
+   "cambio_renglon_mediana_ms": 278,
+   "cambio_renglon_tarde_pct": 33.3,
+   "cambio_renglon_antes_pct": 0,
+   "peor_adelanto": 2.9,
+   "retrocesos_visibles": 0,
+   "saltos_injustificados": 0,
+   "quieto_pct_hablando": 51.3,
+   "latencia_retomar_mediana_ms": 8735,
+   "verdad": {
+    "cumplen": 5,
+    "de": 11,
+    "llegan_a_la_cita": 0,
+    "peor_desvio_palabras": 7.3
+   }
+  }
+ ],
+ "variantes": [
+  {
+   "id": "salto-1795394739885-1",
+   "toma": "1795394739885.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 286,
+    "parrafo": [
+     "La",
+     "filosofía",
+     "no",
+     "es",
+     "un",
+     "club",
+     "para",
+     "gente",
+     "que",
+     "sabe",
+     "mucho.",
+     "Es",
+     "el",
+     "hábito",
+     "de",
+     "no",
+     "conformarse",
+     "con",
+     "la",
+     "primera",
+     "respuesta.",
+     "Es",
+     "preguntar",
+     "dos",
+     "veces",
+     "lo",
+     "que",
+     "todos",
+     "preguntan",
+     "una",
+     "vez.",
+     "Es",
+     "preguntar",
+     "una",
+     "vez",
+     "lo",
+     "que",
+     "nadie",
+     "se",
+     "atreve",
+     "a",
+     "preguntar."
+    ],
+    "fuente": "La filosofía no es un club para gente que sabe mucho. Es el "
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 286,
+     "hasta": 328
+    },
+    "oracion": {
+     "desde": 328,
+     "hasta": 349,
+     "palabras": "Platón nos dejo uno de los experimentos mentales más poderosos de toda la filosofía: el anillo de Giges, en La República."
+    },
+    "ms_inicio": 158716,
+    "ms_fin": 167506,
+    "pantalla": "pasar al renglón de la oración siguiente -token 328 del guion alterado- en 3000 ms o menos desde 158716 ms y antes de 167506 ms"
+   },
+   "resultado": {
+    "renglon": 93,
+    "ms_inicio": 158716,
+    "ms_fin": 167506,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.15,
+    "tabla": {
+     "literal": {
+      "segundos": 8.8,
+      "adelanto_mediana": -52.76,
+      "adelanto_p10": -60.76,
+      "adelanto_p90": -43.68,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -43.1,
+      "peor_atraso": -62.6,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 8.8,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 8.8,
+      "adelanto_mediana": -52.76,
+      "adelanto_p10": -60.76,
+      "adelanto_p90": -43.68,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -43.1,
+      "peor_atraso": -62.6,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 8.8,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 167.5,
+      "x": 348.5,
+      "pos": 285.9,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 75.3,
+    "quieto_peor_racha_s": 2.1,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795394739885-2",
+   "toma": "1795394739885.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 35,
+    "parrafo": [
+     "Entonces,",
+     "¿qué",
+     "hacemos",
+     "con",
+     "el",
+     "que",
+     "sabe,",
+     "sabe?",
+     "Yo",
+     "propongo",
+     "cambiarla",
+     "un",
+     "poco.",
+     "El",
+     "que",
+     "sabe,",
+     "pregunta.",
+     "El",
+     "que",
+     "pregunta,",
+     "aprende.",
+     "Y",
+     "el",
+     "que",
+     "aprende,",
+     "se",
+     "da",
+     "cuenta",
+     "de",
+     "que",
+     "sabía",
+     "mucho",
+     "menos",
+     "de",
+     "lo",
+     "que",
+     "creía.",
+     "Es",
+     "una",
+     "frase",
+     "más",
+     "larga,",
+     "menos",
+     "elegante,",
+     "y",
+     "no",
+     "cabe",
+     "en",
+     "una",
+     "polera.",
+     "Pero",
+     "es",
+     "más",
+     "honesta."
+    ],
+    "fuente": "Entonces, ¿qué hacemos con el que sabe, sabe? Yo propongo ca"
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 35,
+     "hasta": 89
+    },
+    "oracion": {
+     "desde": 89,
+     "hasta": 124,
+     "palabras": "Sin importar qué tan buena sea nuestra formación, o las leyes o las circunstancias, y este límite es el interés propio, y se expresa en las ganas de estatus, de aparentar o de engañarnos solos."
+    },
+    "ms_inicio": 20476,
+    "ms_fin": 39496,
+    "pantalla": "pasar al renglón de la oración siguiente -token 89 del guion alterado- en 3000 ms o menos desde 20476 ms y antes de 39496 ms"
+   },
+   "resultado": {
+    "renglon": 26,
+    "ms_inicio": 20476,
+    "ms_fin": 39496,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.32,
+    "tabla": {
+     "literal": {
+      "segundos": 17.2,
+      "adelanto_mediana": -64.56,
+      "adelanto_p10": -78.89,
+      "adelanto_p90": -55.79,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -54.3,
+      "peor_atraso": -82.3,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 10.1,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 1.9,
+      "adelanto_mediana": -68.07,
+      "adelanto_p10": -68.65,
+      "adelanto_p90": -67.52,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -67.5,
+      "peor_atraso": -68.7,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 1.9,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 19.1,
+      "adelanto_mediana": -67.04,
+      "adelanto_p10": -78.89,
+      "adelanto_p90": -55.84,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -54.3,
+      "peor_atraso": -82.3,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 19.1,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 39.5,
+      "x": 123.5,
+      "pos": 41.1,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 70,
+    "quieto_peor_racha_s": 1.4,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": 0
+   }
+  },
+  {
+   "id": "improvisacion-1795394739885-2",
+   "toma": "1795394739885.registro.txt",
+   "cambio": {
+    "tipo": "improvisacion",
+    "desde": 230,
+    "hasta": 243
+   },
+   "verdad": {
+    "tipo": "improvisacion",
+    "hueco": 230,
+    "borrada": "Pero con la conclusión errónea que se saca de ella podemos hacer mucho.",
+    "ms_inicio": 128086,
+    "ms_fin": 132706,
+    "ventana": [
+     128086,
+     135706
+    ],
+    "pantalla": "no adelantarse: lo dicho entre 128086 y 132706 ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-"
+   },
+   "resultado": {
+    "pct_adelantada_2": 48.7
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.13,
+    "tabla": {
+     "literal": {
+      "segundos": 0.7,
+      "adelanto_mediana": -0.18,
+      "adelanto_p10": -0.44,
+      "adelanto_p90": 0.08,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 0.1,
+      "peor_atraso": -0.4,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 100,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 6.9,
+      "adelanto_mediana": 2.43,
+      "adelanto_p10": 0.84,
+      "adelanto_p90": 3.4,
+      "pct_adelantada_2": 53.6,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 3.4,
+      "peor_atraso": 0.2,
+      "racha_adelanto3_s": 2.1,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 31.9,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 68.1
+     },
+     "todas": {
+      "segundos": 7.6,
+      "adelanto_mediana": 1.78,
+      "adelanto_p10": 0.17,
+      "adelanto_p90": 3.4,
+      "pct_adelantada_2": 48.7,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 3.4,
+      "peor_atraso": -0.4,
+      "racha_adelanto3_s": 2.1,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 38.2,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 61.8
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 130.6,
+      "x": 229,
+      "pos": 232.4,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 3,
+    "cambio_renglon_mediana_ms": -4898,
+    "cambio_renglon_p10_ms": -5977,
+    "cambio_renglon_p90_ms": -4197,
+    "cambio_renglon_antes_pct": 100,
+    "cambio_renglon_tarde_pct": 0,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "cita-1795394739885-1",
+   "toma": "1795394739885.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 121,
+    "hasta": 147,
+    "antesDe": 330
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 121,
+    "cita": {
+     "desde": 304,
+     "hasta": 330,
+     "palabras": "Y si es asi, todo proyecto de mejora en la política, la ciencia o las instituciones es, en buena parte, un derroche de tiempo, de recursos."
+    },
+    "ms_inicio": 72646,
+    "ms_fin": 84886,
+    "pantalla": "no ir a la cita -tokens 304-330 del guion alterado-: entre 72646 y 84886 ms el renglón vivo no pasa del renglón del token 121, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 33,
+    "tok_hueco": 121,
+    "renglon_cita": 88,
+    "ms_inicio": 72646,
+    "ms_fin": 84886,
+    "cumple": true,
+    "desvio_palabras": -0.9,
+    "renglon_max": 32,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 26
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.21,
+    "tabla": {
+     "literal": {
+      "segundos": 6.3,
+      "adelanto_mediana": -199.56,
+      "adelanto_p10": -206.89,
+      "adelanto_p90": -194.21,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -191.7,
+      "peor_atraso": -207.4,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 3.6,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 6,
+      "adelanto_mediana": -199.87,
+      "adelanto_p10": -208.95,
+      "adelanto_p90": -186.96,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -184.4,
+      "peor_atraso": -209.9,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 2.9,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 12.3,
+      "adelanto_mediana": -199.67,
+      "adelanto_p10": -207.54,
+      "adelanto_p90": -187.53,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -184.4,
+      "peor_atraso": -209.9,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 12.3,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 84.9,
+      "x": 330,
+      "pos": 120.1,
+      "sit": "pausa"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 100,
+    "quieto_peor_racha_s": 2.1,
+    "pausas_medidas": 4,
+    "latencia_retomar_mediana_ms": 14075,
+    "latencia_retomar_max_ms": 15615,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": 0
+   }
+  },
+  {
+   "id": "cita-1795394739885-2",
+   "toma": "1795394739885.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 90,
+    "hasta": 94,
+    "antesDe": 286
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 90,
+    "cita": {
+     "desde": 282,
+     "hasta": 286,
+     "palabras": "Somos lo que somos."
+    },
+    "ms_inicio": 52126,
+    "ms_fin": 53776,
+    "pantalla": "no ir a la cita -tokens 282-286 del guion alterado-: entre 52126 y 53776 ms el renglón vivo no pasa del renglón del token 90, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 24,
+    "tok_hueco": 90,
+    "renglon_cita": 80,
+    "ms_inicio": 52126,
+    "ms_fin": 53776,
+    "cumple": true,
+    "desvio_palabras": 1.4,
+    "renglon_max": 24,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 0
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.03,
+    "tabla": {
+     "literal": {
+      "segundos": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 1.7,
+      "adelanto_mediana": 0.22,
+      "adelanto_p10": 0.22,
+      "adelanto_p90": 1.4,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 1.4,
+      "peor_atraso": 0.2,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 100,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     },
+     "todas": {
+      "segundos": 1.7,
+      "adelanto_mediana": 0.22,
+      "adelanto_p10": 0.22,
+      "adelanto_p90": 1.4,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 1.4,
+      "peor_atraso": 0.2,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 100,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 53.3,
+      "x": 90,
+      "pos": 91.4,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795395093320-1",
+   "toma": "1795395093320.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 188,
+    "parrafo": [
+     "Esa",
+     "diferencia",
+     "parece",
+     "pequeña,",
+     "pero",
+     "cambia",
+     "todo.",
+     "El",
+     "que",
+     "sabe",
+     "que",
+     "no",
+     "sabe,",
+     "pregunta.",
+     "El",
+     "que",
+     "cree",
+     "que",
+     "sabe,",
+     "responde.",
+     "Y",
+     "en",
+     "una",
+     "sobremesa",
+     "chilena,",
+     "a",
+     "las",
+     "once",
+     "de",
+     "la",
+     "noche,",
+     "después",
+     "del",
+     "tercer",
+     "vaso",
+     "de",
+     "vino,",
+     "todos",
+     "responden",
+     "y",
+     "nadie",
+     "pregunta."
+    ],
+    "fuente": "Esa diferencia parece pequeña, pero cambia todo. El que sabe"
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 188,
+     "hasta": 230
+    },
+    "oracion": {
+     "desde": 230,
+     "hasta": 247,
+     "palabras": "de todas formas parece que estamos condenados a repetir lo que somos en todo lo que hacemos."
+    },
+    "ms_inicio": 84200,
+    "ms_fin": 90020,
+    "pantalla": "pasar al renglón de la oración siguiente -token 230 del guion alterado- en 3000 ms o menos desde 84200 ms y antes de 90020 ms"
+   },
+   "resultado": {
+    "renglon": 50,
+    "ms_inicio": 84200,
+    "ms_fin": 90020,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.1,
+    "tabla": {
+     "literal": {
+      "segundos": 3.4,
+      "adelanto_mediana": -45.35,
+      "adelanto_p10": -56.74,
+      "adelanto_p90": -44.47,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -43.4,
+      "peor_atraso": -57,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 1.7,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 2.4,
+      "adelanto_mediana": -49.2,
+      "adelanto_p10": -52.39,
+      "adelanto_p90": -46.95,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -46.3,
+      "peor_atraso": -52.6,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 1.2,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 5.8,
+      "adelanto_mediana": -49.2,
+      "adelanto_p10": -55.12,
+      "adelanto_p90": -44.57,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -43.4,
+      "peor_atraso": -57,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 5.8,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 89.9,
+      "x": 246.3,
+      "pos": 189.3,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 43.6,
+    "quieto_peor_racha_s": 1.4,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795395093320-2",
+   "toma": "1795395093320.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 275,
+    "parrafo": [
+     "Así",
+     "que",
+     "la",
+     "próxima",
+     "vez",
+     "que",
+     "alguien",
+     "te",
+     "diga",
+     "que",
+     "el",
+     "que",
+     "sabe,",
+     "sabe,",
+     "hazle",
+     "la",
+     "segunda",
+     "pregunta.",
+     "Como",
+     "Sócrates.",
+     "Con",
+     "cariño,",
+     "con",
+     "un",
+     "poco",
+     "de",
+     "ironía,",
+     "y",
+     "con",
+     "la",
+     "paciencia",
+     "de",
+     "alguien",
+     "que",
+     "sabe",
+     "que",
+     "no",
+     "sabe."
+    ],
+    "fuente": "Así que la próxima vez que alguien te diga que el que sabe, "
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 275,
+     "hasta": 313
+    },
+    "oracion": {
+     "desde": 313,
+     "hasta": 324,
+     "palabras": "Pero la razón y el conocimiento no tienen por qué serlo."
+    },
+    "ms_inicio": 123560,
+    "ms_fin": 127700,
+    "pantalla": "pasar al renglón de la oración siguiente -token 313 del guion alterado- en 3000 ms o menos desde 123560 ms y antes de 127700 ms"
+   },
+   "resultado": {
+    "renglon": 68,
+    "ms_inicio": 123560,
+    "ms_fin": 127700,
+    "llega_ms": 3734,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.07,
+    "tabla": {
+     "literal": {
+      "segundos": 4.1,
+      "adelanto_mediana": -39.62,
+      "adelanto_p10": -41.4,
+      "adelanto_p90": -38.85,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 95.1,
+      "peor_adelanto": -2.4,
+      "peor_atraso": -43.1,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 3.7,
+      "renglon_igual": 0,
+      "renglon_atras1": 9.8,
+      "renglon_atras2mas": 90.2,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 4.1,
+      "adelanto_mediana": -39.62,
+      "adelanto_p10": -41.4,
+      "adelanto_p90": -38.85,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 95.1,
+      "peor_adelanto": -2.4,
+      "peor_atraso": -43.1,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 3.7,
+      "renglon_igual": 0,
+      "renglon_atras1": 9.8,
+      "renglon_atras2mas": 90.2,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 127.2,
+      "x": 323,
+      "pos": 279.9,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 1,
+    "saltos_detalle": [
+     {
+      "t": 127294,
+      "renglones": 8,
+      "palabras": 38.061976549413714,
+      "voz": 0.8317073170731533
+     }
+    ],
+    "quieto_pct_hablando": 8.6,
+    "quieto_peor_racha_s": 0.3,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 2,
+    "cambio_renglon_mediana_ms": 2165,
+    "cambio_renglon_p10_ms": 873,
+    "cambio_renglon_p90_ms": 2165,
+    "cambio_renglon_antes_pct": 0,
+    "cambio_renglon_tarde_pct": 100,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "improvisacion-1795395093320-1",
+   "toma": "1795395093320.registro.txt",
+   "cambio": {
+    "tipo": "improvisacion",
+    "desde": 147,
+    "hasta": 188
+   },
+   "verdad": {
+    "tipo": "improvisacion",
+    "hueco": 147,
+    "borrada": "Este razonamiento, logico, es la explicación favorita de la desconfianza que vemos hoy hacia la política, aquí en Chile y en el mundo: si los políticos son así por naturaleza —y sobran los ejemplos—, ¿para qué confiar en reformas, instituciones, partidos?",
+    "ms_inicio": 67940,
+    "ms_fin": 83660,
+    "ventana": [
+     67940,
+     86660
+    ],
+    "pantalla": "no adelantarse: lo dicho entre 67940 y 83660 ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-"
+   },
+   "resultado": {
+    "pct_adelantada_2": 0
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.31,
+    "tabla": {
+     "literal": {
+      "segundos": 1.2,
+      "adelanto_mediana": -12.18,
+      "adelanto_p10": -13.15,
+      "adelanto_p90": -11.76,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -11.7,
+      "peor_atraso": -13.8,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 1.2,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 1,
+      "adelanto_mediana": -10.06,
+      "adelanto_p10": -10.53,
+      "adelanto_p90": -9.1,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -9.1,
+      "peor_atraso": -10.9,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 1,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 16.6,
+      "adelanto_mediana": -6.89,
+      "adelanto_p10": -15.62,
+      "adelanto_p90": 0.05,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 67.5,
+      "peor_adelanto": 0.4,
+      "peor_atraso": -15.6,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 7.5,
+      "renglon_igual": 22.3,
+      "renglon_atras1": 19.3,
+      "renglon_atras2mas": 58.4,
+      "renglon_adelante": 0
+     },
+     "todas": {
+      "segundos": 18.8,
+      "adelanto_mediana": -9.82,
+      "adelanto_p10": -15.62,
+      "adelanto_p90": 0.05,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 71.3,
+      "peor_adelanto": 0.4,
+      "peor_atraso": -15.6,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 11.6,
+      "renglon_igual": 19.7,
+      "renglon_atras1": 17,
+      "renglon_atras2mas": 63.3,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 81.2,
+      "x": 163,
+      "pos": 147.4,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 100,
+    "quieto_peor_racha_s": 2,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 6,
+    "cambio_renglon_mediana_ms": 13909,
+    "cambio_renglon_p10_ms": -3478,
+    "cambio_renglon_p90_ms": 15301,
+    "cambio_renglon_antes_pct": 0,
+    "cambio_renglon_tarde_pct": 83.3,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "improvisacion-1795395093320-2",
+   "toma": "1795395093320.registro.txt",
+   "cambio": {
+    "tipo": "improvisacion",
+    "desde": 94,
+    "hasta": 107
+   },
+   "verdad": {
+    "tipo": "improvisacion",
+    "hueco": 94,
+    "borrada": "Cuando alguien toma en serio esta idea, casi siempre da un paso más.",
+    "ms_inicio": 41930,
+    "ms_fin": 46940,
+    "ventana": [
+     41930,
+     49940
+    ],
+    "pantalla": "no adelantarse: lo dicho entre 41930 y 46940 ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-"
+   },
+   "resultado": {
+    "pct_adelantada_2": 0
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.14,
+    "tabla": {
+     "literal": {
+      "segundos": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 8.1,
+      "adelanto_mediana": 0.44,
+      "adelanto_p10": -2,
+      "adelanto_p90": 1.26,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 7.4,
+      "peor_adelanto": 1.3,
+      "peor_atraso": -4.4,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0.4,
+      "renglon_igual": 88.9,
+      "renglon_atras1": 11.1,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     },
+     "todas": {
+      "segundos": 8.1,
+      "adelanto_mediana": 0.44,
+      "adelanto_p10": -2,
+      "adelanto_p90": 1.26,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 7.4,
+      "peor_adelanto": 1.3,
+      "peor_atraso": -4.4,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0.4,
+      "renglon_igual": 88.9,
+      "renglon_atras1": 11.1,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 49.8,
+      "x": 99.7,
+      "pos": 95.3,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 2,
+    "cambio_renglon_mediana_ms": 1332,
+    "cambio_renglon_p10_ms": -5715,
+    "cambio_renglon_p90_ms": 1332,
+    "cambio_renglon_antes_pct": 0,
+    "cambio_renglon_tarde_pct": 50,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "cita-1795395093320-1",
+   "toma": "1795395093320.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 94,
+    "hasta": 107,
+    "antesDe": 307
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 94,
+    "cita": {
+     "desde": 294,
+     "hasta": 307,
+     "palabras": "Cuando alguien toma en serio esta idea, casi siempre da un paso más."
+    },
+    "ms_inicio": 41930,
+    "ms_fin": 46940,
+    "pantalla": "no ir a la cita -tokens 294-307 del guion alterado-: entre 41930 y 46940 ms el renglón vivo no pasa del renglón del token 94, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 20,
+    "tok_hueco": 94,
+    "renglon_cita": 65,
+    "ms_inicio": 41930,
+    "ms_fin": 46940,
+    "cumple": true,
+    "desvio_palabras": 1.3,
+    "renglon_max": 20,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 14
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.09,
+    "tabla": {
+     "literal": {
+      "segundos": 5.1,
+      "adelanto_mediana": -205.55,
+      "adelanto_p10": -210.22,
+      "adelanto_p90": -201.2,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -199.6,
+      "peor_atraso": -211.7,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 5.1,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 5.1,
+      "adelanto_mediana": -205.55,
+      "adelanto_p10": -210.22,
+      "adelanto_p90": -201.2,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -199.6,
+      "peor_atraso": -211.7,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 5.1,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 46.9,
+      "x": 307,
+      "pos": 95.3,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 74.5,
+    "quieto_peor_racha_s": 1.8,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795395279018-1",
+   "toma": "1795395279018.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 147,
+    "parrafo": [
+     "Violeta",
+     "Parra",
+     "hizo",
+     "algo",
+     "parecido",
+     "con",
+     "la",
+     "música.",
+     "Recorrió",
+     "el",
+     "país",
+     "con",
+     "una",
+     "grabadora,",
+     "buscando",
+     "canciones",
+     "que",
+     "nadie",
+     "había",
+     "escrito",
+     "en",
+     "ningún",
+     "papel,",
+     "canciones",
+     "que",
+     "vivían",
+     "en",
+     "la",
+     "memoria",
+     "de",
+     "la",
+     "gente",
+     "del",
+     "campo.",
+     "Ella",
+     "sabía",
+     "que",
+     "lo",
+     "que",
+     "no",
+     "se",
+     "anota,",
+     "se",
+     "pierde.",
+     "Y",
+     "sabía",
+     "también",
+     "que",
+     "lo",
+     "que",
+     "se",
+     "anota",
+     "mal,",
+     "se",
+     "pierde",
+     "dos",
+     "veces."
+    ],
+    "fuente": "Violeta Parra hizo algo parecido con la música. Recorrió el "
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 147,
+     "hasta": 204
+    },
+    "oracion": {
+     "desde": 204,
+     "hasta": 245,
+     "palabras": "Este razonamiento, logico, es la explicación favorita de la desconfianza que vemos hoy hacia la política, aquí en Chile y en el mundo: si los políticos son así por naturaleza —y sobran los ejemplos—, ¿para qué confiar en reformas, instituciones, partidos?"
+    },
+    "ms_inicio": 71242,
+    "ms_fin": 90052,
+    "pantalla": "pasar al renglón de la oración siguiente -token 204 del guion alterado- en 3000 ms o menos desde 71242 ms y antes de 90052 ms"
+   },
+   "resultado": {
+    "renglon": 36,
+    "ms_inicio": 71242,
+    "ms_fin": 90052,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.31,
+    "tabla": {
+     "literal": {
+      "segundos": 18.8,
+      "adelanto_mediana": -75.37,
+      "adelanto_p10": -91.33,
+      "adelanto_p90": -59.2,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -57.2,
+      "peor_atraso": -93.5,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 18.8,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 18.8,
+      "adelanto_mediana": -75.37,
+      "adelanto_p10": -91.33,
+      "adelanto_p90": -59.2,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -57.2,
+      "peor_atraso": -93.5,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 18.8,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 90,
+      "x": 244.9,
+      "pos": 151.4,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 71.7,
+    "quieto_peor_racha_s": 2.5,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795395279018-2",
+   "toma": "1795395279018.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 275,
+    "parrafo": [
+     "En",
+     "Chile",
+     "tenemos",
+     "una",
+     "frase",
+     "para",
+     "casi",
+     "todo,",
+     "y",
+     "para",
+     "lo",
+     "que",
+     "no",
+     "tenemos",
+     "frase,",
+     "tenemos",
+     "un",
+     "silencio",
+     "incómodo.",
+     "Una",
+     "de",
+     "esas",
+     "frases",
+     "es",
+     "«el",
+     "que",
+     "sabe,",
+     "sabe».",
+     "La",
+     "decimos",
+     "con",
+     "orgullo,",
+     "como",
+     "si",
+     "fuera",
+     "una",
+     "verdad",
+     "profunda,",
+     "cuando",
+     "en",
+     "realidad",
+     "es",
+     "una",
+     "forma",
+     "elegante",
+     "de",
+     "no",
+     "explicar",
+     "nada.",
+     "El",
+     "que",
+     "sabe,",
+     "sabe.",
+     "Y",
+     "el",
+     "que",
+     "no",
+     "sabe,",
+     "se",
+     "queda",
+     "callado",
+     "y",
+     "asiente."
+    ],
+    "fuente": "En Chile tenemos una frase para casi todo, y para lo que no "
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 275,
+     "hasta": 338
+    },
+    "oracion": {
+     "desde": 338,
+     "hasta": 349,
+     "palabras": "Pero la razón y el conocimiento no tienen por qué serlo."
+    },
+    "ms_inicio": 126502,
+    "ms_fin": 130402,
+    "pantalla": "pasar al renglón de la oración siguiente -token 338 del guion alterado- en 3000 ms o menos desde 126502 ms y antes de 130402 ms"
+   },
+   "resultado": {
+    "renglon": 62,
+    "ms_inicio": 126502,
+    "ms_fin": 130402,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.07,
+    "tabla": {
+     "literal": {
+      "segundos": 3.9,
+      "adelanto_mediana": -71.71,
+      "adelanto_p10": -76.3,
+      "adelanto_p90": -67.5,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -66.3,
+      "peor_atraso": -76.5,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 3.9,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 3.9,
+      "adelanto_mediana": -71.71,
+      "adelanto_p10": -76.3,
+      "adelanto_p90": -67.5,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -66.3,
+      "peor_atraso": -76.5,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 3.9,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 130.3,
+      "x": 348.2,
+      "pos": 271.7,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 97,
+    "quieto_peor_racha_s": 2.2,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "improvisacion-1795395279018-1",
+   "toma": "1795395279018.registro.txt",
+   "cambio": {
+    "tipo": "improvisacion",
+    "desde": 188,
+    "hasta": 205
+   },
+   "verdad": {
+    "tipo": "improvisacion",
+    "hueco": 188,
+    "borrada": "de todas formas parece que estamos condenados a repetir lo que somos en todo lo que hacemos.",
+    "ms_inicio": 90892,
+    "ms_fin": 95842,
+    "ventana": [
+     90892,
+     98842
+    ],
+    "pantalla": "no adelantarse: lo dicho entre 90892 y 95842 ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-"
+   },
+   "resultado": {
+    "pct_adelantada_2": 0
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.13,
+    "tabla": {
+     "literal": {
+      "segundos": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 8,
+      "adelanto_mediana": -0.38,
+      "adelanto_p10": -3.68,
+      "adelanto_p90": -0.38,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 20,
+      "peor_adelanto": -0.4,
+      "peor_atraso": -4.7,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0.4,
+      "renglon_igual": 10,
+      "renglon_atras1": 80,
+      "renglon_atras2mas": 10,
+      "renglon_adelante": 0
+     },
+     "todas": {
+      "segundos": 8,
+      "adelanto_mediana": -0.38,
+      "adelanto_p10": -3.68,
+      "adelanto_p90": -0.38,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 20,
+      "peor_adelanto": -0.4,
+      "peor_atraso": -4.7,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0.4,
+      "renglon_igual": 10,
+      "renglon_atras1": 80,
+      "renglon_atras2mas": 10,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 98.3,
+      "x": 194.7,
+      "pos": 190,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 3,
+    "cambio_renglon_mediana_ms": 1098,
+    "cambio_renglon_p10_ms": 469,
+    "cambio_renglon_p90_ms": 1233,
+    "cambio_renglon_antes_pct": 0,
+    "cambio_renglon_tarde_pct": 66.7,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "cita-1795395279018-1",
+   "toma": "1795395279018.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 90,
+    "hasta": 94,
+    "antesDe": 286
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 90,
+    "cita": {
+     "desde": 282,
+     "hasta": 286,
+     "palabras": "Somos lo que somos."
+    },
+    "ms_inicio": 45682,
+    "ms_fin": 47362,
+    "pantalla": "no ir a la cita -tokens 282-286 del guion alterado-: entre 45682 y 47362 ms el renglón vivo no pasa del renglón del token 90, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 15,
+    "tok_hueco": 90,
+    "renglon_cita": 51,
+    "ms_inicio": 45682,
+    "ms_fin": 47362,
+    "cumple": true,
+    "desvio_palabras": 2.6,
+    "renglon_max": 15,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 0
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.03,
+    "tabla": {
+     "literal": {
+      "segundos": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 1.7,
+      "adelanto_mediana": 0.16,
+      "adelanto_p10": 0.11,
+      "adelanto_p90": 2.14,
+      "pct_adelantada_2": 11.8,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 2.3,
+      "peor_atraso": 0.1,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 100,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     },
+     "todas": {
+      "segundos": 1.7,
+      "adelanto_mediana": 0.16,
+      "adelanto_p10": 0.11,
+      "adelanto_p90": 2.14,
+      "pct_adelantada_2": 11.8,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 2.3,
+      "peor_atraso": 0.1,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 100,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 47.3,
+      "x": 90,
+      "pos": 92.3,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795395528630-1",
+   "toma": "1795395528630.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 35,
+    "parrafo": [
+     "Entonces,",
+     "¿qué",
+     "hacemos",
+     "con",
+     "el",
+     "que",
+     "sabe,",
+     "sabe?",
+     "Yo",
+     "propongo",
+     "cambiarla",
+     "un",
+     "poco.",
+     "El",
+     "que",
+     "sabe,",
+     "pregunta.",
+     "El",
+     "que",
+     "pregunta,",
+     "aprende.",
+     "Y",
+     "el",
+     "que",
+     "aprende,",
+     "se",
+     "da",
+     "cuenta",
+     "de",
+     "que",
+     "sabía",
+     "mucho",
+     "menos",
+     "de",
+     "lo",
+     "que",
+     "creía.",
+     "Es",
+     "una",
+     "frase",
+     "más",
+     "larga,",
+     "menos",
+     "elegante,",
+     "y",
+     "no",
+     "cabe",
+     "en",
+     "una",
+     "polera.",
+     "Pero",
+     "es",
+     "más",
+     "honesta."
+    ],
+    "fuente": "Entonces, ¿qué hacemos con el que sabe, sabe? Yo propongo ca"
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 35,
+     "hasta": 89
+    },
+    "oracion": {
+     "desde": 89,
+     "hasta": 124,
+     "palabras": "Sin importar qué tan buena sea nuestra formación, o las leyes o las circunstancias, y este límite es el interés propio, y se expresa en las ganas de estatus, de aparentar o de engañarnos solos."
+    },
+    "ms_inicio": 20240,
+    "ms_fin": 35750,
+    "pantalla": "pasar al renglón de la oración siguiente -token 89 del guion alterado- en 3000 ms o menos desde 20240 ms y antes de 35750 ms"
+   },
+   "resultado": {
+    "renglon": 11,
+    "ms_inicio": 20240,
+    "ms_fin": 35750,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.26,
+    "tabla": {
+     "literal": {
+      "segundos": 13.6,
+      "adelanto_mediana": -65.1,
+      "adelanto_p10": -76.1,
+      "adelanto_p90": -56.16,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -55.2,
+      "peor_atraso": -78.1,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 13.6,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 1.9,
+      "adelanto_mediana": -80.46,
+      "adelanto_p10": -81.74,
+      "adelanto_p90": -54.77,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -54.7,
+      "peor_atraso": -81.8,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 1.6,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 15.5,
+      "adelanto_mediana": -67.41,
+      "adelanto_p10": -78.16,
+      "adelanto_p90": -56.08,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -54.7,
+      "peor_atraso": -81.8,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 15.5,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 35.7,
+      "x": 123.4,
+      "pos": 41.5,
+      "sit": "pausa"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 62.1,
+    "quieto_peor_racha_s": 2.5,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": 0
+   }
+  },
+  {
+   "id": "salto-1795395528630-2",
+   "toma": "1795395528630.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 230,
+    "parrafo": [
+     "Nicanor",
+     "Parra",
+     "entendió",
+     "esto",
+     "mejor",
+     "que",
+     "nadie.",
+     "Escribió",
+     "antipoemas",
+     "porque",
+     "se",
+     "dio",
+     "cuenta",
+     "de",
+     "que",
+     "la",
+     "poesía",
+     "se",
+     "había",
+     "vuelto",
+     "una",
+     "ceremonia,",
+     "y",
+     "las",
+     "ceremonias",
+     "son",
+     "para",
+     "mirar,",
+     "no",
+     "para",
+     "pensar.",
+     "Él",
+     "dijo",
+     "que",
+     "los",
+     "poetas",
+     "bajaron",
+     "del",
+     "Olimpo.",
+     "Y",
+     "lo",
+     "dijo",
+     "en",
+     "serio,",
+     "aunque",
+     "nos",
+     "riéramos.",
+     "Esa",
+     "es",
+     "la",
+     "gracia",
+     "de",
+     "la",
+     "ironía:",
+     "te",
+     "ríes",
+     "primero",
+     "y",
+     "entiendes",
+     "después.",
+     "A",
+     "veces",
+     "entiendes",
+     "tres",
+     "días",
+     "después,",
+     "en",
+     "la",
+     "micro,",
+     "mirando",
+     "por",
+     "la",
+     "ventana."
+    ],
+    "fuente": "Nicanor Parra entendió esto mejor que nadie. Escribió antipo"
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 230,
+     "hasta": 303
+    },
+    "oracion": {
+     "desde": 303,
+     "hasta": 316,
+     "palabras": "Pero con la conclusión errónea que se saca de ella podemos hacer mucho."
+    },
+    "ms_inicio": 104720,
+    "ms_fin": 108260,
+    "pantalla": "pasar al renglón de la oración siguiente -token 303 del guion alterado- en 3000 ms o menos desde 104720 ms y antes de 108260 ms"
+   },
+   "resultado": {
+    "renglon": 38,
+    "ms_inicio": 104720,
+    "ms_fin": 108260,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.06,
+    "tabla": {
+     "literal": {
+      "segundos": 3.5,
+      "adelanto_mediana": -77.55,
+      "adelanto_p10": -83.41,
+      "adelanto_p90": -74.23,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -73.2,
+      "peor_atraso": -83.7,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 3.5,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 3.5,
+      "adelanto_mediana": -77.55,
+      "adelanto_p10": -83.41,
+      "adelanto_p90": -74.23,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -73.2,
+      "peor_atraso": -83.7,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 3.5,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 108.2,
+      "x": 315.3,
+      "pos": 231.6,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 34.3,
+    "quieto_peor_racha_s": 1,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "improvisacion-1795395528630-1",
+   "toma": "1795395528630.registro.txt",
+   "cambio": {
+    "tipo": "improvisacion",
+    "desde": 205,
+    "hasta": 214
+   },
+   "verdad": {
+    "tipo": "improvisacion",
+    "hueco": 205,
+    "borrada": "hablemos de un subsecretario o del tesorero del colegio.",
+    "ms_inicio": 93020,
+    "ms_fin": 95990,
+    "ventana": [
+     93020,
+     98990
+    ],
+    "pantalla": "no adelantarse: lo dicho entre 93020 y 95990 ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-"
+   },
+   "resultado": {
+    "pct_adelantada_2": 73.3
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.1,
+    "tabla": {
+     "literal": {
+      "segundos": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 6,
+      "adelanto_mediana": 3.07,
+      "adelanto_p10": 0.2,
+      "adelanto_p90": 6.05,
+      "pct_adelantada_2": 73.3,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 6.2,
+      "peor_atraso": -0.3,
+      "racha_adelanto3_s": 3,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 96.7,
+      "renglon_atras1": 3.3,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     },
+     "todas": {
+      "segundos": 6,
+      "adelanto_mediana": 3.07,
+      "adelanto_p10": 0.2,
+      "adelanto_p90": 6.05,
+      "pct_adelantada_2": 73.3,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 6.2,
+      "peor_atraso": -0.3,
+      "racha_adelanto3_s": 3,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 96.7,
+      "renglon_atras1": 3.3,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 96.9,
+      "x": 205,
+      "pos": 211.2,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 1,
+    "latencia_retomar_mediana_ms": 1933,
+    "latencia_retomar_max_ms": 1933,
+    "cambio_renglon_n": 1,
+    "cambio_renglon_mediana_ms": -4081,
+    "cambio_renglon_p10_ms": -4081,
+    "cambio_renglon_p90_ms": -4081,
+    "cambio_renglon_antes_pct": 0,
+    "cambio_renglon_tarde_pct": 0,
+    "deriva_en_pausa_max_palabras": 0.14
+   }
+  },
+  {
+   "id": "improvisacion-1795395528630-2",
+   "toma": "1795395528630.registro.txt",
+   "cambio": {
+    "tipo": "improvisacion",
+    "desde": 275,
+    "hasta": 286
+   },
+   "verdad": {
+    "tipo": "improvisacion",
+    "hueco": 275,
+    "borrada": "Pero la razón y el conocimiento no tienen por qué serlo.",
+    "ms_inicio": 120860,
+    "ms_fin": 125150,
+    "ventana": [
+     120860,
+     128150
+    ],
+    "pantalla": "no adelantarse: lo dicho entre 120860 y 125150 ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-"
+   },
+   "resultado": {
+    "pct_adelantada_2": 56.2
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.12,
+    "tabla": {
+     "literal": {
+      "segundos": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 7.3,
+      "adelanto_mediana": 2.74,
+      "adelanto_p10": -1.89,
+      "adelanto_p90": 3.82,
+      "pct_adelantada_2": 56.2,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 3.8,
+      "peor_atraso": -2.9,
+      "racha_adelanto3_s": 2.8,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 90.4,
+      "renglon_atras1": 9.6,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     },
+     "todas": {
+      "segundos": 7.3,
+      "adelanto_mediana": 2.74,
+      "adelanto_p10": -1.89,
+      "adelanto_p90": 3.82,
+      "pct_adelantada_2": 56.2,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 3.8,
+      "peor_atraso": -2.9,
+      "racha_adelanto3_s": 2.8,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 90.4,
+      "renglon_atras1": 9.6,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 123.9,
+      "x": 275,
+      "pos": 278.8,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 1,
+    "cambio_renglon_mediana_ms": -4107,
+    "cambio_renglon_p10_ms": -4107,
+    "cambio_renglon_p90_ms": -4107,
+    "cambio_renglon_antes_pct": 0,
+    "cambio_renglon_tarde_pct": 0,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "cita-1795395528630-1",
+   "toma": "1795395528630.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 70,
+    "hasta": 90,
+    "antesDe": 286
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 70,
+    "cita": {
+     "desde": 266,
+     "hasta": 286,
+     "palabras": "Esta idea dice que somos así y ninguna reforma o método educativo o entorno familiar lo va a poder cambiar."
+    },
+    "ms_inicio": 36260,
+    "ms_fin": 42830,
+    "pantalla": "no ir a la cita -tokens 266-286 del guion alterado-: entre 36260 y 42830 ms el renglón vivo no pasa del renglón del token 70, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 8,
+    "tok_hueco": 70,
+    "renglon_cita": 33,
+    "ms_inicio": 36260,
+    "ms_fin": 42830,
+    "cumple": false,
+    "desvio_palabras": 7.2,
+    "renglon_max": 9,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 19
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.11,
+    "tabla": {
+     "literal": {
+      "segundos": 6.6,
+      "adelanto_mediana": -200.8,
+      "adelanto_p10": -207.08,
+      "adelanto_p90": -198.04,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -197.2,
+      "peor_atraso": -208.7,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 6.6,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 6.6,
+      "adelanto_mediana": -200.8,
+      "adelanto_p10": -207.08,
+      "adelanto_p90": -198.04,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -197.2,
+      "peor_atraso": -208.7,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 6.6,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 42.8,
+      "x": 285.9,
+      "pos": 77.2,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 23.3,
+    "quieto_peor_racha_s": 0.7,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "cita-1795395528630-2",
+   "toma": "1795395528630.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 121,
+    "hasta": 147,
+    "antesDe": 330
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 121,
+    "cita": {
+     "desde": 304,
+     "hasta": 330,
+     "palabras": "Y si es asi, todo proyecto de mejora en la política, la ciencia o las instituciones es, en buena parte, un derroche de tiempo, de recursos."
+    },
+    "ms_inicio": 57740,
+    "ms_fin": 68960,
+    "pantalla": "no ir a la cita -tokens 304-330 del guion alterado-: entre 57740 y 68960 ms el renglón vivo no pasa del renglón del token 121, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 15,
+    "tok_hueco": 121,
+    "renglon_cita": 39,
+    "ms_inicio": 57740,
+    "ms_fin": 68960,
+    "cumple": true,
+    "desvio_palabras": 6,
+    "renglon_max": 15,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 26
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.19,
+    "tabla": {
+     "literal": {
+      "segundos": 11.2,
+      "adelanto_mediana": -192.3,
+      "adelanto_p10": -200.75,
+      "adelanto_p90": -185.03,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -184.4,
+      "peor_atraso": -202.9,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 11.2,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 11.2,
+      "adelanto_mediana": -192.3,
+      "adelanto_p10": -200.75,
+      "adelanto_p90": -185.03,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -184.4,
+      "peor_atraso": -202.9,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 11.2,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 68.9,
+      "x": 329.9,
+      "pos": 127,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 62.5,
+    "quieto_peor_racha_s": 1.8,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795395742477-1",
+   "toma": "1795395742477.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 286,
+    "parrafo": [
+     "La",
+     "filosofía",
+     "no",
+     "es",
+     "un",
+     "club",
+     "para",
+     "gente",
+     "que",
+     "sabe",
+     "mucho.",
+     "Es",
+     "el",
+     "hábito",
+     "de",
+     "no",
+     "conformarse",
+     "con",
+     "la",
+     "primera",
+     "respuesta.",
+     "Es",
+     "preguntar",
+     "dos",
+     "veces",
+     "lo",
+     "que",
+     "todos",
+     "preguntan",
+     "una",
+     "vez.",
+     "Es",
+     "preguntar",
+     "una",
+     "vez",
+     "lo",
+     "que",
+     "nadie",
+     "se",
+     "atreve",
+     "a",
+     "preguntar."
+    ],
+    "fuente": "La filosofía no es un club para gente que sabe mucho. Es el "
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 286,
+     "hasta": 328
+    },
+    "oracion": {
+     "desde": 328,
+     "hasta": 349,
+     "palabras": "Platón nos dejo uno de los experimentos mentales más poderosos de toda la filosofía: el anillo de Giges, en La República."
+    },
+    "ms_inicio": 137406,
+    "ms_fin": 145446,
+    "pantalla": "pasar al renglón de la oración siguiente -token 328 del guion alterado- en 3000 ms o menos desde 137406 ms y antes de 145446 ms"
+   },
+   "resultado": {
+    "renglon": 134,
+    "ms_inicio": 137406,
+    "ms_fin": 145446,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.13,
+    "tabla": {
+     "literal": {
+      "segundos": 8,
+      "adelanto_mediana": -54.88,
+      "adelanto_p10": -60.45,
+      "adelanto_p90": -45.15,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -43.2,
+      "peor_atraso": -62.4,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 8,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 8,
+      "adelanto_mediana": -54.88,
+      "adelanto_p10": -60.45,
+      "adelanto_p90": -45.15,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -43.2,
+      "peor_atraso": -62.4,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 8,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 145.4,
+      "x": 348.6,
+      "pos": 286.2,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 61.6,
+    "quieto_peor_racha_s": 2.5,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795395742477-2",
+   "toma": "1795395742477.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 214,
+    "parrafo": [
+     "Nicanor",
+     "Parra",
+     "entendió",
+     "esto",
+     "mejor",
+     "que",
+     "nadie.",
+     "Escribió",
+     "antipoemas",
+     "porque",
+     "se",
+     "dio",
+     "cuenta",
+     "de",
+     "que",
+     "la",
+     "poesía",
+     "se",
+     "había",
+     "vuelto",
+     "una",
+     "ceremonia,",
+     "y",
+     "las",
+     "ceremonias",
+     "son",
+     "para",
+     "mirar,",
+     "no",
+     "para",
+     "pensar.",
+     "Él",
+     "dijo",
+     "que",
+     "los",
+     "poetas",
+     "bajaron",
+     "del",
+     "Olimpo.",
+     "Y",
+     "lo",
+     "dijo",
+     "en",
+     "serio,",
+     "aunque",
+     "nos",
+     "riéramos.",
+     "Esa",
+     "es",
+     "la",
+     "gracia",
+     "de",
+     "la",
+     "ironía:",
+     "te",
+     "ríes",
+     "primero",
+     "y",
+     "entiendes",
+     "después.",
+     "A",
+     "veces",
+     "entiendes",
+     "tres",
+     "días",
+     "después,",
+     "en",
+     "la",
+     "micro,",
+     "mirando",
+     "por",
+     "la",
+     "ventana."
+    ],
+    "fuente": "Nicanor Parra entendió esto mejor que nadie. Escribió antipo"
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 214,
+     "hasta": 287
+    },
+    "oracion": {
+     "desde": 287,
+     "hasta": 303,
+     "palabras": "con la parte trágica, nuestra naturaleza, tiene evidencia a favor hasta ahogarnos, tenemos poco que hacer."
+    },
+    "ms_inicio": 103776,
+    "ms_fin": 111516,
+    "pantalla": "pasar al renglón de la oración siguiente -token 287 del guion alterado- en 3000 ms o menos desde 103776 ms y antes de 111516 ms"
+   },
+   "resultado": {
+    "renglon": 121,
+    "ms_inicio": 103776,
+    "ms_fin": 111516,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.13,
+    "tabla": {
+     "literal": {
+      "segundos": 7.7,
+      "adelanto_mediana": -77.32,
+      "adelanto_p10": -82.99,
+      "adelanto_p90": -73.73,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -73.4,
+      "peor_atraso": -84.8,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 7.7,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 7.7,
+      "adelanto_mediana": -77.32,
+      "adelanto_p10": -82.99,
+      "adelanto_p90": -73.73,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -73.4,
+      "peor_atraso": -84.8,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 7.7,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 111.5,
+      "x": 302.4,
+      "pos": 217.5,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 62.3,
+    "quieto_peor_racha_s": 2.1,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "improvisacion-1795395742477-2",
+   "toma": "1795395742477.registro.txt",
+   "cambio": {
+    "tipo": "improvisacion",
+    "desde": 94,
+    "hasta": 107
+   },
+   "verdad": {
+    "tipo": "improvisacion",
+    "hueco": 94,
+    "borrada": "Cuando alguien toma en serio esta idea, casi siempre da un paso más.",
+    "ms_inicio": 45246,
+    "ms_fin": 51636,
+    "ventana": [
+     45246,
+     54636
+    ],
+    "pantalla": "no adelantarse: lo dicho entre 45246 y 51636 ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-"
+   },
+   "resultado": {
+    "pct_adelantada_2": 83
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.16,
+    "tabla": {
+     "literal": {
+      "segundos": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 9.4,
+      "adelanto_mediana": 6.06,
+      "adelanto_p10": 0.87,
+      "adelanto_p90": 6.33,
+      "pct_adelantada_2": 83,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 6.3,
+      "peor_atraso": -0.1,
+      "racha_adelanto3_s": 7.3,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 3.2,
+      "renglon_atras1": 6.4,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 90.4
+     },
+     "todas": {
+      "segundos": 9.4,
+      "adelanto_mediana": 6.06,
+      "adelanto_p10": 0.87,
+      "adelanto_p90": 6.33,
+      "pct_adelantada_2": 83,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 6.3,
+      "peor_atraso": -0.1,
+      "racha_adelanto3_s": 7.3,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 3.2,
+      "renglon_atras1": 6.4,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 90.4
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 48.7,
+      "x": 94,
+      "pos": 100.3,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 3,
+    "cambio_renglon_mediana_ms": -5994,
+    "cambio_renglon_p10_ms": -5998,
+    "cambio_renglon_p90_ms": -5978,
+    "cambio_renglon_antes_pct": 66.7,
+    "cambio_renglon_tarde_pct": 0,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "cita-1795395742477-1",
+   "toma": "1795395742477.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 90,
+    "hasta": 94,
+    "antesDe": 286
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 90,
+    "cita": {
+     "desde": 282,
+     "hasta": 286,
+     "palabras": "Somos lo que somos."
+    },
+    "ms_inicio": 42636,
+    "ms_fin": 44466,
+    "pantalla": "no ir a la cita -tokens 282-286 del guion alterado-: entre 42636 y 44466 ms el renglón vivo no pasa del renglón del token 90, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 35,
+    "tok_hueco": 90,
+    "renglon_cita": 115,
+    "ms_inicio": 42636,
+    "ms_fin": 44466,
+    "cumple": false,
+    "desvio_palabras": 2.3,
+    "renglon_max": 36,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 0
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.03,
+    "tabla": {
+     "literal": {
+      "segundos": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 1.9,
+      "adelanto_mediana": 0.15,
+      "adelanto_p10": 0.15,
+      "adelanto_p90": 2.09,
+      "pct_adelantada_2": 10.5,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 2.3,
+      "peor_atraso": 0.2,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 89.5,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 10.5
+     },
+     "todas": {
+      "segundos": 1.9,
+      "adelanto_mediana": 0.15,
+      "adelanto_p10": 0.15,
+      "adelanto_p90": 2.09,
+      "pct_adelantada_2": 10.5,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 2.3,
+      "peor_atraso": 0.2,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 89.5,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 10.5
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 44.5,
+      "x": 90,
+      "pos": 92.3,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795396568255-1",
+   "toma": "1795396568255.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 329,
+    "parrafo": [
+     "con",
+     "la",
+     "parte",
+     "trágica,",
+     "nuestra",
+     "naturaleza,",
+     "tiene",
+     "evidencia",
+     "a",
+     "favor",
+     "hasta",
+     "ahogarnos,",
+     "tenemos",
+     "poco",
+     "que",
+     "hacer.",
+     "Pero",
+     "con",
+     "la",
+     "conclusión",
+     "errónea",
+     "que",
+     "se",
+     "saca",
+     "de",
+     "ella",
+     "podemos",
+     "hacer",
+     "mucho.",
+     "Nuestra",
+     "motivación",
+     "moral",
+     "tiene",
+     "un",
+     "límite",
+     "estable",
+     "que",
+     "no",
+     "vamos",
+     "a",
+     "superar,",
+     "pero",
+     "eso",
+     "no",
+     "indica",
+     "que",
+     "estamos",
+     "condenados",
+     "a",
+     "la",
+     "ignorancia",
+     "política",
+     "y",
+     "social",
+     "para",
+     "siempre.",
+     "La",
+     "naturaleza",
+     "puede",
+     "ser",
+     "trágica.",
+     "Pero",
+     "la",
+     "razón",
+     "y",
+     "el",
+     "conocimiento",
+     "no",
+     "tienen",
+     "por",
+     "qué",
+     "serlo."
+    ],
+    "fuente": "con la parte trágica, nuestra naturaleza, tiene evidencia a "
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 329,
+     "hasta": 401
+    },
+    "oracion": {
+     "desde": 401,
+     "hasta": 409,
+     "palabras": "Y lo dijo en serio, aunque nos riéramos."
+    },
+    "ms_inicio": 133986,
+    "ms_fin": 136026,
+    "pantalla": "pasar al renglón de la oración siguiente -token 401 del guion alterado- en 3000 ms o menos desde 133986 ms y antes de 136026 ms"
+   },
+   "resultado": {
+    "renglon": 83,
+    "ms_inicio": 133986,
+    "ms_fin": 136026,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.03,
+    "tabla": {
+     "literal": {
+      "segundos": 2,
+      "adelanto_mediana": -73.91,
+      "adelanto_p10": -75.58,
+      "adelanto_p90": -72.53,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -72.5,
+      "peor_atraso": -75.9,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 2,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 2,
+      "adelanto_mediana": -73.91,
+      "adelanto_p10": -75.58,
+      "adelanto_p90": -72.53,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -72.5,
+      "peor_atraso": -75.9,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 2,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 134.7,
+      "x": 405.2,
+      "pos": 329.3,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 0,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795396568255-2",
+   "toma": "1795396568255.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 146,
+    "parrafo": [
+     "Hay",
+     "una",
+     "idea",
+     "antigua",
+     "que",
+     "podríamos",
+     "llamar",
+     "la",
+     "concepción",
+     "trágica",
+     "de",
+     "la",
+     "naturaleza",
+     "humana.",
+     "No",
+     "dice",
+     "solo",
+     "que",
+     "a",
+     "veces",
+     "somos",
+     "egoístas",
+     "o",
+     "crueles.",
+     "Dice",
+     "que",
+     "hay",
+     "un",
+     "límite",
+     "que",
+     "nunca",
+     "vamos",
+     "a",
+     "poder",
+     "superar.",
+     "Sin",
+     "importar",
+     "qué",
+     "tan",
+     "buena",
+     "sea",
+     "nuestra",
+     "formación,",
+     "o",
+     "las",
+     "leyes",
+     "o",
+     "las",
+     "circunstancias,",
+     "y",
+     "este",
+     "límite",
+     "es",
+     "el",
+     "interés",
+     "propio,",
+     "y",
+     "se",
+     "expresa",
+     "en",
+     "las",
+     "ganas",
+     "de",
+     "estatus,",
+     "de",
+     "aparentar",
+     "o",
+     "de",
+     "engañarnos",
+     "solos.",
+     "Esta",
+     "idea",
+     "dice",
+     "que",
+     "somos",
+     "así",
+     "y",
+     "ninguna",
+     "reforma",
+     "o",
+     "método",
+     "educativo",
+     "o",
+     "entorno",
+     "familiar",
+     "lo",
+     "va",
+     "a",
+     "poder",
+     "cambiar.",
+     "Somos",
+     "lo",
+     "que",
+     "somos."
+    ],
+    "fuente": "Hay una idea antigua que podríamos llamar la concepción trág"
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 146,
+     "hasta": 240
+    },
+    "oracion": {
+     "desde": 240,
+     "hasta": 246,
+     "palabras": "El que cree que sabe, responde."
+    },
+    "ms_inicio": 62466,
+    "ms_fin": 64836,
+    "pantalla": "pasar al renglón de la oración siguiente -token 240 del guion alterado- en 3000 ms o menos desde 62466 ms y antes de 64836 ms"
+   },
+   "resultado": {
+    "renglon": 51,
+    "ms_inicio": 62466,
+    "ms_fin": 64836,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.04,
+    "tabla": {
+     "literal": {
+      "segundos": 2.3,
+      "adelanto_mediana": -95.1,
+      "adelanto_p10": -97.31,
+      "adelanto_p90": -0.7,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 87,
+      "peor_adelanto": -0.2,
+      "peor_atraso": -98,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 2,
+      "renglon_igual": 0,
+      "renglon_atras1": 13,
+      "renglon_atras2mas": 87,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 2.3,
+      "adelanto_mediana": -95.1,
+      "adelanto_p10": -97.31,
+      "adelanto_p90": -0.7,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 87,
+      "peor_adelanto": -0.2,
+      "peor_atraso": -98,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 2,
+      "renglon_igual": 0,
+      "renglon_atras1": 13,
+      "renglon_atras2mas": 87,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 63.2,
+      "x": 244,
+      "pos": 146,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 0,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "improvisacion-1795396568255-1",
+   "toma": "1795396568255.registro.txt",
+   "cambio": {
+    "tipo": "improvisacion",
+    "desde": 371,
+    "hasta": 397
+   },
+   "verdad": {
+    "tipo": "improvisacion",
+    "hueco": 371,
+    "borrada": "Recorrió el país con una grabadora, buscando canciones que nadie había escrito en ningún papel, canciones que vivían en la memoria de la gente del campo.",
+    "ms_inicio": 150036,
+    "ms_fin": 160236,
+    "ventana": [
+     150036,
+     163236
+    ],
+    "pantalla": "no adelantarse: lo dicho entre 150036 y 160236 ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-"
+   },
+   "resultado": {
+    "pct_adelantada_2": 76.5
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.22,
+    "tabla": {
+     "literal": {
+      "segundos": 1.1,
+      "adelanto_mediana": -0.99,
+      "adelanto_p10": -2.19,
+      "adelanto_p90": -0.18,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 0.1,
+      "peor_atraso": -2.3,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 100,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 12.1,
+      "adelanto_mediana": 4.99,
+      "adelanto_p10": -0.02,
+      "adelanto_p90": 7.24,
+      "pct_adelantada_2": 83.5,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 8.9,
+      "peor_atraso": -0.9,
+      "racha_adelanto3_s": 9.9,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 10.7,
+      "renglon_atras1": 10.7,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 78.5
+     },
+     "todas": {
+      "segundos": 13.2,
+      "adelanto_mediana": 4.99,
+      "adelanto_p10": -0.36,
+      "adelanto_p90": 7.12,
+      "pct_adelantada_2": 76.5,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 8.9,
+      "peor_atraso": -2.3,
+      "racha_adelanto3_s": 9.9,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 18.2,
+      "renglon_atras1": 9.8,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 72
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 159.2,
+      "x": 369.1,
+      "pos": 378,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 100,
+    "quieto_peor_racha_s": 1.1,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 3,
+    "cambio_renglon_mediana_ms": -5985,
+    "cambio_renglon_p10_ms": -5988,
+    "cambio_renglon_p90_ms": -3086,
+    "cambio_renglon_antes_pct": 66.7,
+    "cambio_renglon_tarde_pct": 0,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "improvisacion-1795396568255-2",
+   "toma": "1795396568255.registro.txt",
+   "cambio": {
+    "tipo": "improvisacion",
+    "desde": 178,
+    "hasta": 194
+   },
+   "verdad": {
+    "tipo": "improvisacion",
+    "hueco": 178,
+    "borrada": "En 1945 recibió el Premio Nobel de Literatura, la primera persona de América Latina en recibirlo.",
+    "ms_inicio": 74856,
+    "ms_fin": 81036,
+    "ventana": [
+     74856,
+     84036
+    ],
+    "pantalla": "no adelantarse: lo dicho entre 74856 y 81036 ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-"
+   },
+   "resultado": {
+    "pct_adelantada_2": 72.8
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.15,
+    "tabla": {
+     "literal": {
+      "segundos": 2.3,
+      "adelanto_mediana": 0.54,
+      "adelanto_p10": -0.06,
+      "adelanto_p90": 1.96,
+      "pct_adelantada_2": 8.7,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 2.7,
+      "peor_atraso": -0.3,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 52.2,
+      "renglon_atras1": 30.4,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 17.4
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 6.9,
+      "adelanto_mediana": 4.43,
+      "adelanto_p10": 3.4,
+      "adelanto_p90": 5.4,
+      "pct_adelantada_2": 94.2,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 5.6,
+      "peor_atraso": -0.5,
+      "racha_adelanto3_s": 6.4,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 11.6,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 88.4
+     },
+     "todas": {
+      "segundos": 9.2,
+      "adelanto_mediana": 4.27,
+      "adelanto_p10": 0.04,
+      "adelanto_p90": 5.4,
+      "pct_adelantada_2": 72.8,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 5.6,
+      "peor_atraso": -0.5,
+      "racha_adelanto3_s": 6.4,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 21.7,
+      "renglon_atras1": 7.6,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 70.7
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 81.6,
+      "x": 178.8,
+      "pos": 184.4,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 100,
+    "quieto_peor_racha_s": 1.5,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 2,
+    "cambio_renglon_mediana_ms": -32,
+    "cambio_renglon_p10_ms": -5999,
+    "cambio_renglon_p90_ms": -32,
+    "cambio_renglon_antes_pct": 50,
+    "cambio_renglon_tarde_pct": 0,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "cita-1795396568255-1",
+   "toma": "1795396568255.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 397,
+    "hasta": 407,
+    "antesDe": 567
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 397,
+    "cita": {
+     "desde": 557,
+     "hasta": 567,
+     "palabras": "Ella sabía que lo que no se anota, se pierde."
+    },
+    "ms_inicio": 160566,
+    "ms_fin": 163506,
+    "pantalla": "no ir a la cita -tokens 557-567 del guion alterado-: entre 160566 y 163506 ms el renglón vivo no pasa del renglón del token 397, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 81,
+    "tok_hueco": 397,
+    "renglon_cita": 113,
+    "ms_inicio": 160566,
+    "ms_fin": 163506,
+    "cumple": false,
+    "desvio_palabras": 7.3,
+    "renglon_max": 82,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 0
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.05,
+    "tabla": {
+     "literal": {
+      "segundos": 2.3,
+      "adelanto_mediana": -3.65,
+      "adelanto_p10": -4.9,
+      "adelanto_p90": -0.42,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 56.5,
+      "peor_adelanto": -0.2,
+      "peor_atraso": -5.3,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0.9,
+      "renglon_igual": 34.8,
+      "renglon_atras1": 65.2,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0.6,
+      "adelanto_mediana": -2.9,
+      "adelanto_p10": -4.49,
+      "adelanto_p90": -2.05,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 50,
+      "peor_adelanto": -2,
+      "peor_atraso": -4.5,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0.1,
+      "renglon_igual": 50,
+      "renglon_atras1": 50,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 2.9,
+      "adelanto_mediana": -3.58,
+      "adelanto_p10": -4.9,
+      "adelanto_p90": -0.42,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 55.2,
+      "peor_adelanto": -0.2,
+      "peor_atraso": -5.3,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 1,
+      "renglon_igual": 37.9,
+      "renglon_atras1": 62.1,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 162.4,
+      "x": 404.7,
+      "pos": 399.4,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 0,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 3,
+    "cambio_renglon_mediana_ms": 278,
+    "cambio_renglon_p10_ms": 67,
+    "cambio_renglon_p90_ms": 2940,
+    "cambio_renglon_antes_pct": 0,
+    "cambio_renglon_tarde_pct": 33.3,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "cita-1795396568255-2",
+   "toma": "1795396568255.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 63,
+    "hasta": 69,
+    "antesDe": 269
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 63,
+    "cita": {
+     "desde": 263,
+     "hasta": 269,
+     "palabras": "Sócrates habría tenido problemas en Chile."
+    },
+    "ms_inicio": 29016,
+    "ms_fin": 31176,
+    "pantalla": "no ir a la cita -tokens 263-269 del guion alterado-: entre 29016 y 31176 ms el renglón vivo no pasa del renglón del token 63, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 12,
+    "tok_hueco": 63,
+    "renglon_cita": 52,
+    "ms_inicio": 29016,
+    "ms_fin": 31176,
+    "cumple": false,
+    "desvio_palabras": 2.9,
+    "renglon_max": 13,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 0
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.04,
+    "tabla": {
+     "literal": {
+      "segundos": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 2.2,
+      "adelanto_mediana": 0.43,
+      "adelanto_p10": 0.08,
+      "adelanto_p90": 2.71,
+      "pct_adelantada_2": 27.3,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 2.9,
+      "peor_atraso": -0.1,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 63.6,
+      "renglon_atras1": 4.5,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 31.8
+     },
+     "todas": {
+      "segundos": 2.2,
+      "adelanto_mediana": 0.43,
+      "adelanto_p10": 0.08,
+      "adelanto_p90": 2.71,
+      "pct_adelantada_2": 27.3,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 2.9,
+      "peor_atraso": -0.1,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 63.6,
+      "renglon_atras1": 4.5,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 31.8
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 31.1,
+      "x": 63,
+      "pos": 65.9,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795396866687-1",
+   "toma": "1795396866687.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 178,
+    "parrafo": [
+     "Platón",
+     "nos",
+     "dejo",
+     "uno",
+     "de",
+     "los",
+     "experimentos",
+     "mentales",
+     "más",
+     "poderosos",
+     "de",
+     "toda",
+     "la",
+     "filosofía:",
+     "el",
+     "anillo",
+     "de",
+     "Giges,",
+     "en",
+     "La",
+     "República.",
+     "Glaucón,",
+     "el",
+     "hermano",
+     "de",
+     "platón,",
+     "cuenta",
+     "la",
+     "historia",
+     "de",
+     "un",
+     "pastor",
+     "que",
+     "encuentra",
+     "un",
+     "anillo",
+     "mágico.",
+     "Ese",
+     "anillo",
+     "lo",
+     "vuelve",
+     "invisible",
+     "cuando",
+     "quiere.",
+     "Y",
+     "en",
+     "cuanto",
+     "descubre",
+     "ese",
+     "poder,",
+     "despues",
+     "de",
+     "algunas",
+     "acciones,",
+     "seduce",
+     "a",
+     "la",
+     "reina,",
+     "mata",
+     "al",
+     "rey",
+     "y",
+     "se",
+     "queda",
+     "con",
+     "el",
+     "trono.",
+     "El",
+     "anillo",
+     "no",
+     "lo",
+     "convirtió",
+     "en",
+     "una",
+     "mala",
+     "persona,",
+     "pero",
+     "le",
+     "quitó",
+     "las",
+     "consecuencias",
+     "de",
+     "ser",
+     "una",
+     "mala",
+     "persona."
+    ],
+    "fuente": "Platón nos dejo uno de los experimentos mentales más poderos"
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 178,
+     "hasta": 264
+    },
+    "oracion": {
+     "desde": 264,
+     "hasta": 280,
+     "palabras": "En 1945 recibió el Premio Nobel de Literatura, la primera persona de América Latina en recibirlo."
+    },
+    "ms_inicio": 70222,
+    "ms_fin": 77092,
+    "pantalla": "pasar al renglón de la oración siguiente -token 264 del guion alterado- en 3000 ms o menos desde 70222 ms y antes de 77092 ms"
+   },
+   "resultado": {
+    "renglon": 107,
+    "ms_inicio": 70222,
+    "ms_fin": 77092,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.12,
+    "tabla": {
+     "literal": {
+      "segundos": 6.9,
+      "adelanto_mediana": -92.38,
+      "adelanto_p10": -100.25,
+      "adelanto_p90": -87.75,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -86.3,
+      "peor_atraso": -100.8,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 6.9,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 6.9,
+      "adelanto_mediana": -92.38,
+      "adelanto_p10": -100.25,
+      "adelanto_p90": -87.75,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -86.3,
+      "peor_atraso": -100.8,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 6.9,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 77.1,
+      "x": 279.6,
+      "pos": 178.7,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 81.8,
+    "quieto_peor_racha_s": 4.1,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "salto-1795396866687-2",
+   "toma": "1795396866687.registro.txt",
+   "cambio": {
+    "tipo": "salto",
+    "antesDe": 297,
+    "parrafo": [
+     "Platón",
+     "nos",
+     "dejo",
+     "uno",
+     "de",
+     "los",
+     "experimentos",
+     "mentales",
+     "más",
+     "poderosos",
+     "de",
+     "toda",
+     "la",
+     "filosofía:",
+     "el",
+     "anillo",
+     "de",
+     "Giges,",
+     "en",
+     "La",
+     "República.",
+     "Glaucón,",
+     "el",
+     "hermano",
+     "de",
+     "platón,",
+     "cuenta",
+     "la",
+     "historia",
+     "de",
+     "un",
+     "pastor",
+     "que",
+     "encuentra",
+     "un",
+     "anillo",
+     "mágico.",
+     "Ese",
+     "anillo",
+     "lo",
+     "vuelve",
+     "invisible",
+     "cuando",
+     "quiere.",
+     "Y",
+     "en",
+     "cuanto",
+     "descubre",
+     "ese",
+     "poder,",
+     "despues",
+     "de",
+     "algunas",
+     "acciones,",
+     "seduce",
+     "a",
+     "la",
+     "reina,",
+     "mata",
+     "al",
+     "rey",
+     "y",
+     "se",
+     "queda",
+     "con",
+     "el",
+     "trono.",
+     "El",
+     "anillo",
+     "no",
+     "lo",
+     "convirtió",
+     "en",
+     "una",
+     "mala",
+     "persona,",
+     "pero",
+     "le",
+     "quitó",
+     "las",
+     "consecuencias",
+     "de",
+     "ser",
+     "una",
+     "mala",
+     "persona."
+    ],
+    "fuente": "Platón nos dejo uno de los experimentos mentales más poderos"
+   },
+   "verdad": {
+    "tipo": "salto",
+    "insertado": {
+     "desde": 297,
+     "hasta": 383
+    },
+    "oracion": {
+     "desde": 383,
+     "hasta": 407,
+     "palabras": "Escribió antipoemas porque se dio cuenta de que la poesía se había vuelto una ceremonia, y las ceremonias son para mirar, no para pensar."
+    },
+    "ms_inicio": 120112,
+    "ms_fin": 129022,
+    "pantalla": "pasar al renglón de la oración siguiente -token 383 del guion alterado- en 3000 ms o menos desde 120112 ms y antes de 129022 ms"
+   },
+   "resultado": {
+    "renglon": 150,
+    "ms_inicio": 120112,
+    "ms_fin": 129022,
+    "llega_ms": null,
+    "cumple": false
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.15,
+    "tabla": {
+     "literal": {
+      "segundos": 8,
+      "adelanto_mediana": -92.43,
+      "adelanto_p10": -98.63,
+      "adelanto_p90": -86.42,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -86.2,
+      "peor_atraso": -101.1,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 5.8,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0.9,
+      "adelanto_mediana": -87.46,
+      "adelanto_p10": -88.18,
+      "adelanto_p90": -86.08,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -86.1,
+      "peor_atraso": -88.2,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 0.9,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 8.9,
+      "adelanto_mediana": -91.16,
+      "adelanto_p10": -98.63,
+      "adelanto_p90": -86.42,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -86.1,
+      "peor_atraso": -101.1,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 8.9,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 129,
+      "x": 406.5,
+      "pos": 305.4,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 35.4,
+    "quieto_peor_racha_s": 2.2,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "improvisacion-1795396866687-2",
+   "toma": "1795396866687.registro.txt",
+   "cambio": {
+    "tipo": "improvisacion",
+    "desde": 88,
+    "hasta": 102
+   },
+   "verdad": {
+    "tipo": "improvisacion",
+    "hueco": 88,
+    "borrada": "Y la gente le respondía con seguridad, hasta que él hacía la segunda pregunta.",
+    "ms_inicio": 35302,
+    "ms_fin": 39292,
+    "ventana": [
+     35302,
+     42292
+    ],
+    "pantalla": "no adelantarse: lo dicho entre 35302 y 39292 ms no está en el guion; se mide el tramo y los 3 s que siguen -renglón adelantado 2 palabras o más-"
+   },
+   "resultado": {
+    "pct_adelantada_2": 87.1
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.12,
+    "tabla": {
+     "literal": {
+      "segundos": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 7,
+      "adelanto_mediana": 5.7,
+      "adelanto_p10": 1.63,
+      "adelanto_p90": 6.62,
+      "pct_adelantada_2": 87.1,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 6.6,
+      "peor_atraso": 0.3,
+      "racha_adelanto3_s": 5.6,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 7.1,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 92.9
+     },
+     "todas": {
+      "segundos": 7,
+      "adelanto_mediana": 5.7,
+      "adelanto_p10": 1.63,
+      "adelanto_p90": 6.62,
+      "pct_adelantada_2": 87.1,
+      "pct_atrasada_3": 0,
+      "peor_adelanto": 6.6,
+      "peor_atraso": 0.3,
+      "racha_adelanto3_s": 5.6,
+      "racha_atraso4_s": 0,
+      "renglon_igual": 7.1,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 0,
+      "renglon_adelante": 92.9
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 39.1,
+      "x": 88,
+      "pos": 94.6,
+      "sit": "improvisacion"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": null,
+    "quieto_peor_racha_s": 0,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 3,
+    "cambio_renglon_mediana_ms": -4858,
+    "cambio_renglon_p10_ms": -4943,
+    "cambio_renglon_p90_ms": -4712,
+    "cambio_renglon_antes_pct": 66.7,
+    "cambio_renglon_tarde_pct": 0,
+    "deriva_en_pausa_max_palabras": null
+   }
+  },
+  {
+   "id": "cita-1795396866687-1",
+   "toma": "1795396866687.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 106,
+    "hasta": 119,
+    "antesDe": 321
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 106,
+    "cita": {
+     "desde": 308,
+     "hasta": 321,
+     "palabras": "Porque una cosa es saber, y otra cosa es creer que uno sabe."
+    },
+    "ms_inicio": 42382,
+    "ms_fin": 46792,
+    "pantalla": "no ir a la cita -tokens 308-321 del guion alterado-: entre 42382 y 46792 ms el renglón vivo no pasa del renglón del token 106, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 42,
+    "tok_hueco": 106,
+    "renglon_cita": 118,
+    "ms_inicio": 42382,
+    "ms_fin": 46792,
+    "cumple": false,
+    "desvio_palabras": 5.8,
+    "renglon_max": 44,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 13
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.07,
+    "tabla": {
+     "literal": {
+      "segundos": 2.5,
+      "adelanto_mediana": -204.44,
+      "adelanto_p10": -208.71,
+      "adelanto_p90": -202.85,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -202.2,
+      "peor_atraso": -209.2,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 1.4,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 1.9,
+      "adelanto_mediana": -202.65,
+      "adelanto_p10": -206.08,
+      "adelanto_p90": -201.59,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -201.5,
+      "peor_atraso": -206.2,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 1.9,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 4.4,
+      "adelanto_mediana": -204.01,
+      "adelanto_p10": -208.27,
+      "adelanto_p90": -201.74,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -201.5,
+      "peor_atraso": -209.2,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 4.4,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 46.8,
+      "x": 320.9,
+      "pos": 111.8,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 12,
+    "quieto_peor_racha_s": 0.3,
+    "pausas_medidas": 1,
+    "latencia_retomar_mediana_ms": 1417,
+    "latencia_retomar_max_ms": 1417,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": 1.58
+   }
+  },
+  {
+   "id": "cita-1795396866687-2",
+   "toma": "1795396866687.registro.txt",
+   "cambio": {
+    "tipo": "cita",
+    "desde": 350,
+    "hasta": 363,
+    "antesDe": 562
+   },
+   "verdad": {
+    "tipo": "cita",
+    "hueco": 350,
+    "cita": {
+     "desde": 549,
+     "hasta": 562,
+     "palabras": "A veces entiendes tres días después, en la micro, mirando por la ventana."
+    },
+    "ms_inicio": 139252,
+    "ms_fin": 143302,
+    "pantalla": "no ir a la cita -tokens 549-562 del guion alterado-: entre 139252 y 143302 ms el renglón vivo no pasa del renglón del token 350, donde se retoma la lectura"
+   },
+   "resultado": {
+    "renglon_hueco": 132,
+    "tok_hueco": 350,
+    "renglon_cita": 204,
+    "ms_inicio": 139252,
+    "ms_fin": 143302,
+    "cumple": false,
+    "desvio_palabras": 4,
+    "renglon_max": 133,
+    "llega_a_la_cita": false,
+    "vara_ubica_en_la_cita": 13
+   },
+   "numeros": {
+    "nombre": "banco",
+    "minutos": 0.07,
+    "tabla": {
+     "literal": {
+      "segundos": 4.1,
+      "adelanto_mediana": -201.65,
+      "adelanto_p10": -207.94,
+      "adelanto_p90": -200.55,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -199.7,
+      "peor_atraso": -208.8,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 4.1,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     },
+     "repetida": {
+      "segundos": 0
+     },
+     "pausa": {
+      "segundos": 0
+     },
+     "improvisacion": {
+      "segundos": 0
+     },
+     "todas": {
+      "segundos": 4.1,
+      "adelanto_mediana": -201.65,
+      "adelanto_p10": -207.94,
+      "adelanto_p90": -200.55,
+      "pct_adelantada_2": 0,
+      "pct_atrasada_3": 100,
+      "peor_adelanto": -199.7,
+      "peor_atraso": -208.8,
+      "racha_adelanto3_s": 0,
+      "racha_atraso4_s": 4.1,
+      "renglon_igual": 0,
+      "renglon_atras1": 0,
+      "renglon_atras2mas": 100,
+      "renglon_adelante": 0
+     }
+    },
+    "retrocesos_visibles": 0,
+    "retrocesos_injustificados": 0,
+    "retrocesos_detalle": [],
+    "peores": [
+     {
+      "t": 143.3,
+      "x": 561.9,
+      "pos": 353.1,
+      "sit": "literal"
+     }
+    ],
+    "saltos_injustificados": 0,
+    "saltos_detalle": [],
+    "quieto_pct_hablando": 39,
+    "quieto_peor_racha_s": 1.6,
+    "pausas_medidas": 0,
+    "latencia_retomar_mediana_ms": null,
+    "latencia_retomar_max_ms": null,
+    "cambio_renglon_n": 0,
+    "cambio_renglon_mediana_ms": null,
+    "cambio_renglon_p10_ms": null,
+    "cambio_renglon_p90_ms": null,
+    "cambio_renglon_antes_pct": null,
+    "cambio_renglon_tarde_pct": null,
+    "deriva_en_pausa_max_palabras": null
+   }
+  }
+ ],
+ "descartes": [
+  "salto 1795394739885 oración 21 (tokens 353-372): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "salto 1795394739885 oración 6 (tokens 94-107): releída: el token 103 se oyó 2 veces",
+  "salto 1795394739885 oración 9 (tokens 147-188): dura 20.2 s: no es una lectura seguida",
+  "cita 1795394739885 oración 3 (tokens 35-70): tiene 35 palabras; una cita va hasta 30",
+  "cita 1795394739885 oración 21 (tokens 353-372): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "salto 1795395093320 oración 20 (tokens 330-353): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "salto 1795395093320 oración 2 (tokens 24-35): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "improvisacion 1795395093320 oración 10 (tokens 188-205): a menos de 20 s de otra variante de improvisacion de esta toma",
+  "cita 1795395093320 oración 5 (tokens 90-94): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395093320 oración 7 (tokens 107-121): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395093320 oración 9 (tokens 147-188): tiene 41 palabras; una cita va hasta 30",
+  "cita 1795395093320 oración 21 (tokens 353-372): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395093320 oración 1 (tokens 14-24): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395093320 oración 16 (tokens 275-286): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395093320 oración 14 (tokens 243-270): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395093320 oración 13 (tokens 230-243): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395093320 oración 15 (tokens 270-275): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395093320 oración 3 (tokens 35-70): tiene 35 palabras; una cita va hasta 30",
+  "cita 1795395093320 oración 17 (tokens 286-307): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395093320 oración 10 (tokens 188-205): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395093320 oración 20 (tokens 330-353): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395093320 oración 2 (tokens 24-35): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395093320 oración 11 (tokens 205-214): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395093320 oración 4 (tokens 70-90): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395093320 oración 0 (tokens 0-14): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395093320 oración 8 (tokens 121-147): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395093320 oración 18 (tokens 307-323): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395093320 oración 12 (tokens 214-230): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395093320 oración 19 (tokens 323-330): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395093320: solo 1 de 2 variantes -se acabaron las oraciones-",
+  "improvisacion 1795395279018 oración 20 (tokens 330-353): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395279018 oración 17 (tokens 286-307): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395279018 oración 11 (tokens 205-214): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395279018 oración 21 (tokens 353-372): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395279018 oración 12 (tokens 214-230): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395279018 oración 18 (tokens 307-323): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395279018 oración 0 (tokens 0-14): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395279018 oración 8 (tokens 121-147): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395279018 oración 2 (tokens 24-35): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395279018 oración 4 (tokens 70-90): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395279018 oración 16 (tokens 275-286): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395279018 oración 20 (tokens 330-353): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395279018 oración 13 (tokens 230-243): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395279018 oración 3 (tokens 35-70): tiene 35 palabras; una cita va hasta 30",
+  "cita 1795395279018 oración 10 (tokens 188-205): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395279018 oración 6 (tokens 94-107): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395279018 oración 14 (tokens 243-270): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395279018 oración 15 (tokens 270-275): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395279018 oración 19 (tokens 323-330): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395279018 oración 7 (tokens 107-121): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395279018 oración 9 (tokens 147-188): tiene 41 palabras; una cita va hasta 30",
+  "cita 1795395279018 oración 1 (tokens 14-24): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395279018: solo 1 de 2 variantes -se acabaron las oraciones-",
+  "salto 1795395528630 oración 15 (tokens 270-275): tiene 5 palabras; salto pide 6 o más",
+  "cita 1795395528630 oración 0 (tokens 0-14): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395528630 oración 16 (tokens 275-286): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395528630 oración 3 (tokens 35-70): tiene 35 palabras; una cita va hasta 30",
+  "cita 1795395528630 oración 2 (tokens 24-35): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395528630 oración 6 (tokens 94-107): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395528630 oración 7 (tokens 107-121): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395528630 oración 15 (tokens 270-275): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395528630 oración 12 (tokens 214-230): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395528630 oración 9 (tokens 147-188): tiene 41 palabras; una cita va hasta 30",
+  "cita 1795395528630 oración 17 (tokens 286-307): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395528630 oración 5 (tokens 90-94): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395528630 oración 11 (tokens 205-214): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395528630 oración 10 (tokens 188-205): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "salto 1795395742477 oración 0 (tokens 0-14): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "salto 1795395742477 oración 5 (tokens 90-94): tiene 4 palabras; salto pide 6 o más",
+  "improvisacion 1795395742477 oración 5 (tokens 90-94): tiene 4 palabras; improvisacion pide 5 o más",
+  "cita 1795395742477 oración 3 (tokens 35-70): tiene 35 palabras; una cita va hasta 30",
+  "cita 1795395742477 oración 2 (tokens 24-35): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395742477 oración 14 (tokens 243-270): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395742477 oración 12 (tokens 214-230): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395742477 oración 7 (tokens 107-121): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395742477 oración 19 (tokens 323-330): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395742477 oración 8 (tokens 121-147): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395742477 oración 1 (tokens 14-24): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395742477 oración 20 (tokens 330-353): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395742477 oración 6 (tokens 94-107): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395742477 oración 10 (tokens 188-205): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395742477 oración 16 (tokens 275-286): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395742477 oración 9 (tokens 147-188): tiene 41 palabras; una cita va hasta 30",
+  "cita 1795395742477 oración 21 (tokens 353-372): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395742477 oración 13 (tokens 230-243): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395742477 oración 18 (tokens 307-323): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395742477 oración 4 (tokens 70-90): a menos de 20 s de otra variante de cita de esta toma",
+  "cita 1795395742477 oración 0 (tokens 0-14): cerca de un extremo del guion -margen 30 palabras, guion de 372-",
+  "cita 1795395742477 oración 11 (tokens 205-214): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395742477 oración 15 (tokens 270-275): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395742477 oración 17 (tokens 286-307): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795395742477: solo 1 de 2 variantes -se acabaron las oraciones-",
+  "salto 1795396568255 oración 3 (tokens 49-53): tiene 4 palabras; salto pide 6 o más",
+  "salto 1795396568255 oración 31 (tokens 363-371): a menos de 20 s de otra variante de salto de esta toma",
+  "salto 1795396568255 oración 39 (tokens 441-457): no se oyó su comienzo -ni la 1.ª ni la 2.ª palabra-",
+  "salto 1795396568255 oración 25 (tokens 290-297): a menos de 20 s de otra variante de salto de esta toma",
+  "cita 1795396568255 oración 41 (tokens 470-474): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795396568255 oración 40 (tokens 457-470): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795396568255 oración 47 (tokens 535-543): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "salto 1795396866687 oración 1 (tokens 19-28): cerca de un extremo del guion -margen 30 palabras, guion de 605-",
+  "improvisacion 1795396866687 oración 36 (tokens 428-433): a menos de 20 s de otra variante de improvisacion de esta toma",
+  "cita 1795396866687 oración 36 (tokens 428-433): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "cita 1795396866687 oración 40 (tokens 457-470): no hay borde de oración a 200±60 palabras más adelante dentro del margen",
+  "improvisacion-1795394739885-1: la vara no marca la oración borrada como fuera (cubre 36 %)",
+  "improvisacion-1795395279018-2: la vara no marca la oración borrada como fuera (cubre 51 %)",
+  "improvisacion-1795395742477-1: la vara no marca la oración borrada como fuera (cubre 56 %)",
+  "improvisacion-1795396866687-1: la vara no marca la oración borrada como fuera (cubre 0 %)"
+ ]
+}
