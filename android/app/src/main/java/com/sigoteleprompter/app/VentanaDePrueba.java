@@ -1258,7 +1258,13 @@ final class VentanaDePrueba {
                 JSONObject o = new JSONObject(data);
                 String tipo = o.optString("tipo", "");
                 if (o.has("token")) ultimoToken = o.optLong("token", ultimoToken);
-                if ("listo".equals(tipo)) {
+                // -G1b, 09-12-2026- El registro de la ventana llega AQUÍ: lo manda la página flotante por
+                // window.sigo.postMessage, que es este receptor. Solo estaba en deSigo -los mensajes de la página de
+                // Sigo, no los de la ventana-, y la primera lectura en el g86 -Banco 1, 09-12- dejó el .pcm sin su
+                // .motor.txt. Antes: sin este caso; la cadena empezaba en «listo».
+                if ("registro".equals(tipo)) {
+                    guardarRegistroVentana(o);
+                } else if ("listo".equals(tipo)) {
                     anotar(numero, "página lista; se mandan " + colaPagina.size() + " mensajes en espera");
                     paginaLista = true;
                     while (!colaPagina.isEmpty()) postear(colaPagina.removeFirst());
@@ -1488,6 +1494,8 @@ final class VentanaDePrueba {
             try {
                 JSONObject o = new JSONObject(json);
                 String tipo = o.optString("tipo", "");
+                // -09-12-2026- La página flotante no pasa por aquí: su registro entra por recibirDePagina. Esto queda
+                // por si la página de Sigo lo manda algún día; hoy no lo manda.
                 if ("registro".equals(tipo)) {
                     guardarRegistroVentana(o);
                     return true;
