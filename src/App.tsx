@@ -66,7 +66,7 @@ import { configuracionLista } from './lib/firebaseConfig'
 import { vigilarSuscripcion, tieneSuscripcion, sincronizarLocaleUiPurchases, vigilarLocaleUiPurchases } from './lib/suscripcion'
 // -proxima-version, 2026-11-07- y el aviso de límite antes de empezar. Antes:
 // import { cargarLimites, limitesActuales, hayQueAvisar, llegoAlLimite, transcurridoSinPausas, accionAlLimiteLectura } from './lib/limites'
-import { cargarLimites, limitesActuales, hayQueAvisar, llegoAlLimite, transcurridoSinPausas, accionAlLimiteLectura, decidirAvisoLimiteGratis, yaSalioAvisoLimite, marcarAvisoLimiteVisto, type TipoToma } from './lib/limites'
+import { cargarLimites, limitesActuales, limiteDe, hayQueAvisar, llegoAlLimite, transcurridoSinPausas, accionAlLimiteLectura, decidirAvisoLimiteGratis, yaSalioAvisoLimite, marcarAvisoLimiteVisto, type TipoToma } from './lib/limites'
 // -revisión del 08-11-2026- Cuándo se ve el disco del micrófono de la pastilla.
 import { discoMicrofonoVisible } from './lib/nivelVoz'
 // Antes: import { pausaUsaMotorFijo, tokenSeguidorAlVolverAVoz } from './lib/lecturaForzada'
@@ -2102,7 +2102,10 @@ export default function App({ motor, repoOverride }: AppProps) {
           idiomaApp: idiomaApp(),
           // -09-11-2026- El límite gratis de Leer lo cuenta Android: sin Sigo+ y sin Velocidad fija. Siempre el de
           // lectura, también desde Grabar: en la ventana se lee con la voz y Sigo no graba toma.
-          limite: !tieneSuscripcion() && !fija
+          // -09-12-2026, Sigo G1b- Con limiteDe, la misma regla que la app: en la APK del motor -VITE_SIGO_MOTOR- no hay
+          // límite, porque ahí Sigo+ no se puede comprar; la ventana cortaba a los 4 min las lecturas largas de la
+          // sección 6 del método. En Play da lo mismo que antes. Antes: limite: !tieneSuscripcion() && !fija
+          limite: limiteDe('lectura') !== null && !fija
             ? { lecturaSeg: limitesActuales().lecturaSeg, avisoAntesSeg: limitesActuales().avisoAntesSeg }
             : null,
           // Cada toma empieza de cero -ver el fin de la cuenta-: al abrir no hay segundos leídos.
