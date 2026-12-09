@@ -3,7 +3,9 @@
 import { publicarNivelVoz } from '../lib/nivelVoz'
 import { EventoFinal, EventoParcial, MotorDeVoz } from './MotorDeVoz'
 import { textoDe } from './textoDeVosk'
-import { anotarLlegada, anotarPalabras, type DatosResultadoVoz } from './registroVoz'
+// -G3- Antes: import { anotarLlegada, anotarPalabras, type DatosResultadoVoz } from './registroVoz'
+import { anotarLlegada, anotarPalabras, palabrasConTiempo, type DatosResultadoVoz } from './registroVoz'
+import { MOTOR_MODELO } from '../lib/interruptorModelo'
 
 export type EventoVozFlotante = DatosResultadoVoz & {
   sesion: number
@@ -102,7 +104,10 @@ export class MotorFlotante implements MotorDeVoz {
       } catch {
         // Si no hay result, mantiene el comportamiento de hoy.
       }
-      this.listenersFinal.forEach((cb) => cb({ texto, inicioMs, finMs }))
+      // -G3- con el modelo, las palabras con tiempo en el reloj de performance.now(), igual que MotorNativo.
+      // Antes: this.listenersFinal.forEach((cb) => cb({ texto, inicioMs, finMs }))
+      const palabras = MOTOR_MODELO ? palabrasConTiempo(mensaje.json, ceroAudioPerf) : undefined
+      this.listenersFinal.forEach((cb) => cb(palabras ? { texto, inicioMs, finMs, palabras } : { texto, inicioMs, finMs }))
     } else {
       this.listenersParcial.forEach((cb) => cb({ texto }))
     }

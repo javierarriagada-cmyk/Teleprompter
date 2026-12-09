@@ -1,5 +1,8 @@
 export type EventoParcial = { texto: string }
-export type EventoFinal = { texto: string; inicioMs: number; finMs: number }
+// -G3- palabras: solo con el modelo encendido -VITE_MOTOR_MODELO=1-, cada palabra del FINAL con su inicio y su fin
+// en el reloj de performance.now() -palabrasConTiempo, registroVoz.ts-. Apagado no viene y nada la lee.
+// Antes: export type EventoFinal = { texto: string; inicioMs: number; finMs: number }
+export type EventoFinal = { texto: string; inicioMs: number; finMs: number; palabras?: Array<{ w: string; ini: number; fin: number }> }
 
 export type IdMotor = 'vosk' | 'nativo' | 'fake'
 

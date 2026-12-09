@@ -60,6 +60,29 @@ export function anotarLlegada(
   return nuevaGen
 }
 
+// -G3- LAS PALABRAS DE UN FINAL, PARA EL MODELO -VITE_MOTOR_MODELO=1-. Las mismas que anotarPalabras escribe en el
+// registro, pero en el reloj de performance.now() -ceroAudioPerf + start × 1000-, que es el de mostrar(ahora) en
+// TeleprompterView. Así el modelo recibe inicio = 0: el cero del audio ya va sumado, y cada escuchar() -Pausa y
+// Seguir en la ventana flotante- trae el suyo. Sin cero del audio o sin palabras, undefined: el modelo usa
+// entonces la hora de llegada, como el prototipo con un FINAL sin tiempos.
+export function palabrasConTiempo(
+  json: string,
+  ceroAudioPerf: number | null
+): Array<{ w: string; ini: number; fin: number }> | undefined {
+  if (ceroAudioPerf === null) return undefined
+  try {
+    const lista = JSON.parse(json).result
+    if (!Array.isArray(lista) || lista.length === 0) return undefined
+    return lista.map((p: { word: string; start: number; end: number }) => ({
+      w: String(p.word),
+      ini: ceroAudioPerf + p.start * 1000,
+      fin: ceroAudioPerf + p.end * 1000
+    }))
+  } catch {
+    return undefined
+  }
+}
+
 export function anotarPalabras(json: string, final: boolean, ceroAudioPerf: number | null): void {
   if (ceroAudioPerf === null) return
   try {

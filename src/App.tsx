@@ -1471,7 +1471,9 @@ export default function App({ motor, repoOverride }: AppProps) {
     // Antes: irAToken, reiniciarEn, motorAvance
     irAToken: irATokenSeguidor,
     reiniciarEn: reiniciarEnSeguidor,
-    motorAvance: motorDeLaVoz
+    motorAvance: motorDeLaVoz,
+    // -G3- el modelo único -null con VITE_MOTOR_MODELO apagado-, para la vista. Antes terminaba en motorAvance.
+    modelo: modeloMotor
   } = useSeguidor(guionParaSeguidor)
 
   // VELOCIDAD FIJA -tarea 106-. Con «Con la voz» -lo de siempre- todo sigue con motorDeLaVoz y nada
@@ -4433,6 +4435,8 @@ export default function App({ motor, repoOverride }: AppProps) {
               lineasZona={lineasZona}
               anclajeZona={anclajeZona}
               motorAvance={motorAvance}
+              // -G3- con Velocidad fija la vista no lo usa: manda el motor fijo
+              modeloMotor={modeloMotor}
               diagnostico={verTranscripcion}
               columnaAngosta={columnaAngosta}
               onLetraMenos={handleLetraMenos}

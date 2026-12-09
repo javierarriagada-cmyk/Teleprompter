@@ -12,7 +12,9 @@ import { SANGRIA_PRIMERA_LINEA_PX, primeraLineaConTexto, LIGADURAS_TEXTO, lineas
 import { renderFormattedLine } from './renglones'
 import { anotar, diagnosticoActivo, generacionDiagnostico } from '../lib/diagnostico'
 import { HERRAMIENTAS } from '../lib/herramientas'
-import { anclaCompensada, crearCompensacion } from '../lib/compensacion'
+// -G3- Antes: import { anclaCompensada, crearCompensacion } from '../lib/compensacion'
+import { anclaCompensada, crearCompensacion, type EstadoCompensacion } from '../lib/compensacion'
+import type { Modelo } from '../lib/modelo'
 // -tarea 106- Velocidad fija: su motor, la duracion con el nivel y el nivel elegido.
 // -correccion 1- Y las palabras a pixeles, parejo.
 // Antes: import { esMotorFijo, ppmDeNivel } from '../lib/velocidadFija'
@@ -58,6 +60,27 @@ export const PALABRAS_DE_SEGURIDAD = 0
 // y cuanto se sale de la columna a cada lado.
 export const ALPHA_PANEL_LECTURA = 0.45
 export const MARGEN_PANEL_PX = 14
+
+// -G3- EL ANCLA DEL RENGLÓN, EN UN SOLO LUGAR. Con Velocidad fija, la posición del motor fijo; con el modelo
+// -solo llega si VITE_MOTOR_MODELO=1, useSeguidor-, lo que muestra el modelo ahora; si no, la cuenta de siempre
+// -anclaCompensada-. Está fuera del componente para que la prueba vea que apagado es exactamente la de hoy.
+// Antes, en el cuadro: const anclaRenglon = fija ? st.posicion : anclaCompensada(compensacionRef.current, {...})
+export function anclaDeLaVista(
+  fija: boolean,
+  modelo: Pick<Modelo, 'mostrar'> | null | undefined,
+  compensacion: EstadoCompensacion,
+  st: { posicion: number; ultimoCalce: number; estado: string; motivoFreno: string | null },
+  tAhora: number
+): number {
+  if (fija) return st.posicion
+  if (modelo) return modelo.mostrar(tAhora)
+  return anclaCompensada(compensacion, {
+    posicion: st.posicion,
+    ultimoCalce: st.ultimoCalce,
+    siguiendo: st.estado === 'SIGUIENDO' && st.motivoFreno === null,
+    tMs: tAhora
+  })
+}
 
 export function avanzarTrabado(
   trabado: number | null,
@@ -248,6 +271,8 @@ interface TeleprompterViewProps {
   lineasZona?: number
   anclajeZona?: AnclajeZona
   motorAvance?: MotorDeAvance | null
+  // -G3- el modelo único, solo con VITE_MOTOR_MODELO=1 -useSeguidor-. Sin él, la vista de siempre.
+  modeloMotor?: Modelo | null
   diagnostico?: boolean
   columnaAngosta?: boolean
   colorFondo?: string
@@ -402,6 +427,7 @@ export default function TeleprompterView({
   lineasZona = 3,
   anclajeZona = 'arriba',
   motorAvance,
+  modeloMotor = null,
   diagnostico = false,
   columnaAngosta = true,
   colorFondo = '#000000',
@@ -699,6 +725,9 @@ export default function TeleprompterView({
   const renglonTrabadoRef = useRef<number | null>(null)
   // La compensacion de la demora del reconocedor -lib/compensacion.ts-.
   const compensacionRef = useRef(crearCompensacion())
+  // -G3- en una ref, para que el cuadro lea el modelo vigente sin rearmar el efecto de la animación
+  const modeloMotorRef = useRef<Modelo | null>(modeloMotor)
+  modeloMotorRef.current = modeloMotor
   // EL DESTACADO DE LECTURA -lib/destacado.ts-. Tres capsulas -una por renglon; con la regla
   // de 4 a 6 palabras se usan a lo sumo dos- que el lazo mueve tocando su estilo directo: la
   // vista entera no se vuelve a dibujar en cada palabra. clave evita medir si nada cambio.
@@ -1067,12 +1096,14 @@ export default function TeleprompterView({
       // -tarea 106- Con Velocidad fija no hay reconocedor ni demora que compensar: el renglon es el
       // de la posicion del motor fijo. Con la voz, la cuenta de siempre, sin tocar.
       const fija = esMotorFijo(motorAvance)
-      const anclaRenglon = fija ? st.posicion : anclaCompensada(compensacionRef.current, {
-        posicion: st.posicion,
-        ultimoCalce: st.ultimoCalce,
-        siguiendo: st.estado === 'SIGUIENDO' && st.motivoFreno === null,
-        tMs: tAhora
-      })
+      // -G3- con el modelo, mostrar(ahora) en lugar de anclaCompensada -anclaDeLaVista, arriba-. Antes:
+      // const anclaRenglon = fija ? st.posicion : anclaCompensada(compensacionRef.current, {
+      //   posicion: st.posicion,
+      //   ultimoCalce: st.ultimoCalce,
+      //   siguiendo: st.estado === 'SIGUIENDO' && st.motivoFreno === null,
+      //   tMs: tAhora
+      // })
+      const anclaRenglon = anclaDeLaVista(fija, modeloMotorRef.current, compensacionRef.current, st, tAhora)
       const idxAncla = indiceDeRenglon(renglones, anclaRenglon)
       if (modoManualRef.current) renglonTrabadoRef.current = null
       renglonTrabadoRef.current = avanzarTrabado(
