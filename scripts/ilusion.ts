@@ -38,7 +38,12 @@ import { avanzarTrabado, calcularScrollTop } from '../src/components/Teleprompte
 // -G2- normalizarVara y tokensDeGuionVara: el guion alterado se arma con los mismos tokens que ve la vara.
 import { calcularVara, normalizarVara, tokensDeGuionVara, type AudioPcmEntrada, type ResultadoVara } from './vara'
 
-export type CuadroIlusion = { ms: number; pos: number; trabado: number; scroll: number; vista?: number }
+// -G3b- aMano: en este cuadro la persona movió el texto -irAToken en la app, recolocar en el modelo-. Solo viene
+// cuando es true. Un retroceso hasta ARRASTRE_JUSTIFICA_MS después cuenta como justificado -respuesta 1 de G3b-.
+// Antes: export type CuadroIlusion = { ms: number; pos: number; trabado: number; scroll: number; vista?: number }
+export type CuadroIlusion = { ms: number; pos: number; trabado: number; scroll: number; vista?: number; aMano?: boolean }
+// -G3b- el retroceso que llega hasta 1 s después de un arrastre lo hizo la persona, no el motor
+export const ARRASTRE_JUSTIFICA_MS = 1000
 
 const DIR_NOV_DEFECTO = 'C:/Users/56990/Desktop/teleprom/02-lecturas/banco-nov/tanda-1'
 const MS_MUESTRA = 100
@@ -48,14 +53,22 @@ const MS_TRAS_FUERA = 3000
 
 export function leerCuadrosTelefono(texto: string): CuadroIlusion[] {
   const crudos: CuadroIlusion[] = []
+  // -G3b- la fila 'seguidor irAToken' es el arrastre de la persona -useSeguidor-: el primer cuadro desde ahí va con
+  // aMano. Antes no se leía y el retroceso del arrastre de la toma 3 contaba como injustificado.
+  let arrastre = false
   for (const l of texto.split(/\r?\n/)) {
     const c = l.split('\t')
+    if (c.length >= 3 && c[1] === 'seguidor' && c[2].startsWith('irAToken')) arrastre = true
     if (c.length < 3 || c[1] !== 'cuadro') continue
     const v = (k: string) => {
       const m = new RegExp(k + '=(-?[\\d.]+)').exec(c[2])
       return m ? Number(m[1]) : NaN
     }
-    crudos.push({ ms: Number(c[0]), pos: v('pos'), trabado: v('trabado'), scroll: v('scroll') })
+    // -G3b- Antes: crudos.push({ ms: Number(c[0]), pos: v('pos'), trabado: v('trabado'), scroll: v('scroll') })
+    const cu: CuadroIlusion = { ms: Number(c[0]), pos: v('pos'), trabado: v('trabado'), scroll: v('scroll') }
+    if (arrastre) cu.aMano = true
+    arrastre = false
+    crudos.push(cu)
   }
   return crudos
 }
@@ -128,7 +141,8 @@ export function simularVista(texto: string, renglonesTiempo: RenglonesEnTiempo, 
       vel = e.velocidad
     }
     msPrevio = s.ms
-    r.push({ ms: s.ms, pos: s.pos, vista: ancla, trabado, scroll })
+    // -G3b- aMano si repetirLectura aplicó aquí un arrastre. Antes: r.push({ ms: s.ms, pos: s.pos, vista: ancla, trabado, scroll })
+    r.push(s.aMano ? { ms: s.ms, pos: s.pos, vista: ancla, trabado, scroll, aMano: true } : { ms: s.ms, pos: s.pos, vista: ancla, trabado, scroll })
   }
   return r
 }
@@ -230,7 +244,8 @@ export function simularModelo(
       vel = e2.velocidad
     }
     msPrevio = t
-    r.push({ ms: t, pos: ancla, vista: ancla, trabado, scroll })
+    // -G3b- aMano si en este cuadro hubo recolocar. Antes: r.push({ ms: t, pos: ancla, vista: ancla, trabado, scroll })
+    r.push(aMano ? { ms: t, pos: ancla, vista: ancla, trabado, scroll, aMano: true } : { ms: t, pos: ancla, vista: ancla, trabado, scroll })
   }
   return r
 }
@@ -417,7 +432,11 @@ export function medirIlusion(
       const t = cuadros[i].ms
       const antes = x(t - 2000)
       const despues = x(t + 500)
-      const justificado = antes !== null && despues !== null && despues < antes - 2
+      // -G3b- también es justificado si la persona movió el texto hasta ARRASTRE_JUSTIFICA_MS antes, en los dos
+      // motores -respuesta 1-. Antes: const justificado = antes !== null && despues !== null && despues < antes - 2
+      let porArrastre = false
+      for (let j = i; j >= 0 && cuadros[j].ms >= t - ARRASTRE_JUSTIFICA_MS; j--) if (cuadros[j].aMano) porArrastre = true
+      const justificado = porArrastre || (antes !== null && despues !== null && despues < antes - 2)
       // -G2- Con filtro, solo cuentan los retrocesos que caen dentro de lo filtrado.
       if (pasa(t))
       retrocesos.push({ t, renglones: cuadros[i - 1].trabado - cuadros[i].trabado, justificado })
@@ -626,6 +645,8 @@ export function medirIlusion(
             quietas,
             hablando,
             retrocesos: retrocesos.length,
+            // -G3b- los injustificados, para la columna «retro» de la tabla por situación
+            retrocesosInjustificados: retrocesos.filter((r) => !r.justificado).length,
             saltos: saltos.length
           }
         }
@@ -738,7 +759,9 @@ function imprimirTabla23(entradas: Array<ReturnType<typeof evaluarRegistroIlusio
         fNum(r.cambio_renglon_tarde_pct, '%'),
         fNum(r.cambio_renglon_antes_pct, '%'),
         t?.peor_adelanto !== undefined ? (t.peor_adelanto >= 0 ? `+${t.peor_adelanto}` : String(t.peor_adelanto)) : '-',
-        String(r.retrocesos_visibles),
+        // -G3b- la columna «retro» cuenta los retrocesos injustificados, que es el número de la 4.3: el que llega
+        // hasta 1 s después de un arrastre lo hizo la persona -respuesta 1-. Antes: String(r.retrocesos_visibles),
+        String(r.retrocesos_injustificados),
         String(r.saltos_injustificados),
         fNum(r.quieto_pct_hablando, '%'),
         fNum(r.latencia_retomar_mediana_ms, ' ms'),
@@ -1480,6 +1503,8 @@ type Crudos = {
   quietas: number
   hablando: number
   retrocesos: number
+  // -G3b- opcional para los crudos armados a mano en las pruebas de G2: si falta, cuenta como los visibles
+  retrocesosInjustificados?: number
   saltos: number
 }
 
@@ -1512,6 +1537,8 @@ export function resumirCrudos(lista: Crudos[]) {
     cambio_renglon_antes_pct: pctG2(cambiosAntes.filter((d) => d < -300).length, cambiosAntes.length),
     peor_adelanto: aw.length ? Math.round(Math.max(...aw) * 10) / 10 : null,
     retrocesos_visibles: lista.reduce((s, c) => s + c.retrocesos, 0),
+    // -G3b- los que no siguen a un arrastre de la persona -respuesta 1-
+    retrocesos_injustificados: lista.reduce((s, c) => s + (c.retrocesosInjustificados ?? c.retrocesos), 0),
     saltos_injustificados: lista.reduce((s, c) => s + c.saltos, 0),
     quieto_pct_hablando: pctG2(quietas, hablando),
     latencia_retomar_mediana_ms: perG2(latencias, 50)
@@ -1826,7 +1853,8 @@ function celdasSituacion(f: FilaSituacion, motor?: string): string {
           fNum(f.cambio_renglon_tarde_pct, '%'),
           fNum(f.cambio_renglon_antes_pct, '%'),
           pa === null ? '-' : pa >= 0 ? `+${pa}` : String(pa),
-          String(f.retrocesos_visibles),
+          // -G3b- injustificados, como en la 2.3. Antes: String(f.retrocesos_visibles),
+          String(f.retrocesos_injustificados ?? f.retrocesos_visibles),
           String(f.saltos_injustificados),
           fNum(f.quieto_pct_hablando, '%'),
           fNum(f.latencia_retomar_mediana_ms, ' ms'),

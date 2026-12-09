@@ -54,6 +54,9 @@ export const PARAM = {
   VOZ_FACTOR: 3, //       hay voz si el volumen pasa 3 veces el piso de los últimos 15 s
   RMS_MIN: 0.0005, //     y además este mínimo: con el micrófono mudo el piso es casi 0
   // 4. pantalla -3.10-
+  ALCANCE: 4, //          -G3b- la pantalla avanza a lo más 4 veces el ritmo del lector: alcanza sin saltar. Antes: no existía, como las 2 siguientes
+  ALCANCE_LIBRE: 2, //    -G3b- hasta 2 palabras de una vez no se frenan: es el paso normal de un parcial
+  PALABRAS_VUELTA: 1, //  -G3b- palabras desde que el mejor lugar saltó que bastan para volver adonde estaba el lector
   CERCA: 8, //            hasta 8 palabras adelante se sigue sin pedir confirmación
   ATRAS_VISIBLE: 12, //   hacia atrás, hasta 12 palabras -lo que se ve arriba- no se mueve nunca
   CONF_SEGUIR: 0.5, //    masa a ±2 del mejor lugar para moverse
@@ -62,7 +65,26 @@ export const PARAM = {
   // solo 2 de 7 citas largas volvían al hueco en 3 s. Se cuentan desde que el mejor lugar ya saltó -que pide 1 a
   // 3 palabras-: con 2 el salto se cree a la 3.ª-5.ª palabra del lugar nuevo, y una cita corta -hasta 6- ya
   // terminó cuando llega esa palabra, por el retraso de Vosk. Saltos 2 → 10 de 14; literal sin cambios.
-  PALABRAS_SALTO: 2 //    palabras seguidas, en orden y con confianza, que confirman un salto lejano
+  // -G3b- Antes: solo PALABRAS_SALTO: 2. Con eso bastaban dos palabras que calzaran lejos para creer un salto:
+  // improvisacion-1795395279018-1, de la palabra 188 a la 247 a los 93,8 s, por «estamos condenados a», que el
+  // guion tiene de verdad en 244-246 -419 de eExacta al saltar, sin ATRAS_EVIDENCIA-. Ahora el salto pide
+  // además EVIDENCIA_SALTO.
+  // Medido en las tomas -saltos en 3 s de 14, citas cortas quietas de 4, largas que vuelven de 7, saltos falsos en
+  // las 10 improvisaciones-. Solo evidencia, en eExacta sumada: 300 → 11, 3, -, 1; 600 → 8, 3, 2; 1000 → 2. Solo
+  // evidencia en logaritmo -3 a 6-: el salto falso no se va con ningún umbral. Las dos juntas -2 palabras y
+  // evidencia, con la vuelta de mostrar y ATRAS_EVIDENCIA-, en palabras únicas: 1 a 1,5 → 10, 4, 7, 1; 1,625 y
+  // 1,8 → 10, 4, 7, 0; 2 → 9; 2,2 y 2,5 → 8. Se usa 1,8: lejos del salto falso -que junta entre 1,5 y 1,625- y
+  // de la pérdida de saltos. Con 1 palabra en vez de 2 -sin ATRAS_EVIDENCIA-: 11, 3 -«Sócrates habría» mueve la
+  // pantalla-, 7, 0.
+  // PALABRAS_SALTO: 2 //    palabras seguidas, en orden y con confianza, que confirman un salto lejano
+  PALABRAS_SALTO: 2, //   palabras desde que el mejor lugar saltó, y además...
+  EVIDENCIA_SALTO: 1.8, // -G3b- ...la evidencia del lugar nuevo: la suma de eExacta de las palabras que calzan
+  //                      ahí desde el salto, en palabras únicas -una palabra que el guion tiene una sola vez vale
+  //                      1: P_OIR / F_MIN = 400, o P_OIR × S si el guion es corto-. «Que» o «a» valen 0,03 a 0,1.
+  //                      Dos raras -2- confirman; cuatro frecuentes -0,5 en la
+  //                      prueba de G3b- no. Antes: no existía
+  ATRAS_EVIDENCIA: 3, //  -G3b- al saltar el mejor lugar, también cuentan hasta 3 palabras anteriores que calzan
+  //                      justo antes. Antes: no existía
 }
 export type Param = typeof PARAM
 
@@ -90,7 +112,8 @@ export type Modelo = {
   mostrar(ms: number): number
   recolocar(token: number): void
   reiniciar(): void
-  estado(): { cStar: number; conf: number; fuera: boolean; ritmo: number; vozActual: boolean; leyendo: number; desdeSalto: number }
+  // -G3b- Antes: estado(): { cStar: number; conf: number; fuera: boolean; ritmo: number; vozActual: boolean; leyendo: number; desdeSalto: number }
+  estado(): { cStar: number; conf: number; fuera: boolean; ritmo: number; vozActual: boolean; leyendo: number; desdeSalto: number; evidencia: number }
 }
 
 type Sub = { w: string; tok: number; frac: number }
@@ -135,6 +158,8 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   // justo el tope que ya pone el max con F_MIN: el min no cambiaba nada y sobraba un nombre.
   const eExacta = new Float64Array(S)
   for (let k = 0; k < S; k++) eExacta[k] = p.P_OIR / Math.max(cuenta.get(L[k].w)! / S, p.F_MIN)
+  // -G3b- lo que pesa una palabra que el guion tiene una sola vez: la unidad de EVIDENCIA_SALTO. Antes: no existía
+  const eUnica = p.P_OIR / Math.max(1 / S, p.F_MIN)
   const unicas = [...cuenta.keys()]
   const idxU = new Map(unicas.map((u, i) => [u, i]))
   const subU = Int32Array.from(L.map((s) => idxU.get(s.w)!))
@@ -228,6 +253,7 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   let descartar = 0
   let tUltima = Number.NEGATIVE_INFINITY
   let ritmo = p.RITMO_INICIAL
+  let tMostrar = Number.NaN // -G3b- hora del último mostrar, para el alcance. Antes: no existía
   let disp = 0
   let vozMs: number[] = []
   let vozAcum: number[] = []
@@ -241,6 +267,15 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   let prevCStar = 0
   let desdeSalto = 1e9
   let leyendo = 0
+  // -G3b- LA EVIDENCIA DEL LUGAR. Por cada palabra nueva se mira el mejor lugar después de oírla: si sigue en orden
+  // desde el anterior -0 a 3 sub-palabras más-, la palabra suma su peso si calza ahí; si el mejor lugar saltó, la
+  // cuenta vuelve a empezar con esa palabra. El peso es el que ya usa el filtro: eExacta, grande para una palabra
+  // rara y chico para una frecuente -E_PARECIDA × eExacta si solo se parece-. Un salto lejano de la pantalla pide
+  // EVIDENCIA_SALTO -mostrar-. Antes: se contaban palabras -desdeSalto ≥ PALABRAS_SALTO-, sin peso.
+  let evidencia = 0
+  let cPista = 0
+  // -G3b- dónde estaba la pantalla antes del último salto lejano -ver mostrar-; NaN si no hay a dónde volver
+  let vuelta = Number.NaN
 
   function ponerEn(c: number) {
     cpR = new Float64Array(S + 1)
@@ -257,6 +292,10 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     desdeSalto = 1e9
     leyendo = 0
     tUltima = Number.NEGATIVE_INFINITY
+    // -G3b- puesto a mano o recién creado: el lugar es seguro, como si hubiera juntado toda la evidencia
+    evidencia = Number.POSITIVE_INFINITY
+    cPista = c
+    vuelta = Number.NaN
   }
   ponerEn(0)
 
@@ -287,10 +326,48 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   }
   const palabrasDe = (texto: string) => normalizar(texto).split(' ').filter(Boolean)
 
+  // -G3b- el peso de la palabra w si calza en la sub-palabra que termina en c -la que se acaba de decir-.
+  // Antes: no existía, como mejorDe y sumarEvidencia
+  function peso(w: string, c: number): number {
+    if (c <= 0 || c > S) return 0
+    const t = L[c - 1].w
+    const e = w === t ? eExacta[c - 1] : w.length >= 4 && t.length >= 4 && parecida(w, t) ? p.E_PARECIDA * eExacta[c - 1] : 0
+    return e
+  }
+  function mejorDe(Rk: Float64Array): number {
+    let best = 0
+    let bv = -1
+    for (let c = 0; c <= S; c++) if (Rk[c] > bv) { bv = Rk[c]; best = c }
+    return best
+  }
+  // las palabras nuevas son ws[desde..], ya aplicadas: el R después de cada una está en cache[k]
+  function sumarEvidencia(ws: string[], desde: number) {
+    for (let k = Math.max(0, desde); k < ws.length && k < cache.length; k++) {
+      const c = mejorDe(cache[k].R)
+      const d = c - cPista
+      const w = peso(ws[k], c)
+      if (d >= 0 && d <= 3) {
+        evidencia += w
+      } else {
+        // el mejor lugar saltó: la cuenta empieza con esta palabra y con las anteriores de la frase que calzan
+        // justo antes, en orden -la palabra que hizo saltar al mejor lugar no es la primera del lugar nuevo-
+        evidencia = w
+        for (let j = 1; j <= p.ATRAS_EVIDENCIA && k - j >= 0; j++) {
+          const wj = peso(ws[k - j], c - j)
+          if (wj <= 0) break
+          evidencia += wj
+        }
+      }
+      cPista = c
+    }
+  }
+
   function oirParcial(texto: string, ms: number) {
     const ws = palabrasDe(texto)
     ;({ R, F } = avanzar(ws.slice(descartar)))
     resumir()
+    // -G3b- la evidencia, palabra por palabra, de las palabras nuevas de este parcial
+    if (ws.length > nEnFrase) sumarEvidencia(ws.slice(descartar), Math.max(nEnFrase, descartar) - descartar)
     // Antes -prototipo-: tUltima = ms - p.LAT_PARCIAL_MS, con LAT_PARCIAL_MS = 0. El adelanto cuenta desde
     // que llega el parcial -3.10-.
     if (ws.length > nEnFrase) {
@@ -303,6 +380,8 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     const todas = pal.flatMap((x) => palabrasDe(x.w))
     const ws = todas.slice(descartar)
     ;({ R, F } = avanzar(ws))
+    // -G3b- antes de vaciar el caché: la evidencia de las palabras que el FINAL trae por primera vez
+    sumarEvidencia(ws, Math.max(nEnFrase, descartar) - descartar)
     cpR = R
     cpF = F
     cache = []
@@ -379,8 +458,32 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     const d = objetivo - disp
     const lejos = d > p.CERCA || d < -p.ATRAS_VISIBLE
     if (!lejos) {
-      if (d >= 0 && seguro) disp = objetivo // nunca hacia atrás de a poco
-    } else if (seguro && conf >= p.CONF_SALTO && desdeSalto >= p.PALABRAS_SALTO) disp = objetivo
+      // -G3b- EL ALCANCE NO ES UN SALTO. Cuando Vosk oye mal una palabra -«si que agallas» por «si callado»- el
+      // modelo queda fuera y la pantalla se detiene; el lector sigue. Al volver a estar seguro, el objetivo
+      // quedó 4 a 5 palabras adelante y la pantalla iba en un solo cuadro: 2 renglones de golpe. Esos fueron los
+      // 3 saltos injustificados de lectura literal -toma 5 en 141,2 s, toma 7 en 27,2 s y 229,4 s-. Ninguno
+      // venía de un FINAL con varias palabras: los tres vienen de un parcial tras un tramo «fuera». Ahora la
+      // pantalla avanza a lo más ALCANCE veces el ritmo del lector -o ALCANCE_LIBRE palabras por cuadro, el paso de
+      // un parcial-: alcanza en menos de un segundo, sin saltar. Saltos de literal 3 → 0; nada más cambió en 4.3.
+      // Antes: if (d >= 0 && seguro) disp = objetivo // nunca hacia atrás de a poco
+      if (d >= 0 && seguro) {
+        const paso = Number.isFinite(tMostrar) ? (p.ALCANCE * ritmo * Math.max(0, ms - tMostrar)) / 1000 : d
+        disp = Math.min(objetivo, disp + Math.max(paso, p.ALCANCE_LIBRE)) // nunca hacia atrás de a poco
+      }
+      // -G3b- Antes: } else if (seguro && conf >= p.CONF_SALTO && desdeSalto >= p.PALABRAS_SALTO) disp = objetivo
+    } else if (seguro && conf >= p.CONF_SALTO) {
+      // -G3b- VOLVER ES MÁS FÁCIL QUE IRSE. El lugar de donde la pantalla saltó -vuelta- es el más probable de
+      // todos los lejanos: es donde el lector estaba, y así termina una cita larga. Volver ahí -hasta CERCA más
+      // adelante, más lo que se leyó desde que el mejor lugar volvió- no pide evidencia y le basta
+      // PALABRAS_VUELTA; ir a cualquier otro lugar lejano pide PALABRAS_SALTO y EVIDENCIA_SALTO. Un segundo salto
+      // lejano -dentro de la cita- no cambia la vuelta: el lector sigue viniendo del mismo lugar.
+      const aLaVuelta = Number.isFinite(vuelta) && objetivo >= vuelta - 2 && objetivo <= vuelta + p.CERCA + desdeSalto
+      if (aLaVuelta ? desdeSalto >= p.PALABRAS_VUELTA : desdeSalto >= p.PALABRAS_SALTO && evidencia >= p.EVIDENCIA_SALTO * eUnica) {
+        vuelta = aLaVuelta ? Number.NaN : Number.isFinite(vuelta) ? vuelta : disp
+        disp = objetivo
+      }
+    }
+    tMostrar = ms // -G3b- la hora de este cuadro, para el alcance. Antes: no se guardaba
     return aToken(disp)
   }
 
@@ -412,6 +515,8 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     mostrar,
     recolocar,
     reiniciar,
-    estado: () => ({ cStar, conf, fuera, ritmo, vozActual, leyendo, desdeSalto })
+    // -G3b- también la evidencia, en palabras únicas -como EVIDENCIA_SALTO-.
+    // Antes: estado: () => ({ cStar, conf, fuera, ritmo, vozActual, leyendo, desdeSalto })
+    estado: () => ({ cStar, conf, fuera, ritmo, vozActual, leyendo, desdeSalto, evidencia: evidencia / eUnica })
   }
 }

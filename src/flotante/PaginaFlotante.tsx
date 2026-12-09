@@ -112,9 +112,12 @@ export function PaginaFlotante() {
   const sesionRef = useRef(0)
 
   // Antes -hasta el 11-11-2026-: sin irAToken.
+  // -G3b- también el modelo único -null con VITE_MOTOR_MODELO apagado-, igual que en App.tsx, para que la ventana
+  // muestre lo mismo que Leer. Antes: ..., reiniciarEn, irAToken, motorAvance
   const {
     bloqueActual, lineaActual, palabraActual, totalTokens,
-    alRecibirParcial, alRecibirFinal, alNotificarVoz, reiniciarEn, irAToken, motorAvance
+    alRecibirParcial, alRecibirFinal, alNotificarVoz, reiniciarEn, irAToken, motorAvance,
+    modelo: modeloMotor
   } = useSeguidor(contrato?.guion || '')
 
   const asr = useASR({
@@ -596,6 +599,9 @@ export function PaginaFlotante() {
             anclajeZona="arriba"
             margenBandaArribaPx={ANCLA_RENGLON_VENTANA}
             motorAvance={motorAvance}
+            // -G3b- con el interruptor encendido la ventana usa el modelo, como Leer -App.tsx-; apagado llega null y
+            // la vista es la de siempre. Antes no se pasaba y la ventana seguía con anclaCompensada.
+            modeloMotor={modeloMotor}
             columnaAngosta={contrato.columnaAngosta}
             colorFondo={colorFondo}
             colorLetra={colorLetra}
