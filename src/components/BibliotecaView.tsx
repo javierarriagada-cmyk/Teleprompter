@@ -14,6 +14,8 @@ import { MarcaSigo } from './MarcaSigo'
 // -«Sigo+ se nota», 22-11-2026- La placa «Plus» junto a la marca y la bienvenida tras pagar.
 import { estadoSuscripcion, suscribirSuscripcion } from '../lib/suscripcion'
 import { BienvenidaSigoMas } from './BienvenidaSigoMas'
+// -G7, 10-12-2026- El cartel de la prueba en la portada.
+import { CartelPrueba } from './CartelPrueba'
 import { hapticaToqueSuave, hapticaAvisoMantener } from '../haptica'
 import { movimientoApagado, MS_PANTALLA, MS_CHICO, MS_PANEL, CURVA_ENTRA, CURVA_RESORTE } from './movimiento'
 import { ESCALA_AVISO, MS_MANTENER_APRETADO, programarMantener } from './mantenerApretado'
@@ -904,6 +906,10 @@ export default function BibliotecaView({
           «Continuar con este guion». Ocupa su lugar y corre la tarjeta hacia abajo. Solo con la portada a la
           vista -mostrarBotonCrear, que App da solo con vista 'biblioteca'-: montada debajo del editor o de la
           lectura no se repite. Con Ajustes abierto sale allá -BienvenidaSigoMas-. */}
+      {/* -G7, 10-12-2026- EL CARTEL DE LA PRUEBA, bajo la barra de la marca y encima de la bienvenida y de «Continuar»
+          -CartelPrueba.tsx-. Solo con la portada a la vista y fuera de Archivados -decisión de Javier-. Antes: la
+          bienvenida era lo primero bajo la barra. */}
+      <CartelPrueba visible={mostrarBotonCrear && !mostrarArchivados} />
       {mostrarBotonCrear && <BienvenidaSigoMas lugar="portada" className="en-portada" />}
 
       {/* Tarjeta de Portada */}

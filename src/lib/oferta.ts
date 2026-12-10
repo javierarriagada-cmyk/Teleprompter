@@ -20,7 +20,10 @@ import { registrar, type ResultadoOferta } from './analitica'
 // -proxima-version, 2026-11-07- 'antesDeGrabar' y 'antesDeLeer': «Ver Sigo+» en el aviso de límite antes de
 // empezar -DialogoLimiteGratis.tsx-. Antes:
 // export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes'
-export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer'
+// -G7, 10-12-2026- 'cartelPortada': «Probar» del cartel de la prueba en la portada -CartelPrueba.tsx-. De 117
+// personas nuevas, 45 nunca vieron la oferta: la inicial sale recién al terminar la primera toma. Antes:
+// export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer'
+export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer' | 'cartelPortada'
 
 // -pasada teléfono PR 157, 27-10-2026- Al llegar al límite, la oferta se pide SOLA una vez.
 // Antes: aviso tocable (limiteLectura / limiteGrabacion) y abrirOferta solo al tocar.
@@ -87,7 +90,9 @@ export async function abrirOferta(lugar: LugarOferta): Promise<boolean> {
     // Antes: const ui = await cargarPluginUI()
     const cargado = await cargarPluginUI()
     const ui = cargado?.plugin
-    if (!ui) return false
+    // -G7, 10-12-2026, parte 3- Un return mudo: sin el plugin RevenueCatUI la oferta no se abría y no quedaba ni un
+    // aviso -Purchases no configurado sí lo decía-. Antes: if (!ui) return false
+    if (!ui) { console.warn('[oferta]', 'sin el plugin RevenueCatUI; no se abre la oferta'); return false }
     // -idioma RevenueCat UI, 2026-10-29- Locale de la app antes de abrir, por si el SDK
     // aún no lo aplicó. Await: no abrir con el idioma anterior.
     await sincronizarLocaleUiPurchases()

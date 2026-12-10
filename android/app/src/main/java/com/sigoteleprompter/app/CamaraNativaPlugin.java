@@ -297,7 +297,15 @@ public class CamaraNativaPlugin extends Plugin {
         File origen = archivoDe(ruta);
         MediaMetadataRetriever retriever = new MediaMetadataRetriever();
         try {
-            retriever.setDataSource(origen.getAbsolutePath());
+            // -G7, 10-12-2026- LA CARÁTULA DE LA TOMA GUARDADA. Al guardar con efecto, la toma pasa a la copia de la
+            // galería -content://- y la carátula seguía siendo el cuadro sin efecto. archivoDe y setDataSource(path) no
+            // leen content://: con esa ruta se abre por el ContentResolver. Las rutas de archivo siguen igual.
+            // Antes: retriever.setDataSource(origen.getAbsolutePath());
+            if (ruta.startsWith("content:")) {
+                retriever.setDataSource(getContext(), android.net.Uri.parse(ruta));
+            } else {
+                retriever.setDataSource(origen.getAbsolutePath());
+            }
             Bitmap bmp = retriever.getFrameAtTime(atMs * 1000L, MediaMetadataRetriever.OPTION_CLOSEST);
             if (bmp == null) bmp = retriever.getFrameAtTime(0);
             if (bmp == null) { call.reject("no hay cuadro"); return; }

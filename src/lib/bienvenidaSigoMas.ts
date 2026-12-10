@@ -102,7 +102,9 @@ export function anunciarCompra(lugar: LugarOferta, resultado: string | undefined
   }
 }
 
-// LOS TEXTOS DE LA BIENVENIDA. El cuerpo según el lugar de la oferta: los siete lugares de LugarOferta.
+// LOS TEXTOS DE LA BIENVENIDA. El cuerpo según el lugar de la oferta: los ocho lugares de LugarOferta.
+// -G7, 10-12-2026- 'cartelPortada', con el cuerpo general de 'inicial' -decisión de Javier-: el cartel no viene de un
+// límite ni de la marca. Antes: «…los siete lugares de LugarOferta.», sin cartelPortada.
 const CUERPO: Record<LugarOferta, ClaveTexto> = {
   limiteLectura: 'bienvenidaSigoCuerpoLectura',
   antesDeLeer: 'bienvenidaSigoCuerpoLectura',
@@ -110,7 +112,8 @@ const CUERPO: Record<LugarOferta, ClaveTexto> = {
   antesDeGrabar: 'bienvenidaSigoCuerpoGrabacion',
   marca: 'bienvenidaSigoCuerpoMarca',
   inicial: 'bienvenidaSigoCuerpoGeneral',
-  ajustes: 'bienvenidaSigoCuerpoGeneral'
+  ajustes: 'bienvenidaSigoCuerpoGeneral',
+  cartelPortada: 'bienvenidaSigoCuerpoGeneral'
 }
 export function claveCuerpoBienvenida(lugar: LugarOferta): ClaveTexto {
   return CUERPO[lugar]

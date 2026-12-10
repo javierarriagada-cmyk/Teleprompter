@@ -5,7 +5,11 @@ import { srcDeRuta, formatearDuracionMs, nombreDeToma } from './TiraGrabaciones'
 // -tomas-grandes- Antes: import { guardarEnGaleria, guardarEnGaleriaConSubtitulos, exportarAGaleria, compartirDeGaleria, leerTexto, directorioGrabaciones, juntos, borrarArchivo, analizarVideo } from '../lib/archivosNativos'
 import { textoDeSubtitulos } from '../lib/archivosDeToma'
 // -visor-servidor- Antes: import { guardarEnGaleria, guardarEnGaleriaConSubtitulos, exportarAGaleria, compartirDeGaleria, leerTexto, directorioGrabaciones, juntos, borrarArchivo, analizarVideo, seVeConReproductorDelSistema, abrirConReproductor } from '../lib/archivosNativos'
-import { guardarEnGaleria, guardarEnGaleriaConSubtitulos, exportarAGaleria, compartirDeGaleria, leerTexto, directorioGrabaciones, juntos, borrarArchivo, analizarVideo, direccionDeToma } from '../lib/archivosNativos'
+// -G7, 10-12-2026- extraerMiniatura: la carátula nueva al guardar. Antes:
+// import { guardarEnGaleria, guardarEnGaleriaConSubtitulos, exportarAGaleria, compartirDeGaleria, leerTexto, directorioGrabaciones, juntos, borrarArchivo, analizarVideo, direccionDeToma } from '../lib/archivosNativos'
+import { guardarEnGaleria, guardarEnGaleriaConSubtitulos, exportarAGaleria, compartirDeGaleria, leerTexto, directorioGrabaciones, juntos, borrarArchivo, analizarVideo, direccionDeToma, extraerMiniatura } from '../lib/archivosNativos'
+// -G7, 10-12-2026- El momento de la carátula, el mismo de la toma recién grabada.
+import { msDeMiniatura } from '../lib/tomaVideo'
 import { orientacionDeToma } from '../lib/orientacion'
 import { anotar87, medirBordesSeguros, anotarOrientacion } from '../lib/medicionesTarea87'
 // -tomas-largas- Antes: import { subtitulosConCortes, estiloSubtituloGuardado, guardarEstiloSubtitulo, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
@@ -570,17 +574,44 @@ export default function ReproductorGrabacion({
         } catch (e) {
           // si no se pudo borrar, queda la copia de Sigo: nada se pierde
         }
+        // -G7, 10-12-2026- LA CARÁTULA SALE DE LA COPIA GUARDADA. Lo vio Javier: con un efecto -blanco y negro- el
+        // video de la galería lo traía y la carátula de la lista seguía en color, porque rutaMiniatura se sacaba una
+        // sola vez al grabar -tomaVideo.ts-. Vale también sin efecto: la carátula nueva sale de la misma copia. El
+        // momento es el de msDeMiniatura sobre la copia: si va cortada, sin pausas y con la duración final. Otro
+        // nombre -{id}-guardada.jpg- para que el WebView no muestre la vieja desde su caché. Si falla, queda la vieja
+        // con su aviso: nada se cae. Antes: la toma guardada se quedaba con la rutaMiniatura de la grabación.
+        const miniaturaVieja = grabacion.rutaMiniatura
+        let rutaMiniatura = miniaturaVieja
+        try {
+          const atMs = tramos
+            ? msDeMiniatura(undefined, duracionFinal(cortes, grabacion.duracionMs))
+            : msDeMiniatura(grabacion.pausas, grabacion.duracionMs)
+          const destino = juntos(await directorioGrabaciones(), `${grabacion.id}-guardada.jpg`)
+          const nueva = await extraerMiniatura(res.uri, destino, atMs)
+          if (nueva) rutaMiniatura = nueva
+          else console.warn('[miniatura]', 'extraerMiniatura no devolvió ruta; queda la carátula de la grabación')
+        } catch (e) {
+          console.warn('[miniatura]', 'no se pudo sacar la carátula de la copia guardada; queda la de la grabación:', e)
+        }
         // -tarea 87- Con la orientación. Antes: onCambio?.({ ...grabacion, ruta:
         // res.uri, galeriaUri: res.uri, estiloGaleria: conSubtitulos ? estilo : 'no' }).
+        // -G7, 10-12-2026- Con la rutaMiniatura nueva si salió. Antes: sin rutaMiniatura -quedaba la de ...grabacion-.
         onCambio?.({
           ...grabacion,
           ruta: res.uri,
           galeriaUri: res.uri,
           estiloGaleria: conSubtitulos ? estilo : 'no',
+          rutaMiniatura,
           ...(orientacion ? { orientacion } : {}),
           // -tarea 88- La copia ya va cortada: sin pausas y con la duración final.
           ...(tramos ? { pausas: undefined, duracionMs: duracionFinal(cortes, grabacion.duracionMs) } : {})
         })
+        // -G7, 10-12-2026- La vieja se borra solo si la nueva salió, y después de que la toma ya apunta a la nueva.
+        // Revision G7: si borrarla falla, queda el archivo suelto y se dice; el guardado sigue con su aviso. Antes: el
+        // await sin try -un fallo cortaba el aviso de la marca-.
+        if (rutaMiniatura !== miniaturaVieja && miniaturaVieja) {
+          try { await borrarArchivo(miniaturaVieja) } catch (e) { console.warn('[miniatura]', 'no se pudo borrar la caratula vieja:', e) }
+        }
         if (marca) {
           // -orden 2, punto 7- Aviso tocable de la lámina 5A, 8 s. El padre recibe ok sin
           // texto para la haptica, sin duplicar el aviso de «galeriaGuardada».

@@ -442,4 +442,9 @@ export const en: Textos = {
   tarjetaSigoBeneficioMarca: 'Your videos, without a watermark',
   tarjetaSigoBeneficioSinSenal: 'Follows you even without signal',
   tarjetaSigoBeneficioSinSenalNota: 'Just download the language',
+  // -G7, 10-12-2026- El cartel de la prueba en la portada -CartelPrueba.tsx-. Sin «gratis» ni precio: eso lo dice
+  // la pantalla de oferta de RevenueCat, donde Play lo exige. Antes: sin estas tres claves.
+  cartelPruebaTitulo: 'Try Sigo+ for 7 days',
+  cartelPruebaTexto: 'Read and record with no time limit.',
+  cartelPruebaBoton: 'Try it',
 }

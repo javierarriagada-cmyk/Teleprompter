@@ -481,6 +481,11 @@ export const es = {
   tarjetaSigoBeneficioMarca: 'Tus videos, sin marca de agua',
   tarjetaSigoBeneficioSinSenal: 'Te sigue aunque no tengas señal',
   tarjetaSigoBeneficioSinSenalNota: 'Basta con descargar el idioma',
+  // -G7, 10-12-2026- El cartel de la prueba en la portada -CartelPrueba.tsx-. Sin «gratis» ni precio: eso lo dice
+  // la pantalla de oferta de RevenueCat, donde Play lo exige. Antes: sin estas tres claves.
+  cartelPruebaTitulo: 'Prueba Sigo+ 7 días',
+  cartelPruebaTexto: 'Lee y graba sin límite de tiempo.',
+  cartelPruebaBoton: 'Probar',
 }
 
 export type ClaveTexto = keyof typeof es

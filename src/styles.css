@@ -3819,3 +3819,62 @@ button.btn-deformable.miniatura-banda:not(:active) {
   background: linear-gradient(135deg, color-mix(in srgb, var(--color-grabando) 14%, transparent), transparent);
   color: var(--color-texto);
 }
+
+/* EL CARTEL DE LA PRUEBA EN LA PORTADA -orden G7, parte 1, 10-12-2026, CartelPrueba.tsx-. Una franja chica bajo la
+   barra de la marca: el texto, el botón Probar -el de la tarjeta Sigo+ de Ajustes en chico- y la X con su toque de
+   48. Colores y bordes de la tarjeta Sigo+ -mismas variables, en claro y en oscuro-; sin animación. Una línea si
+   cabe; en un teléfono angosto el texto pasa a dos y los botones quedan a la derecha. */
+.cartel-prueba {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--aire-2);
+  margin: 0 0 var(--aire-3);
+  padding: var(--aire-1) 0 var(--aire-1) var(--aire-3);
+  border-radius: var(--forma-media);
+  border: 1px solid var(--sigo-mas-borde-tarjeta);
+  background: linear-gradient(125deg, var(--sigo-mas-lavado), var(--bg-superficie));
+  color: var(--color-texto);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+.cartel-prueba-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--texto-meta);
+  line-height: 1.3;
+  color: var(--sigo-mas-secundario);
+}
+.cartel-prueba-titulo {
+  font-weight: 600;
+  color: var(--color-texto);
+}
+/* Probar: la misma píldora de .tarjeta-sigo-mas-boton -fondo, letra y radio- en chico, sin el reflejo ni la flecha.
+   Las dos clases juntas pesan más que la regla de styles-ajustes.css, que se carga después. */
+.tarjeta-sigo-mas-boton.tarjeta-sigo-mas-boton-chico {
+  flex: none;
+  width: auto;
+  min-height: 40px;
+  padding: 0 var(--aire-3);
+  font-size: var(--texto-meta);
+  border-radius: var(--redondeo-pildora);
+  white-space: nowrap;
+}
+.tarjeta-sigo-mas-boton.tarjeta-sigo-mas-boton-chico::after {
+  display: none;
+  animation: none;
+}
+/* La X: un toque de 48 × 48 con el ícono de 20, sin fondo. */
+.cartel-prueba-cerrar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-texto);
+  cursor: pointer;
+}

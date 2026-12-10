@@ -33,7 +33,12 @@ export type ParametrosDe = {
   oferta_resultado: { lugar: LugarOferta; resultado: ResultadoOferta }
   prueba_iniciada: { lugar: LugarOferta }
   compra_hecha: { lugar: LugarOferta }
+  // -G7, 10-12-2026- El cartel de la prueba en la portada: 'visto' una vez por instalación, 'probar' y 'cerrar' al
+  // tocar. Antes: sin cartel_prueba.
+  cartel_prueba: { accion: AccionCartel }
 }
+// -G7, 10-12-2026- Las acciones del cartel de la prueba -CartelPrueba.tsx-.
+export type AccionCartel = 'visto' | 'probar' | 'cerrar'
 export type EventoAnalitica = keyof ParametrosDe
 
 // Los lugares de la oferta, en tiempo de ejecución. Es una COPIA de LugarOferta -oferta.ts-: el Record obliga a
@@ -45,16 +50,22 @@ const LUGARES: Record<LugarOferta, true> = {
   marca: true,
   ajustes: true,
   antesDeGrabar: true,
-  antesDeLeer: true
+  antesDeLeer: true,
+  // -G7, 10-12-2026- El cartel de la prueba en la portada. Antes: terminaba en antesDeLeer.
+  cartelPortada: true
 }
 const SI_NO: readonly string[] = ['si', 'no']
 const RESULTADOS: readonly ResultadoOferta[] = ['PURCHASED', 'CANCELLED', 'RESTORED', 'ERROR', 'NOT_PRESENTED']
+// -G7, 10-12-2026- Las acciones del cartel, en tiempo de ejecución.
+const ACCIONES_CARTEL: readonly AccionCartel[] = ['visto', 'probar', 'cerrar']
+// -G7, 10-12-2026- accion, para cartel_prueba. Antes: sin accion -resultado era el último-.
 const VALORES = {
   concedido: SI_NO,
   primera: SI_NO,
   tipo: ['lectura', 'grabacion'],
   lugar: Object.keys(LUGARES),
-  resultado: RESULTADOS
+  resultado: RESULTADOS,
+  accion: ACCIONES_CARTEL
 } as const
 
 // Los parámetros de cada evento: ninguno más.
@@ -64,7 +75,9 @@ export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[
   oferta_vista: ['lugar'],
   oferta_resultado: ['lugar', 'resultado'],
   prueba_iniciada: ['lugar'],
-  compra_hecha: ['lugar']
+  compra_hecha: ['lugar'],
+  // -G7, 10-12-2026- Antes: terminaba en compra_hecha.
+  cartel_prueba: ['accion']
 }
 
 function avisar(...cosas: unknown[]) {
@@ -200,4 +213,13 @@ export function registrarTomaTerminada(t: { partio: boolean; cortaBorrada: boole
   const tipo = decidirTomaTerminada(t)
   if (!tipo) return
   void registrar('toma_terminada', { tipo, primera: primeraVez(CLAVE_PRIMERA_TOMA) ? 'si' : 'no' })
+}
+
+// cartel_prueba 'visto' -G7, 10-12-2026, orden G7 parte 1-: UNA vez por instalación, la primera vez que el cartel de la
+// prueba aparece en pantalla. Con la misma marca de «primera vez» que microfono_permiso: si la recolección está
+// apagada, la marca se gasta igual -conocido y aceptado en AN1, decisiones-de-diseno.txt- y el SDK no manda nada.
+export const CLAVE_CARTEL_VISTO = 'sigo_analitica_cartel_prueba_visto'
+export function registrarCartelVisto(): void {
+  if (!primeraVez(CLAVE_CARTEL_VISTO)) return
+  void registrar('cartel_prueba', { accion: 'visto' })
 }
