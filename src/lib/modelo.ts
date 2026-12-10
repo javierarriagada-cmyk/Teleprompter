@@ -36,11 +36,18 @@ export const PARAM = {
   ATRAS: 0.03, //         relee: vuelve hasta ATRAS_MAX palabras
   // -G3- Antes: LEJOS: 0.0001. Con 0,001 el mejor lugar cruza antes al párrafo nuevo: saltos 10 → 11 de 14 y
   // citas largas que vuelven 4 → 5 de 7; literal, frase repetida y pausa no cambiaron en ninguna toma.
-  LEJOS: 0.001, //        salta a cualquier parte del guion -párrafo, página-
+  // -G4- B1. Contado en la vara de las 13 lecturas -7 tomas, ventana-1, ventana-2, largas-: 13 saltos lejanos en
+  // 8357 pasos desde lectura = 0,00156. Ninguna fila de 4.3 empeoró -ver informe-G4.md, tabla B1-.
+  // Antes: LEJOS: 0.001
+  LEJOS: 0.00156, //      salta a cualquier parte del guion -párrafo, página-
   SEGUIR_FUERA: 0.85, //  improvisando, sigue improvisando
-  VOLVER_LEJOS: 0.002, // termina de improvisar y retoma en otra parte
+  // -G4- B1. Contado: de 321 pasos desde fuera, 8 vuelven lejos = 0,0249. Ninguna fila de 4.3 empeoró.
+  // Antes: VOLVER_LEJOS: 0.002
+  VOLVER_LEJOS: 0.0249, // termina de improvisar y retoma en otra parte
   // 2. pesos: cuánto pesa cada coincidencia -razón de verosimilitud contra una palabra cualquiera-
-  P_OIR: 0.8, //          Vosk oye bien una palabra del guion -medido: 85-89 % exactas-
+  // -G4- B1. Contado: 7371 exactas de 8432 palabras del guion dichas = 0,874. Ninguna fila de 4.3 empeoró.
+  // Antes: P_OIR: 0.8
+  P_OIR: 0.874, //        Vosk oye bien una palabra del guion -medido: 85-89 % exactas-
   F_MIN: 0.002, //        frecuencia mínima: una palabra única pesa a lo más P_OIR / F_MIN
   E_PARECIDA: 0.3, //     parecida -4 letras o más-: 30 % de la exacta
   E_OTRA: 0.1, //         no se parece: Vosk la cambió por otra
@@ -83,6 +90,12 @@ export const PARAM = {
   //                      1: P_OIR / F_MIN = 400, o P_OIR × S si el guion es corto-. «Que» o «a» valen 0,03 a 0,1.
   //                      Dos raras -2- confirman; cuatro frecuentes -0,5 en la
   //                      prueba de G3b- no. Antes: no existía
+  // -G4- B3. Volver a releer lo recién leído es mucho más probable que saltar a un lugar cualquiera: con ATRAS y
+  // ATRAS_RAZON, volver 13 a 20 sub-palabras vale ATRAS × 0,15 × 0,85^(13 a 19) ≈ 1e-4 a 5e-4 por palabra, y
+  // un lugar lejano cualquiera LEJOS / S ≈ 1,6e-6 -S ~ 1000-: 100 a 300 veces más, lo que vale una palabra única
+  // -P_OIR / F_MIN ≈ 437-. La relectura pide una palabra única menos que el salto: 1,8 − 0,8 = 1, y
+  // PALABRAS_VUELTA. Antes: no existía; la relectura pedía lo mismo que un salto lejano
+  EVIDENCIA_RELEE: 1, //  evidencia que basta para volver a una relectura de hasta ATRAS_MAX
   ATRAS_EVIDENCIA: 3, //  -G3b- al saltar el mejor lugar, también cuentan hasta 3 palabras anteriores que calzan
   //                      justo antes. Antes: no existía
 }
@@ -100,6 +113,18 @@ const SALTA2_DE_SALTA1 = 0.3
 // -G3- cuánto antes del comienzo de la palabra siguiente se queda la pantalla mientras no hay voz nueva -ver
 // mostrar-: lo justo para que el renglón sea el de la palabra oída. No se afina: es una fracción de sub-palabra.
 const FIN_DE_PALABRA = 0.001
+// -G4- B2. VOSK CORRIGE EL PARCIAL. Un parcial nuevo puede reescribir las últimas palabras del anterior -«sexuales
+// hadas» → «pero no como una»-, y el mejor lugar retrocede 1 a 3 sub-palabras sin que el lector haya vuelto
+// atrás: Odisea en 179,1 s -404 → 401- borró la evidencia del salto natural de 173,2 s y desdeSalto. Hasta 3
+// sub-palabras atrás es una corrección, no un salto: la cuenta sigue. No se afina: es el largo de lo que Vosk
+// reescribe -1 a 3 palabras-. Antes: no existía; un retroceso de más de 2 -nuevasPalabras- o de 1 o más
+// -sumarEvidencia- reiniciaba la cuenta.
+const REVISION_PARCIAL = 3
+// -G4- B2. UNA PALABRA MAL OÍDA NO CORTA LA CUENTA HACIA ATRÁS. Hume en 500,9 s: Vosk oyó «imposible sirvió
+// imaginamos» por «imposible si lo imaginamos»; «sirvió» no calza y la cuenta de ATRAS_EVIDENCIA paraba ahí, sin
+// sumar «imposible». Se tolera 1 palabra que no calza, en lugar de 1 o 2 del guion. No se afina: más de una ya
+// no es una palabra mal oída. Antes: no existía; la cuenta paraba en la primera que no calzaba.
+const ATRAS_FALLOS = 1
 
 export type PalabraOida = { w: string; ini: number; fin: number }
 
@@ -276,6 +301,8 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   let cPista = 0
   // -G3b- dónde estaba la pantalla antes del último salto lejano -ver mostrar-; NaN si no hay a dónde volver
   let vuelta = Number.NaN
+  // -G4- B3: dónde volvió el mejor lugar en el último retroceso -ver mostrar-; NaN si no volvió atrás. Antes: no existía
+  let inicioAtras = Number.NaN
 
   function ponerEn(c: number) {
     cpR = new Float64Array(S + 1)
@@ -296,6 +323,7 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     evidencia = Number.POSITIVE_INFINITY
     cPista = c
     vuelta = Number.NaN
+    inicioAtras = Number.NaN // -G4- B3. Antes: no existía
   }
   ponerEn(0)
 
@@ -319,10 +347,18 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   function nuevasPalabras(n: number) {
     if (n <= 0) return
     const avance = cStar - prevCStar
-    if (avance < -2 || avance > 2 * n + 2) desdeSalto = 0
-    else desdeSalto += n
+    // -G4- B2: un retroceso de hasta REVISION_PARCIAL es Vosk corrigiendo el parcial -ver REVISION_PARCIAL-.
+    // Antes: if (avance < -2 || avance > 2 * n + 2) desdeSalto = 0
+    if (avance < -REVISION_PARCIAL || avance > 2 * n + 2) {
+      desdeSalto = 0
+      // -G4- B3: el lugar adonde volvió el lector, si volvió atrás -ver mostrar-. Antes: no se guardaba
+      inicioAtras = avance < 0 ? cStar : Number.NaN
+    } else desdeSalto += n
     leyendo = fuera ? 0 : leyendo + n
-    prevCStar = cStar
+    // -G4- B2: tras una corrección de Vosk -retroceso de hasta REVISION_PARCIAL- el lugar de referencia sigue
+    // siendo el de antes de la corrección: Odisea en 179,1 s bajó a 401 y el parcial siguiente, ya en 406, contaba
+    // como un salto de 5 y reiniciaba desdeSalto. Antes: prevCStar = cStar
+    if (avance >= 0 || avance < -REVISION_PARCIAL) prevCStar = cStar
   }
   const palabrasDe = (texto: string) => normalizar(texto).split(' ').filter(Boolean)
 
@@ -348,14 +384,40 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
       const w = peso(ws[k], c)
       if (d >= 0 && d <= 3) {
         evidencia += w
+      } else if (d < 0 && d >= -REVISION_PARCIAL) {
+        // -G4- B2: Vosk corrigió el parcial -ver REVISION_PARCIAL-; la cuenta sigue, sin sumar la palabra
+        // corregida. Antes: este caso caía en el siguiente y la cuenta volvía a empezar
       } else {
         // el mejor lugar saltó: la cuenta empieza con esta palabra y con las anteriores de la frase que calzan
         // justo antes, en orden -la palabra que hizo saltar al mejor lugar no es la primera del lugar nuevo-
         evidencia = w
-        for (let j = 1; j <= p.ATRAS_EVIDENCIA && k - j >= 0; j++) {
-          const wj = peso(ws[k - j], c - j)
-          if (wj <= 0) break
-          evidencia += wj
+        // -G4- B2: se tolera ATRAS_FALLOS palabra que no calza, en lugar de 1 o 2 del guion -ver ATRAS_FALLOS-.
+        // Antes:
+        // for (let j = 1; j <= p.ATRAS_EVIDENCIA && k - j >= 0; j++) {
+        //   const wj = peso(ws[k - j], c - j)
+        //   if (wj <= 0) break
+        //   evidencia += wj
+        // }
+        let kk = k - 1
+        let cc = c - 1
+        let calzan = 0
+        let fallos = 0
+        while (calzan < p.ATRAS_EVIDENCIA && kk >= 0) {
+          const wj = peso(ws[kk], cc)
+          if (wj > 0) {
+            evidencia += wj
+            calzan++
+            kk--
+            cc--
+            continue
+          }
+          if (fallos >= ATRAS_FALLOS || kk < 1) break
+          // la palabra mal oída tapa 1 o 2 del guion: sigue la anterior, si calza justo antes de esas
+          const tapa = peso(ws[kk - 1], cc - 1) > 0 ? 1 : peso(ws[kk - 1], cc - 2) > 0 ? 2 : 0
+          if (!tapa) break
+          fallos++
+          kk--
+          cc -= tapa
         }
       }
       cPista = c
@@ -456,7 +518,17 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
       if (objetivo === cStar && cStar > 0) objetivo = cStar - FIN_DE_PALABRA
     }
     const d = objetivo - disp
-    const lejos = d > p.CERCA || d < -p.ATRAS_VISIBLE
+    // -G4- B3. LA RELECTURA LARGA SE VE DESDE DONDE EMPEZÓ. El lector vuelve 13 a 16 palabras y relee; mientras
+    // junta la evidencia sigue leyendo, y cuando la tiene ya está a menos de ATRAS_VISIBLE de la pantalla: Arte
+    // poética en 122,3 s volvió 15 -c* 219 con la pantalla en 233,9- y a los 125,2 s, con la evidencia, estaba en
+    // 223, a 11 de la pantalla: «cerca», y la pantalla no vuelve nunca de a poco. Llegaba recién cuando el lector
+    // la alcanzaba, 7,8 s después. Ahora un retroceso del mejor lugar a más de ATRAS_VISIBLE de la pantalla sigue
+    // siendo lejano mientras el objetivo esté detrás de ella, y pide lo mismo que cualquier salto lejano.
+    // Antes: const lejos = d > p.CERCA || d < -p.ATRAS_VISIBLE
+    // El retroceso termina cuando el objetivo alcanza la pantalla o cuando la pantalla ya volvió -más abajo-.
+    if (d >= 0) inicioAtras = Number.NaN
+    const atrasLejos = d < 0 && Number.isFinite(inicioAtras) && inicioAtras - disp < -p.ATRAS_VISIBLE
+    const lejos = d > p.CERCA || d < -p.ATRAS_VISIBLE || atrasLejos
     if (!lejos) {
       // -G3b- EL ALCANCE NO ES UN SALTO. Cuando Vosk oye mal una palabra -«si que agallas» por «si callado»- el
       // modelo queda fuera y la pantalla se detiene; el lector sigue. Al volver a estar seguro, el objetivo
@@ -477,10 +549,28 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
       // adelante, más lo que se leyó desde que el mejor lugar volvió- no pide evidencia y le basta
       // PALABRAS_VUELTA; ir a cualquier otro lugar lejano pide PALABRAS_SALTO y EVIDENCIA_SALTO. Un segundo salto
       // lejano -dentro de la cita- no cambia la vuelta: el lector sigue viniendo del mismo lugar.
-      const aLaVuelta = Number.isFinite(vuelta) && objetivo >= vuelta - 2 && objetivo <= vuelta + p.CERCA + desdeSalto
-      if (aLaVuelta ? desdeSalto >= p.PALABRAS_VUELTA : desdeSalto >= p.PALABRAS_SALTO && evidencia >= p.EVIDENCIA_SALTO * eUnica) {
+      // -G4- B5. EL RANGO DE LA VUELTA TIENE TOPE. vuelta + CERCA + desdeSalto crecía sin límite: con la vuelta
+      // guardada y muchas palabras leídas desde el último salto del mejor lugar, cualquier lugar adelante de la
+      // vuelta pasaba por «volver» y saltaba con PALABRAS_VUELTA -1 palabra- en vez de pedir evidencia. Medido en
+      // las 13 lecturas y las variantes de G2: sin el término -tope 0-, con tope 20 y sin tope, los números son
+      // idénticos; no cambia nada medido. Se le pone tope CERCA: lo que el lector alcanza a leer desde que volvió
+      // hasta que el modelo lo confirma -1 a 3 palabras con PALABRAS_VUELTA- cabe de sobra, y un lugar más allá ya
+      // no es la vuelta. Antes:
+      // const aLaVuelta = Number.isFinite(vuelta) && objetivo >= vuelta - 2 && objetivo <= vuelta + p.CERCA + desdeSalto
+      const aLaVuelta = Number.isFinite(vuelta) && objetivo >= vuelta - 2 && objetivo <= vuelta + p.CERCA + Math.min(desdeSalto, p.CERCA)
+      // -G4- B3: una relectura -el mejor lugar volvió hasta ATRAS_MAX detrás de la pantalla- pide PALABRAS_VUELTA y
+      // EVIDENCIA_RELEE. Antes:
+      // if (aLaVuelta ? desdeSalto >= p.PALABRAS_VUELTA : desdeSalto >= p.PALABRAS_SALTO && evidencia >= p.EVIDENCIA_SALTO * eUnica) {
+      const relee = atrasLejos && disp - inicioAtras <= ATRAS_MAX
+      const basta = aLaVuelta
+        ? desdeSalto >= p.PALABRAS_VUELTA
+        : relee
+          ? desdeSalto >= p.PALABRAS_VUELTA && evidencia >= p.EVIDENCIA_RELEE * eUnica
+          : desdeSalto >= p.PALABRAS_SALTO && evidencia >= p.EVIDENCIA_SALTO * eUnica
+      if (basta) {
         vuelta = aLaVuelta ? Number.NaN : Number.isFinite(vuelta) ? vuelta : disp
         disp = objetivo
+        inicioAtras = Number.NaN // -G4- B3: la pantalla ya fue. Antes: no existía
       }
     }
     tMostrar = ms // -G3b- la hora de este cuadro, para el alcance. Antes: no se guardaba

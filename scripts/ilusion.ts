@@ -44,6 +44,19 @@ import { calcularVara, normalizarVara, tokensDeGuionVara, type AudioPcmEntrada, 
 export type CuadroIlusion = { ms: number; pos: number; trabado: number; scroll: number; vista?: number; aMano?: boolean }
 // -G3b- el retroceso que llega hasta 1 s después de un arrastre lo hizo la persona, no el motor
 export const ARRASTRE_JUSTIFICA_MS = 1000
+// -G4- A1. UN SALTO DE LA PANTALLA QUE SIGUE A UN SALTO DE LA VOZ es justificado si la voz saltó -vara,
+// saltos_naturales- en el mismo sentido hasta SALTO_VOZ_PLAZO_MS antes, y la pantalla recorrió una distancia
+// parecida a la que recorrió la voz desde justo antes de su salto: a lo más SALTO_VOZ_TOLERANCIA palabras de
+// diferencia. El plazo no mide si la pantalla llegó a tiempo -eso lo mide la columna de saltos naturales, con
+// los 3 s de la 4.3-: solo dice a qué salto de la voz responde. Sale de las largas de diciembre: la pantalla más
+// lenta llegó 8 s después -Odisea, 173,5 s-; con 10 s cabe con margen, y en 10 s el lector ya leyó unas 25
+// palabras, más que dos renglones de CERCA: un salto de la pantalla tan tardío ya no se puede atribuir a ese.
+// La tolerancia es CERCA del modelo -8 palabras-: lo que el modelo sigue sin pedir confirmación.
+export const SALTO_VOZ_PLAZO_MS = 10000
+export const SALTO_VOZ_TOLERANCIA = 8
+// -G4- A2 y B3. Una relectura de RELECTURA_LARGA palabras o más tiene que llevar la pantalla al renglón donde se
+// relee en SALTO_MAX_MS o menos. 13 es una más que lo que la pantalla deja quieto hacia atrás -ATRAS_VISIBLE, 12-.
+export const RELECTURA_LARGA = 13
 
 const DIR_NOV_DEFECTO = 'C:/Users/56990/Desktop/teleprom/02-lecturas/banco-nov/tanda-1'
 const MS_MUESTRA = 100
@@ -383,11 +396,17 @@ export function medirIlusion(
   // -G2- La situación de un instante, sacada a una función para usarla también con los eventos -cambio de
   // renglón, retroceso, salto, retomar- cuando hay filtro. Es la misma regla, en el mismo orden, que
   // estaba en línea en el recorrido de las muestras -ver el «Antes:» de abajo-.
+  // -G4- A2: las relecturas de la vara, en el reloj de la verdad. Antes: no existían
+  const offRel = desplazamientoVerdad(v)
+  const relecturas = (v.relecturas ?? []).map((r) => ({ ...r, desde: r.desde + offRel, hasta: r.hasta + offRel }))
+  const saltosVoz = (v.saltos_naturales ?? []).map((s) => ({ ...s, ms: s.ms + offRel }))
   const situacionEn = (t: number, xv: number | null): string | null => {
     if (xv === null) return null
     const tok = Math.floor(xv)
     if (fuera.some((f) => t >= f.desde && t <= f.hasta + MS_TRAS_FUERA)) return 'improvisacion'
     if (pausas.some((p) => t >= p.desde && t <= p.hasta + MS_TRAS_PAUSA)) return 'pausa'
+    // -G4- mientras la voz vuelve a leer un tramo -A2-. Antes: de pausa se pasaba directo a repetida
+    if (relecturas.some((r) => t >= r.desde && t <= r.hasta)) return 'relectura'
     if (rep.has(tok)) return 'repetida'
     return 'literal'
   }
@@ -436,7 +455,13 @@ export function medirIlusion(
       // motores -respuesta 1-. Antes: const justificado = antes !== null && despues !== null && despues < antes - 2
       let porArrastre = false
       for (let j = i; j >= 0 && cuadros[j].ms >= t - ARRASTRE_JUSTIFICA_MS; j--) if (cuadros[j].aMano) porArrastre = true
-      const justificado = porArrastre || (antes !== null && despues !== null && despues < antes - 2)
+      // -G4- A2: también si va hacia el comienzo de una relectura en curso -hasta un renglón antes de su primera
+      // palabra-. La voz volvió atrás al empezar la relectura, quizá varios segundos antes, y x(t - 2 s) ya no lo
+      // ve. Antes: const justificado = porArrastre || (antes !== null && despues !== null && despues < antes - 2)
+      const porRelectura = relecturas.some(
+        (r) => t >= r.desde && t <= r.hasta && cuadros[i].trabado >= renglonDe(r.tok_inicio, t) - 1
+      )
+      const justificado = porArrastre || porRelectura || (antes !== null && despues !== null && despues < antes - 2)
       // -G2- Con filtro, solo cuentan los retrocesos que caen dentro de lo filtrado.
       if (pasa(t))
       retrocesos.push({ t, renglones: cuadros[i - 1].trabado - cuadros[i].trabado, justificado })
@@ -458,7 +483,16 @@ export function medirIlusion(
       const voz = xa !== null && xb !== null ? xb - xa : NaN
       // -G2- Con filtro, solo cuentan los saltos que caen dentro de lo filtrado.
       // Antes: if (!(voz >= dp - 1)) {
-      if (!(voz >= dp - 1) && pasa(cuadros[i].ms)) {
+      // -G4- A1: no cuenta si sigue a un salto de la voz -mismo sentido, distancia parecida, SALTO_VOZ_PLAZO_MS-.
+      // Antes: if (!(voz >= dp - 1) && pasa(cuadros[i].ms)) {
+      const t = cuadros[i].ms
+      const porVoz = saltosVoz.some((s) => {
+        if (s.ms > t || s.ms < t - SALTO_VOZ_PLAZO_MS || Math.sign(s.palabras) !== Math.sign(dp)) return false
+        const previo = x(s.ms - MS_MUESTRA)
+        const ahora = x(t)
+        return previo !== null && ahora !== null && Math.abs(dp - (ahora - previo)) <= SALTO_VOZ_TOLERANCIA
+      })
+      if (!(voz >= dp - 1) && !porVoz && pasa(cuadros[i].ms)) {
         if (!saltos.length || cuadros[i].ms - saltos[saltos.length - 1].t > 1500) {
           saltos.push({ t: cuadros[i].ms, renglones: dRen, palabras: dp, voz })
         }
@@ -533,16 +567,48 @@ export function medirIlusion(
         while (k < cuadros.length && cuadros[k].ms < o.ini - 6000) k++
         let q = k
         let t: number | null = null
+        // -G4- B4. EL CAMBIO DE RENGLÓN ES CUANDO LA PANTALLA ENTRA AL RENGLÓN. Se tomaba el primer cuadro con
+        // trabado ≥ L desde 6 s antes de la palabra: si la pantalla ya estaba en L desde antes -la voz volvió atrás
+        // y entra otra vez a un renglón que la pantalla nunca dejó: fin de una relectura, una frase repetida, una
+        // improvisación que retoma atrás-, el primer cuadro de la ventana contaba como un cambio «antes», 6 s antes,
+        // sin que la pantalla hubiera cambiado. Fueron 6 de los 25 «antes» del modelo en las largas -Arte poética
+        // 36,1 s, 126,9 s, 255,9 s, 539,3 s y 541,0 s; Hume 480,9 s- y 3 de 13 en ventana-2. Ahora el
+        // cambio es un cuadro con trabado ≥ L cuyo cuadro anterior estaba en otro renglón -el último antes de la
+        // palabra, si la pantalla entró, salió y volvió a entrar; si no, el primero después-, y si en la ventana la
+        // pantalla no entra a L no hay cambio que medir.
+        // Antes:
+        // while (q < cuadros.length && cuadros[q].ms <= o.ini + 20000) {
+        //   if (cuadros[q].trabado >= L) {
+        //     t = cuadros[q].ms
+        //     break
+        //   }
+        //   q++
+        // }
         while (q < cuadros.length && cuadros[q].ms <= o.ini + 20000) {
-          if (cuadros[q].trabado >= L) {
+          const entra = cuadros[q].trabado >= L && q > 0 && cuadros[q - 1].trabado < L
+          if (entra) {
+            if (cuadros[q].ms > o.ini) {
+              if (t === null) t = cuadros[q].ms
+              break
+            }
             t = cuadros[q].ms
-            break
+          } else if (t !== null && cuadros[q].trabado < L && cuadros[q].ms <= o.ini) {
+            // salió antes de que llegara la voz: el cambio que cuenta es el de la próxima entrada
+            t = null
           }
+          if (t !== null && cuadros[q].ms > o.ini) break
           q++
         }
         // -G2- Con filtro, solo los cambios de renglón cuya voz entra al renglón dentro de lo filtrado.
         // Antes: if (t !== null) {
-        if (t !== null && pasa(o.ini)) {
+        // -G4- A2: mientras la voz relee, entra otra vez a renglones que ya leyó y que la pantalla ya mostró: no
+        // es el cambio de renglón que se mide aquí -la pantalla cambió en la primera pasada- y contaba como «antes»
+        // -t sale hasta 6 s antes de la palabra-. Se cuenta solo en la fila de la relectura; lo que se le pide a la
+        // pantalla en una relectura es llegar en 3 s -relecturas, abajo-.
+        // Antes: if (t !== null && pasa(o.ini)) {
+        // -la misma situación que las muestras: si cae en un tramo fuera o en una pausa, cuenta ahí-
+        const enRelectura = filtro?.situacion !== 'relectura' && situacionEn(o.ini, x(o.ini)) === 'relectura'
+        if (t !== null && pasa(o.ini) && !enRelectura) {
           cambios.push(t - o.ini)
           cambiosAntes.push(t - prevFin)
         }
@@ -553,7 +619,8 @@ export function medirIlusion(
     }
   }
 
-  const sits = ['literal', 'repetida', 'pausa', 'improvisacion', 'todas']
+  // -G4- y la relectura -A2-. Antes: const sits = ['literal', 'repetida', 'pausa', 'improvisacion', 'todas']
+  const sits = ['literal', 'repetida', 'pausa', 'improvisacion', 'relectura', 'todas']
   const tabla: Record<string, any> = {}
   const pct = (n: number, d: number) => (d ? Math.round((1000 * n) / d) / 10 : null)
   const per = (a: number[], p: number) => {
@@ -602,6 +669,41 @@ export function medirIlusion(
     }
   }
 
+  // -G4- A1. LOS SALTOS NATURALES -cada salto de la voz de la vara-: cuándo llega la pantalla al renglón del lugar
+  // nuevo, con la regla del salto de la 4.3 -evaluarSalto, 3 s-, sin la de «antes del fin de la oración», que
+  // es de los saltos construidos. Hacia atrás, al revés: llega cuando el renglón vivo no pasa del del lugar nuevo.
+  // A2 y B3. LAS RELECTURAS DE RELECTURA_LARGA PALABRAS O MÁS: cuándo deja la pantalla de estar adelante del
+  // renglón donde se relee -el de la voz en ese momento-. Antes: no se medían
+  const llegaAtras = (desde: number, renglon: (t: number) => number): number | null => {
+    for (const cu of cuadros) {
+      if (cu.ms < desde) continue
+      if (cu.ms > desde + 20000) break
+      if (cu.trabado <= renglon(cu.ms)) return cu.ms - desde
+    }
+    return null
+  }
+  const saltosNaturales = saltosVoz
+    .filter((s) => pasa(s.ms))
+    .map((s) => {
+      const objetivo = (t: number) => renglonDe(s.a_tok, t)
+      let llega: number | null
+      if (s.palabras > 0) llega = evaluarSalto(cuadros, { renglon: objetivo(s.ms), ms_inicio: s.ms, ms_fin: Number.POSITIVE_INFINITY }).llega_ms
+      else llega = llegaAtras(s.ms, objetivo)
+      return { ms: s.ms, de_tok: s.de_tok, a_tok: s.a_tok, palabras: s.palabras, llega_ms: llega, en_3_s: llega !== null && llega <= SALTO_MAX_MS }
+    })
+  const relecturasMedidas = relecturas
+    .filter((r) => pasa(r.desde))
+    .map((r) => {
+      const larga = r.palabras >= RELECTURA_LARGA
+      const llega = larga
+        ? llegaAtras(r.desde, (t) => {
+            const xv = x(t)
+            return renglonDe(Math.max(r.tok_inicio, Math.floor(xv ?? r.tok_inicio)), t)
+          })
+        : null
+      return { desde: r.desde, hasta: r.hasta, tok_inicio: r.tok_inicio, tok_fin: r.tok_fin, palabras: r.palabras, larga, llega_ms: llega, en_3_s: larga && llega !== null && llega <= SALTO_MAX_MS }
+    })
+
   // Antes: const min = muestras.length / 600
   const min = muestrasF.length / 600
   return {
@@ -631,6 +733,18 @@ export function medirIlusion(
     cambio_renglon_antes_pct: pct(cambiosAntes.filter((d) => d < -300).length, cambiosAntes.length),
     cambio_renglon_tarde_pct: pct(cambios.filter((d) => d > 700).length, cambios.length),
     deriva_en_pausa_max_palabras: derivas.length ? Math.round(Math.max(...derivas) * 100) / 100 : null,
+    // -G4- A1 y A2. Antes: no existían
+    saltos_naturales: {
+      n: saltosNaturales.length,
+      en_3_s: saltosNaturales.filter((s) => s.en_3_s).length,
+      detalle: saltosNaturales
+    },
+    relecturas: {
+      n: relecturasMedidas.length,
+      largas: relecturasMedidas.filter((r) => r.larga).length,
+      largas_en_3_s: relecturasMedidas.filter((r) => r.en_3_s).length,
+      detalle: relecturasMedidas
+    },
     // -G2- Solo con filtro: lo contado, sin resumir, para juntar varias tomas o variantes en una fila de
     // la tabla por situación con las mismas cuentas de arriba. Sin filtro no aparece y el JSON de 2.3
     // queda igual.
@@ -647,7 +761,10 @@ export function medirIlusion(
             retrocesos: retrocesos.length,
             // -G3b- los injustificados, para la columna «retro» de la tabla por situación
             retrocesosInjustificados: retrocesos.filter((r) => !r.justificado).length,
-            saltos: saltos.length
+            saltos: saltos.length,
+            // -G4- los saltos naturales y las relecturas que caen en lo filtrado, para la tabla por situación
+            saltosNaturales,
+            relecturas: relecturasMedidas
           }
         }
       : {})
@@ -672,7 +789,22 @@ export function evaluarRegistroIlusion(
   const r2 = medirIlusion(sim, v, 'banco', filaPx)
   const tramoExtra = medirTramoExtra(texto)
   // -G3- el mismo corrimiento que la verdad: en la ventana flotante las palabras ya vienen en ms del registro
-  const r3 = opciones.modelo ? medirIlusion(simularModelo(texto, renglonesTiempo, filaPx, desplazamientoVerdad(v)), v, 'modelo', filaPx) : null
+  // Antes: const r3 = opciones.modelo ? medirIlusion(simularModelo(texto, renglonesTiempo, filaPx, desplazamientoVerdad(v)), v, 'modelo', filaPx) : null
+  const simM = opciones.modelo ? simularModelo(texto, renglonesTiempo, filaPx, desplazamientoVerdad(v)) : null
+  const r3 = simM ? medirIlusion(simM, v, 'modelo', filaPx) : null
+  // -G4- LA TABLA POR SITUACIÓN DE LAS LECTURAS NATURALES: los mismos números por situación -con la relectura- y
+  // la lectura entera para los saltos naturales, por motor. Solo crudos; se resumen al imprimir.
+  const porSituacion = (cu: CuadroIlusion[], motor: string) => {
+    const r: Record<string, Crudos> = {}
+    for (const sit of ['literal', 'repetida', 'pausa', 'improvisacion', 'relectura']) r[sit] = medirIlusion(cu, v, motor, filaPx, { situacion: sit }).crudos as Crudos
+    r.todas = medirIlusion(cu, v, motor, filaPx, { ventana: () => true }).crudos as Crudos
+    return r
+  }
+  const situaciones = {
+    telefono: porSituacion(tel, 'telefono'),
+    banco: porSituacion(sim, 'banco'),
+    ...(simM ? { modelo: porSituacion(simM, 'modelo') } : {})
+  }
   return {
     registro: opciones.registroNombre ?? '',
     camino: v.camino,
@@ -687,7 +819,37 @@ export function evaluarRegistroIlusion(
     },
     telefono: r1,
     banco: r2,
-    ...(r3 ? { modelo: r3 } : {})
+    ...(r3 ? { modelo: r3 } : {}),
+    // -G4- Antes: el objeto terminaba en la fila del modelo
+    situaciones
+  }
+}
+
+// -G4- La tabla por situación de las lecturas tal como se leyeron, una por motor: literal, frase repetida, pausa,
+// improvisación -la natural, la que la vara marca fuera-, relectura y salto natural.
+function filasSituacionesNaturales(entradas: Array<ReturnType<typeof evaluarRegistroIlusion>>) {
+  const motores = ['telefono', 'banco', ...(entradas.some((e) => e.situaciones.modelo) ? ['modelo'] : [])] as const
+  const r: Record<string, FilaSituacion[]> = {}
+  for (const motor of motores) {
+    const junta = (sit: string) => entradas.map((e) => (e.situaciones as Record<string, Record<string, Crudos>>)[motor]?.[sit]).filter((c): c is Crudos => !!c)
+    const porFila: Record<string, Crudos[]> = { relectura: junta('relectura'), todas: junta('todas') }
+    const filas = [
+      { situacion: 'literal', n: entradas.length, ...resumirCrudos(junta('literal')), verdad: null },
+      { situacion: 'frase repetida', n: entradas.length, ...resumirCrudos(junta('repetida')), verdad: null },
+      { situacion: 'pausa', n: entradas.length, ...resumirCrudos(junta('pausa')), verdad: null },
+      { situacion: 'improvisación natural', n: entradas.length, ...resumirCrudos(junta('improvisacion')), verdad: null },
+      ...filasNaturales(porFila)
+    ]
+    r[motor] = filas as FilaSituacion[]
+  }
+  return r
+}
+function imprimirSituacionesNaturales(entradas: Array<ReturnType<typeof evaluarRegistroIlusion>>, titulo: string) {
+  for (const [motor, filas] of Object.entries(filasSituacionesNaturales(entradas))) {
+    console.log(`\n${titulo} — ${motor}`)
+    console.log('| ' + COLS_SITUACION.join(' | ') + ' |')
+    console.log('|' + '---|'.repeat(COLS_SITUACION.length))
+    for (const f of filas) console.log(celdasSituacion(f))
   }
 }
 
@@ -738,7 +900,11 @@ function imprimirTabla23(entradas: Array<ReturnType<typeof evaluarRegistroIlusio
     'saltos',
     'quieto',
     'retomar',
-    ...(hayFlotante ? ['tramo extra (med/p90)'] : [])
+    ...(hayFlotante ? ['tramo extra (med/p90)'] : []),
+    // -G4- A1 y B3: saltos naturales que la pantalla alcanza en 3 s, de cuántos; relecturas de 13 palabras o más
+    // que la pantalla alcanza en 3 s, de cuántas. Antes: la lista terminaba en el tramo extra
+    'salto natural ≤3 s',
+    'relee ≥13 ≤3 s'
   ]
   console.log('| ' + cols.join(' | ') + ' |')
   console.log('|' + '---|'.repeat(cols.length))
@@ -767,7 +933,10 @@ function imprimirTabla23(entradas: Array<ReturnType<typeof evaluarRegistroIlusio
         fNum(r.latencia_retomar_mediana_ms, ' ms'),
         ...(hayFlotante
           ? [s.tramo_extra.n ? `${fNum(s.tramo_extra.mediana_ms)}/${fNum(s.tramo_extra.p90_ms)} ms` : '-']
-          : [])
+          : []),
+        // -G4- Antes: la fila terminaba en el tramo extra
+        `${r.saltos_naturales.en_3_s}/${r.saltos_naturales.n}`,
+        `${r.relecturas.largas_en_3_s}/${r.relecturas.largas}`
       ]
       console.log('| ' + celdas.join(' | ') + ' |')
     }
@@ -1506,6 +1675,9 @@ type Crudos = {
   // -G3b- opcional para los crudos armados a mano en las pruebas de G2: si falta, cuenta como los visibles
   retrocesosInjustificados?: number
   saltos: number
+  // -G4- opcionales, como retrocesosInjustificados: los crudos armados a mano en las pruebas no los traen
+  saltosNaturales?: Array<{ palabras: number; llega_ms: number | null; en_3_s: boolean }>
+  relecturas?: Array<{ palabras: number; larga: boolean; llega_ms: number | null; en_3_s: boolean }>
 }
 
 // Las mismas cuentas de medirIlusion -pct y percentil-, sobre lo juntado de varias tomas o variantes.
@@ -1563,8 +1735,11 @@ export function medirSituaciones(
 ) {
   const descartes: string[] = []
   // -G3- la cita se parte en corta y larga -reglas del 09-12-. Antes: ..., salto: [], cita: [] }
-  const porFila: Record<string, Crudos[]> = { literal: [], repetida: [], pausa: [], improvisacion: [], salto: [], cita_corta: [], cita_larga: [] }
-  const porFilaM: Record<string, Crudos[]> = { literal: [], repetida: [], pausa: [], improvisacion: [], salto: [], cita_corta: [], cita_larga: [] }
+  // -G4- y la relectura natural de las tomas -A2-. Antes, sin relectura:
+  // const porFila: Record<string, Crudos[]> = { literal: [], repetida: [], pausa: [], improvisacion: [], salto: [], cita_corta: [], cita_larga: [] }
+  // const porFilaM: Record<string, Crudos[]> = { literal: [], repetida: [], pausa: [], improvisacion: [], salto: [], cita_corta: [], cita_larga: [] }
+  const porFila: Record<string, Crudos[]> = { literal: [], repetida: [], pausa: [], improvisacion: [], salto: [], cita_corta: [], cita_larga: [], relectura: [], todas: [] }
+  const porFilaM: Record<string, Crudos[]> = { literal: [], repetida: [], pausa: [], improvisacion: [], salto: [], cita_corta: [], cita_larga: [], relectura: [], todas: [] }
   const medidasM: any[] = []
   const natural: Crudos[] = []
   const tomas: TomaG2[] = []
@@ -1579,11 +1754,17 @@ export function medirSituaciones(
       const m = medirIlusion(sim, v, 'banco', filaPx, { situacion: s })
       ;(s === 'improvisacion' ? natural : porFila[s]).push(m.crudos as Crudos)
     }
+    // -G4- la relectura natural, y la toma entera para los saltos naturales -un filtro que deja pasar todo-
+    porFila.relectura.push(medirIlusion(sim, v, 'banco', filaPx, { situacion: 'relectura' }).crudos as Crudos)
+    porFila.todas.push(medirIlusion(sim, v, 'banco', filaPx, { ventana: () => true }).crudos as Crudos)
     if (conModelo) {
       const simM = simularModelo(r.texto, armarRenglonesEnTiempo(v, filaPx), filaPx, desplazamientoVerdad(v))
       for (const s of ['literal', 'repetida', 'pausa']) {
         porFilaM[s].push(medirIlusion(simM, v, 'modelo', filaPx, { situacion: s }).crudos as Crudos)
       }
+      // -G4- como arriba
+      porFilaM.relectura.push(medirIlusion(simM, v, 'modelo', filaPx, { situacion: 'relectura' }).crudos as Crudos)
+      porFilaM.todas.push(medirIlusion(simM, v, 'modelo', filaPx, { ventana: () => true }).crudos as Crudos)
     }
   }
 
@@ -1816,6 +1997,47 @@ function filasDeSituacion(nTomas: number, porFila: Record<string, Crudos[]>, med
         vuelve_mediana_ms: vueltas.length ? perG2(vueltas, 50) : null,
         vuelve_max_ms: vueltas.length ? Math.max(...vueltas) : null
       }
+    },
+    // -G4- dos filas más, al final para no mover las de antes: la relectura y el salto natural -A1 y A2-
+    ...filasNaturales(porFila)
+  ]
+}
+
+// -G4- LA RELECTURA Y EL SALTO NATURAL, como filas de la tabla por situación. relectura: las muestras mientras
+// la voz relee, y cuántas relecturas de RELECTURA_LARGA palabras o más alcanza la pantalla en 3 s. salto
+// natural: cuántos saltos de la voz alcanza la pantalla en 3 s. porFila.todas trae la lectura entera.
+function filasNaturales(porFila: Record<string, Crudos[]>) {
+  // todas las relecturas de la lectura -aunque empiecen en una pausa-; las muestras, solo las de la relectura
+  const rel = (porFila.todas ?? []).flatMap((c) => c.relecturas ?? [])
+  const largas = rel.filter((r) => r.larga)
+  const llegR = largas.map((r) => r.llega_ms).filter((x): x is number => x !== null)
+  const sn = (porFila.todas ?? []).flatMap((c) => c.saltosNaturales ?? [])
+  const llegS = sn.map((r) => r.llega_ms).filter((x): x is number => x !== null)
+  return [
+    {
+      situacion: 'relectura',
+      n: rel.length,
+      ...resumirCrudos(porFila.relectura ?? []),
+      verdad: {
+        largas: largas.length,
+        largas_en_3_s: largas.filter((r) => r.en_3_s).length,
+        llega_mediana_ms: llegR.length ? perG2(llegR, 50) : null,
+        llega_max_ms: llegR.length ? Math.max(...llegR) : null,
+        no_llegan_en_20_s: largas.length - llegR.length
+      } as Record<string, number | null>
+    },
+    {
+      situacion: 'salto natural',
+      n: sn.length,
+      // sin números de 2.3: un salto natural no tiene ventana propia; lo suyo es la verdad -en 3 s-
+      ...resumirCrudos([]),
+      verdad: {
+        de: sn.length,
+        en_3_s: sn.filter((r) => r.en_3_s).length,
+        llega_mediana_ms: llegS.length ? perG2(llegS, 50) : null,
+        llega_max_ms: llegS.length ? Math.max(...llegS) : null,
+        no_llegan_en_20_s: sn.length - llegS.length
+      } as Record<string, number | null>
     }
   ]
 }
@@ -1834,6 +2056,12 @@ function celdasSituacion(f: FilaSituacion, motor?: string): string {
       verdad = `cumplen ${v.cumplen}/${v.de} · peor desvío hacia la cita ${d === null ? '-' : (d >= 0 ? '+' : '') + d} palabras`
     } else if (f.situacion === 'cita larga' && v) {
       verdad = `cumplen ${v.cumplen}/${v.de} · llegan a la cita ${v.llegan_a_la_cita} · vuelven al hueco: mediana ${fNum(v.vuelve_mediana_ms, ' ms')}, máx ${fNum(v.vuelve_max_ms, ' ms')}${v.no_vuelven_en_3_s ? ` · ${v.no_vuelven_en_3_s} no vuelven en 3 s` : ''}`
+    } else if (f.situacion === 'relectura' && v) {
+      // -G4-
+      verdad = `de ${RELECTURA_LARGA} palabras o más: ${v.largas_en_3_s}/${v.largas} en 3 s · al renglón releído: mediana ${fNum(v.llega_mediana_ms, ' ms')}, máx ${fNum(v.llega_max_ms, ' ms')}${v.no_llegan_en_20_s ? ` · ${v.no_llegan_en_20_s} no llegan en 20 s` : ''}`
+    } else if (f.situacion === 'salto natural' && v) {
+      // -G4-
+      verdad = `${v.en_3_s}/${v.de} en 3 s · al renglón nuevo: mediana ${fNum(v.llega_mediana_ms, ' ms')}, máx ${fNum(v.llega_max_ms, ' ms')}${v.no_llegan_en_20_s ? ` · ${v.no_llegan_en_20_s} no llegan en 20 s` : ''}`
     } else if (f.situacion === 'improvisación' && v) {
       verdad = `renglón adelantado ≥ +2 palabras: ${fNum(v.pct_adelantada_2, '%')} del tiempo`
     }
@@ -2020,6 +2248,9 @@ if (esPrincipal && !PIDE_SITUACIONES) {
   const flotantes = resultados.filter((r) => r.camino === 'flotante')
   if (normales.length > 0) imprimirTabla23(normales, 'TABLA 2.3 — APP NORMAL')
   if (flotantes.length > 0) imprimirTabla23(flotantes, 'TABLA 2.3 — VENTANA FLOTANTE')
+  // -G4- A1 y A2: las situaciones de las lecturas naturales, con la relectura y los saltos naturales
+  if (normales.length > 0) imprimirSituacionesNaturales(normales, 'TABLA POR SITUACIÓN — LECTURAS, APP NORMAL (G4)')
+  if (flotantes.length > 0) imprimirSituacionesNaturales(flotantes, 'TABLA POR SITUACIÓN — LECTURAS, VENTANA FLOTANTE (G4)')
 
   let commit = 'local'
   try {
@@ -2029,6 +2260,12 @@ if (esPrincipal && !PIDE_SITUACIONES) {
   const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`
   const destino = process.env.SALIDA || `docs/mediciones/ilusion/${fecha}-${commit}.json`
   fs.mkdirSync(path.dirname(destino), { recursive: true })
-  fs.writeFileSync(destino, JSON.stringify(resultados, null, 1) + '\n', 'utf8')
+  // -G4- sin los crudos por situación -son todas las muestras otra vez-: va la tabla ya resumida de cada lectura.
+  // Antes: fs.writeFileSync(destino, JSON.stringify(resultados, null, 1) + '\n', 'utf8')
+  const paraJson = resultados.map(({ situaciones: _s, ...r }) => {
+    void _s
+    return { ...r, situaciones_tabla: filasSituacionesNaturales([resultados.find((x) => x.registro === r.registro)!]) }
+  })
+  fs.writeFileSync(destino, JSON.stringify(paraJson, null, 1) + '\n', 'utf8')
   console.log(`\nguardado en ${destino}`)
 }

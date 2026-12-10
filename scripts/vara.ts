@@ -22,6 +22,13 @@ export type Ocurrencia = { tok: number; ini: number; fin: number; tipo: string; 
 export type PausaEnergia = { desde: number; hasta: number }
 export type TramoFuera = { desde: number; hasta: number; palabras: string }
 export type SaltoAlineacion = { obs: number; de_sub: number; a_sub: number; ms: number }
+// -G4- LA RELECTURA Y EL SALTO NATURAL -orden G4, A1 y A2-. desde y hasta en el reloj de las ocurrencias;
+// tok_inicio es la primera palabra que se vuelve a leer y tok_fin la última que se había dicho antes de volver.
+// origen: 'alineacion' si la alineación ya puso las dos pasadas -volvió atrás con RELEER-, 'insercion' si la
+// segunda pasada -o la primera- quedó como palabras de más y se le dio su lugar aquí.
+export type Relectura = { desde: number; hasta: number; tok_inicio: number; tok_fin: number; palabras: number; origen: string }
+// palabras: cuántas palabras legibles se saltó la voz -negativo si saltó hacia atrás sin ser relectura-.
+export type SaltoNatural = { ms: number; de_tok: number; a_tok: number; palabras: number }
 export type EnergiaResumen = { piso_db: number; voz_db: number; umbral_db: number; ms: number }
 export type OnsetDetalle = {
   onset: number
@@ -61,7 +68,27 @@ export type ResultadoVara = {
   palabras_guion: string[]
   alineacion: Array<{ w: string; ini: number; tok: number; p: number }>
   acotacion: boolean[]
+  // -G4- Antes: el tipo terminaba en acotacion
+  relecturas: Relectura[]
+  saltos_naturales: SaltoNatural[]
 }
+
+// -G4- RELECTURA_MIN: una relectura son 3 palabras o más dichas otra vez en orden. Es el mismo largo con que la
+// tabla 2.3 llama «frase repetida» a un tramo del guion -repetidos() en ilusion.ts, de a 3 palabras-; con 1 o 2
+// es una palabra de más -«la la», una muletilla-, que el modelo cubre con SOBRA y no mueve la pantalla.
+export const RELECTURA_MIN = 3
+// -G4- RELECTURA_PLAZO_MS: lo que se vuelve a leer tiene que haberse dicho a lo más 30 s antes. La alineación
+// relee hasta RELEER_MAX = 20 palabras -unos 10 s a 2 palabras por segundo-; 30 s es el triple, para que valga
+// también la relectura que viene después de un comentario corto. Más atrás ya no es «poco antes»: es un salto.
+export const RELECTURA_PLAZO_MS = 30000
+// -G4- SALTO_NATURAL_MIN: la voz salta si deja sin decir 6 palabras legibles o más entre dos palabras con tiempo.
+// En las 7 tomas de noviembre y en las 5 lecturas de diciembre, los huecos de Vosk -palabras que no oyó, sin
+// salto- son de 4 palabras a lo más; los cinco saltos reales de las largas dejan 8, 15, 15, 22 y 27. 6 queda entre
+// los dos.
+export const SALTO_NATURAL_MIN = 6
+// -G4- un salto o una relectura se cree cuando la voz sigue en orden desde el lugar nuevo al menos estas palabras,
+// contando la primera: el mismo largo de RELECTURA_MIN, por la misma razón.
+export const PALABRAS_EN_ORDEN = 3
 
 export type AudioPcmEntrada = {
   pcm: Buffer
@@ -572,6 +599,66 @@ export function calcularVara(
   ocurrencias.push(...cifrasSinInicio.values())
   ocurrencias.sort((a, b) => a.ini - b.ini)
 
+  // -G4- A2. LA RELECTURA QUE LA ALINEACIÓN DEJA SIN LUGAR. La alineación pone cada palabra oída una vez; si una
+  // pasada de un tramo releído quedó como palabras de más -una corrida de inserciones-, se busca si calza en
+  // orden con un tramo del guion dicho dentro de RELECTURA_PLAZO_MS -antes o después: la pasada que quedó sin
+  // lugar puede ser la primera-. Si calza en RELECTURA_MIN palabras o más, y en al menos 6 de cada 10, esas
+  // palabras pasan a ser ocurrencias de tipo 'relectura': su propia verdad, la voz recorre ese tramo. Ya no
+  // cuentan como tramo fuera -abajo-.
+  const insercionRelectura = new Set<number>()
+  {
+    const corridas: number[][] = []
+    for (const k of inserciones) {
+      const ult = corridas[corridas.length - 1]
+      if (ult && k === ult[ult.length - 1] + 1) ult.push(k)
+      else corridas.push([k])
+    }
+    const nuevas: Ocurrencia[] = []
+    for (const run of corridas) {
+      if (run.length < RELECTURA_MIN) continue
+      const t0 = obs[run[0]].ini
+      const candidatos = new Set<number>()
+      for (const o of ocurrencias) if (Math.abs(o.ini - t0) <= RELECTURA_PLAZO_MS) candidatos.add(o.tok)
+      let mejor: { s: number; calce: boolean[] } | null = null
+      let mejorN = 0
+      for (const s0 of candidatos) {
+        const calce: boolean[] = []
+        let tk = s0
+        for (const io of run) {
+          while (tk < N && tokens[tk].acot) tk++
+          if (tk >= N) {
+            calce.push(false)
+            continue
+          }
+          const w = obs[io].w
+          const t = tokens[tk].w
+          calce.push(w === t || (w.length >= 4 && t.length >= 4 && similarVara(w, t)))
+          tk++
+        }
+        const n = calce.filter(Boolean).length
+        if (n > mejorN) {
+          mejorN = n
+          mejor = { s: s0, calce }
+        }
+      }
+      // y al menos 2 de las que calzan con 4 letras o más: una palabra corta calza en cualquier parte -por eso
+      // pesa la mitad en la alineación, M_EXACTA_CORTA-. Sin esto, «lo que se» de un comentario de Hume calzaba
+      // con un «lo que se» dicho 30 s antes.
+      const largasQueCalzan = mejor ? run.filter((io, q) => mejor!.calce[q] && obs[io].w.length >= 4).length : 0
+      if (!mejor || mejorN < RELECTURA_MIN || mejorN < 0.6 * run.length || largasQueCalzan < 2) continue
+      let tk = mejor.s
+      run.forEach((io, q) => {
+        while (tk < N && tokens[tk].acot) tk++
+        if (mejor!.calce[q]) {
+          nuevas.push({ tok: tk, ini: obs[io].ini, fin: obs[io].fin, tipo: 'relectura', oido: obs[io].w })
+          insercionRelectura.add(io)
+        }
+        tk++
+      })
+    }
+    if (nuevas.length) ocurrencias = [...ocurrencias, ...nuevas].sort((a, b) => a.ini - b.ini)
+  }
+
   // tokens comidos dentro de una corrida en orden: se interpolan si el hueco es de 1 a 3 tokens
   const interp: Ocurrencia[] = []
   for (let i = 0; i + 1 < ocurrencias.length; i++) {
@@ -588,10 +675,63 @@ export function calcularVara(
   }
   ocurrencias = [...ocurrencias, ...interp].sort((a, b) => a.ini - b.ini)
 
+  // -G4- A1 y A2. SALTOS DE LA VOZ Y RELECTURAS, en el orden en que se dijeron las palabras con tiempo -sin las
+  // interpoladas, que no se oyeron-. Entre dos palabras seguidas en el tiempo:
+  //   - hacia atrás, a un lugar dicho dentro de RELECTURA_PLAZO_MS y con RELECTURA_MIN palabras o más que
+  //     volver a leer: relectura. Dura hasta que la voz vuelve a la última palabra de la primera pasada, o hasta
+  //     que deja de ir en orden;
+  //   - si no, con SALTO_NATURAL_MIN palabras legibles o más de distancia: salto natural, hacia adelante o atrás.
+  // En los dos casos la voz tiene que seguir en orden desde el lugar nuevo PALABRAS_EN_ORDEN palabras: una sola
+  // palabra que la alineación puso lejos no es un salto.
+  const relecturas: Relectura[] = []
+  const saltosNaturales: SaltoNatural[] = []
+  {
+    const oc = ocurrencias.filter((o) => o.tipo !== 'interpolada')
+    const legibles = (a: number, b: number) => {
+      let n = 0
+      for (let k = Math.min(a, b) + 1; k < Math.max(a, b); k++) if (!tokens[k].acot) n++
+      return n
+    }
+    const enOrden = (i: number) => {
+      let n = 1
+      for (let q = i + 1; q < oc.length && n < PALABRAS_EN_ORDEN; q++) {
+        const d = oc[q].tok - oc[q - 1].tok
+        if (d < 1 || d > 4) break
+        n++
+      }
+      return n >= PALABRAS_EN_ORDEN
+    }
+    for (let i = 1; i < oc.length; i++) {
+      const a = oc[i - 1]
+      const b = oc[i]
+      if (b.tok < a.tok) {
+        const palabras = legibles(b.tok - 1, a.tok + 1)
+        // la primera palabra releída -o una de las dos siguientes, si Vosk no la oyó la primera vez- ya se dijo
+        const dichoAntes = oc.some((o, q) => q < i && o.tok >= b.tok && o.tok <= Math.min(a.tok, b.tok + 2) && o.ini >= b.ini - RELECTURA_PLAZO_MS)
+        if (palabras >= RELECTURA_MIN && dichoAntes && enOrden(i)) {
+          let hasta = b.fin
+          for (let q = i + 1; q < oc.length; q++) {
+            const d = oc[q].tok - oc[q - 1].tok
+            if (d < 0 || d > 4) break
+            hasta = oc[q].ini
+            if (oc[q].tok >= a.tok) break
+          }
+          relecturas.push({ desde: b.ini, hasta, tok_inicio: b.tok, tok_fin: a.tok, palabras, origen: b.tipo === 'relectura' || a.tipo === 'relectura' ? 'insercion' : 'alineacion' })
+          continue
+        }
+      }
+      const salto = legibles(a.tok, b.tok)
+      if (salto >= SALTO_NATURAL_MIN && enOrden(i)) {
+        saltosNaturales.push({ ms: b.ini, de_tok: a.tok, a_tok: b.tok, palabras: b.tok > a.tok ? salto : -salto })
+      }
+    }
+  }
+
   // tramos fuera del guion: palabras de mas seguidas que duran 1 s o mas
   const fuera: TramoFuera[] = []
   let run: number[] = []
-  for (const k of [...inserciones, null]) {
+  // -G4- las inserciones que pasaron a relectura no son palabras de más. Antes: for (const k of [...inserciones, null]) {
+  for (const k of [...inserciones.filter((io) => !insercionRelectura.has(io)), null]) {
     if (k !== null && run.length > 0 && k === run[run.length - 1] + 1) {
       run.push(k)
       continue
@@ -680,7 +820,10 @@ export function calcularVara(
       ...pares.map(([io, js, sc]) => ({ w: obs[io].w, ini: obs[io].ini, tok: subTok[js], p: sc })),
       ...inserciones.map((io) => ({ w: obs[io].w, ini: obs[io].ini, tok: -1, p: 0 }))
     ],
-    acotacion: tokens.map((t) => t.acot)
+    acotacion: tokens.map((t) => t.acot),
+    // -G4- Antes: el objeto terminaba en acotacion
+    relecturas,
+    saltos_naturales: saltosNaturales
   }
 }
 
