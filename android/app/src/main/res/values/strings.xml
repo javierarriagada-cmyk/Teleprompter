@@ -5,8 +5,8 @@
     <!-- -G1b, 08-12-2026, pedido de Javier- El nombre dice la etapa del motor que trae, para no confundir
          en el teléfono una APK de grabación con otra: «Sigo G1b», después «Sigo G3», etc. Antes: Sigo Motor -->
     <!-- -G6, 10-12-2026- Un solo motor, el modelo. Antes, desde G5: Sigo G4; antes: Sigo G1b -->
-    <string name="app_name">Sigo G6</string>
-    <string name="title_activity_main">Sigo G6</string>
+    <string name="app_name">Sigo G7</string>
+    <string name="title_activity_main">Sigo G7</string>
     <string name="package_name">com.sigoteleprompter.app.motor</string>
     <string name="custom_url_scheme">com.sigoteleprompter.app.motor</string>
     <string name="acceso_nuevo_guion">Nuevo guion con lo copiado</string>
