@@ -60,7 +60,7 @@ export function anotarLlegada(
   return nuevaGen
 }
 
-// -G3- LAS PALABRAS DE UN FINAL, PARA EL MODELO -VITE_MOTOR_MODELO=1-. Las mismas que anotarPalabras escribe en el
+// -G3- LAS PALABRAS DE UN FINAL, PARA EL MODELO -desde G6, siempre; antes solo con el interruptor del modelo-. Las mismas que anotarPalabras escribe en el
 // registro, pero en el reloj de performance.now() -ceroAudioPerf + start × 1000-, que es el de mostrar(ahora) en
 // TeleprompterView. Así el modelo recibe inicio = 0: el cero del audio ya va sumado, y cada escuchar() -Pausa y
 // Seguir en la ventana flotante- trae el suyo. Sin cero del audio o sin palabras, undefined: el modelo usa

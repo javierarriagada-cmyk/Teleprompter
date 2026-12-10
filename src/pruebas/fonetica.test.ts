@@ -1,6 +1,8 @@
 import { describe, test, expect } from 'vitest'
 import { metaphone, suenanParecido } from '../lib/fonetica'
-import { tokenizarGuion, crearSeguidor } from '../lib/seguidor'
+// -G6- Antes: import { tokenizarGuion, <el seguidor viejo> } from '../lib/seguidor'. S1 y S2 se reescriben
+// contra el modelo, que ahora compara por sonido en inglés -emisiones y peso, modelo.ts-.
+import { crearModelo } from '../lib/modelo'
 
 // LA COMPARACION POR SONIDO DEL INGLES -28-09-2026, docs/ingles.txt-. Los pares salen de las
 // lecturas de la traductora: lo que dijo el guion y lo que oyo Vosk.
@@ -25,25 +27,37 @@ describe('Como suena una palabra en ingles', () => {
   })
 })
 
-// EL SEGUIDOR CON EL IDIOMA DEL GUION. Una frase hecha solo con confusiones reales de las
+// EL MODELO CON EL IDIOMA DEL GUION. Una frase hecha solo con confusiones reales de las
 // lecturas de la traductora: el guion dice "read this text, the words" y Vosk oye "write these
-// decks the wars". Por letras calza una sola palabra -"the"- y el seguidor no se mueve; por
+// decks the wars". Por letras calza una sola palabra -"the"- y el modelo no se mueve; por
 // sonido calzan las cinco. En espanol -o sin idioma- la comparacion es la de siempre.
-describe('El seguidor compara por sonido solo en ingles', () => {
+// -G6- Antes: el seguidor viejo con { idioma }, y se miraba p.movio y p.hastaToken. Ahora se mira el mejor
+// lugar del modelo -c*, cuántas palabras del guion se dijeron- tras oír la frase como parcial.
+describe('El modelo compara por sonido solo en ingles', () => {
   const texto = 'Please read this text, the words matter more than you think today.'
   const guion = (idioma: string) => ({ id: 'g', titulo: 'g', idioma, creado: 0, modificado: 0, bloques: [{ id: 'b', nombre: '', texto }] })
+  // «Please» ya dicho -un parcial antes-, y después lo que oyó Vosk
+  const oir = (g: ReturnType<typeof guion> | string, idioma?: string) => {
+    const m = crearModelo(g, 0, undefined, idioma)
+    m.oirParcial('please', 500)
+    m.oirParcial('please ' + oido, 1000)
+    return m.estado()
+  }
   const oido = 'write these decks the wars'
 
-  test('S1 En ingles, lo que suena igual calza y el seguidor avanza', () => {
-    const p = crearSeguidor(tokenizarGuion(guion('en')), { idioma: 'en' }).avanzar(oido, 1000)
-    expect(p.movio).toBe(true)
-    expect(p.hastaToken).toBeGreaterThanOrEqual(5)
+  test('S1 En ingles, lo que suena igual calza y el modelo avanza', () => {
+    // Antes: expect(p.movio).toBe(true); expect(p.hastaToken).toBeGreaterThanOrEqual(5)
+    const e = oir(guion('en'))
+    expect(Math.floor(e.cStar)).toBeGreaterThanOrEqual(6) // please + las cinco: c* pasa la palabra 5
+    expect(e.fuera).toBe(false)
   })
 
   test('S2 Sin ingles, la misma frase se compara solo por letras, como siempre', () => {
-    const soloLetras = crearSeguidor(tokenizarGuion(guion('es')), { idioma: 'es' }).avanzar(oido, 1000)
-    const sinOpcion = crearSeguidor(tokenizarGuion(guion('es'))).avanzar(oido, 1000)
+    const soloLetras = oir(guion('es'))
+    const sinOpcion = oir(texto)
     expect(soloLetras).toEqual(sinOpcion)
-    expect(soloLetras.movio).toBe(false)
+    // Antes: expect(soloLetras.movio).toBe(false). Por letras no llega a «words» -la palabra 5-.
+    expect(soloLetras.cStar).toBeLessThan(6)
+    expect(soloLetras.fuera).toBe(true)
   })
 })

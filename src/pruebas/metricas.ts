@@ -1,5 +1,12 @@
-import { crearMotorDeAvance, MotorDeAvance } from '../lib/avance'
-import { crearSeguidor, tokenizarGuion } from '../lib/seguidor'
+// -G6- El arnés repite la lectura simulada con el motor nuevo -el modelo envuelto, motorModelo.ts-, como
+// useSeguidor: cada parcial y cada FINAL van directo al modelo, y el aviso de voz como una muestra de volumen
+// con o sin voz. Antes: el seguidor viejo calzaba cada frase y empujaba al motor de avance viejo -tentativo,
+// confirmar, falloCalce y voz-. Antes:
+//   import { <motor de avance viejo>, MotorDeAvance } from '../lib/avance'
+//   import { <seguidor viejo>, tokenizarGuion } from '../lib/seguidor'
+import type { MotorDeAvance } from '../lib/avance'
+import { crearModelo } from '../lib/modelo'
+import { crearMotorDelModelo } from '../lib/motorModelo'
 import { maximoDe } from '../lib/maximo'
 import { ResultadoSimulacion } from './lectorSimulado'
 
@@ -11,8 +18,8 @@ export type Metricas = {
   segundosFrenadoIndebido: number          // siempre medible
   segundosHastaFrenar: number | null      // null = NUNCA frenó
   muestras: number                        // cuántas muestras de 50 ms se tomaron
-  confirmaciones: number                  // cuántos finales movieron
-  tentativos: number                      // cuántos parciales se procesaron
+  confirmaciones: number                  // cuántos finales movieron -G6: subieron floor(c*) del modelo-
+  tentativos: number                      // cuántos parciales se procesaron -G6: subieron floor(c*)-
   retardoMedioAtras: number               // posReal - posMostrada > 0
   retardoMaximoAtras: number
   adelantoMedio: number                   // posReal - posMostrada < 0 (magnitud positiva)
@@ -25,16 +32,11 @@ export function medir(
   motorCustom?: MotorDeAvance
 ): Metricas {
   const { eventos, verdad, salto } = sim
-  const tokens = tokenizarGuion(guion)
-  const seguidor = crearSeguidor(tokens)
-
-  const limitesMap = new Map<number, number>()
-  for (let i = 0; i < tokens.length; i++) {
-    limitesMap.set(tokens[i].linea, i)
-  }
-  const limitesDeLinea = Array.from(limitesMap.values()).sort((a, b) => a - b)
-
-  const motor = motorCustom ?? crearMotorDeAvance(undefined, limitesDeLinea)
+  // Antes: los tokens, el seguidor viejo, los límites de línea y el motor de avance viejo con ellos.
+  const modeloPropio = motorCustom ? null : crearMotorDelModelo(crearModelo(guion, 0))
+  const motor: MotorDeAvance = motorCustom ?? modeloPropio!
+  // floor(c*) del modelo: cuántas palabras del guion se dijeron. -1 con un motor de afuera, que no lo tiene.
+  const calce = () => (modeloPropio ? Math.floor(modeloPropio.modelo.estado().cStar) : -1)
 
   if (eventos.length === 0 || verdad.length === 0) {
     return {
@@ -119,30 +121,24 @@ export function medir(
       const ev = eventos[eventoIdx]
       if (ev.tipo === 'voz') {
         hayVozActual = ev.hayVoz
-        motor.voz(ev.hayVoz, ev.t)
+        // Antes: motor.voz(ev.hayVoz, ev.t). El aviso de voz, como en useSeguidor -alNotificarVoz-.
+        motor.oirVolumen(ev.hayVoz ? 1 : 0, ev.t)
         if (!ev.hayVoz && ev.t >= finLecturaT - 50) {
           tSaliodeVozAtEnd = ev.t
         }
       } else if (ev.tipo === 'parcial') {
         hayVozActual = true
-        const pos = seguidor.avanzarTentativo(ev.texto)
-        if (pos.movio) {
-          countTentativos++
-          motor.tentativo(pos.hastaToken, ev.t)
-        } else {
-          // Igual que useSeguidor.ts:95. Si el arnes no conduce el motor como lo conduce
-          // la aplicacion, mide un camino que en la practica no ocurre.
-          motor.falloCalce(ev.t, true)
-        }
+        // Igual que useSeguidor: si el arnes no conduce el motor como lo conduce la aplicacion, mide un camino
+        // que en la practica no ocurre. Antes: seguidor.avanzarTentativo y motor.tentativo o motor.falloCalce.
+        const antes = calce()
+        motor.oirParcial(ev.texto, ev.t)
+        if (calce() > antes) countTentativos++
       } else if (ev.tipo === 'final') {
         hayVozActual = true
-        const pos = seguidor.avanzar(ev.texto)
-        if (pos.movio) {
-          countConfirmaciones++
-          motor.confirmar(pos.hastaToken, ev.t)
-        } else {
-          motor.falloCalce(ev.t)
-        }
+        // Antes: seguidor.avanzar y motor.confirmar o motor.falloCalce.
+        const antes = calce()
+        motor.oirFinal(ev.texto.split(/\s+/).filter(Boolean).map((w) => ({ w, ini: Number.NaN, fin: Number.NaN })), ev.t)
+        if (calce() > antes) countConfirmaciones++
       }
       eventoIdx++
     }
@@ -176,7 +172,9 @@ export function medir(
         }
       }
 
-      if (hayVozActual && !st.avanzando && st.motivoFreno !== 'correa' && st.motivoFreno !== 'fin-de-linea' && st.motivoFreno !== 'sin-calce') {
+      // -G6- 'correa' y 'fin-de-linea' eran frenos del motor viejo; salieron. Antes:
+      // if (hayVozActual && !st.avanzando && st.motivoFreno !== 'correa' && st.motivoFreno !== 'fin-de-linea' && st.motivoFreno !== 'sin-calce') {
+      if (hayVozActual && !st.avanzando && st.motivoFreno !== 'sin-calce') {
         tiempoFrenadoIndebidoMs += stepMs
       }
     }

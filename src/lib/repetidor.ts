@@ -1,7 +1,10 @@
-import { tokenizarGuion } from './seguidor'
-import { crearSeguidor } from './seguidor'
-import { crearMotorDeAvance } from './avance'
-import { Conduccion, procesarFinal, procesarParcial } from './conduccion'
+// -G6- El repetidor repite el modelo -el único motor de la voz, motorModelo.ts-. Antes repetía el motor viejo:
+// import { tokenizarGuion } from './seguidor'
+// import { crearSeguidor } from './seguidor'
+// import { crearMotorDeAvance } from './avance'
+// import { Conduccion, procesarFinal, procesarParcial } from './conduccion'
+import { crearModelo } from './modelo'
+import { crearMotorDelModelo } from './motorModelo'
 import { detectarIdioma } from './detectarIdioma'
 import { maximoDe } from './maximo'
 
@@ -19,7 +22,9 @@ export type Corpus = {
 }
 
 export type ResultadoRepeticion = {
-  ubicados: number          // cuantos 'oyo' el seguidor logro ubicar
+  // -G6- con el modelo: cuántos 'oyo' hicieron subir el calce -lo que el motor anota en el registro-.
+  // Antes: cuantos 'oyo' el seguidor logro ubicar
+  ubicados: number
   totalOyo: number
   porcentajeUbicados: number
   adelantoMaximo: number    // max(posicion mostrada - ultimo calce)
@@ -115,6 +120,12 @@ export function leerCorpus(texto: string): Corpus {
   }
 }
 
+// -G6- EL MOTOR QUE SE REPITE ES EL MODELO. Lo de abajo sobre el seguidor, la conducción y el motor de avance
+// era del motor viejo, que salió en G6; el reloj de los cuadros, el idioma y los arrastres siguen igual. El
+// registro guarda en 'oyo' el texto de cada parcial y FINAL, sin los tiempos de cada palabra ni el volumen:
+// el modelo los oye como con MotorVosk en el navegador -FINAL sin tiempos, sin volumen-. La repetición con
+// tiempos y volumen, la que se compara con el teléfono, es la de npm run ilusion -simularModelo-.
+//
 // REPETIR COMO EL TELEFONO -13-10-2026, banco del motor-. Sin opciones, repetirLectura hace lo de
 // siempre -reloj propio de 16 ms, los 'oyo' en el paso siguiente-, y lo que miran las pruebas no
 // cambia. Con comoElTelefono reproduce lo que el telefono hizo en esa toma, sin tocar el motor:
@@ -199,23 +210,15 @@ export function repetirLectura(corpus: Corpus, opciones: OpcionesRepeticion = {}
   // -portugues-voz, 2026-10-22- El idioma se decide antes, para que las palabras del guion se normalicen igual que
   // las del seguidor. Antes, aquí: const tokens = tokenizarGuion(corpus.guion), y el idioma abajo.
   const idioma = comoTelefono ? detectarIdioma(corpus.guion) ?? undefined : undefined
-  const tokens = tokenizarGuion(corpus.guion, idioma)
+  // -G6- Los tokens los arma el modelo con el mismo idioma. Antes: const tokens = tokenizarGuion(corpus.guion, idioma)
 
-  const limitesLineaMap = new Map<string, number>()
-  const limitesBloqueMap = new Map<number, number>()
-  for (let i = 0; i < tokens.length; i++) {
-    const t = tokens[i]
-    limitesLineaMap.set(`${t.bloque}-${t.linea}`, i)
-    limitesBloqueMap.set(t.bloque, i)
-  }
-  const limitesDeLinea = Array.from(limitesLineaMap.values()).sort((a, b) => a - b)
-  const limitesDeBloque = Array.from(limitesBloqueMap.values()).sort((a, b) => a - b)
-
-  const motor = crearMotorDeAvance(undefined, limitesDeLinea, limitesDeBloque)
-  // Antes: const seguidor = crearSeguidor(tokens)
-  // -portugues-voz, 2026-10-22- const idioma = ... se movió arriba, antes de tokenizarGuion.
-  const seguidor = crearSeguidor(tokens, idioma ? { idioma } : {})
-  const cond: Conduccion = { seguidor, motor, tokens, limitesDeLinea }
+  // -G6- El modelo con el guion y su idioma, como useSeguidor; inicio = 0: los FINAL del registro no traen
+  // tiempos. Aquí se armaban los límites de línea y de bloque, el motor de avance, el seguidor y la conducción
+  // viejos; salieron en G6. Antes:
+  //   const motor = crearMotorDeAvance(undefined, limitesDeLinea, limitesDeBloque)
+  //   const seguidor = crearSeguidor(tokens, idioma ? { idioma } : {})
+  //   const cond: Conduccion = { seguidor, motor, tokens, limitesDeLinea }
+  const motor = crearMotorDelModelo(crearModelo(corpus.guion, 0, undefined, idioma ?? 'es'))
 
   const eventosOyo = corpus.eventos.filter((e): e is Extract<EventoCorpus, { tipo: 'oyo' }> => e.tipo === 'oyo')
   // -banco-largo, 17-10-2026- Un recorrido -lib/maximo.ts-: Math.max con «...» sobre todos los eventos
@@ -250,19 +253,10 @@ export function repetirLectura(corpus: Corpus, opciones: OpcionesRepeticion = {}
   if (comoTelefono && cuadrosTel.length > 0) for (const c of cuadrosTel) pasos.push(c.ms)
   else for (let t = 0; t <= maxMs + stepMs; t += stepMs) pasos.push(t)
 
-  // -motor sin pastilla- la pastilla ya no se simula -ver arriba-. Antes:
-  // // La hora de la pastilla del tiempo -ver arriba-.
-  // let horaPastilla = pasos.length > 0 ? pasos[0] : 0
-  // let proximaPastilla = horaPastilla + MS_RELOJ_PASTILLA
-  // const avanzarPastilla = (hasta: number) => {
-  //   while (proximaPastilla <= hasta) {
-  //     horaPastilla = proximaPastilla
-  //     motor.estadoEn(horaPastilla)
-  //     proximaPastilla += MS_RELOJ_PASTILLA
-  //   }
-  // }
+  // -motor sin pastilla- la pastilla ya no se simula: aquí estaba su reloj de 250 ms, en «Antes:» desde el 13-10.
+  // -G6- El arrastre recoloca el modelo -irAToken, motorModelo.ts-. Antes: seguidor.irAToken(token) y
+  // motor.irAToken(token, tMs) del motor viejo.
   const aMano = (token: number, tMs: number) => {
-    seguidor.irAToken(token)
     motor.irAToken(token, tMs)
   }
   if (comoTelefono && cuadrosTel.length > 0 && cuadrosTel[0].calce > 0) aMano(cuadrosTel[0].calce, cuadrosTel[0].ms)
@@ -277,25 +271,25 @@ export function repetirLectura(corpus: Corpus, opciones: OpcionesRepeticion = {}
     }
     while (eventoIdx < eventosOyo.length && eventosOyo[eventoIdx].ms <= t) {
       const ev = eventosOyo[eventoIdx]
-      // Antes: const res = ev.final ? procesarFinal(cond, ev.texto, t) : procesarParcial(cond, ev.texto, t)
       const tEv = comoTelefono ? ev.ms : t
-      // Antes: if (comoTelefono) avanzarPastilla(tEv)
-      const res = ev.final ? procesarFinal(cond, ev.texto, tEv) : procesarParcial(cond, ev.texto, tEv)
-      if (res !== null) {
-        ubicados++
-        // El redibujo por setPosicion: la pastilla vuelve a preguntar con su hora atrasada.
-        // Antes: if (comoTelefono) motor.estadoEn(horaPastilla)
-      }
+      // -G6- el 'oyo' al modelo; «ubicado» si el calce subió. Antes:
+      // const res = ev.final ? procesarFinal(cond, ev.texto, tEv) : procesarParcial(cond, ev.texto, tEv)
+      // if (res !== null) ubicados++
+      const antes = Math.floor(motor.modelo.estado().cStar)
+      if (ev.final) motor.oirFinal(ev.texto.split(/\s+/).filter(Boolean).map((w) => ({ w, ini: NaN, fin: NaN })), tEv)
+      else motor.oirParcial(ev.texto, tEv)
+      if (Math.floor(motor.modelo.estado().cStar) > antes) ubicados++
       eventoIdx++
     }
-    // Antes: if (comoTelefono) avanzarPastilla(t)
 
     const st = motor.estadoEn(t)
     // Antes: const dtSec = stepMs / 1000
     const dtSec = Math.max(1, t - tPrevio) / 1000
     tPrevio = t
     const vActualSec = (st.posicion - prevPos) / dtSec
-    const vBaseSec = st.ppmEstimadas / 60
+    // -G6- el ritmo base es el del modelo -palabras por segundo de voz-: el motor nuevo no estima palabras por
+    // minuto. Antes: const vBaseSec = st.ppmEstimadas / 60
+    const vBaseSec = motor.modelo.estado().ritmo
     const vRel = vBaseSec > 0 ? vActualSec / vBaseSec : 0
 
     // Antes: if (t > 0) {

@@ -14,8 +14,8 @@ Lee esto antes que el resto del archivo. Vale sobre cualquier otra regla de abaj
   en `teleprom\Motor de Sigo\metodo-2026-12\`. Las órdenes son G1, G1b, G2, G3, G4 y G5, en la sección 4.2.
   Haz SOLO la orden que te den, con su criterio de «terminado».
 - **Ningún cambio al motor entra si empeora algún número de la tabla 4.3**, en alguna situación, más allá de
-  la tolerancia de 4.1. Se mide con el banco, no con la sensación. El modelo nuevo va detrás del interruptor
-  `VITE_MOTOR_MODELO=1`; apagado, todo sigue igual que hoy.
+  la tolerancia de 4.1. Se mide con el banco, no con la sensación. Desde G6 hay un solo motor -el modelo,
+  `src/lib/motorModelo.ts`-: el interruptor del modelo y el seguidor viejo salieron.
 - **Commits** en esta rama, con `git -c user.name="Javier Arriagada" -c
   user.email=javierarriagada-cmyk@users.noreply.github.com commit`. NUNCA una línea Co-Authored-By.
 - **Nada que gaste dinero ni que escriba afuera** -Play, Firebase, RevenueCat, Ads, GitHub- sin el sí de

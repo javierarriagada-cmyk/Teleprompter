@@ -14,7 +14,9 @@ import React from 'react'
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, fireEvent, act } from '@testing-library/react'
 import TeleprompterView from '../components/TeleprompterView'
-import { crearMotorDeAvance } from '../lib/avance'
+// -G6- el motor de la vista es el modelo envuelto. Antes: import { <motor de avance viejo> } from '../lib/avance'
+import { crearMotorDelModelo } from '../lib/motorModelo'
+import { crearModelo } from '../lib/modelo'
 
 vi.mock('@capgo/camera-preview', () => ({
   CameraPreview: {
@@ -99,7 +101,7 @@ const guion = {
 
 type Ajustes = { anclaje: 'arriba' | 'medio'; tipo: 'sans' | 'serif' }
 
-function vista(a: Ajustes, motor: ReturnType<typeof crearMotorDeAvance>, alNavegar: (t: number) => void) {
+function vista(a: Ajustes, motor: ReturnType<typeof crearMotorDelModelo>, alNavegar: (t: number) => void) {
   return (
     <TeleprompterView script={guion} currentLineIndex={0} currentWordIndex={0}
       anclajeZona={a.anclaje} tipoFuente={a.tipo} fontSize={24} columnaAngosta={false} estadoToma="listo"
@@ -119,7 +121,8 @@ async function arrastrarYSoltar(cont: HTMLElement, renglon: number) {
 }
 
 async function montarYCambiar(antes: Ajustes, despues: Ajustes) {
-  const motor = crearMotorDeAvance()
+  // Antes: const motor = <motor de avance viejo>()
+  const motor = crearMotorDelModelo(crearModelo(guion, 0))
   const soltados: number[] = []
   const alNavegar = (t: number) => { soltados.push(t); motor.reiniciar(); if (t > 0) motor.irAToken(t, 0) }
   const r = render(vista(antes, motor, alNavegar))

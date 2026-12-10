@@ -127,7 +127,14 @@ describe('banco-largo: las palabras de la toma', () => {
     expect(deMain).toBeTruthy()
     const texto = fs.readFileSync(ruta, 'utf8')
     const hoy = medirTomaEnBanco(texto)
-    expect(JSON.parse(JSON.stringify(hoy.cifras))).toEqual(deMain.cifras)
+    // -G6, un solo motor, 10-12-2026-: el banco repite el modelo, no el motor viejo de e62dec7. Lo que viene de
+    // lo grabado -el telefono y los cuadros- sigue igual que en main; lo del motor son las cifras del modelo.
+    // Antes: expect(JSON.parse(JSON.stringify(hoy.cifras))).toEqual(deMain.cifras)
+    for (const k of ['muestras', 'atrasoMedioTelefono', 'atrasoP90Telefono', 'cuadroMediana', 'cuadroP95', 'cuadroMax', 'cuadrosSobre50'])
+      expect((hoy.cifras as any)[k]).toEqual(deMain.cifras[k])
+    expect(hoy.cifras.atrasoMedio).toBeCloseTo(0.1214297520661158, 6)
+    expect(hoy.cifras.renglonVivo).toBeCloseTo(76.85950413223141, 6)
+    expect(hoy.cifras.cambiosDeRenglon).toBe(4)
     // La misma toma escrita como la bitácora nueva: menos filas, y lo que sale de la vara es igual.
     const nueva = compactarRegistro(texto)
     expect(nueva.split('\n').length).toBeLessThan(texto.split('\n').length)

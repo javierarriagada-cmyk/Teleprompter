@@ -1,7 +1,8 @@
 // VELOCIDAD FIJA -tarea 106, 14-10-2026, boceto aprobado: docs/pantallas/velocidad-fija/-.
 //
 // El segundo modo de lectura. «Con la voz» es el de siempre: el texto sigue lo que oye el
-// reconocedor -seguidor.ts, avance.ts, conduccion.ts- y NADA de este archivo lo toca. «Velocidad
+// reconocedor -desde G6, el modelo: motorModelo.ts- y NADA de este archivo lo toca. Antes: «-seguidor.ts,
+// avance.ts, conduccion.ts-», el motor viejo de la voz, que salió en G6. «Velocidad
 // fija» no escucha: el texto sube solo, a un ritmo que la persona elige.
 //
 // SIN NUMEROS: SIETE NIVELES PROPORCIONALES. El primer boceto ofrecia de 80 a 220 palabras por minuto
@@ -90,8 +91,9 @@ export function fijarNivel(nivel: number) {
 export function olvidarEstadoVelocidad() { estado = null }
 
 // EL MOTOR DE VELOCIDAD FIJA. Habla el mismo idioma que el de la voz -MotorDeAvance-, asi la vista,
-// la pastilla del tiempo y el arrastre a mano lo usan sin saber cual es. No oye: confirmar, tentativo,
-// falloCalce y voz no hacen nada. Avanza solo mientras corre -seguir/pausar-, a las palabras por
+// la pastilla del tiempo y el arrastre a mano lo usan sin saber cual es. No oye: oirParcial, oirFinal y
+// oirVolumen no hacen nada. -G6- Antes: «confirmar, tentativo, falloCalce y voz no hacen nada», la interfaz
+// del motor viejo. Avanza solo mientras corre -seguir/pausar-, a las palabras por
 // minuto del nivel, y se detiene en la ultima palabra.
 export interface MotorFijo extends MotorDeAvance {
   readonly esFijo: true
@@ -115,7 +117,8 @@ export function crearMotorFijo(totalTokens: number, nivel: number = NIVEL_POR_OM
   const ultimo = Math.max(0, totalTokens - 1)
   let ultimoEstado: EstadoAvance = armar(0)
 
-  function armar(tMs: number): EstadoAvance {
+  // -G6- tMs ya no se guarda en el estado -tUltimoCalceMs salió-; queda la firma para no tocar a quien llama.
+  function armar(_tMs: number): EstadoAvance {
     return {
       posicion,
       avanzando: corre && posicion < ultimo,
@@ -124,8 +127,9 @@ export function crearMotorFijo(totalTokens: number, nivel: number = NIVEL_POR_OM
       ppmEstimadas: ppm,
       // La «ultima palabra oida» es la que esta pasando: la vista no adelanta nada -no hay demora
       // del reconocedor que compensar-.
-      ultimoCalce: Math.floor(posicion),
-      tUltimoCalceMs: tMs
+      // -G6- tUltimoCalceMs salió de EstadoAvance con la conducción vieja. Antes: ultimoCalce: Math.floor(posicion),
+      // tUltimoCalceMs: tMs
+      ultimoCalce: Math.floor(posicion)
     }
   }
   function avanzarHasta(tMs: number) {
@@ -137,10 +141,10 @@ export function crearMotorFijo(totalTokens: number, nivel: number = NIVEL_POR_OM
 
   return {
     esFijo: true,
-    confirmar() {},
-    tentativo() {},
-    falloCalce() {},
-    voz() {},
+    // -G6- Antes: confirmar() {}, tentativo() {}, falloCalce() {}, voz() {}
+    oirParcial() {},
+    oirFinal() {},
+    oirVolumen() {},
     estadoEn(tMs: number) {
       avanzarHasta(tMs)
       ultimoEstado = armar(tMs)

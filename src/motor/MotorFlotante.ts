@@ -5,7 +5,7 @@ import { EventoFinal, EventoParcial, MotorDeVoz } from './MotorDeVoz'
 import { textoDe } from './textoDeVosk'
 // -G3- Antes: import { anotarLlegada, anotarPalabras, type DatosResultadoVoz } from './registroVoz'
 import { anotarLlegada, anotarPalabras, palabrasConTiempo, type DatosResultadoVoz } from './registroVoz'
-import { MOTOR_MODELO } from '../lib/interruptorModelo'
+// Aquí se importaba el interruptor del modelo -interruptorModelo.ts-; salió en G6: las palabras van siempre.
 
 export type EventoVozFlotante = DatosResultadoVoz & {
   sesion: number
@@ -106,7 +106,8 @@ export class MotorFlotante implements MotorDeVoz {
       }
       // -G3- con el modelo, las palabras con tiempo en el reloj de performance.now(), igual que MotorNativo.
       // Antes: this.listenersFinal.forEach((cb) => cb({ texto, inicioMs, finMs }))
-      const palabras = MOTOR_MODELO ? palabrasConTiempo(mensaje.json, ceroAudioPerf) : undefined
+      // -G6- Siempre, sin interruptor. Antes: const palabras = <interruptor> ? palabrasConTiempo(mensaje.json, ceroAudioPerf) : undefined
+      const palabras = palabrasConTiempo(mensaje.json, ceroAudioPerf)
       this.listenersFinal.forEach((cb) => cb(palabras ? { texto, inicioMs, finMs, palabras } : { texto, inicioMs, finMs }))
     } else {
       this.listenersParcial.forEach((cb) => cb({ texto }))

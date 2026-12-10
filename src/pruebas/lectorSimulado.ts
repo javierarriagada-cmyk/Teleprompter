@@ -1,5 +1,7 @@
-import { tokenizarGuion } from '../lib/seguidor'
+// -G6- Antes: from '../lib/seguidor' -el seguidor viejo salió; los tokens viven en tokensGuion.ts-
+import { tokenizarGuion } from '../lib/tokensGuion'
 import { maximoDe } from '../lib/maximo'
+import { cifraEnPalabras } from '../lib/cifras'
 
 export type EventoLector =
   | { t: number; tipo: 'voz'; hayVoz: boolean }
@@ -121,6 +123,13 @@ export function simularLectura(o: OpcionesLectura): ResultadoSimulacion {
 
       for (let i = idxToken; i < finChunk; i++) {
         let w = tokens[i].palabra
+        // -G6- UNA CIFRA SE DICE EN PALABRAS, COMO LA ENTREGA VOSK: «12» se oye «doce». El seguidor viejo calzaba la
+        // cifra escrita tal cual; el modelo espera lo que dice la voz -cifraEnPalabras, modelo.ts-. Con «12» oído
+        // como «12», en guiones de líneas que solo cambian en el número -guion40Lineas- el modelo no sabe en qué
+        // línea va. Va en un solo elemento de la frase: cada token del guion sigue siendo una palabra del lector.
+        // Antes: solo w = tokens[i].palabra
+        const enPalabras = cifraEnPalabras(w)
+        if (enPalabras) w = enPalabras.join(' ')
         if (porcentajeErrores > 0 && random() * 100 < porcentajeErrores) {
           w = conErrorDeReconocimiento(w, random)
         }

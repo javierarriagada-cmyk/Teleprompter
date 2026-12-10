@@ -1,5 +1,6 @@
 import React from 'react'
-import { Token } from '../lib/seguidor'
+// -G6- Antes: import { Token } from '../lib/seguidor' -el seguidor viejo salió; los tokens viven aparte-
+import { Token } from '../lib/tokensGuion'
 import { TramoFormato, DESTACADO } from '../datos/modelo'
 import { colorDeTramo } from './estiloLectura'
 import { esCaracterApertura, esCaracterCierre } from '../lib/acotaciones'

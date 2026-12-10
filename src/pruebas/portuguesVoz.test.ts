@@ -6,7 +6,9 @@ import { describe, expect, test, vi } from 'vitest'
 import { idiomaDeVoz, LANG_MOTOR } from '../lib/vozAPedido'
 import { detectarIdioma } from '../lib/detectarIdioma'
 import { bloqueDeBienvenida } from '../app/bienvenida'
-import { normalizar, tokenizarGuion } from '../lib/seguidor'
+// -G6- Antes: from '../lib/seguidor' -el seguidor viejo salió; los tokens del guion viven en tokensGuion.ts-
+import { normalizar, tokenizarGuion } from '../lib/tokensGuion'
+import { crearModelo } from '../lib/modelo'
 import { armarSubtitulos } from '../lib/subtitulos'
 
 // El código sin comentarios: los «Antes:» guardan los ternarios viejos y no cuentan.
@@ -261,5 +263,26 @@ describe('portugues-voz punto 7 - aviso del idioma del guion', () => {
     expect(avisoIdiomaGuionYaVisto('es')).toBe(false)
     reiniciarMarcasGuiaParaPruebas()
     expect(avisoIdiomaGuionYaVisto('en')).toBe(false)
+  })
+})
+
+// -G6- EL MODELO OYE CON EL IDIOMA DEL GUION. Antes lo hacía el seguidor viejo -normalizar(s, 'pt')-; el modelo
+// normalizaba lo oído sin idioma, y «ação» oído quedaba «ao» contra el «acao» del guion. Ahora palabrasDe
+// normaliza con el idioma del guion -modelo.ts-, el mismo con que se armaron sus tokens.
+describe('Portugués 5 - El modelo oye las tildes', () => {
+  // Palabras cortas con tilde: sin el idioma, «mãe», «pão», «não» y «irmã» oídos quedaban «me», «po», «no» e «irm»,
+  // y el modelo quedaba fuera -medido: c* 11 de 12, conf 0,02-.
+  const texto = 'A mãe e o pão não são do João, são da irmã.'
+  const guion = { id: 'g', titulo: 'g', idioma: 'pt', creado: 0, modificado: 0, bloques: [{ id: 'b', nombre: '', texto }] }
+  test('lo que Vosk oye con tilde calza con el guion en portugués', () => {
+    const m = crearModelo(guion, 0)
+    const oido = 'a mãe e o pão não são do joão são da irmã'.split(' ')
+    for (let k = 2; k <= oido.length; k += 2) m.oirParcial(oido.slice(0, k).join(' '), 500 * k)
+    const e = m.estado()
+    expect(e.cStar).toBe(m.S) // todas las palabras dichas
+    expect(e.fuera).toBe(false)
+    expect(e.leyendo).toBe(m.S)
+    // y oír «mãe» no es oír «me»: la misma normalización que los tokens del guion
+    expect(normalizar('mãe', 'pt')).toBe(tokenizarGuion(texto, 'pt')[1].palabra)
   })
 })

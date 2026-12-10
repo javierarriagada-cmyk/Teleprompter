@@ -12,7 +12,9 @@ import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react'
 import 'fake-indexeddb/auto'
 
-const h = vi.hoisted(() => ({ vistas: [] as { palabra: number }[] }))
+const h = vi.hoisted(() => ({
+  // -G6- el motor que recibió la vista de la ventana, para correr un cuadro.
+  motor: null as any, vistas: [] as { palabra: number }[] }))
 
 vi.mock('../components/TeleprompterView', async (importOriginal) => {
   const actual: any = await importOriginal()
@@ -20,6 +22,9 @@ vi.mock('../components/TeleprompterView', async (importOriginal) => {
   function Espia(p: any) {
     if (p.sobreImagenAjena && p.anclajeZona === 'arriba' && p.margenBandaArribaPx === 52) {
       h.vistas.push({ palabra: p.currentWordIndex })
+      // -G6- Se guarda el motor que recibe la vista: el cuadro -abajo, cuadro()- lo hace correr como el lazo de la
+      // vista real, que aquí no está.
+      h.motor = p.motorAvance
       return null
     }
     return <Real {...p} />
@@ -38,6 +43,14 @@ const esperar = (ms = 50) => act(async () => { await new Promise((r) => setTimeo
 
 function aLaPagina(m: Record<string, unknown>) {
   act(() => { window.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(m) })) })
+}
+
+// -G6- UN CUADRO DE LA VISTA. Con un solo motor, la palabra activa de React -currentWordIndex- sale de la misma
+// posición que dibuja el cuadro: useSeguidor la recibe de motorAvance.estadoEn, que llama el lazo de la vista.
+// Aquí la vista está reemplazada por una espía, así que el cuadro se corre a mano después de cada voz. Antes
+// la palabra la ponía el seguidor viejo al oír el parcial, sin cuadro.
+async function cuadro() {
+  await act(async () => { h.motor?.estadoEn(performance.now()) })
 }
 
 // Lo que manda VentanaDePrueba al girar el teléfono de lado sobre una Cámara de pie del g86 -BandaGiradaTest-: con el
@@ -86,6 +99,7 @@ describe('el giro de la banda, desde la página', () => {
     aLaPagina({ tipo: 'voz', sesion: 1, evento: 'parcial', json: '{"partial":"hola lee esto en voz alta con calma"}' })
     reloj = 13000
     await esperar(300)
+    await cuadro()
     const antes = h.vistas[h.vistas.length - 1].palabra
     expect(antes).toBeGreaterThan(2)
     const tiempo = () => (screen.getByLabelText(es.tiempoTranscurrido).textContent || '').slice(0, 5)
@@ -128,6 +142,7 @@ describe('el giro de la banda, desde la página', () => {
     // Y la voz sigue desde la misma palabra.
     aLaPagina({ tipo: 'voz', sesion: 1, evento: 'parcial', json: '{"partial":"hola lee esto en voz alta con calma como si se lo contaras"}' })
     await esperar(80)
+    await cuadro()
     expect(h.vistas[h.vistas.length - 1].palabra).toBeGreaterThan(antes)
   })
 

@@ -11,9 +11,8 @@ import { Guion } from '../datos/modelo'
 import { iniciarGrabacion, detenerGrabacion, estadoGrabador, registroComoTexto, reiniciarGrabadorParaPruebas } from '../lib/grabadorCorpus'
 import { anotar, cantidadEntradas, activarDiagnostico } from '../lib/diagnostico'
 import { leerCorpus, repetirLectura } from '../lib/repetidor'
-import { crearSeguidor, tokenizarGuion } from '../lib/seguidor'
-import { crearMotorDeAvance } from '../lib/avance'
-import { procesarFinal, procesarParcial } from '../lib/conduccion'
+// -G6- Antes: el seguidor viejo y sus tokens, el motor de avance y la conducción. T140, que probaba la ventana
+// hacia atrás del seguidor viejo, salió con él; T142 compara ahora el arnés y la app con el modelo.
 import { useSeguidor } from '../hooks/useSeguidor'
 
 // Un grabador de mentira que NO dispara onstart solo. Asi se puede mirar el rato que hay
@@ -241,39 +240,16 @@ describe('Corpus de medicion del motor (paso 1 del plan)', () => {
     expect(calces.length).toBe(0)
   })
 
-  test('T140: GUARDIANA DE LA VENTANA HACIA ATRAS', () => {
-    // Guion de 50 palabras.
-    // Frase larga de 12 palabras ubicada en los tokens 25 a 36.
-    const palabras = Array.from({ length: 50 }, (_, i) => `palabra${i + 1}`)
-    const fraseLarga = ['es', 'el', 'mas', 'largo', 'cuatro', 'minutos', 'de', 'un', 'hombre', 'de', 'treinta', 'y']
-    for (let i = 0; i < fraseLarga.length; i++) {
-      palabras[25 + i] = fraseLarga[i]
-    }
-    const guionTexto = palabras.join(' ')
+  // -G6- T140 «GUARDIANA DE LA VENTANA HACIA ATRAS» salió: probaba que el seguidor viejo buscara una frase larga
+  // hasta frase.length + VENTANA_ATRAS palabras atrás -su ventana de búsqueda-. El modelo no tiene ventana: mira
+  // todo el guion en cada palabra oída -emisiones, modelo.ts-, y ese mecanismo ya no existe.
 
-    const tokens = tokenizarGuion(guionTexto)
-    const seguidor = crearSeguidor(tokens)
-
-    // El seguidor avanza hasta la palabra 40.
-    seguidor.avanzar(palabras.slice(0, 40).join(' '))
-
-    // Ahora se recibe la frase larga que empieza en el token 25 (15 tokens atras de la posicion actual 40).
-    // Con la ventana fija de 5 atras (posMinima - 5 = 35), el offset 25 queda fuera de la ventana.
-    // Con posMinima - (frase.length + VENTANA_ATRAS) = 40 - (12 + 5) = 23, el offset 25 SI queda dentro.
-    const pos = seguidor.avanzar(fraseLarga.join(' '))
-    expect(pos.movio).toBe(true)
-    expect(pos.desdeToken).toBe(25)
-  })
-
-  test('T141: GUARDIANA DEL ADELANTO', () => {
-    const rutaCorpus = path.resolve(process.cwd(), 'src/pruebas/corpus/lectura-2026-09-12-2311.txt')
-    const contenido = fs.readFileSync(rutaCorpus, 'utf-8')
-    const corpus = leerCorpus(contenido)
-
-    const res = repetirLectura(corpus)
-    // adelantoMaximo <= adelantoMaximoParam (3) + 0.1
-    expect(res.adelantoMaximo).toBeLessThanOrEqual(3.1)
-  })
+  // -G6- T141 «GUARDIANA DEL ADELANTO» salió: pedía que la pantalla no pasara más de 3 palabras -la correa del
+  // motor viejo, adelantoMaximoParam- sobre el último calce. La correa salió en G6. Con el modelo, la pantalla
+  // puede quedar delante del último calce cuando un parcial mal oído baja c* y la pantalla no vuelve de a poco
+  // -mostrar, modelo.ts-: medido en este corpus contra el token de la última palabra dicha -RESPUESTA-G6-1
+  // punto 1-, 11 palabras como máximo, 0,92 de media. Antes, contra floor(c*): 9 como máximo, 0,14 de media.
+  // Lo que la pantalla hace contra la voz lo mide ahora el banco -npm run ilusion, fila modelo-.
 
   test('T142: GUARDIANA DE QUE EL ARNES MIDA EL CAMINO DE VERDAD', async () => {
     const guionTexto = 'uno dos tres cuatro cinco seis siete ocho nueve diez'
@@ -339,18 +315,8 @@ describe('Corpus de medicion del motor (paso 1 del plan)', () => {
     expect(calcesUnicosArnes).toEqual([2, 5, 9])
   })
 
-  test('T143: EL CORPUS MEJORA', () => {
-    const rutaCorpus = path.resolve(process.cwd(), 'src/pruebas/corpus/lectura-2026-09-12-2311.txt')
-    const contenido = fs.readFileSync(rutaCorpus, 'utf-8')
-    const corpus = leerCorpus(contenido)
-
-    const res = repetirLectura(corpus)
-    console.log(`[T143] RESULTADOS CORPUS:
-      porcentaje ubicado: ${res.porcentajeUbicados.toFixed(2)}%
-      adelanto maximo:    ${res.adelantoMaximo.toFixed(2)} palabras
-      adelanto medio:     ${res.adelantoMedio.toFixed(2)} palabras
-      cuadros quietos:    ${res.cuadrosQuietos} / ${res.totalCuadros}`)
-
-    expect(res.porcentajeUbicados).toBeGreaterThanOrEqual(60.0)
-  })
+  // -G6- T143 «EL CORPUS MEJORA» salió: pedía que el seguidor viejo calzara al menos el 60 % de lo oído. Era la
+  // medida del calce viejo, que calzaba cada parcial aunque repitiera las mismas palabras. El calce nuevo solo se
+  // anota cuando el modelo sube -motorModelo.ts-, y con el modelo da 15,4 % en este corpus: no mide lo mismo.
+  // Lo que importa de la lectura lo mide el banco.
 })

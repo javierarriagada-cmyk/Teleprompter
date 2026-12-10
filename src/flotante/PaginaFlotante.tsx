@@ -112,12 +112,12 @@ export function PaginaFlotante() {
   const sesionRef = useRef(0)
 
   // Antes -hasta el 11-11-2026-: sin irAToken.
-  // -G3b- también el modelo único -null con VITE_MOTOR_MODELO apagado-, igual que en App.tsx, para que la ventana
-  // muestre lo mismo que Leer. Antes: ..., reiniciarEn, irAToken, motorAvance
+  // -G3b- también el modelo único, igual que en App.tsx, para que la ventana muestre lo mismo que Leer.
+  // -G6- El modelo ya está adentro de motorAvance: es el único motor de la voz. Antes:
+  //   ..., reiniciarEn, irAToken, motorAvance, modelo: modeloMotor
   const {
     bloqueActual, lineaActual, palabraActual, totalTokens,
-    alRecibirParcial, alRecibirFinal, alNotificarVoz, reiniciarEn, irAToken, motorAvance,
-    modelo: modeloMotor
+    alRecibirParcial, alRecibirFinal, alNotificarVoz, reiniciarEn, irAToken, motorAvance
   } = useSeguidor(contrato?.guion || '')
 
   const asr = useASR({
@@ -599,9 +599,8 @@ export function PaginaFlotante() {
             anclajeZona="arriba"
             margenBandaArribaPx={ANCLA_RENGLON_VENTANA}
             motorAvance={motorAvance}
-            // -G3b- con el interruptor encendido la ventana usa el modelo, como Leer -App.tsx-; apagado llega null y
-            // la vista es la de siempre. Antes no se pasaba y la ventana seguía con anclaCompensada.
-            modeloMotor={modeloMotor}
+            // Aquí iba modeloMotor -G3b-: la ventana usaba el modelo como Leer. Salió en G6: el modelo está en
+            // motorAvance, y la ventana y Leer usan el mismo motor.
             columnaAngosta={contrato.columnaAngosta}
             colorFondo={colorFondo}
             colorLetra={colorLetra}

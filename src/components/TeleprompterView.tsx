@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { MotorDeAvance, EstadoModo } from '../lib/avance'
-import { tokenizarGuion, Token } from '../lib/seguidor'
+// -G6- Antes: import { tokenizarGuion, Token } from '../lib/seguidor' -el seguidor viejo salió-
+import { tokenizarGuion, Token } from '../lib/tokensGuion'
 // Antes -hasta 2026-10-10-: import { Guion } from '../datos/modelo'
 import { Guion, contarPalabras, duracionDeLecturaReloj } from '../datos/modelo'
 import { agruparEnRenglones, indiceDeRenglon, Renglon, MedidaToken } from '../lib/renglones'
@@ -12,9 +13,8 @@ import { SANGRIA_PRIMERA_LINEA_PX, primeraLineaConTexto, LIGADURAS_TEXTO, lineas
 import { renderFormattedLine } from './renglones'
 import { anotar, diagnosticoActivo, generacionDiagnostico } from '../lib/diagnostico'
 import { HERRAMIENTAS } from '../lib/herramientas'
-// -G3- Antes: import { anclaCompensada, crearCompensacion } from '../lib/compensacion'
-import { anclaCompensada, crearCompensacion, type EstadoCompensacion } from '../lib/compensacion'
-import type { Modelo } from '../lib/modelo'
+// Aquí se importaban la compensación de la demora del reconocedor -lib/compensacion.ts- y el tipo del modelo
+// aparte; salieron en G6: el ancla es la posición del motor, que con la voz ya es lo que muestra el modelo.
 // -tarea 106- Velocidad fija: su motor, la duracion con el nivel y el nivel elegido.
 // -correccion 1- Y las palabras a pixeles, parejo.
 // Antes: import { esMotorFijo, ppmDeNivel } from '../lib/velocidadFija'
@@ -54,6 +54,8 @@ import { MarcaGuia } from './MarcaGuia'
 // Y sin un solo salto hacia atras ni un cambio de renglon de mas: la proteccion ya
 // la da el seguidor -3 palabras seguidas para ubicar- y conduccion.ts, que no deja
 // pasar del renglon siguiente.
+// -G6- El seguidor y conduccion.ts salieron con el motor viejo: lo que protege ahora es el modelo -sus topes
+// en mostrar, modelo.ts-. El cero sigue: lo medido arriba es del renglón vivo, no del motor.
 export const PALABRAS_DE_SEGURIDAD = 0
 
 // El panel de la ventana de lectura -solo con la camara detras-: cuanto tapa,
@@ -61,26 +63,10 @@ export const PALABRAS_DE_SEGURIDAD = 0
 export const ALPHA_PANEL_LECTURA = 0.45
 export const MARGEN_PANEL_PX = 14
 
-// -G3- EL ANCLA DEL RENGLÓN, EN UN SOLO LUGAR. Con Velocidad fija, la posición del motor fijo; con el modelo
-// -solo llega si VITE_MOTOR_MODELO=1, useSeguidor-, lo que muestra el modelo ahora; si no, la cuenta de siempre
-// -anclaCompensada-. Está fuera del componente para que la prueba vea que apagado es exactamente la de hoy.
-// Antes, en el cuadro: const anclaRenglon = fija ? st.posicion : anclaCompensada(compensacionRef.current, {...})
-export function anclaDeLaVista(
-  fija: boolean,
-  modelo: Pick<Modelo, 'mostrar'> | null | undefined,
-  compensacion: EstadoCompensacion,
-  st: { posicion: number; ultimoCalce: number; estado: string; motivoFreno: string | null },
-  tAhora: number
-): number {
-  if (fija) return st.posicion
-  if (modelo) return modelo.mostrar(tAhora)
-  return anclaCompensada(compensacion, {
-    posicion: st.posicion,
-    ultimoCalce: st.ultimoCalce,
-    siguiendo: st.estado === 'SIGUIENDO' && st.motivoFreno === null,
-    tMs: tAhora
-  })
-}
+// Aquí estaba anclaDeLaVista -G3-: elegía el ancla del renglón entre el motor fijo, el modelo -con el
+// interruptor- y la cuenta compensada del motor viejo. Salió en G6: con la voz, la posición del motor YA es
+// mostrar(ahora) del modelo -motorModelo.ts, estadoEn-, y con Velocidad fija, la del motor fijo. El ancla es
+// st.posicion, en el cuadro -abajo-.
 
 export function avanzarTrabado(
   trabado: number | null,
@@ -271,8 +257,7 @@ interface TeleprompterViewProps {
   lineasZona?: number
   anclajeZona?: AnclajeZona
   motorAvance?: MotorDeAvance | null
-  // -G3- el modelo único, solo con VITE_MOTOR_MODELO=1 -useSeguidor-. Sin él, la vista de siempre.
-  modeloMotor?: Modelo | null
+  // Aquí estaba modeloMotor -G3-, el modelo aparte para el ancla; salió en G6: está adentro de motorAvance.
   diagnostico?: boolean
   columnaAngosta?: boolean
   colorFondo?: string
@@ -316,7 +301,9 @@ interface TeleprompterViewProps {
   onNavegacionManual?: (token: number) => void
   onModoManualChange?: (manual: boolean) => void
   onEstadoAvanceChange?: (
-    motivoFreno: 'silencio' | 'sin-calce' | 'correa' | 'fin-de-linea' | 'fin-de-bloque' | null,
+    // -G6- 'correa', 'fin-de-linea' y 'fin-de-bloque' eran frenos del motor viejo. Antes:
+    // motivoFreno: 'silencio' | 'sin-calce' | 'correa' | 'fin-de-linea' | 'fin-de-bloque' | null,
+    motivoFreno: 'silencio' | 'sin-calce' | null,
     avanzando: boolean,
     estado?: EstadoModo
   ) => void
@@ -427,7 +414,7 @@ export default function TeleprompterView({
   lineasZona = 3,
   anclajeZona = 'arriba',
   motorAvance,
-  modeloMotor = null,
+  // Antes: modeloMotor = null, -salió en G6-
   diagnostico = false,
   columnaAngosta = true,
   colorFondo = '#000000',
@@ -723,11 +710,8 @@ export default function TeleprompterView({
   const velocidadScrollRef = useRef(0)
   const reiniciarResorteRef = useRef(true)
   const renglonTrabadoRef = useRef<number | null>(null)
-  // La compensacion de la demora del reconocedor -lib/compensacion.ts-.
-  const compensacionRef = useRef(crearCompensacion())
-  // -G3- en una ref, para que el cuadro lea el modelo vigente sin rearmar el efecto de la animación
-  const modeloMotorRef = useRef<Modelo | null>(modeloMotor)
-  modeloMotorRef.current = modeloMotor
+  // Aquí estaban la compensación de la demora del reconocedor -lib/compensacion.ts- y la ref del modelo aparte
+  // -G3-; salieron en G6: el motor de la voz es el modelo y su posición ya es lo que se muestra.
   // EL DESTACADO DE LECTURA -lib/destacado.ts-. Tres capsulas -una por renglon; con la regla
   // de 4 a 6 palabras se usan a lo sumo dos- que el lazo mueve tocando su estilo directo: la
   // vista entera no se vuelve a dibujar en cada palabra. clave evita medir si nada cambio.
@@ -1092,18 +1076,17 @@ export default function TeleprompterView({
       // -24-09-2026: y mientras SIGUE, se le suma lo que la persona alcanza a decir en la
       // demora medida del reconocedor -lib/compensacion.ts, con las cifras-. En el
       // arranque, en silencio y en DETENIDO no hay compensacion: queda el min de siempre.
-      if (modoManualRef.current) compensacionRef.current = crearCompensacion()
+      // -G6- Todo lo de arriba sobre el tope de avance.ts, el arranque y la compensación era del motor viejo, que
+      // salió en G6. El ancla es la posición del modelo, que tiene sus propios topes -EXTRA_MAX, el renglón nuevo
+      // con voz, el alcance: mostrar, modelo.ts-. Aquí se reiniciaba la compensación en el modo manual.
       // -tarea 106- Con Velocidad fija no hay reconocedor ni demora que compensar: el renglon es el
-      // de la posicion del motor fijo. Con la voz, la cuenta de siempre, sin tocar.
+      // de la posicion del motor fijo. -G6- Antes seguía: «Con la voz, la cuenta de siempre, sin tocar.» -la
+      // compensación del motor viejo, que salió-.
       const fija = esMotorFijo(motorAvance)
-      // -G3- con el modelo, mostrar(ahora) en lugar de anclaCompensada -anclaDeLaVista, arriba-. Antes:
-      // const anclaRenglon = fija ? st.posicion : anclaCompensada(compensacionRef.current, {
-      //   posicion: st.posicion,
-      //   ultimoCalce: st.ultimoCalce,
-      //   siguiendo: st.estado === 'SIGUIENDO' && st.motivoFreno === null,
-      //   tMs: tAhora
-      // })
-      const anclaRenglon = anclaDeLaVista(fija, modeloMotorRef.current, compensacionRef.current, st, tAhora)
+      // -G6- EL ANCLA ES LA POSICIÓN DEL MOTOR: con la voz es mostrar(tAhora) del modelo -estadoEn, motorModelo.ts,
+      // una sola llamada por cuadro, como antes-; con Velocidad fija, la del motor fijo. Antes:
+      // const anclaRenglon = anclaDeLaVista(fija, modeloMotorRef.current, compensacionRef.current, st, tAhora)
+      const anclaRenglon = st.posicion
       const idxAncla = indiceDeRenglon(renglones, anclaRenglon)
       if (modoManualRef.current) renglonTrabadoRef.current = null
       renglonTrabadoRef.current = avanzarTrabado(

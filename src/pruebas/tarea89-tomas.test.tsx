@@ -202,7 +202,7 @@ describe('Tarea 89, cuarta vuelta: el reinicio de useSeguidor', () => {
     const st = result.current.motorAvance!.estadoEn(performance.now())
     expect(Math.round(st.posicion)).toBe(0)
     expect(st.ultimoCalce).toBe(0)
-    expect(st.tUltimoCalceMs).toBe(0)
+    // -G6- Aquí se miraba tUltimoCalceMs, el reloj del último calce del motor viejo; salió con él.
     expect(st.ppmEstimadas).toBe(nuevo.ppmEstimadas)
     expect(st.motivoFreno).toBe(nuevo.motivoFreno)
     // Y el seguidor también: el renglón 1 vuelve a calzar.
@@ -222,8 +222,12 @@ describe('Tarea 89, cuarta vuelta: el reinicio de useSeguidor', () => {
     act(() => { (result.current as any).reiniciarEn(30) })
     const st = result.current.motorAvance!.estadoEn(performance.now())
     expect(Math.round(st.posicion)).toBe(30)
-    expect(st.ultimoCalce).toBe(30)
-    expect(st.tUltimoCalceMs).toBe(0)
+    // -G6, RESPUESTA-G6-1 punto 1- ultimoCalce es el token de la última palabra dicha -modelo.tokenDicho()-. Con
+    // el texto llevado al token 30, la última anterior es la 29: lo que se dice desde ahí empieza en la 30. El
+    // motor viejo ponía en ultimoCalce el token de destino. La posición sigue en 30 -arriba-.
+    // Antes: expect(st.ultimoCalce).toBe(30)
+    expect(st.ultimoCalce).toBe(29)
+    // -G6- Aquí se miraba tUltimoCalceMs, el reloj del último calce del motor viejo; salió con él.
     expect(st.ppmEstimadas).toBe(nuevo.ppmEstimadas)
     activarDiagnostico(true)
     act(() => { result.current.alRecibirFinal({ texto: RENGLONES[3], inicioMs: 0, finMs: 0 } as any) })

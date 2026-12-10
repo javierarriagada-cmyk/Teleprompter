@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { tokenizarGuion, crearSeguidor } from '../lib/seguidor'
-import { crearMotorDeAvance } from '../lib/avance'
-import { procesarFinal, procesarParcial, Conduccion } from '../lib/conduccion'
+// -G6- Reescrita contra el motor nuevo -el modelo envuelto, motorModelo.ts-. Antes: el seguidor viejo, el motor de
+// avance y la conducción, y se miraban el calce del seguidor -posicionToken- y el ultimoCalce del motor. Ahora
+// se mira lo que muestra la pantalla -la posición de cada cuadro, estadoEn-, que es lo que el lector ve.
+import { tokenizarGuion } from '../lib/tokensGuion'
+import { crearModelo } from '../lib/modelo'
+import { crearMotorDelModelo, type MotorDelModelo } from '../lib/motorModelo'
 
 // -motor-parentesis, 15-10-2026-: la toma de 25 min de Javier en chico. Una acotación entre
 // paréntesis cuyas palabras se repiten más abajo, fuera de ella -como la (1.) y "si tú me vieras por
@@ -17,89 +20,113 @@ const GUION = [
   'y la tarde se cerró sobre nosotros'
 ].join('\n')
 
-function conduccion(): Conduccion {
-  const tokens = tokenizarGuion(GUION)
-  const lm = new Map<string, number>(), bm = new Map<number, number>()
-  tokens.forEach((t, i) => { lm.set(`${t.bloque}-${t.linea}`, i); bm.set(t.bloque, i) })
-  const limitesDeLinea = [...lm.values()].sort((a, b) => a - b)
-  const motor = crearMotorDeAvance(undefined, limitesDeLinea, [...bm.values()].sort((a, b) => a - b))
-  return { seguidor: crearSeguidor(tokens), motor, tokens, limitesDeLinea }
+// Antes: conduccion() armaba tokens, límites de línea y bloque, el motor de avance y el seguidor viejos.
+type Lectura = { motor: MotorDelModelo; t: number; maximo: number }
+const TOKENS = tokenizarGuion(GUION)
+function lectura(): Lectura {
+  return { motor: crearMotorDelModelo(crearModelo(GUION, 0)), t: 0, maximo: 0 }
 }
-const indice = (c: Conduccion, palabra: string, desde = 0) => c.tokens.findIndex((t, i) => i >= desde && t.palabra === palabra)
+const indice = (palabra: string, desde = 0) => TOKENS.findIndex((t, i) => i >= desde && t.palabra === palabra)
+// La palabra que muestra la pantalla en este cuadro.
+const enPantalla = (l: Lectura) => Math.floor(l.motor.estadoEn(l.t).posicion)
+// Unos cuadros de 50 ms, con voz, y lo más lejos que llegó la pantalla.
+function cuadros(l: Lectura, n = 10) {
+  for (let k = 0; k < n; k++) {
+    l.t += 50
+    l.motor.oirVolumen(k % 5 === 0 ? 0.001 : 0.05, l.t)
+    l.maximo = Math.max(l.maximo, enPantalla(l))
+  }
+}
+// EN LA PALABRA O RECIÉN PASADA. c* cuenta las palabras dichas; con voz después de la última, la pantalla cruza
+// al comienzo de la siguiente -el renglón nuevo empieza con voz, mostrar, modelo.ts-. Lo que el seguidor viejo
+// decía con su calce -«en costumbre»- es, en la pantalla, costumbre o el comienzo de la palabra que sigue.
+function enLaPalabra(l: Lectura, palabra: number) {
+  expect(enPantalla(l)).toBeGreaterThanOrEqual(palabra)
+  expect(enPantalla(l)).toBeLessThanOrEqual(palabra + 1)
+}
+function parcial(l: Lectura, texto: string, ms: number) { l.t += ms; l.motor.oirParcial(texto, l.t); cuadros(l, 1) }
+function final(l: Lectura, texto: string, ms: number) {
+  l.t += ms
+  l.motor.oirFinal(texto.split(' ').map((w) => ({ w, ini: Number.NaN, fin: Number.NaN })), l.t)
+  cuadros(l, 1)
+}
 
 // Las dos primeras líneas, frase por frase, como finales; el motor corre entre una y otra.
-// -revisión del PR #126- con soloParciales, desde esa frase no hay finales: el ancla queda más de 40
-// adelante de lo confirmado, que es lo que suelta B.
-function leerHastaLaAcotacion(c: Conduccion, soloParciales = Infinity): number {
-  let t = 0
+// -revisión del PR #126- con soloParciales, desde esa frase no hay finales.
+function leerHastaLaAcotacion(l: Lectura, soloParciales = Infinity) {
   const frases = ['la casa estaba quieta', 'cuando llegamos tarde', 'y nadie quiso abrir', 'la puerta del patio']
   for (const [i, f] of frases.entries()) {
-    for (let k = 1; k < f.split(' ').length; k++) { t += 300; procesarParcial(c, f.split(' ').slice(0, k + 1).join(' '), t) }
-    // Antes: t += 300; procesarFinal(c, f, t)
-    if (i < soloParciales) { t += 300; procesarFinal(c, f, t) }
-    for (let k = 0; k < 10; k++) { t += 50; c.motor.estadoEn(t) }
+    for (let k = 1; k < f.split(' ').length; k++) parcial(l, f.split(' ').slice(0, k + 1).join(' '), 300)
+    if (i < soloParciales) final(l, f, 300)
+    cuadros(l)
   }
-  return t
 }
 
-describe('motor-parentesis B: el parcial que ningún final confirma no deja la ventana adelante', () => {
-  test('un parcial calza en la repetición, más abajo; los finales que no calzan devuelven la ventana a lo confirmado y el final siguiente, detrás del parcial, calza', () => {
-    const c = conduccion()
-    // Antes: let t = leerHastaLaAcotacion(c) y lo confirmado era patio.
-    let t = leerHastaLaAcotacion(c, 2)
-    const tarde = indice(c, 'tarde')
-    expect(c.motor.estadoEn(t).ultimoCalce).toBeGreaterThan(tarde)
-    // Un parcial que se parece más a la repetición de la línea 6 que a la acotación -lo que el
-    // reconocedor entendió mal, como «no lo encuentra» por «yo no encuentro» en la toma- la calza allá.
+describe('motor-parentesis B: el parcial mal oído que calza en la repetición no deja la pantalla allá', () => {
+  // -G6- Antes: «los finales que no calzan devuelven la ventana a lo confirmado» -el ancla del motor viejo se
+  // soltaba a lo confirmado, «tarde»-. Ese mecanismo salió. Lo que queda es lo que ve el lector: tras el
+  // parcial mal oído y dos finales que no calzan, el final de la línea que sigue lleva la pantalla ahí.
+  test('un parcial calza en la repetición, más abajo; los finales que no calzan no la confirman y el final siguiente lleva la pantalla al texto que sigue', () => {
+    const l = lectura()
+    leerHastaLaAcotacion(l, 2)
+    const tarde = indice('tarde')
+    expect(enPantalla(l)).toBeGreaterThan(tarde)
     const dicho = 'si tú me vieras por dentro tú encuentras'.split(' ')
-    let adelante = 0
-    for (let k = 2; k <= dicho.length; k++) {
-      t += 250
-      const r = procesarParcial(c, dicho.slice(0, k).join(' '), t)
-      if (r) adelante = Math.max(adelante, r.hastaToken)
+    for (let k = 2; k <= dicho.length; k++) parcial(l, dicho.slice(0, k).join(' '), 250)
+    final(l, 'y si yo hablara con vos de lo que nunca dije', 300)
+    cuadros(l, 30)
+    final(l, 'ruido sin nada que ver con nada', 300)
+    cuadros(l, 30)
+    // Y sigue leyendo: la línea que sigue a la acotación.
+    for (const f of ['el orden primero viene', 'de la costumbre']) {
+      const p = f.split(' ')
+      for (let k = 2; k <= p.length; k++) parcial(l, p.slice(0, k).join(' '), 250)
+      final(l, f, 300)
+      cuadros(l, 30)
     }
-    expect(adelante).toBeGreaterThan(indice(c, 'orden'))
-    expect(c.motor.estadoEn(t).ultimoCalce).toBe(adelante)
-    // Dos finales que no calzan en ningún lado: el ancla del parcial no se confirmó.
-    t += 300; procesarFinal(c, 'y si yo hablara con vos de lo que nunca dije', t)
-    t += 1500; procesarFinal(c, 'ruido sin nada que ver con nada', t)
-    expect(c.motor.estadoEn(t).ultimoCalce).toBe(tarde)
-    // Y sigue leyendo: el final, detrás del parcial, calza y el motor lo confirma.
-    t += 1500
-    const r = procesarFinal(c, 'el orden primero viene de la costumbre', t)
-    expect(r).not.toBeNull()
-    // Antes: hastaToken y ultimoCalce en costumbre. Desde tarde el motor avanza con el tope de renglón
-    // de conduccion.ts; el seguidor sí queda en costumbre.
-    expect(c.seguidor.posicionToken()).toBe(indice(c, 'costumbre'))
-    expect(c.motor.estadoEn(t).ultimoCalce).toBeGreaterThan(tarde)
+    enLaPalabra(l, indice('costumbre'))
   })
 })
 
 describe('motor-parentesis A: la acotación leída se sigue como texto', () => {
-  test('leer la acotación en voz alta y seguir deja al seguidor y al motor en el texto que sigue, no en la repetición', () => {
-    const c = conduccion()
-    let t = leerHastaLaAcotacion(c)
-    let maximo = 0
+  // La lectura de la acotación en voz alta, frase por frase, y la línea que sigue.
+  function leerLaAcotacionYSeguir(): Lectura {
+    const l = lectura()
+    leerHastaLaAcotacion(l)
     for (const f of ['si me vieras por dentro', 'sabrías lo que busco', 'el orden primero viene', 'de la costumbre']) {
       const palabras = f.split(' ')
-      for (let k = 2; k <= palabras.length; k++) { t += 250; procesarParcial(c, palabras.slice(0, k).join(' '), t) }
-      t += 300
-      const r = procesarFinal(c, f, t)
-      expect(r).not.toBeNull()
-      for (let k = 0; k < 10; k++) { t += 50; maximo = Math.max(maximo, c.motor.estadoEn(t).ultimoCalce) }
+      for (let k = 2; k <= palabras.length; k++) parcial(l, palabras.slice(0, k).join(' '), 250)
+      final(l, f, 300)
+      cuadros(l)
     }
-    const costumbre = indice(c, 'costumbre')
-    expect(c.seguidor.posicionToken()).toBe(costumbre)
-    expect(c.motor.estadoEn(t).ultimoCalce).toBe(costumbre)
-    // El motor nunca tomó la repetición de la línea 6 por calce.
-    expect(maximo).toBe(costumbre)
+    cuadros(l, 30)
+    return l
+  }
+
+  test('leer la acotación en voz alta y seguir deja la pantalla en el texto que sigue', () => {
+    const l = leerLaAcotacionYSeguir()
+    // Antes: el seguidor y el ultimoCalce del motor en costumbre.
+    enLaPalabra(l, indice('costumbre'))
+  })
+
+  // -G6- CHOQUE CON LA ORDEN, ANOTADO EN EL INFORME. El seguidor viejo seguía la acotación leída como texto y su
+  // calce nunca iba a la repetición -«expect(maximo).toBe(costumbre)»-. El modelo no tiene las palabras de las
+  // acotaciones entre sus sub-palabras -S-, y «si me vieras por dentro» leído calza en la repetición de la línea
+  // 6: medido, la pantalla va a 52 al oír «dentro», llega a 57 con «sabrías lo que busco» y vuelve a «el
+  // orden» -27- con «el orden primero», 3,2 s después. Es lo que ya hace la pantalla con el modelo desde G3 -la
+  // fila modelo del banco no cambió en G6-, y la orden prohíbe tocar lo que el modelo calcula. Queda como
+  // test.fails: dice lo que la app hacía con el motor viejo y hoy no hace; si alguien lo arregla, avisa.
+  test.fails('CHOQUE G6: leyendo la acotación, la pantalla nunca va a la repetición de la línea 6', () => {
+    const l = leerLaAcotacionYSeguir()
+    expect(l.maximo).toBeLessThan(indice('si', indice('costumbre')))
   })
 
   test('si la acotación no se lee, se salta como siempre', () => {
-    const c = conduccion()
-    let t = leerHastaLaAcotacion(c)
-    t += 300
-    expect(procesarFinal(c, 'el orden primero viene de la costumbre', t)).not.toBeNull()
-    expect(c.seguidor.posicionToken()).toBe(indice(c, 'costumbre'))
+    const l = lectura()
+    leerHastaLaAcotacion(l)
+    final(l, 'el orden primero viene de la costumbre', 300)
+    cuadros(l, 30)
+    // Antes: procesarFinal no nulo y el seguidor en costumbre
+    enLaPalabra(l, indice('costumbre'))
   })
 })

@@ -1,9 +1,9 @@
 import { Capacitor, registerPlugin, PluginListenerHandle } from '@capacitor/core'
 import { EventoFinal, EventoParcial, MotorDeVoz, ResultadoVoz } from './MotorDeVoz'
-// -G3- palabrasConTiempo y el interruptor: con el modelo encendido el FINAL lleva sus palabras con tiempo.
+// -G3- palabrasConTiempo: el FINAL lleva sus palabras con tiempo. -G6- Siempre: el interruptor del modelo salió.
+// Antes también se importaba aquí el interruptor -interruptorModelo.ts-.
 // Antes: import { anotarLlegada, anotarPalabras, type DatosResultadoVoz } from './registroVoz'
 import { anotarLlegada, anotarPalabras, palabrasConTiempo, type DatosResultadoVoz } from './registroVoz'
-import { MOTOR_MODELO } from '../lib/interruptorModelo'
 import { HERRAMIENTAS } from '../lib/herramientas'
 // -portugues-voz, 2026-10-22- La única regla del idioma de la voz.
 import { idiomaDeVoz, IdiomaVoz } from '../lib/vozAPedido'
@@ -315,9 +315,10 @@ export class MotorNativo implements MotorDeVoz {
           // -setWords(true)-, y no se le pide: el motor de lectura no las usa. Se
           // marca el instante de llegada, igual que hacia la version WASM.
           const ahora = Date.now()
-          // -G3- El modelo sí usa los tiempos por palabra -anotarPalabras ya los lee del mismo json-. Apagado el
-          // interruptor el evento es el de siempre. Antes: cb({ texto, inicioMs: ahora, finMs: ahora })
-          const palabras = MOTOR_MODELO ? palabrasConTiempo(d.json, this.ceroAudioPerf) : undefined
+          // -G3- El modelo sí usa los tiempos por palabra -anotarPalabras ya los lee del mismo json-. Antes:
+          // cb({ texto, inicioMs: ahora, finMs: ahora }). -G6- Siempre, sin interruptor. Antes:
+          // const palabras = <interruptor> ? palabrasConTiempo(d.json, this.ceroAudioPerf) : undefined
+          const palabras = palabrasConTiempo(d.json, this.ceroAudioPerf)
           this.listenersFinal.forEach((cb) => cb(palabras ? { texto, inicioMs: ahora, finMs: ahora, palabras } : { texto, inicioMs: ahora, finMs: ahora }))
         }
       })

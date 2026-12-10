@@ -1,6 +1,7 @@
 import leven from 'leven'
 import { leerCorpus } from './repetidor'
-import { tokenizarGuion } from './seguidor'
+// -G6- Antes: import { tokenizarGuion } from './seguidor' -el seguidor viejo salió; los tokens viven aparte-
+import { tokenizarGuion } from './tokensGuion'
 
 // LOS SUBTITULOS DE UNA TOMA, ARMADOS CON EL GUION Y EL RELOJ DEL RECONOCEDOR.
 // 24-09-2026.

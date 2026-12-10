@@ -9,7 +9,8 @@
 //      por lib/conduccion.ts al seguidor y al motor de avance, igual que en la aplicacion, y sale
 //      la posicion del motor. -correccion, 13-10-2026-: en cada 'cuadro' del registro y como el
 //      telefono, con { comoElTelefono: true } -ver repetidor.ts-. Antes: cada 16 ms.
-//   2. El renglon vivo y el scroll se simulan con lo MISMO que corre la vista: anclaCompensada,
+//   2. El renglon vivo y el scroll se simulan con lo MISMO que corre la vista: -G6- la posicion del motor
+//      como ancla -antes anclaCompensada, que salio en G6-,
 //      indiceDeRenglon, avanzarTrabado, calcularScrollTop y acercarScroll -lib/deslizar.ts-. Los
 //      renglones son los del registro -linea 'renglones'-, de alto letra x 1,4 -el interlineado de
 //      la vista, filaPx / 1.4 en TeleprompterView-, porque el registro no guarda los pixeles.
@@ -48,7 +49,8 @@
 
 // Antes: import { leerCorpus, repetirLectura } from '../lib/repetidor'
 import { leerCorpus, repetirLectura, cuadrosDelTelefono } from '../lib/repetidor'
-import { anclaCompensada, crearCompensacion } from '../lib/compensacion'
+// -G6- compensacion.ts salió con el seguidor viejo: el ancla del renglón es la posición del motor,
+// como en la vista -TeleprompterView-. Antes: import { anclaCompensada, crearCompensacion } from '../lib/compensacion'
 import { indiceDeRenglon, Renglon } from '../lib/renglones'
 import { palabrasDelDestacado } from '../lib/destacado'
 // Antes: import { acercarScroll } from '../lib/deslizar'
@@ -247,7 +249,7 @@ export function medirTomaEnBanco(texto: string, opciones: OpcionesBanco = {}): R
   if (renglones.length === 0) avisos.push('sin linea renglones: no hay renglon vivo ni deslizamiento')
 
   // El renglon vivo y el scroll, cuadro a cuadro, como en la vista.
-  const comp = crearCompensacion()
+  // -G6- Sin compensación: salió en G6. Antes: const comp = crearCompensacion()
   let trabado: number | null = null
   let scroll: number | null = null
   let objetivoPrevio: number | null = null
@@ -265,12 +267,14 @@ export function medirTomaEnBanco(texto: string, opciones: OpcionesBanco = {}): R
   for (const s of rep.serie) {
     let idx: number | null = null
     if (renglones.length > 0) {
-      const ancla = anclaCompensada(comp, {
-        posicion: s.pos,
-        ultimoCalce: s.calce,
-        siguiendo: s.estado === 'SIGUIENDO' && s.freno === null,
-        tMs: s.ms
-      })
+      // -G6- El ancla es la posición del motor -el mostrar del modelo-, igual que en la vista. Antes:
+      // const ancla = anclaCompensada(comp, {
+      //   posicion: s.pos,
+      //   ultimoCalce: s.calce,
+      //   siguiendo: s.estado === 'SIGUIENDO' && s.freno === null,
+      //   tMs: s.ms
+      // })
+      const ancla = s.pos
       trabado = avanzarTrabado(trabado, indiceDeRenglon(renglones, ancla), ancla, renglones)
       idx = trabado
       const objetivo = calcularScrollTop(renglones[trabado].top, 0, filaPx)

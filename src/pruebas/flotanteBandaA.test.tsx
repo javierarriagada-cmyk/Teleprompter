@@ -16,6 +16,8 @@ import 'fake-indexeddb/auto'
 import { siguienteHojaFlotante, contrastePastilla, hexARgb, type HojaFlotante, type Rgb } from '../lib/flotante'
 
 const h = vi.hoisted(() => ({
+  // -G6- el motor que recibió la vista de la ventana, para correr un cuadro.
+  motor: null as any,
   vistas: [] as { palabra: number; letra: number }[],
   accesibilidad: false
 }))
@@ -27,6 +29,9 @@ vi.mock('../components/TeleprompterView', async (importOriginal) => {
   function Espia(p: any) {
     if (p.sobreImagenAjena && p.anclajeZona === 'arriba' && p.margenBandaArribaPx === 52) {
       h.vistas.push({ palabra: p.currentWordIndex, letra: p.fontSize })
+      // -G6- Se guarda el motor que recibe la vista: el cuadro -abajo, cuadro()- lo hace correr como el lazo de la
+      // vista real, que aquí no está.
+      h.motor = p.motorAvance
       return null
     }
     return <Real {...p} />
@@ -113,6 +118,14 @@ function aLaPagina(m: Record<string, unknown>) {
   act(() => { window.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(m) })) })
 }
 
+// -G6- UN CUADRO DE LA VISTA. Con un solo motor, la palabra activa de React -currentWordIndex- sale de la misma
+// posición que dibuja el cuadro: useSeguidor la recibe de motorAvance.estadoEn, que llama el lazo de la vista.
+// Aquí la vista está reemplazada por una espía, así que el cuadro se corre a mano después de cada voz. Antes
+// la palabra la ponía el seguidor viejo al oír el parcial, sin cuadro.
+async function cuadro() {
+  await act(async () => { h.motor?.estadoEn(performance.now()) })
+}
+
 describe('3. la misma palabra al cambiar la letra o al abrir y cerrar Aa', () => {
   const enviados: Record<string, unknown>[] = []
   beforeEach(() => {
@@ -137,6 +150,7 @@ describe('3. la misma palabra al cambiar la letra o al abrir y cerrar Aa', () =>
     await esperar(30)
     aLaPagina({ tipo: 'voz', sesion: 1, evento: 'parcial', json: '{"partial":"hola lee esto en voz alta con calma"}' })
     await esperar(80)
+    await cuadro()
     const antes = h.vistas[h.vistas.length - 1]
     expect(antes.palabra).toBeGreaterThan(2)
 
@@ -160,6 +174,7 @@ describe('3. la misma palabra al cambiar la letra o al abrir y cerrar Aa', () =>
     // Y la voz sigue desde ahí.
     aLaPagina({ tipo: 'voz', sesion: 1, evento: 'parcial', json: '{"partial":"hola lee esto en voz alta con calma como si se lo contaras"}' })
     await esperar(80)
+    await cuadro()
     expect(h.vistas[h.vistas.length - 1].palabra).toBeGreaterThan(antes.palabra)
   })
 })

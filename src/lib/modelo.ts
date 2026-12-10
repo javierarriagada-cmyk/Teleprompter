@@ -1,20 +1,26 @@
 // EL MODELO ÚNICO -G3, METODO-2026-12, sección 3-. Port de teleprom/Motor de Sigo/metodo-2026-12/modelo.ts.
 //
 // Un solo estado -cuánta probabilidad tiene cada lugar del guion, leyendo o improvisando-, más el ritmo y
-// la voz. Encendido con VITE_MOTOR_MODELO=1 -interruptorModelo.ts- reemplaza, para la pantalla, a la correa,
-// el freno, la inercia, las ventanas y los techos del motor de hoy. El motor de hoy NO se borra: los dos
-// conviven, y apagado el interruptor este archivo ni se usa en la app.
+// la voz. -G6- Es el único motor de la voz: motorModelo.ts lo envuelve en la interfaz de la vista, y todo lo
+// que la pantalla pide -renglón, subrayado, pastilla, barra, ventana, registro y gestos- sale de aquí. Antes:
+// «Encendido con el interruptor del modelo reemplaza, para la pantalla, a la correa, el freno, la inercia, las
+// ventanas y los techos del motor de hoy. El motor de hoy NO se borra: los dos conviven, y apagado el
+// interruptor este archivo ni se usa en la app.» El interruptor y el motor viejo salieron en G6.
 // Fuentes: el seguimiento de partituras con HMM -Raphael 1999, Cont 2010- y su versión con errores,
 // repeticiones y saltos arbitrarios en O(N) -Nakamura y otros 2016-.
 //
 // Diferencias con el prototipo, todas pedidas por la orden G3:
-//   - importa de ./seguidor y ./cifras, no de una ruta del PC;
+//   - importa de ./tokensGuion -desde G6; antes de ./seguidor- y ./cifras, no de una ruta del PC;
 //   - sin E_MAX -era P_OIR / F_MIN- ni LAT_PARCIAL_MS -estaba en 0-: quedan los 22 parámetros de 3.12;
 //   - SALTA2 deja de ser parámetro: es 0,3 × SALTA1, como dice 3.12;
 //   - las cifras pasan a palabras solo en castellano: en inglés y portugués una cifra es una palabra;
 //   - recolocar(token) -el arrastre del texto- y reiniciar() -Parar, o un punto nuevo en LISTO-.
 import type { Guion } from '../datos/modelo'
-import { tokenizarGuion, normalizar } from './seguidor'
+// -G6- tokenizarGuion y normalizar pasaron a tokensGuion.ts al borrarse el seguidor viejo. Antes:
+// import { tokenizarGuion, normalizar } from './seguidor'
+import { tokenizarGuion, normalizar } from './tokensGuion'
+// -G6- la comparación por sonido del inglés, la misma que usaba el seguidor viejo
+import { suenanParecido } from './fonetica'
 import { cifraEnPalabras } from './cifras'
 
 // LOS 22 PARÁMETROS -3.12-. Cada uno tiene un significado que se puede medir; los valores de partida son
@@ -107,6 +113,19 @@ export type Param = typeof PARAM
 const ATRAS_MAX = 20
 const ATRAS_RAZON = 0.85
 const VOZ_MUESTRAS = 150
+// -G6, RESPUESTA-G6-1- LA MEMORIA DEL MODELO NO CRECE CON LA LECTURA. Lo pidió Javier: una lectura de una hora no
+// puede ir juntando memoria.
+// VOZ_MARGEN_MS: vozMs y vozAcum solo se consultan en mostrar, con vozHasta(ms) del cuadro y vozHasta(tUltima). La
+// hora más vieja que se puede pedir es la menor entre tUltima, la del último cuadro y la de la muestra que llega; y
+// un FINAL que llega después pone tUltima a lo más 2,3 s antes de su llegada -medido en las 13 grabaciones del
+// banco; un parcial la pone en su propia hora-. Lo anterior a esa hora menos el margen ya no se consulta y se
+// borra. El margen, 30 s, es más de 10 veces lo medido. VOZ_REVISAR: cada cuántas muestras se mira si hay algo
+// para borrar.
+const VOZ_MARGEN_MS = 30000
+const VOZ_REVISAR = 1024
+// CACHE_E_MAX: las emisiones de las palabras oídas son solo un caché -se recalculan igual-. La Larga 3 junta 890
+// palabras distintas de ~10 KB cada una -S × 8 bytes-. Con el tope, al llenarse se vacía y se vuelve a llenar.
+const CACHE_E_MAX = 256
 const VOZ_PERCENTIL = 0.15
 // comerse dos palabras es 0,3 veces tan probable como comerse una -3.12, SALTA2 = 0,3 × SALTA1-
 const SALTA2_DE_SALTA1 = 0.3
@@ -139,6 +158,13 @@ export type Modelo = {
   reiniciar(): void
   // -G3b- Antes: estado(): { cStar: number; conf: number; fuera: boolean; ritmo: number; vozActual: boolean; leyendo: number; desdeSalto: number }
   estado(): { cStar: number; conf: number; fuera: boolean; ritmo: number; vozActual: boolean; leyendo: number; desdeSalto: number; evidencia: number }
+  // -G6, RESPUESTA-G6-1- El token de la última sub-palabra dicha, o null si todavía no se dijo ninguna. Es lo que
+  // anota el registro -calce, desde/hasta- y lo que da ultimoCalce: subtitulos.ts espera un índice de token, y c*
+  // cuenta sub-palabras -sin acotaciones, con las cifras en palabras-. Solo lee: no calcula nada.
+  tokenDicho(): number | null
+  // -G6, RESPUESTA-G6-1 punto 3b- Cuánto guarda el modelo: muestras de volumen -vozMs, vozAcum- y emisiones en el
+  // caché -cacheE-. Solo lee: es para el test de la lectura de 60 minutos, que prueba que la memoria queda plana.
+  memoria(): { voz: number; cacheE: number }
 }
 
 type Sub = { w: string; tok: number; frac: number }
@@ -165,7 +191,13 @@ function parecida(a: string, b: string): boolean {
 export function crearModelo(guion: Guion | string, inicio: number, p: Param = PARAM, idioma?: string): Modelo {
   const idiomaGuion = idioma ?? (typeof guion === 'string' ? 'es' : guion.idioma || 'es')
   const enCastellano = idiomaGuion.toLowerCase().startsWith('es')
-  const tokens = tokenizarGuion(guion)
+  // -G6- EL INGLÉS COMPARA TAMBIÉN POR SONIDO, como el seguidor viejo -suenanParecido, fonetica.ts-: Vosk oye
+  // «write these decks» por «read this text». Se decide una vez, aquí. En castellano y portugués no cambia nada.
+  const enIngles = idiomaGuion === 'en'
+  // -G6- Un guion de texto suelto se tokeniza con el idioma que se pasó, para que el guion y lo oído se
+  // normalicen igual -palabrasDe, abajo-. Con un Guion completo manda su idioma, como antes; en castellano da lo
+  // mismo -normalizar solo cambia con 'pt'-. Antes: const tokens = tokenizarGuion(guion)
+  const tokens = tokenizarGuion(guion, idiomaGuion)
   const N = tokens.length
   // El guion como lo dice la voz: sin acotaciones y, en castellano, con las cifras en palabras -«1971» son 5:
   // mil novecientos setenta y uno-. En inglés y portugués cifraEnPalabras no sirve -da palabras castellanas-:
@@ -195,13 +227,17 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     const clase = new Int8Array(unicas.length)
     for (let u = 0; u < unicas.length; u++) {
       const t = unicas[u]
-      clase[u] = w === t ? 1 : w.length >= 4 && t.length >= 4 && parecida(w, t) ? 2 : 0
+      // -G6- en inglés, lo que suena parecido también es «parecida». Antes:
+      // clase[u] = w === t ? 1 : w.length >= 4 && t.length >= 4 && parecida(w, t) ? 2 : 0
+      clase[u] = w === t ? 1 : (w.length >= 4 && t.length >= 4 && parecida(w, t)) || (enIngles && suenanParecido(w, t)) ? 2 : 0
     }
     const e = new Float64Array(S)
     for (let k = 0; k < S; k++) {
       const c = clase[subU[k]]
       e[k] = c === 1 ? eExacta[k] : c === 2 ? p.E_PARECIDA * eExacta[k] : p.E_OTRA
     }
+    // -G6, RESPUESTA-G6-1- con tope: al llenarse, el caché se vacía -CACHE_E_MAX-. Antes: solo cacheE.set(w, e)
+    if (cacheE.size >= CACHE_E_MAX) cacheE.clear()
     cacheE.set(w, e)
     return e
   }
@@ -360,14 +396,19 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     // como un salto de 5 y reiniciaba desdeSalto. Antes: prevCStar = cStar
     if (avance >= 0 || avance < -REVISION_PARCIAL) prevCStar = cStar
   }
-  const palabrasDe = (texto: string) => normalizar(texto).split(' ').filter(Boolean)
+  // -G6- LO OÍDO SE NORMALIZA CON EL IDIOMA DEL GUION, como sus tokens: en portugués «ação» oído queda «acao»,
+  // igual que en el guion; sin idioma quedaba «ao» y no calzaba. En castellano da lo mismo que antes.
+  // Antes: const palabrasDe = (texto: string) => normalizar(texto).split(' ').filter(Boolean)
+  const palabrasDe = (texto: string) => normalizar(texto, idiomaGuion).split(' ').filter(Boolean)
 
   // -G3b- el peso de la palabra w si calza en la sub-palabra que termina en c -la que se acaba de decir-.
   // Antes: no existía, como mejorDe y sumarEvidencia
   function peso(w: string, c: number): number {
     if (c <= 0 || c > S) return 0
     const t = L[c - 1].w
-    const e = w === t ? eExacta[c - 1] : w.length >= 4 && t.length >= 4 && parecida(w, t) ? p.E_PARECIDA * eExacta[c - 1] : 0
+    // -G6- en inglés, lo que suena parecido pesa como «parecida» -E_PARECIDA-. Antes:
+    // const e = w === t ? eExacta[c - 1] : w.length >= 4 && t.length >= 4 && parecida(w, t) ? p.E_PARECIDA * eExacta[c - 1] : 0
+    const e = w === t ? eExacta[c - 1] : (w.length >= 4 && t.length >= 4 && parecida(w, t)) || (enIngles && suenanParecido(w, t)) ? p.E_PARECIDA * eExacta[c - 1] : 0
     return e
   }
   function mejorDe(Rk: Float64Array): number {
@@ -473,6 +514,29 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     const prevAc = vozAcum.length ? vozAcum[vozAcum.length - 1] : 0
     vozMs.push(ms)
     vozAcum.push(prevAc + (vozActual ? ms - prevMs : 0))
+    // -G6, RESPUESTA-G6-1- se borra lo que ya no se consulta -VOZ_MARGEN_MS-. Queda la última muestra anterior al
+    // corte, porque vozHasta(t) busca la última muestra con hora <= t. vozAcum guarda la voz acumulada desde el
+    // principio, así que lo que queda da los mismos valores. Antes: no se borraba nada.
+    if (vozMs.length >= VOZ_REVISAR) {
+      let corte = ms
+      if (Number.isFinite(tUltima)) corte = Math.min(corte, tUltima)
+      if (Number.isFinite(tMostrar)) corte = Math.min(corte, tMostrar)
+      corte -= VOZ_MARGEN_MS
+      let lo = 0
+      let hi = vozMs.length - 1
+      let i = -1
+      while (lo <= hi) {
+        const m = (lo + hi) >> 1
+        if (vozMs[m] <= corte) {
+          i = m
+          lo = m + 1
+        } else hi = m - 1
+      }
+      if (i > 0) {
+        vozMs.splice(0, i)
+        vozAcum.splice(0, i)
+      }
+    }
   }
   function vozHasta(t: number): number {
     let lo = 0
@@ -490,6 +554,12 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     return vozAcum[i] + (sigueVoz ? t - vozMs[i] : 0)
   }
   const posDe = (c: number) => (c < S ? L[c].tok + L[c].frac : N)
+  // -G6, RESPUESTA-G6-1- el token de la última sub-palabra dicha: la c*-ésima, L[floor(c*) − 1] -el entero de su
+  // posDe-. null si c* no llega a una sub-palabra entera.
+  function tokenDicho(): number | null {
+    const k = Math.floor(cStar)
+    return k >= 1 ? Math.floor(posDe(k - 1)) : null
+  }
   function aToken(cf: number): number {
     const c0 = Math.max(0, Math.min(S, Math.floor(cf)))
     if (c0 >= S) return N
@@ -607,6 +677,10 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     reiniciar,
     // -G3b- también la evidencia, en palabras únicas -como EVIDENCIA_SALTO-.
     // Antes: estado: () => ({ cStar, conf, fuera, ritmo, vozActual, leyendo, desdeSalto })
-    estado: () => ({ cStar, conf, fuera, ritmo, vozActual, leyendo, desdeSalto, evidencia: evidencia / eUnica })
+    estado: () => ({ cStar, conf, fuera, ritmo, vozActual, leyendo, desdeSalto, evidencia: evidencia / eUnica }),
+    // -G6, RESPUESTA-G6-1-
+    tokenDicho,
+    // -G6, RESPUESTA-G6-1 punto 3b- Antes: no existía.
+    memoria: () => ({ voz: vozMs.length, cacheE: cacheE.size })
   }
 }

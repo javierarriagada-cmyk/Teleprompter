@@ -5,7 +5,10 @@ import {
   olvidarEstadoVelocidad, pxPorPalabra, pxDePosicion, posicionDePx, renglonDePx
 } from './velocidadFija'
 import type { Renglon } from './renglones'
-import { crearMotorDeAvance } from './avance'
+// -G6- el motor de voz es ahora el modelo envuelto: solo cambia el constructor, lo que se espera es lo mismo.
+// Antes: import { <crear el motor de avance viejo> } from './avance'
+import { crearMotorDelModelo } from './motorModelo'
+import { crearModelo } from './modelo'
 
 // Tarea 106 «Velocidad fija»: la logica sola, sin pantalla.
 describe('Velocidad fija', () => {
@@ -51,7 +54,8 @@ describe('Velocidad fija', () => {
   it('el motor fijo avanza solo mientras corre, al ritmo del nivel, y para en la ultima palabra', () => {
     const m = crearMotorFijo(1000, 4)
     expect(esMotorFijo(m)).toBe(true)
-    expect(esMotorFijo(crearMotorDeAvance())).toBe(false)
+    // Antes: expect(esMotorFijo(<motor de avance viejo>())).toBe(false)
+    expect(esMotorFijo(crearMotorDelModelo(crearModelo('una dos tres', 0)))).toBe(false)
     expect(m.estadoEn(0).posicion).toBe(0)
     expect(m.estadoEn(60000).posicion).toBe(0) // no corre todavia
     m.seguir(60000)

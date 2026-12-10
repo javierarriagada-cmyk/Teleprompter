@@ -1346,7 +1346,10 @@ export default function App({ motor, repoOverride }: AppProps) {
   const [controlesVisibles, setControlesVisibles] = useState<boolean>(false)
   const timerControlesRef = useRef<number | null>(null)
 
-  const [motivoFreno, setMotivoFreno] = useState<'silencio' | 'sin-calce' | 'correa' | 'fin-de-linea' | 'fin-de-bloque' | null>(null)
+  // -G6- 'correa', 'fin-de-linea' y 'fin-de-bloque' eran frenos del motor viejo; el estado y el freno salen
+  // ahora del modelo -motorModelo.ts-. Antes:
+  // useState<'silencio' | 'sin-calce' | 'correa' | 'fin-de-linea' | 'fin-de-bloque' | null>(null)
+  const [motivoFreno, setMotivoFreno] = useState<'silencio' | 'sin-calce' | null>(null)
   const [avanzando, setAvanzando] = useState<boolean>(false)
   const [estadoModo, setEstadoModo] = useState<'SIGUIENDO' | 'BUSCANDO' | 'DETENIDO'>('SIGUIENDO')
   const [tInicioLecturaMs, setTInicioLecturaMs] = useState<number | null>(null)
@@ -1472,8 +1475,8 @@ export default function App({ motor, repoOverride }: AppProps) {
     irAToken: irATokenSeguidor,
     reiniciarEn: reiniciarEnSeguidor,
     motorAvance: motorDeLaVoz,
-    // -G3- el modelo único -null con VITE_MOTOR_MODELO apagado-, para la vista. Antes terminaba en motorAvance.
-    modelo: modeloMotor
+    // Aquí se recibía el modelo aparte para la vista -G3, null con el interruptor apagado-. Salió en G6: el
+    // modelo está adentro de motorDeLaVoz.
   } = useSeguidor(guionParaSeguidor)
 
   // VELOCIDAD FIJA -tarea 106-. Con «Con la voz» -lo de siempre- todo sigue con motorDeLaVoz y nada
@@ -1758,7 +1761,8 @@ export default function App({ motor, repoOverride }: AppProps) {
   }, [tomaAndando])
 
   const handleEstadoAvanceChange = useCallback((
-    motivo: 'silencio' | 'sin-calce' | 'correa' | 'fin-de-linea' | 'fin-de-bloque' | null,
+    // -G6- Antes: motivo: 'silencio' | 'sin-calce' | 'correa' | 'fin-de-linea' | 'fin-de-bloque' | null,
+    motivo: 'silencio' | 'sin-calce' | null,
     isAvanzando: boolean,
     estado?: 'SIGUIENDO' | 'BUSCANDO' | 'DETENIDO'
   ) => {
@@ -3741,9 +3745,8 @@ export default function App({ motor, repoOverride }: AppProps) {
   } else if (!avanzando && motivoFreno) {
     if (motivoFreno === 'silencio') textoFreno = 'esperando voz'
     else if (motivoFreno === 'sin-calce') textoFreno = 'no reconozco lo que lees'
-    else if (motivoFreno === 'correa') textoFreno = 'adelantado, espero'
-    else if (motivoFreno === 'fin-de-linea') textoFreno = 'fin de línea, espero'
-    else if (motivoFreno === 'fin-de-bloque') textoFreno = 'fin de bloque, espero'
+    // Aquí estaban 'adelantado, espero', 'fin de línea, espero' y 'fin de bloque, espero': los frenos de la
+    // correa y de fin de línea y de bloque del motor viejo. Salieron en G6: el modelo no los tiene.
   }
 
   // LA TARJETA O LA PILDORA SE CONVIERTE EN LA PANTALLA DE LECTURA.
@@ -4435,8 +4438,7 @@ export default function App({ motor, repoOverride }: AppProps) {
               lineasZona={lineasZona}
               anclajeZona={anclajeZona}
               motorAvance={motorAvance}
-              // -G3- con Velocidad fija la vista no lo usa: manda el motor fijo
-              modeloMotor={modeloMotor}
+              // Aquí iba modeloMotor -G3-, el modelo aparte para el ancla; salió en G6: el modelo está en motorAvance
               diagnostico={verTranscripcion}
               columnaAngosta={columnaAngosta}
               onLetraMenos={handleLetraMenos}

@@ -1,6 +1,8 @@
 export type EventoParcial = { texto: string }
-// -G3- palabras: solo con el modelo encendido -VITE_MOTOR_MODELO=1-, cada palabra del FINAL con su inicio y su fin
-// en el reloj de performance.now() -palabrasConTiempo, registroVoz.ts-. Apagado no viene y nada la lee.
+// -G3- palabras: cada palabra del FINAL con su inicio y su fin en el reloj de performance.now() -palabrasConTiempo,
+// registroVoz.ts-. -G6- Siempre, en MotorNativo y MotorFlotante: el modelo es el único motor. MotorVosk -web- y
+// MotorFake no la dan, y el modelo usa la hora de llegada. Antes: «solo con el modelo encendido; apagado no
+// viene y nada la lee».
 // Antes: export type EventoFinal = { texto: string; inicioMs: number; finMs: number }
 export type EventoFinal = { texto: string; inicioMs: number; finMs: number; palabras?: Array<{ w: string; ini: number; fin: number }> }
 

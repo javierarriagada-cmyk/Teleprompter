@@ -18,19 +18,25 @@
 //                                         -> G3: las dos tablas por situación, hoy y modelo, con las mismas
 //                                            variantes y la misma semilla, y una tercera con las dos lado a lado
 //   Sin --modelo la salida es la de antes, byte a byte -salvo fecha, commit y las filas de cita, que G3 parte en
-//   cita corta y cita larga-. MODELO_PARAM='{"CERCA":6}' cambia parámetros del modelo solo en el banco, para
+//   cita corta y cita larga-.
+//   -G6- La fila 'banco' -el motor viejo repetido- salió con el motor viejo: quedan 'telefono' y 'modelo'. Con
+//   --situaciones se mide siempre el modelo, con o sin --modelo: es el único motor. Su referencia de antes está
+//   en docs/mediciones/. MODELO_PARAM='{"CERCA":6}' cambia parámetros del modelo solo en el banco, para
 //   probar; la app usa siempre los de src/lib/modelo.ts.
 
 import fs from 'fs'
 import path from 'path'
 import { execSync } from 'child_process'
 // -G3- cuadrosDelTelefono y SALTO_A_MANO: el banco del modelo deduce los arrastres a mano igual que repetirLectura.
-// Antes: import { leerCorpus, repetirLectura } from '../src/lib/repetidor'
-import { leerCorpus, repetirLectura, cuadrosDelTelefono, SALTO_A_MANO } from '../src/lib/repetidor'
-// -G3- El modelo de la app, no una copia: lo que se mide es lo que corre con VITE_MOTOR_MODELO=1.
+// -G6- repetirLectura ya no se usa aquí: era la fila 'banco', el motor viejo repetido, que salió. Antes:
+// import { leerCorpus, repetirLectura, cuadrosDelTelefono, SALTO_A_MANO } from '../src/lib/repetidor'
+import { leerCorpus, cuadrosDelTelefono, SALTO_A_MANO } from '../src/lib/repetidor'
+// -G3- El modelo de la app, no una copia. -G6- Lo que se mide es lo que corre en la app: el modelo adentro del
+// motor de la voz -motorModelo.ts-. Antes: «lo que corre con el interruptor del modelo encendido».
 import { crearModelo, PARAM as PARAM_MODELO, type Param as ParamModelo, type PalabraOida } from '../src/lib/modelo'
+import { crearMotorDelModelo } from '../src/lib/motorModelo'
 import { detectarIdioma } from '../src/lib/detectarIdioma'
-import { anclaCompensada, crearCompensacion } from '../src/lib/compensacion'
+// Aquí se importaba la compensación del motor viejo, para la fila 'banco'; salió en G6.
 import { indiceDeRenglon, Renglon } from '../src/lib/renglones'
 import { moverResorte, omegaParaAsentar } from '../src/lib/deslizar'
 import { avanzarTrabado, calcularScrollTop } from '../src/components/TeleprompterView'
@@ -118,47 +124,8 @@ function indiceVersionRenglones(lista: RenglonesEnTiempo, t: number): number {
   return idx
 }
 
-export function simularVista(texto: string, renglonesTiempo: RenglonesEnTiempo, filaPx: number): CuadroIlusion[] {
-  const corpus = leerCorpus(texto)
-  const rep = repetirLectura(corpus, { comoElTelefono: true })
-  const comp = crearCompensacion()
-  const omega = omegaParaAsentar(250)
-  let trabado: number | null = null
-  let scroll: number | null = null
-  let vel = 0
-  let msPrevio: number | null = null
-  let prevVer = -1
-  const r: CuadroIlusion[] = []
-  for (const s of rep.serie) {
-    const ver = indiceVersionRenglones(renglonesTiempo, s.ms)
-    const renglones = renglonesTiempo[ver].renglones
-    if (ver !== prevVer && trabado !== null && trabado >= renglones.length) {
-      trabado = Math.max(0, renglones.length - 1)
-    }
-    prevVer = ver
-    const ancla = anclaCompensada(comp, {
-      posicion: s.pos,
-      ultimoCalce: s.calce,
-      siguiendo: s.estado === 'SIGUIENDO' && s.freno === null,
-      tMs: s.ms
-    })
-    trabado = avanzarTrabado(trabado, indiceDeRenglon(renglones, ancla), ancla, renglones)
-    const objetivo = calcularScrollTop(renglones[trabado].top, 0, filaPx)
-    const dt = msPrevio === null ? 16 : Math.min(100, s.ms - msPrevio)
-    if (scroll === null || s.aMano) {
-      scroll = objetivo
-      vel = 0
-    } else {
-      const e = moverResorte({ posicion: scroll, velocidad: vel }, objetivo, dt, omega)
-      scroll = e.posicion
-      vel = e.velocidad
-    }
-    msPrevio = s.ms
-    // -G3b- aMano si repetirLectura aplicó aquí un arrastre. Antes: r.push({ ms: s.ms, pos: s.pos, vista: ancla, trabado, scroll })
-    r.push(s.aMano ? { ms: s.ms, pos: s.pos, vista: ancla, trabado, scroll, aMano: true } : { ms: s.ms, pos: s.pos, vista: ancla, trabado, scroll })
-  }
-  return r
-}
+// Aquí estaba simularVista: la fila 'banco', el motor viejo repetido -repetirLectura- con la vista de entonces
+// -la cuenta compensada-. Salió en G6 con el motor viejo; su referencia está guardada en docs/mediciones/.
 
 // -G3- EL MODELO EN EL BANCO -orden G3, parte 2; referencia: simularModelo de ilusion-prototipo.ts-.
 //
@@ -173,7 +140,7 @@ export function simularVista(texto: string, renglonesTiempo: RenglonesEnTiempo, 
 //     irAToken y por eso recolocar.
 // La vista se repite con las funciones de la vista -avanzarTrabado, indiceDeRenglon, calcularScrollTop y el
 // resorte de 250 ms-, a 50 ms por cuadro como el prototipo, con los renglones que tenía el teléfono en cada
-// momento -renglones dinámicos, igual que simularVista-.
+// momento -renglones dinámicos, igual que la fila 'banco' de antes de G6-.
 export function paramModeloDelBanco(): ParamModelo {
   return { ...PARAM_MODELO, ...JSON.parse(process.env.MODELO_PARAM || '{}') }
 }
@@ -186,7 +153,9 @@ export function simularModelo(
   param: ParamModelo = paramModeloDelBanco()
 ): CuadroIlusion[] {
   const corpus = leerCorpus(texto)
-  const m = crearModelo(corpus.guion, inicio, param, detectarIdioma(corpus.guion) ?? undefined)
+  // -G6- El modelo adentro del motor de la voz, como en la app: estadoEn llama a mostrar una vez por cuadro y el
+  // arrastre es irAToken → recolocar. Antes: const m = crearModelo(...) y m.mostrar, m.recolocar y m.oir* directos.
+  const motor = crearMotorDelModelo(crearModelo(corpus.guion, inicio, param, detectarIdioma(corpus.guion) ?? undefined), param.CONF_SEGUIR)
   type Ev = { ms: number; k: 'm' | 'p' | 'f' | 'v'; texto?: string; pal?: PalabraOida[]; rms?: number; tok?: number }
   const ev: Ev[] = []
   for (const linea of texto.split(/\r?\n/)) {
@@ -232,18 +201,20 @@ export function simularModelo(
     let aMano = false
     while (i < ev.length && ev[i].ms <= t) {
       const e = ev[i++]
+      // -G6- Antes: m.recolocar(e.tok!), m.oirParcial(e.texto!, e.ms), m.oirFinal(e.pal!, e.ms), m.oirVolumen(e.rms!, e.ms)
       if (e.k === 'm') {
-        m.recolocar(e.tok!)
+        motor.irAToken(e.tok!, e.ms)
         aMano = true
-      } else if (e.k === 'p') m.oirParcial(e.texto!, e.ms)
-      else if (e.k === 'f') m.oirFinal(e.pal!, e.ms)
-      else m.oirVolumen(e.rms!, e.ms)
+      } else if (e.k === 'p') motor.oirParcial(e.texto!, e.ms)
+      else if (e.k === 'f') motor.oirFinal(e.pal!, e.ms)
+      else motor.oirVolumen(e.rms!, e.ms)
     }
     const ver = indiceVersionRenglones(renglonesTiempo, t)
     const renglones = renglonesTiempo[ver].renglones
     if (ver !== prevVer && trabado !== null && trabado >= renglones.length) trabado = Math.max(0, renglones.length - 1)
     prevVer = ver
-    const ancla = m.mostrar(t)
+    // -G6- Antes: const ancla = m.mostrar(t)
+    const ancla = motor.estadoEn(t).posicion
     // tras un arrastre la vista suelta el renglón trabado -modo manual: renglonTrabadoRef = null- y salta sin resorte
     if (aMano) trabado = null
     trabado = avanzarTrabado(trabado, indiceDeRenglon(renglones, ancla), ancla, renglones)
@@ -784,9 +755,10 @@ export function evaluarRegistroIlusion(
   const filaPx = letra * 1.4
   const renglonesTiempo = armarRenglonesEnTiempo(v, filaPx)
   const tel = leerCuadrosTelefono(texto)
-  const sim = simularVista(texto, renglonesTiempo, filaPx)
+  // -G6- Aquí se simulaba y medía la fila 'banco' -el motor viejo-; salió en G6. Antes:
+  //   const sim = simularVista(texto, renglonesTiempo, filaPx)
+  //   const r2 = medirIlusion(sim, v, 'banco', filaPx)
   const r1 = medirIlusion(tel, v, 'telefono', filaPx)
-  const r2 = medirIlusion(sim, v, 'banco', filaPx)
   const tramoExtra = medirTramoExtra(texto)
   // -G3- el mismo corrimiento que la verdad: en la ventana flotante las palabras ya vienen en ms del registro
   // Antes: const r3 = opciones.modelo ? medirIlusion(simularModelo(texto, renglonesTiempo, filaPx, desplazamientoVerdad(v)), v, 'modelo', filaPx) : null
@@ -802,7 +774,7 @@ export function evaluarRegistroIlusion(
   }
   const situaciones = {
     telefono: porSituacion(tel, 'telefono'),
-    banco: porSituacion(sim, 'banco'),
+    // Antes: banco: porSituacion(sim, 'banco'), -salió en G6-
     ...(simM ? { modelo: porSituacion(simM, 'modelo') } : {})
   }
   return {
@@ -818,7 +790,7 @@ export function evaluarRegistroIlusion(
       onsets_mediana_abs_ms: v.onsets.vosk_mediana_abs_ms
     },
     telefono: r1,
-    banco: r2,
+    // Antes: banco: r2, -salió en G6-
     ...(r3 ? { modelo: r3 } : {}),
     // -G4- Antes: el objeto terminaba en la fila del modelo
     situaciones
@@ -828,7 +800,8 @@ export function evaluarRegistroIlusion(
 // -G4- La tabla por situación de las lecturas tal como se leyeron, una por motor: literal, frase repetida, pausa,
 // improvisación -la natural, la que la vara marca fuera-, relectura y salto natural.
 function filasSituacionesNaturales(entradas: Array<ReturnType<typeof evaluarRegistroIlusion>>) {
-  const motores = ['telefono', 'banco', ...(entradas.some((e) => e.situaciones.modelo) ? ['modelo'] : [])] as const
+  // -G6- Antes: ['telefono', 'banco', ...]: la fila 'banco' salió con el motor viejo.
+  const motores = ['telefono', ...(entradas.some((e) => e.situaciones.modelo) ? ['modelo'] : [])] as const
   const r: Record<string, FilaSituacion[]> = {}
   for (const motor of motores) {
     const junta = (sit: string) => entradas.map((e) => (e.situaciones as Record<string, Record<string, Crudos>>)[motor]?.[sit]).filter((c): c is Crudos => !!c)
@@ -912,7 +885,8 @@ function imprimirTabla23(entradas: Array<ReturnType<typeof evaluarRegistroIlusio
   for (const s of entradas) {
     const nombre = path.basename(s.registro).replace(/\.(registro|motor)\.txt$/, '')
     // -G3- con --modelo, una tercera fila por toma. Antes: for (const k of ['telefono', 'banco'] as const) {
-    for (const k of ['telefono', 'banco', ...(s.modelo ? ['modelo' as const] : [])] as const) {
+    // -G6- la fila 'banco' salió con el motor viejo. Antes: for (const k of ['telefono', 'banco', ...(s.modelo ? ['modelo' as const] : [])] as const) {
+    for (const k of ['telefono', ...(s.modelo ? ['modelo' as const] : [])] as const) {
       const r = s[k]!
       const t = r.tabla.todas
       const celdas = [
@@ -1724,6 +1698,23 @@ function filaPxDe(texto: string): number {
   return (letraM ? Number(letraM[1]) : 24) * 1.4
 }
 
+// -G6- LAS HORAS DE LOS CUADROS QUE REPETÍA LA FILA DE HOY -repetirLectura como el teléfono-: los cuadros del
+// teléfono -cuadrosDelTelefono- o, sin ellos, uno cada 16 ms. Solo las horas, sin posición: medirIlusion arma
+// sus muestras con la vara y con estas horas, y así se sabe si una variante tiene muestras en su ventana
+// -medirSituaciones- sin repetir el motor viejo, que salió.
+function horasDeLosCuadros(texto: string): CuadroIlusion[] {
+  const corpus = leerCorpus(texto)
+  const tel = cuadrosDelTelefono(corpus.eventos)
+  const horas: number[] = []
+  if (tel.length > 0) for (const c of tel) horas.push(c.ms)
+  else {
+    let maxMs = 0
+    for (const e of corpus.eventos) if (e.ms > maxMs) maxMs = e.ms
+    for (let t = 0; t <= maxMs + 16; t += 16) horas.push(t)
+  }
+  return horas.map((ms) => ({ ms, pos: 0, trabado: 0, scroll: 0 }))
+}
+
 // -G3- conModelo: cada toma y cada variante se repiten también con el modelo -simularModelo-, con las mismas
 // variantes y la misma semilla. Las filas de hoy no cambian por pedirlo.
 // Antes: export function medirSituaciones(registros: RegistroG2[], semilla: number, opciones: Partial<OpcionesG2> = {}) {
@@ -1749,19 +1740,23 @@ export function medirSituaciones(
     const v = calcularVara(r.texto, r.audios, { registroNombre: r.nombre })
     tomas.push({ nombre: r.nombre, texto: r.texto, vara: v })
     const filaPx = filaPxDe(r.texto)
-    const sim = simularVista(r.texto, armarRenglonesEnTiempo(v, filaPx), filaPx)
-    for (const s of ['literal', 'repetida', 'pausa', 'improvisacion']) {
-      const m = medirIlusion(sim, v, 'banco', filaPx, { situacion: s })
-      ;(s === 'improvisacion' ? natural : porFila[s]).push(m.crudos as Crudos)
-    }
-    // -G4- la relectura natural, y la toma entera para los saltos naturales -un filtro que deja pasar todo-
-    porFila.relectura.push(medirIlusion(sim, v, 'banco', filaPx, { situacion: 'relectura' }).crudos as Crudos)
-    porFila.todas.push(medirIlusion(sim, v, 'banco', filaPx, { ventana: () => true }).crudos as Crudos)
+    // -G6- Aquí se medía la fila de hoy -'banco', el motor viejo repetido- en cada situación; salió en G6. La
+    // improvisación natural de las tomas sin alterar se mide ahora con el modelo -abajo-. Antes:
+    //   const sim = simularVista(r.texto, armarRenglonesEnTiempo(v, filaPx), filaPx)
+    //   for (const s of ['literal', 'repetida', 'pausa', 'improvisacion']) {
+    //     const m = medirIlusion(sim, v, 'banco', filaPx, { situacion: s })
+    //     ;(s === 'improvisacion' ? natural : porFila[s]).push(m.crudos as Crudos)
+    //   }
+    //   porFila.relectura.push(medirIlusion(sim, v, 'banco', filaPx, { situacion: 'relectura' }).crudos as Crudos)
+    //   porFila.todas.push(medirIlusion(sim, v, 'banco', filaPx, { ventana: () => true }).crudos as Crudos)
+    void porFila
     if (conModelo) {
       const simM = simularModelo(r.texto, armarRenglonesEnTiempo(v, filaPx), filaPx, desplazamientoVerdad(v))
       for (const s of ['literal', 'repetida', 'pausa']) {
         porFilaM[s].push(medirIlusion(simM, v, 'modelo', filaPx, { situacion: s }).crudos as Crudos)
       }
+      // -G6- la improvisación natural, con el modelo: antes salía de la fila de hoy
+      natural.push(medirIlusion(simM, v, 'modelo', filaPx, { situacion: 'improvisacion' }).crudos as Crudos)
       // -G4- como arriba
       porFilaM.relectura.push(medirIlusion(simM, v, 'modelo', filaPx, { situacion: 'relectura' }).crudos as Crudos)
       porFilaM.todas.push(medirIlusion(simM, v, 'modelo', filaPx, { ventana: () => true }).crudos as Crudos)
@@ -1835,9 +1830,15 @@ export function medirSituaciones(
       retoma = { ms_retoma: msRetoma, renglon_retoma_max: renglonDeInicios(inicios, Math.max(verd.hueco, ...leidos.map((o) => o.tok))) }
     }
 
-    const sim = simularVista(alt.texto, renT, filaPx)
+    // -G6- LA VARIANTE SIN MUESTRAS SE DESCARTA IGUAL QUE ANTES. La fila de hoy -'banco'- salió, pero era la que
+    // decidía si la ventana tenía muestras: las muestras solo dependen de la vara y de las horas de los cuadros
+    // -medirIlusion-, y los cuadros de la fila de hoy eran los del teléfono -repetirLectura como el teléfono-. Se
+    // mide lo mismo con esas horas, sin motor: así se descartan las mismas variantes y el modelo se mide en las
+    // mismas. Antes:
+    //   const sim = simularVista(alt.texto, renT, filaPx)
+    //   const m = medirIlusion(sim, vAlt, 'banco', filaPx, { ventana: (t) => t >= ventana[0] && t <= ventana[1] })
     const ventana: [number, number] = verd.tipo === 'improvisacion' ? verd.ventana : [verd.ms_inicio, verd.ms_fin]
-    const m = medirIlusion(sim, vAlt, 'banco', filaPx, { ventana: (t) => t >= ventana[0] && t <= ventana[1] })
+    const m = medirIlusion(horasDeLosCuadros(alt.texto), vAlt, 'horas', filaPx, { ventana: (t) => t >= ventana[0] && t <= ventana[1] })
     if (!m.crudos || m.crudos.aw.length === 0) {
       descartes.push(`${quien}: sin muestras en su ventana ${ventana[0]}-${ventana[1]} ms`)
       continue
@@ -1869,10 +1870,11 @@ export function medirSituaciones(
     }
     // Antes: porFila[verd.tipo].push(m.crudos as Crudos)
     const fila = verd.tipo === 'cita' ? (verd.cita.hasta - verd.cita.desde > CITA_CORTA_MAX ? 'cita_larga' : 'cita_corta') : verd.tipo
-    porFila[fila].push(m.crudos as Crudos)
-    const { crudos, ...numeros } = m
-    // en el JSON la toma va por su nombre de archivo, no por la ruta de esta máquina
-    medidas.push({ ...va, toma: path.basename(va.toma), resultado: resultadoDe(sim, m), numeros })
+    // -G6- la variante medida con la fila de hoy salió con ella. Antes:
+    //   porFila[fila].push(m.crudos as Crudos)
+    //   const { crudos, ...numeros } = m
+    //   // en el JSON la toma va por su nombre de archivo, no por la ruta de esta máquina
+    //   medidas.push({ ...va, toma: path.basename(va.toma), resultado: resultadoDe(sim, m), numeros })
     if (conModelo) {
       const simM = simularModelo(alt.texto, renT, filaPx, off)
       const mM = medirIlusion(simM, vAlt, 'modelo', filaPx, { ventana: (t) => t >= ventana[0] && t <= ventana[1] })
@@ -1926,16 +1928,16 @@ export function medirSituaciones(
   //     }
   //   }
   // ]
-  const filas = filasDeSituacion(registros.length, porFila, medidas)
+  // -G6- Antes: const filas = filasDeSituacion(registros.length, porFila, medidas) -la tabla de hoy, salió-
+  void medidas
   const nat = resumirCrudos(natural)
   return {
     semilla,
     opciones: { ...OPCIONES_G2, ...opciones },
-    simulacion: 'banco',
+    // -G6- Antes: simulacion: 'banco', y las claves filas y variantes de la tabla de hoy, que salió
+    simulacion: 'modelo',
     telefono: 'no se calcula: los cuadros del teléfono se grabaron con el guion sin alterar',
     improvisacion_natural: { segundos: nat.segundos, pct_adelantada_2: nat.pct_adelantada_2 },
-    filas,
-    variantes: medidas,
     descartes,
     // -G3- solo con --modelo: sin pedirlo, el JSON tiene las mismas claves que en G2
     ...(conModelo ? { modelo: { filas: filasDeSituacion(registros.length, porFilaM, medidasM), variantes: medidasM } } : {})
@@ -2099,10 +2101,12 @@ const COLS_SITUACION = [
 
 // -G3- titulo y filas: la misma tabla para el modelo; sin ellos, la de hoy, como en G2.
 // Antes: function imprimirTablaSituaciones(res: ReturnType<typeof medirSituaciones>) {
+// -G6- Sin la tabla de hoy -salió con el motor viejo- las filas son siempre las del modelo. Antes:
+//   titulo = 'TABLA POR SITUACIÓN — MOTOR DE HOY, SIMULACIÓN banco (G2)', filas: FilaSituacion[] = res.filas
 function imprimirTablaSituaciones(
   res: ReturnType<typeof medirSituaciones>,
-  titulo = 'TABLA POR SITUACIÓN — MOTOR DE HOY, SIMULACIÓN banco (G2)',
-  filas: FilaSituacion[] = res.filas
+  titulo: string,
+  filas: FilaSituacion[]
 ) {
   console.log('\n' + titulo)
   const cols = COLS_SITUACION
@@ -2162,8 +2166,10 @@ if (!process.env.VITEST && PIDE_SITUACIONES) {
     registrosG2.push({ nombre: ruta, texto, audios })
   }
   // -G3- Antes: const res = medirSituaciones(registrosG2, semilla)
-  const res = medirSituaciones(registrosG2, semilla, {}, PIDE_MODELO)
-  console.log(`\n[G2] semilla ${semilla} · ${res.variantes.length} variantes medidas · ${res.descartes.length} descartes`)
+  // -G6- siempre con el modelo: la tabla de hoy salió. Antes: medirSituaciones(registrosG2, semilla, {}, PIDE_MODELO)
+  const res = medirSituaciones(registrosG2, semilla, {}, true)
+  // -G6- las variantes medidas son las del modelo. Antes: ${res.variantes.length}
+  console.log(`\n[G2] semilla ${semilla} · ${res.modelo ? res.modelo.variantes.length : 0} variantes medidas · ${res.descartes.length} descartes`)
   for (const d of res.descartes) console.log(`[G2] descarte ${d}`)
   // -G3- la línea de cada variante, para hoy -[G2]- y para el modelo -[G3 modelo]-. La de la cita dice si es
   // corta o larga y, en la larga, cuándo vuelve al hueco.
@@ -2178,20 +2184,14 @@ if (!process.env.VITEST && PIDE_SITUACIONES) {
           : `adelantado ≥ +2: ${fNum(r.pct_adelantada_2, '%')}`
     console.log(`${marca} ${va.id}: ${va.verdad.ms_inicio}-${va.verdad.ms_fin} ms · ${det}`)
   }
-  for (const va of res.variantes) lineaVariante(va, '[G2]')
-  imprimirTablaSituaciones(res)
+  // -G6- Aquí se imprimían las variantes y la tabla de hoy -[G2]-, y la tabla lado a lado de hoy y el modelo;
+  // salieron con el motor viejo. Quedan las del modelo, con los mismos títulos. Antes:
+  //   for (const va of res.variantes) lineaVariante(va, '[G2]')
+  //   imprimirTablaSituaciones(res)
+  //   ... la tabla «HOY Y MODELO, LADO A LADO (G3)»
   if (res.modelo) {
     for (const va of res.modelo.variantes) lineaVariante(va, '[G3 modelo]')
     imprimirTablaSituaciones(res, 'TABLA POR SITUACIÓN — MODELO, SIMULACIÓN banco (G3)', res.modelo.filas)
-    // lado a lado: cada situación con su fila de hoy y su fila del modelo, las mismas variantes y la misma semilla
-    console.log('\nTABLA POR SITUACIÓN — HOY Y MODELO, LADO A LADO (G3)')
-    const cols = [COLS_SITUACION[0], 'motor', ...COLS_SITUACION.slice(1)]
-    console.log('| ' + cols.join(' | ') + ' |')
-    console.log('|' + '---|'.repeat(cols.length))
-    res.filas.forEach((f, k) => {
-      console.log(celdasSituacion(f, 'hoy'))
-      console.log(celdasSituacion(res.modelo!.filas[k], 'modelo'))
-    })
   }
 
   let commit = 'local'

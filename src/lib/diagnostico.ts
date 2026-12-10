@@ -44,19 +44,20 @@ export type EntradaDiagnostico =
   // El arranque del oido: donde quedo guardado el audio que escucho Vosk y de a
   // cuantas muestras lo lee. Con el audio se afina el reconocedor en el PC.
   | { ms: number; tipo: 'oido'; inicio: number; ruta: string; muestrasPorTrozo: number }
-  // UN CALCE QUE NO SE APLICÓ -tarea 89, 04-10-2026-. 'calce' se anota ANTES de mirar la
-  // ventana de conduccion.ts -ref - 10 a ref + 40-: un 'calce token 60' no prueba que el
-  // motor se haya movido. Esta línea dice cuándo el calce cayó fuera y con qué ventana, y
-  // dónde quedó el seguidor por dentro -que avanza aunque el motor no lo acepte-.
-  | { ms: number; tipo: 'ventana'; token: number; ref: number; desde: number; hasta: number; final: boolean; seguidor: number }
+  // -G6, RESPUESTA-G6-1 punto 3a- Aquí estaba la línea 'ventana' -tarea 89-: un calce que la ventana de
+  // conduccion.ts -ref - 10 a ref + 40- no aplicó. Solo la anotaba el motor viejo, que salió en G6; el modelo no
+  // tiene esa ventana y nadie la escribe. Los registros viejos que la traen se siguen leyendo en scripts/.
+  // Antes:
+  //   | { ms: number; tipo: 'ventana'; token: number; ref: number; desde: number; hasta: number; final: boolean; seguidor: number }
   // QUIÉN MOVIÓ AL SEGUIDOR Y AL MOTOR SIN LA VOZ -tarea 89-: el arrastre del texto
   // -irAToken- o un seguidor nuevo -cambió el guion que recibe useSeguidor-. Los dos
   // vuelven a empezar el arranque del motor.
-  // 'devuelto' -tercera vuelta-: la conducción rechazó un calce fuera de la ventana y devolvió el
-  // seguidor a donde está el motor -conduccion.ts-.
+  // -G6, punto 3a- Aquí estaba 'devuelto' -tercera vuelta-: la conducción rechazaba un calce fuera de la ventana
+  // y devolvía el seguidor a donde estaba el motor -conduccion.ts-. Salió con el motor viejo; nadie lo anota.
   // 'reiniciado' -cuarta vuelta-: Parar terminó la toma -token 0- o el texto se movió en LISTO
   // -token N-; seguidor y motor quedan como recién creados -conduccion.ts, reiniciarToma-.
-  | { ms: number; tipo: 'seguidor'; evento: 'irAToken' | 'creado' | 'devuelto' | 'reiniciado'; token: number }
+  // Antes: evento: 'irAToken' | 'creado' | 'devuelto' | 'reiniciado'
+  | { ms: number; tipo: 'seguidor'; evento: 'irAToken' | 'creado' | 'reiniciado'; token: number }
   // LA PANTALLA QUE SE ESTABA LEYENDO -tarea 89-: el diseño y el tamaño del contenedor
   // del texto, junto a los renglones. De lado los renglones son otros.
   | { ms: number; tipo: 'pantalla'; diseno: string; ancho: number; alto: number }
@@ -304,9 +305,10 @@ export function comoTexto(): string {
       filas.push(`${e.ms}\tllegada\t${e.final ? 'FINAL' : 'parcial'} nativo=${e.nativo}${extra}`)
     } else if (e.tipo === 'oido') {
       filas.push(`${e.ms}\toido\tinicio=${e.inicio} trozo=${e.muestrasPorTrozo} ruta=${e.ruta}`)
-    } else if (e.tipo === 'ventana') {
-      // -tarea 89-: el calce de arriba NO se aplicó.
-      filas.push(`${e.ms}\tventana\tFUERA ${e.final ? 'FINAL' : 'parcial'} token=${e.token} ref=${e.ref} desde=${e.desde} hasta=${e.hasta} seguidor=${e.seguidor}`)
+    // -G6, punto 3a- Aquí se escribía la línea 'ventana' -tarea 89-; salió con el motor viejo, que era el único
+    // que la anotaba. Antes:
+    //   } else if (e.tipo === 'ventana') {
+    //     filas.push(`${e.ms}\tventana\tFUERA ${e.final ? 'FINAL' : 'parcial'} token=${e.token} ref=${e.ref} desde=${e.desde} hasta=${e.hasta} seguidor=${e.seguidor}`)
     } else if (e.tipo === 'seguidor') {
       filas.push(`${e.ms}\tseguidor\t${e.evento} token=${e.token}`)
     } else if (e.tipo === 'pantalla') {
