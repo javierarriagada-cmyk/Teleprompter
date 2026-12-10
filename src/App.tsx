@@ -4636,7 +4636,7 @@ export default function App({ motor, repoOverride }: AppProps) {
                 // -orden 2, puntos 3 y 4-
                 // SIGO MOTOR -rama sigo-motor-: sin «/ 3:00» en la barra, porque aca no hay limite -lib/limites.ts-.
                 // Antes: limiteTotalSeg={conCamara && !tieneSuscripcion() ? limitesActuales().grabacionSeg : (...)}
-                limiteTotalSeg={import.meta.env.VITE_SIGO_MOTOR === '1' ? null : conCamara && !tieneSuscripcion() ? limitesActuales().grabacionSeg : (faseLimiteVoz === 'queda' || faseLimiteVoz === 'aviso' ? limitesActuales().lecturaSeg : null)}
+                limiteTotalSeg={conCamara && !tieneSuscripcion() ? limitesActuales().grabacionSeg : (faseLimiteVoz === 'queda' || faseLimiteVoz === 'aviso' ? limitesActuales().lecturaSeg : null)}
                 faseLimiteVoz={faseLimiteVoz}
                 // Antes 2026-10-27: segundosQuedanVoz={...} para textoQuedaConVoz en la pastilla.
                 // -proxima-version, 2026-11-08- El disco del micrófono.

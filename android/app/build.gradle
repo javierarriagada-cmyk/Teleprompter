@@ -53,10 +53,7 @@ android {
     namespace = "com.sigoteleprompter.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        // SIGO MOTOR -rama sigo-motor, 22-11-2026, con el si de Javier-: la APK aparte para grabar las
-        // lecturas del banco del motor. Otro identificador para que conviva con la Sigo de Play sin
-        // reemplazarla. Esta rama NUNCA va a main. Antes: applicationId "com.sigoteleprompter.app"
-        applicationId "com.sigoteleprompter.app.motor"
+        applicationId "com.sigoteleprompter.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // EL NUMERO DE VERSION SUBE SOLO -28-09-2026-. Era versionCode 1 fijo: todas las APK salian
@@ -97,7 +94,9 @@ android {
         // -03-12-2026- 1.5, pedida por Javier sobre la 1.4: el servicio de micrófono siempre entra a primer plano y nunca
         // se detiene con el pedido en camino -#194, C12- y el atrás tras cerrar la oferta en Android 12 o anterior, donde
         // decide la web -#192, A10-. Antes: versionName "1.4"
-        versionName "1.5"
+        // -10-12-2026- 1.6: un solo motor de voz -el modelo, G6-, el cartel de la prueba en la portada y la caratula
+        // de la toma guardada con efecto -G7-. Antes: versionName "1.5"
+        versionName "1.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // SOLO LOS PROCESADORES DE LOS TELEFONOS -24-09-2026-. Las bibliotecas nativas -Vosk,
         // la camara- venian para seis arquitecturas, y las x86 son solo de emuladores: 21 MB
