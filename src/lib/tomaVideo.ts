@@ -35,6 +35,8 @@ import {
   emparejarMp4PorTiempo
 } from './sidecar'
 import { veredictoMudo } from './detectorMudo'
+// -encargo 3, arranque en frío, 12-12-2026- Las lecturas de sidecars y las preguntas a la galería, a la vez.
+import { enParalelo, TOPE_LLAMADAS_ARRANQUE } from './enParalelo'
 import { tramosACortar, tramosQueQuedan, type PausaToma } from './tramos'
 import type { OrigenPausa } from './pausaToma'
 // Antes: import { activarDiagnostico, diagnosticoActivo, comoTexto } from './diagnostico'
@@ -454,6 +456,18 @@ async function sidecarDeNombre(dir: string, nombre: string): Promise<SidecarToma
   }
 }
 
+// -encargo 3, arranque en frío, 12-12-2026- Una toma lista que ya está en el índice, y sin una acusación de
+// mudo dudosa, no hay que rescatarla: recuperarTomasPendientes se la salta. Es la condición que estaba
+// escrita dentro del for -ahí queda el Antes-, sacada a una función para preguntarla antes del for.
+function tomaYaResuelta(s: SidecarToma, porId: Map<string, ResumenGrabacion>): boolean {
+  if (s.estado !== 'lista' || !porId.has(s.id)) return false
+  const ya = porId.get(s.id)!
+  const acusacionDudosa =
+    (ya.errorMudo || ya.avisoMudo || ya.tieneAudio === false) &&
+    (ya.bytes === 0 || (ya.ruta || '').startsWith('file:'))
+  return !acusacionDudosa
+}
+
 export async function recuperarTomasPendientes(
   repo: RepositorioGrabaciones
 ): Promise<ResumenGrabacion[]> {
@@ -483,26 +497,41 @@ export async function recuperarTomasPendientes(
   // pantalla de prueba, basura de Capgo y archivos de otra sesion.
   // Queda como sabido: un mp4 huerfano sin json no entra al indice.
   const porId = new Map(existentes.map((g) => [g.id, g]))
-  const sidecars: SidecarToma[] = []
-  for (const n of nombres) {
-    const s = await sidecarDeNombre(dir, n)
-    if (s) sidecars.push(s)
-  }
+  // -encargo 3, arranque en frío, 12-12-2026- Los sidecars se leen a la vez, con tope -enParalelo-, y quedan
+  // en el mismo orden de la carpeta. Cada lectura es una vuelta por el puente, y esto corre ANTES de que se
+  // vaya la pantalla de arranque -setCargado en App.tsx-: con muchas tomas, de a una se sumaba. Antes:
+  // const sidecars: SidecarToma[] = []
+  // for (const n of nombres) {
+  //   const s = await sidecarDeNombre(dir, n)
+  //   if (s) sidecars.push(s)
+  // }
+  const leidos = await enParalelo(nombres, TOPE_LLAMADAS_ARRANQUE, (n) => sidecarDeNombre(dir, n))
+  const sidecars: SidecarToma[] = leidos.filter((s): s is SidecarToma => s !== null)
 
-  const recientes = await buscarMp4Recientes()
+  // -encargo 3, arranque en frío, 12-12-2026- La búsqueda de mp4 recorre cinco carpetas de la app en el
+  // teléfono, y solo la usa una toma que hay que rescatar. En un arranque normal todas las tomas están
+  // listas y en el índice, y el for de abajo se las salta todas: entonces no se busca. Se decide con la
+  // misma condición del for -tomaYaResuelta-, antes de que el for mueva nada, así que cuando se busca, se
+  // busca en el mismo momento que antes y encuentra lo mismo. Antes:
+  // const recientes = await buscarMp4Recientes()
+  const hayQueRescatar = sidecars.some((s) => !tomaYaResuelta(s, porId))
+  const recientes = hayQueRescatar ? await buscarMp4Recientes() : []
   const ocupadas = new Set<string>()
   for (const g of existentes) {
     if (g.ruta && g.bytes > 0) ocupadas.add(g.ruta)
   }
 
   for (const s of sidecars) {
-    if (s.estado === 'lista' && porId.has(s.id)) {
-      const ya = porId.get(s.id)!
-      const acusacionDudosa =
-        (ya.errorMudo || ya.avisoMudo || ya.tieneAudio === false) &&
-        (ya.bytes === 0 || (ya.ruta || '').startsWith('file:'))
-      if (!acusacionDudosa) continue
-    }
+    // -encargo 3, arranque en frío, 12-12-2026- La condición pasó a tomaYaResuelta, más abajo, para que la
+    // use también hayQueRescatar. Es la misma. Antes:
+    // if (s.estado === 'lista' && porId.has(s.id)) {
+    //   const ya = porId.get(s.id)!
+    //   const acusacionDudosa =
+    //     (ya.errorMudo || ya.avisoMudo || ya.tieneAudio === false) &&
+    //     (ya.bytes === 0 || (ya.ruta || '').startsWith('file:'))
+    //   if (!acusacionDudosa) continue
+    // }
+    if (tomaYaResuelta(s, porId)) continue
 
     const enCarpetaPropia =
       nombres.includes(`${s.id}.mp4`) || nombres.includes(`${s.id}.mp4.part`)
@@ -639,8 +668,52 @@ export async function recuperarTomasPendientes(
 export async function quitarTomasSinVideo(repo: RepositorioGrabaciones): Promise<ResumenGrabacion[]> {
   const todas = await repo.listar()
   if (!Capacitor.isNativePlatform()) return todas
-  const quedan: ResumenGrabacion[] = []
-  for (const g of todas) {
+  // -encargo 3, arranque en frío, 12-12-2026- Cada toma se mira a la vez, con tope -enParalelo-: una pregunta a la
+  // galería o un bytesDe por toma, y cada una es una vuelta por el puente. Esto corre ANTES de que se vaya la
+  // pantalla de arranque -setCargado en App.tsx-, y de a una la espera crecía con el número de tomas. Las reglas
+  // de cada toma son las mismas, línea por línea: se queda o se borra igual que antes, y la lista que vuelve
+  // conserva el orden. Cada toma toca solo sus propios archivos y su propia fila, así que mirarlas a la vez no
+  // cruza nada entre ellas. Antes, el for de a una:
+  //   const quedan: ResumenGrabacion[] = []
+  //   for (const g of todas) {
+  //     // TAMBIÉN LAS QUE NUNCA SE GUARDARON EN LA GALERÍA -tarea 85, 29-09-2026-. Antes una toma
+  //     // sin galeriaUri se quedaba siempre. Tras restaurar un respaldo -tarea 84: la base IndexedDB
+  //     // vuelve, files/grabaciones no- esas tomas volvían a la lista sin su video, y tocarlas no
+  //     // mostraba nada. Decisión de Javier: no aparecen. Para mirarlas basta bytesDe: el lado nativo
+  //     // responde 0 si el archivo no existe. Sin ruta, o con una ruta content:// -que bytesDe no
+  //     // sabe abrir y daría 0 aunque el video esté-, no se puede mirar, y la toma se queda.
+  //     if (!g.galeriaUri) {
+  //       if (!g.ruta || g.ruta.startsWith('content:')) { quedan.push(g); continue }
+  //       let bytes = 1
+  //       try {
+  //         bytes = await bytesDe(g.ruta)
+  //       } catch {
+  //         bytes = 1
+  //       }
+  //       if (bytes > 0) { quedan.push(g); continue }
+  //       try {
+  //         await borrarGrabacionEnDisco(g)
+  //         await repo.borrar(g.id)
+  //       } catch {
+  //         quedan.push(g)
+  //       }
+  //       continue
+  //     }
+  //     let existe = true
+  //     try {
+  //       existe = await existeEnGaleria(g.galeriaUri)
+  //     } catch {
+  //       existe = true
+  //     }
+  //     if (existe) { quedan.push(g); continue }
+  //     try {
+  //       await borrarGrabacionEnDisco(g)
+  //       await repo.borrar(g.id)
+  //     } catch {
+  //       quedan.push(g)
+  //     }
+  //   }
+  const quedaONo = await enParalelo(todas, TOPE_LLAMADAS_ARRANQUE, async (g): Promise<ResumenGrabacion | null> => {
     // TAMBIÉN LAS QUE NUNCA SE GUARDARON EN LA GALERÍA -tarea 85, 29-09-2026-. Antes una toma
     // sin galeriaUri se quedaba siempre. Tras restaurar un respaldo -tarea 84: la base IndexedDB
     // vuelve, files/grabaciones no- esas tomas volvían a la lista sin su video, y tocarlas no
@@ -648,21 +721,21 @@ export async function quitarTomasSinVideo(repo: RepositorioGrabaciones): Promise
     // responde 0 si el archivo no existe. Sin ruta, o con una ruta content:// -que bytesDe no
     // sabe abrir y daría 0 aunque el video esté-, no se puede mirar, y la toma se queda.
     if (!g.galeriaUri) {
-      if (!g.ruta || g.ruta.startsWith('content:')) { quedan.push(g); continue }
+      if (!g.ruta || g.ruta.startsWith('content:')) return g
       let bytes = 1
       try {
         bytes = await bytesDe(g.ruta)
       } catch {
         bytes = 1
       }
-      if (bytes > 0) { quedan.push(g); continue }
+      if (bytes > 0) return g
       try {
         await borrarGrabacionEnDisco(g)
         await repo.borrar(g.id)
       } catch {
-        quedan.push(g)
+        return g
       }
-      continue
+      return null
     }
     let existe = true
     try {
@@ -670,14 +743,16 @@ export async function quitarTomasSinVideo(repo: RepositorioGrabaciones): Promise
     } catch {
       existe = true
     }
-    if (existe) { quedan.push(g); continue }
+    if (existe) return g
     try {
       await borrarGrabacionEnDisco(g)
       await repo.borrar(g.id)
     } catch {
-      quedan.push(g)
+      return g
     }
-  }
+    return null
+  })
+  const quedan = quedaONo.filter((g): g is ResumenGrabacion => g !== null)
   return quedan
 }
 
