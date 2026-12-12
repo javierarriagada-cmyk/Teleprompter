@@ -32,14 +32,21 @@ export function colorConAlfa(hex: string, alfa: number): string {
 // el servicio ya está activo, o el aviso de autorización si falta. «Abrir Accesibilidad» deja la hoja esperando; al
 // volver a Sigo se consulta el estado real: activo, preparación; inactivo, el mismo aviso con la nota de que sigue
 // desactivado, para reintentar o desistir. Desistir -«Ahora no» o tocar afuera- vuelve a LISTO.
+// -12-12-2026, encargo 1 de Duet: Xiaomi- paginaNegada: Android negó la página del servicio de Sigo y se abrió la lista
+// general de Accesibilidad. En Xiaomi esa lista no muestra a Sigo: el interruptor está en Apps descargadas, y el aviso
+// dice dónde buscarlo con una línea más -ayudaAppsDescargadas-. Solo existe cuando es true: sin negación, la hoja es la de siempre.
+// Antes: | { tipo: 'autorizacion'; inactivo: boolean; esperando: boolean }
 export type HojaFlotante =
   | null
-  | { tipo: 'autorizacion'; inactivo: boolean; esperando: boolean }
+  | { tipo: 'autorizacion'; inactivo: boolean; esperando: boolean; paginaNegada?: true }
   | { tipo: 'preparacion' }
 
+// -12-12-2026, encargo 1 de Duet- ajustesAbiertos: la respuesta del plugin al abrir Ajustes, con paginaNegada. Llega
+// después de abrirAjustes -la hoja ya espera- y puede llegar antes o después de volver.
 export type EventoHojaFlotante =
   | { tipo: 'empezar'; accesibilidad: boolean }
   | { tipo: 'abrirAjustes' }
+  | { tipo: 'ajustesAbiertos'; paginaNegada: boolean }
   | { tipo: 'volver'; accesibilidad: boolean }
   | { tipo: 'desistir' }
 
@@ -50,13 +57,31 @@ export function siguienteHojaFlotante(hoja: HojaFlotante, evento: EventoHojaFlot
     case 'abrirAjustes':
       if (hoja?.tipo !== 'autorizacion') return hoja
       return { ...hoja, esperando: true }
+    case 'ajustesAbiertos': {
+      // Fuera del aviso -se desistió mientras Ajustes abría- la respuesta no cambia nada.
+      if (hoja?.tipo !== 'autorizacion') return hoja
+      const { paginaNegada: _anterior, ...resto } = hoja
+      return evento.paginaNegada ? { ...resto, paginaNegada: true } : resto
+    }
     case 'volver':
       // Volver a Sigo sin haber ido a Ajustes -por ejemplo, desde recientes- no cambia nada.
       if (hoja?.tipo !== 'autorizacion' || !hoja.esperando) return hoja
-      return evento.accesibilidad ? { tipo: 'preparacion' } : { tipo: 'autorizacion', inactivo: true, esperando: false }
+      // -12-12-2026, encargo 1 de Duet- Inactivo conserva paginaNegada: es justo cuando la persona necesita la línea.
+      // Antes: return evento.accesibilidad ? { tipo: 'preparacion' } : { tipo: 'autorizacion', inactivo: true, esperando: false }
+      if (evento.accesibilidad) return { tipo: 'preparacion' }
+      return hoja.paginaNegada
+        ? { tipo: 'autorizacion', inactivo: true, esperando: false, paginaNegada: true }
+        : { tipo: 'autorizacion', inactivo: true, esperando: false }
     case 'desistir':
       return null
   }
+}
+
+// -12-12-2026, encargo 1 de Duet- Si el aviso muestra la línea de Apps descargadas: en cualquier teléfono en que Android
+// negó la página del servicio -decisión de Javier, 12-12-2026: el texto sirve en Xiaomi y en el Moto g86-. Si la página
+// se abrió bien, el aviso no cambia.
+export function ayudaAppsDescargadas(hoja: HojaFlotante): boolean {
+  return hoja?.tipo === 'autorizacion' && hoja.paginaNegada === true
 }
 
 // LOS CONTROLES SEGÚN EL ANCHO -NOTA.md de los bocetos, punto 3-. Amplia desde 320: la pastilla entera y Pausa con

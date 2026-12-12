@@ -146,7 +146,8 @@ import { HERRAMIENTAS } from './lib/herramientas'
 // Antes -2026-11-09-: import { VentanaDePrueba, type OpcionesPruebaFlotante, type AccionPruebaFlotante } from './lib/ventanaDePrueba'
 import { VentanaDePrueba, type OpcionesPruebaFlotante, type AccionPruebaFlotante, type EstadoSesionFlotante } from './lib/ventanaDePrueba'
 // Antes -08-11-2026-: import { tokenAlVolver, limitarTransparencia, limitarTamanoLetra, colorConAlfa } from './lib/flotante'
-import { tokenAlVolver, limitarTransparencia, limitarTamanoLetra, colorConAlfa, siguienteHojaFlotante, type HojaFlotante } from './lib/flotante'
+// Antes -hasta el 12-12-2026-: sin ayudaAppsDescargadas -encargo 1 de Duet, Xiaomi-.
+import { tokenAlVolver, limitarTransparencia, limitarTamanoLetra, colorConAlfa, siguienteHojaFlotante, ayudaAppsDescargadas, type HojaFlotante } from './lib/flotante'
 import { AjustesFlotante } from './flotante/AjustesFlotante'
 import { SelectorFlotante } from './flotante/SelectorFlotante'
 import { guionDeLaTarjeta, avisoAlArchivar } from './lib/portada'
@@ -2195,7 +2196,10 @@ export default function App({ motor, repoOverride }: AppProps) {
     setHojaFlotante(h => siguienteHojaFlotante(h, { tipo: 'abrirAjustes' }))
     try {
       const r = await VentanaDePrueba.abrirAjustesAccesibilidad()
-      console.info('SigoFlotante', `página abierta=${r.pagina}`)
+      // Antes -hasta el 12-12-2026-: console.info('SigoFlotante', `página abierta=${r.pagina}`), sin paginaNegada.
+      // Razón -encargo 1 de Duet, Xiaomi-: si Android negó la página del servicio, el aviso dice dónde está el interruptor.
+      console.info('SigoFlotante', `página abierta=${r.pagina} paginaNegada=${r.paginaNegada === true}`)
+      setHojaFlotante(h => siguienteHojaFlotante(h, { tipo: 'ajustesAbiertos', paginaNegada: r.paginaNegada === true }))
     } catch (e) {
       await avisarErrorFlotante(e)
     }
@@ -4905,6 +4909,11 @@ export default function App({ motor, repoOverride }: AppProps) {
                 <div className="hoja-flotante-icono" aria-hidden="true"><IconoVentanaFlotante tamano={22} /></div>
                 <h3 className="dialogo-ajustes-titulo">{t('accesibilidadFlotanteTitulo')}</h3>
                 <p className="texto-dialogo">{t('accesibilidadFlotanteTexto')}</p>
+                {/* -12-12-2026, encargo 1 de Duet: Xiaomi- Android negó la página del servicio y se abrió la lista general,
+                    que en Xiaomi no muestra a Sigo: esta línea dice dónde está el interruptor. Antes: solo el texto. */}
+                {ayudaAppsDescargadas(hojaFlotante) && (
+                  <p className="texto-dialogo" data-testid="ayuda-apps-descargadas">{t('accesibilidadFlotanteAppsDescargadas')}</p>
+                )}
                 {hojaFlotante.inactivo && (
                   <div className="hoja-flotante-nota" role="status" data-testid="nota-flotante-inactivo">
                     <IconoCerrar tamano={18} />

@@ -35,7 +35,10 @@ export interface EstadoFlotante {
 }
 interface PluginVentanaDePrueba {
   estado(): Promise<EstadoFlotante>
-  abrirAjustesAccesibilidad(): Promise<{ pagina: string }>
+  // Antes -hasta el 12-12-2026-: abrirAjustesAccesibilidad(): Promise<{ pagina: string }>
+  // Razón -encargo 1 de Duet, Xiaomi-: paginaNegada dice si Android negó la página del servicio y se abrió la lista
+  // general. Opcional: una APK vieja no lo manda, y entonces el aviso queda como estaba.
+  abrirAjustesAccesibilidad(): Promise<{ pagina: string; paginaNegada?: boolean }>
   abrir(opciones: OpcionesPruebaFlotante): Promise<{ sesion: number }>
   // Antes -9-nov-2026, orden t162u, punto 2-: cerrar(): Promise<void>
   // Razón: el retiro de una apertura cancelada nombra su sesión: Android solo cierra si la abierta es esa.
