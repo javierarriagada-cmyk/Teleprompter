@@ -104,6 +104,34 @@ export const PARAM = {
   EVIDENCIA_RELEE: 1, //  evidencia que basta para volver a una relectura de hasta ATRAS_MAX
   ATRAS_EVIDENCIA: 3, //  -G3b- al saltar el mejor lugar, también cuentan hasta 3 palabras anteriores que calzan
   //                      justo antes. Antes: no existía
+  // 5. -motor-ventana, 15-12-2026- LOS SALTOS FALSOS DE LA LECTURA DE 80 MINUTOS. Tres cambios chicos, cada uno con
+  // su parámetro; el valor de cada uno es el medido -informe en docs/mediciones/motor-ventana/-. Con VUELTA_MS y
+  // K_EVIDENCIA en Infinity y VENTANA en 0 el modelo es el de 72e965c.
+  // A. LA VUELTA CADUCA. La vuelta -mostrar- no caducaba nunca: en toma-34-min la guardada a los 82.509 ms dejó
+  // saltar a 92 con 1 sola palabra a los 1.149.101 y 1.202.493, 18 minutos después. Antes: no existía -sin límite-
+  VUELTA_MS: 60000, //    la vuelta vale 60 s desde que se guardó
+  // B. LA PALABRA ÚNICA TIENE TOPE DE VECES, SOLO EN LA EVIDENCIA. Con un guion de 14.244 palabras toda palabra
+  // que aparece hasta 28 veces pesaba como única -F_MIN × S-: la cita de los 40:48 -«tierra» 16 veces, «nace» 20-
+  // juntó 2,16 y saltó. Con K, la evidencia usa max(cuenta/S, min(F_MIN, K/S)): solo cambia con más de K / F_MIN =
+  // 5000 sub-palabras. Las emisiones del filtro no cambian. Antes: no existía -como Infinity-
+  K_EVIDENCIA: 10,
+  // C. EL SALTO LEJANO SOLO VA A LO QUE SE VE. El término lejano -LEJOS y VOLVER_LEJOS, paso- se repartía igual en
+  // todo el guion. Ahora hacia atrás vale 0 -atrás queda la relectura de ATRAS_MAX y, más atrás, el dedo- y hacia
+  // adelante solo va al texto que está en pantalla por debajo de la pantalla del modelo -verRango-, bajando con
+  // la distancia. Medido en 101 tomas -vara, 15-12-2026-: 104 relecturas, todas de 17 palabras o menos; los
+  // 12 saltos naturales hacia adelante, de 6 a 29 palabras; los 4 saltos falsos de la lectura de 80 minutos,
+  // hacia atrás, por citas de unas 4 palabras. Antes: no existía -como 0-
+  // Apagada -0- mientras no pase la regla para aceptar del encargo: en la lectura de 80 minutos bajó los saltos
+  // falsos de 5 a 3 -157 s lejos a 17- sin perder ni atrasar un salto bueno, pero parejo -VENTANA_RAZON 1- sumó en las
+  // tomas largas un salto falso -217 → 235 en toma-25 y toma-30- y una improvisación con salto, y bajando con la distancia
+  // atrasa 0,6 s el salto bueno de 14:04 -782 → 812- de esa lectura. Antes: no existía -como 0-
+  VENTANA: 0, //          1: el salto lejano solo a lo que se ve; 0: a todo el guion, como antes
+  VENTANA_DENSIDAD: 1, // en la primera sub-palabra de la ventana, cuántas veces lo que valía cada lugar -LEJOS / S-
+  // Con 1 -parejo- las tres tomas largas -toma-25, 30 y 34 min- tuvieron 30 saltos falsos y 8 improvisaciones con
+  // salto; con 0,998, 0,995 o 0,99 -lo cercano vale más-, 29 y 6. En la lectura de 80 minutos 0,99 atrasa dos saltos
+  // buenos -8:28 en 0,5 s y 14:04 en 0,6 s- y 0,998 uno -14:04-. Antes: no existía.
+  VENTANA_RAZON: 0.998, // cuánto queda por cada sub-palabra más lejos: 1 es parejo en toda la ventana
+  VENTANA_SIN_RANGO: 100, // sub-palabras adelante si la vista no mandó qué se ve: el modelo sigue igual
 }
 export type Param = typeof PARAM
 
@@ -156,6 +184,8 @@ export type Modelo = {
   mostrar(ms: number): number
   recolocar(token: number): void
   reiniciar(): void
+  // -motor-ventana- C: la primera y la última palabra -token- que están en pantalla. Antes: no existía
+  verRango(primera: number, ultima: number): void
   // -G3b- Antes: estado(): { cStar: number; conf: number; fuera: boolean; ritmo: number; vozActual: boolean; leyendo: number; desdeSalto: number }
   estado(): { cStar: number; conf: number; fuera: boolean; ritmo: number; vozActual: boolean; leyendo: number; desdeSalto: number; evidencia: number }
   // -G6, RESPUESTA-G6-1- El token de la última sub-palabra dicha, o null si todavía no se dijo ninguna. Es lo que
@@ -216,7 +246,12 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   const eExacta = new Float64Array(S)
   for (let k = 0; k < S; k++) eExacta[k] = p.P_OIR / Math.max(cuenta.get(L[k].w)! / S, p.F_MIN)
   // -G3b- lo que pesa una palabra que el guion tiene una sola vez: la unidad de EVIDENCIA_SALTO. Antes: no existía
-  const eUnica = p.P_OIR / Math.max(1 / S, p.F_MIN)
+  // -motor-ventana- B: con el piso de la evidencia -min(F_MIN, K_EVIDENCIA / S)-, solo para la evidencia. Con
+  // K_EVIDENCIA = Infinity el piso es F_MIN, como antes. Antes: const eUnica = p.P_OIR / Math.max(1 / S, p.F_MIN)
+  const pisoEvidencia = Math.min(p.F_MIN, p.K_EVIDENCIA / Math.max(1, S))
+  const eUnica = p.P_OIR / Math.max(1 / S, pisoEvidencia)
+  const eEvidencia = new Float64Array(S)
+  for (let k = 0; k < S; k++) eEvidencia[k] = p.P_OIR / Math.max(cuenta.get(L[k].w)! / S, pisoEvidencia)
   const unicas = [...cuenta.keys()]
   const idxU = new Map(unicas.map((u, i) => [u, i]))
   const subU = Int32Array.from(L.map((s) => idxU.get(s.w)!))
@@ -273,8 +308,20 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
         if (c + 1 < S) R2[c + 2] += f * volver * 0.15 * e[c + 1]
       }
     }
+    // -motor-ventana- C: con VENTANA, el salto lejano solo va a lo que se ve -ventanaLejos, abajo-; cada lugar de la
+    // ventana vale lo que valía en todo el guion -LEJOS / S- por VENTANA_DENSIDAD, y baja VENTANA_RAZON por
+    // sub-palabra. Hacia atrás no va nada: lo de atrás es la relectura de ATRAS_MAX. Antes, sin condición:
+    // const lejos = (totR * p.LEJOS + totF * p.VOLVER_LEJOS) / Math.max(1, S)
+    // for (let k = 0; k < S; k++) R2[k + 1] += lejos * e[k]
     const lejos = (totR * p.LEJOS + totF * p.VOLVER_LEJOS) / Math.max(1, S)
-    for (let k = 0; k < S; k++) R2[k + 1] += lejos * e[k]
+    if (p.VENTANA > 0) {
+      const [k0, k1] = ventanaLejos()
+      let g = lejos * p.VENTANA_DENSIDAD
+      for (let k = k0; k <= k1 && k < S; k++) {
+        R2[k + 1] += g * e[k]
+        g *= p.VENTANA_RAZON
+      }
+    } else for (let k = 0; k < S; k++) R2[k + 1] += lejos * e[k]
     let z = 0
     for (let c = 0; c <= S; c++) z += R2[c] + F2[c]
     for (let c = 0; c <= S; c++) {
@@ -337,6 +384,12 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   let cPista = 0
   // -G3b- dónde estaba la pantalla antes del último salto lejano -ver mostrar-; NaN si no hay a dónde volver
   let vuelta = Number.NaN
+  // -motor-ventana- A: la hora en que se guardó la vuelta -VUELTA_MS-. Antes: no existía
+  let tVuelta = Number.NaN
+  // -motor-ventana- C: la última sub-palabra que se ve en pantalla y la primera, como las mandó la vista
+  // -verRango-; −1 si no mandó nada. Antes: no existía
+  let rangoDesde = -1
+  let rangoHasta = -1
   // -G4- B3: dónde volvió el mejor lugar en el último retroceso -ver mostrar-; NaN si no volvió atrás. Antes: no existía
   let inicioAtras = Number.NaN
 
@@ -359,6 +412,7 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     evidencia = Number.POSITIVE_INFINITY
     cPista = c
     vuelta = Number.NaN
+    tVuelta = Number.NaN // -motor-ventana- A. Antes: no existía
     inicioAtras = Number.NaN // -G4- B3. Antes: no existía
   }
   ponerEn(0)
@@ -408,7 +462,8 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     const t = L[c - 1].w
     // -G6- en inglés, lo que suena parecido pesa como «parecida» -E_PARECIDA-. Antes:
     // const e = w === t ? eExacta[c - 1] : w.length >= 4 && t.length >= 4 && parecida(w, t) ? p.E_PARECIDA * eExacta[c - 1] : 0
-    const e = w === t ? eExacta[c - 1] : (w.length >= 4 && t.length >= 4 && parecida(w, t)) || (enIngles && suenanParecido(w, t)) ? p.E_PARECIDA * eExacta[c - 1] : 0
+    // -motor-ventana- B: con el peso de la evidencia -eEvidencia, arriba-. Antes: con eExacta[c - 1] en los dos lugares
+    const e = w === t ? eEvidencia[c - 1] : (w.length >= 4 && t.length >= 4 && parecida(w, t)) || (enIngles && suenanParecido(w, t)) ? p.E_PARECIDA * eEvidencia[c - 1] : 0
     return e
   }
   function mejorDe(Rk: Float64Array): number {
@@ -567,9 +622,38 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     return posDe(c0) + fr * (posDe(c0 + 1) - posDe(c0))
   }
   // la primera sub-palabra del token -o la siguiente que se dice, si el token es una acotación-
+  // -motor-ventana- buscando por mitades: L va en orden de token, y verRango la pide en cada cuadro. Antes:
+  // for (let k = 0; k < S; k++) if (L[k].tok >= token) return k
+  // return S
   function subDeToken(token: number): number {
-    for (let k = 0; k < S; k++) if (L[k].tok >= token) return k
-    return S
+    let a = 0
+    let b = S
+    while (a < b) {
+      const m = (a + b) >> 1
+      if (L[m].tok >= token) b = m
+      else a = m + 1
+    }
+    return a
+  }
+
+  // -motor-ventana- C. LO QUE SE VE: la vista manda la primera y la última palabra que están en pantalla -en Leer y
+  // en la ventana flotante-. Si no las manda, o lo mandado ya quedó atrás de la pantalla del modelo, el salto
+  // lejano va a VENTANA_SIN_RANGO sub-palabras adelante: el modelo nunca se queda sin seguir.
+  function verRango(primera: number, ultima: number) {
+    if (!Number.isFinite(primera) || !Number.isFinite(ultima) || ultima < primera) {
+      rangoDesde = -1
+      rangoHasta = -1
+      return
+    }
+    rangoDesde = subDeToken(Math.max(0, Math.floor(primera)))
+    rangoHasta = subDeToken(Math.floor(ultima) + 1) - 1
+  }
+  // Las sub-palabras adonde puede ir el salto lejano: desde la pantalla del modelo hasta la última que se ve.
+  function ventanaLejos(): [number, number] {
+    const k0 = Math.max(0, Math.min(S - 1, Math.floor(disp)))
+    const valido = rangoHasta >= k0 && rangoDesde <= k0 + p.VENTANA_SIN_RANGO
+    const k1 = valido ? rangoHasta : k0 + p.VENTANA_SIN_RANGO
+    return [k0, Math.min(S - 1, k1)]
   }
 
   // Lo que muestra la pantalla -3.10-: la posición más probable, adelantada por el ritmo mientras hay voz
@@ -627,6 +711,9 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
       // hasta que el modelo lo confirma -1 a 3 palabras con PALABRAS_VUELTA- cabe de sobra, y un lugar más allá ya
       // no es la vuelta. Antes:
       // const aLaVuelta = Number.isFinite(vuelta) && objetivo >= vuelta - 2 && objetivo <= vuelta + p.CERCA + desdeSalto
+      // -motor-ventana- A: la vuelta vale VUELTA_MS desde que se guardó; después ya no es el lugar del lector.
+      // Antes: no caducaba -toma-34-min, 948 → 92 a los 1.149.101 con la vuelta de los 82.509-.
+      if (Number.isFinite(vuelta) && ms - tVuelta > p.VUELTA_MS) vuelta = Number.NaN
       const aLaVuelta = Number.isFinite(vuelta) && objetivo >= vuelta - 2 && objetivo <= vuelta + p.CERCA + Math.min(desdeSalto, p.CERCA)
       // -G4- B3: una relectura -el mejor lugar volvió hasta ATRAS_MAX detrás de la pantalla- pide PALABRAS_VUELTA y
       // EVIDENCIA_RELEE. Antes:
@@ -638,7 +725,13 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
           ? desdeSalto >= p.PALABRAS_VUELTA && evidencia >= p.EVIDENCIA_RELEE * eUnica
           : desdeSalto >= p.PALABRAS_SALTO && evidencia >= p.EVIDENCIA_SALTO * eUnica
       if (basta) {
-        vuelta = aLaVuelta ? Number.NaN : Number.isFinite(vuelta) ? vuelta : disp
+        // -motor-ventana- A: con la hora de la vuelta nueva. Antes, sin la hora:
+        // vuelta = aLaVuelta ? Number.NaN : Number.isFinite(vuelta) ? vuelta : disp
+        if (aLaVuelta) vuelta = Number.NaN
+        else if (!Number.isFinite(vuelta)) {
+          vuelta = disp
+          tVuelta = ms
+        }
         disp = objetivo
         inicioAtras = Number.NaN // -G4- B3: la pantalla ya fue. Antes: no existía
       }
@@ -675,6 +768,7 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     mostrar,
     recolocar,
     reiniciar,
+    verRango,
     // -G3b- también la evidencia, en palabras únicas -como EVIDENCIA_SALTO-.
     // Antes: estado: () => ({ cStar, conf, fuera, ritmo, vozActual, leyendo, desdeSalto })
     estado: () => ({ cStar, conf, fuera, ritmo, vozActual, leyendo, desdeSalto, evidencia: evidencia / eUnica }),
