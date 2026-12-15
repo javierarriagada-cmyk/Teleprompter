@@ -49,4 +49,8 @@ export interface MotorDeAvance {
   leerEstado(): EstadoAvance
   irAToken(token: number, tMs: number): void    // el usuario movio el texto a mano
   reiniciar(): void
+  // -motor-ventana, 15-12-2026- la primera y la última palabra que están en pantalla, desde la vista, en cada
+  // cuadro. Solo la usa el modelo -el salto lejano va a lo que se ve-; el motor de Velocidad fija no la tiene.
+  // Antes: no existía
+  verRango?(primera: number, ultima: number): void
 }

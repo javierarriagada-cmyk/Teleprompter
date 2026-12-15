@@ -3,7 +3,7 @@
 // import { crearSeguidor } from './seguidor'
 // import { crearMotorDeAvance } from './avance'
 // import { Conduccion, procesarFinal, procesarParcial } from './conduccion'
-import { crearModelo } from './modelo'
+import { crearModelo, type Param } from './modelo'
 import { crearMotorDelModelo } from './motorModelo'
 import { detectarIdioma } from './detectarIdioma'
 import { maximoDe } from './maximo'
@@ -14,11 +14,20 @@ export type EventoCorpus =
   // -banco-largo, 17-10-2026- La fila 'cuadros' de la bitácora nueva: cuántos cuadros se dibujaron en
   // el tramo que termina en ms -diagnostico.ts-. Los registros de antes no la tienen.
   | { ms: number; tipo: 'cuadros'; n: number }
+  // -motor-ventana, 15-12-2026- los arrastres anotados -'seguidor' 'irAToken', useSeguidor.ts- y los renglones
+  // -primer token de cada renglón, TeleprompterView.recalcularGeometria-. Antes: no se leían
+  | { ms: number; tipo: 'arrastre'; token: number }
+  | { ms: number; tipo: 'renglones'; inicios: number[] }
 
 export type Corpus = {
   guion: string          // el guion, reconstruido de la cabecera
   motor: string
   eventos: EventoCorpus[]
+  // -motor-ventana- de la cabecera y de la fila 'pantalla', si están: la letra en px, dónde se lee y el alto del
+  // contenedor del texto. Antes: no se leían
+  letraPx?: number
+  dondeLees?: string
+  altoPantalla?: number
 }
 
 export type ResultadoRepeticion = {
@@ -47,12 +56,20 @@ export function leerCorpus(texto: string): Corpus {
   let enGuion = false
 
   const eventos: EventoCorpus[] = []
+  let letraPx: number | undefined
+  let dondeLees: string | undefined
+  let altoPantalla: number | undefined
 
   for (const line of lineas) {
     const trimmed = line.trim()
     if (trimmed.startsWith('# motor de voz:')) {
       motor = trimmed.replace('# motor de voz:', '').trim()
     }
+    // -motor-ventana- «# letra: 24 px, serif» y «# donde lees: arriba» -cabeceraMotor.ts-
+    const letra = trimmed.match(/^# letra:\s*([\d.]+)\s*px/)
+    if (letra) letraPx = parseFloat(letra[1])
+    const donde = trimmed.match(/^# donde lees:\s*(\S+)/)
+    if (donde) dondeLees = donde[1]
 
     if (line.includes('---------- GUION, TAL CUAL SE LEYO ----------')) {
       enGuion = true
@@ -108,6 +125,17 @@ export function leerCorpus(texto: string): Corpus {
           // -banco-largo- n=300 mediana=16 p95=18 max=34 sobre50=0
           const n = detalle.match(/n=(\d+)/)
           if (n) eventos.push({ ms, tipo: 'cuadros', n: parseInt(n[1], 10) })
+        } else if (tipo === 'seguidor') {
+          // -motor-ventana- «irAToken token=408»: el dedo movió el texto -useSeguidor.ts, irAToken-
+          const m = detalle.match(/^irAToken\s+token=(\d+)/)
+          if (m) eventos.push({ ms, tipo: 'arrastre', token: parseInt(m[1], 10) })
+        } else if (tipo === 'renglones') {
+          const inicios = detalle.split(/\s+/).filter(Boolean).map((x) => parseInt(x, 10)).filter((x) => Number.isFinite(x))
+          if (inicios.length > 0) eventos.push({ ms, tipo: 'renglones', inicios })
+        } else if (tipo === 'pantalla') {
+          // -motor-ventana- «tel-v 450x871»: el ancho y el alto del contenedor del texto
+          const m = detalle.match(/(\d+)x(\d+)/)
+          if (m) altoPantalla = parseInt(m[2], 10)
         }
       }
     }
@@ -116,7 +144,10 @@ export function leerCorpus(texto: string): Corpus {
   return {
     guion: guionLineas.join('\n'),
     motor,
-    eventos
+    eventos,
+    ...(letraPx !== undefined ? { letraPx } : {}),
+    ...(dondeLees !== undefined ? { dondeLees } : {}),
+    ...(altoPantalla !== undefined ? { altoPantalla } : {})
   }
 }
 
@@ -155,7 +186,82 @@ export function leerCorpus(texto: string): Corpus {
 //     'cuadros' con cuántos se dibujaron. Los que no se escribieron se vuelven a poner -cuadrosDelTelefono,
 //     abajo- con la posición del último escrito, que es la que tenían. Su hora no está: van repartidos
 //     parejos en su tramo. Un registro de antes, sin filas 'cuadros', queda tal cual.
-export type OpcionesRepeticion = { comoElTelefono?: boolean }
+// -motor-ventana, 15-12-2026- TRES OPCIONES MÁS, para que el banco vea los saltos del motor:
+//   - arrastres: 'deducidos' -lo de siempre: un salto del teléfono de más de SALTO_A_MANO es el dedo- o 'anotados':
+//     solo los arrastres que el registro anota -'seguidor irAToken'-, a su hora. Con 'deducidos' cada salto del
+//     motor del teléfono entraba como arrastre y el motor repetido iba ahí: el banco no veía ningún salto del
+//     motor, ni bueno ni falso. Las tomas de antes de que se anotaran los arrastres no tienen ninguno.
+//   - param: los parámetros del modelo -por omisión los de PARAM-, para medir cada cambio por separado.
+//   - pantalla: cuántos renglones se ven sobre y bajo el renglón de la pantalla -geometriaDeToma-; en cada paso
+//     va al motor la primera y la última palabra que se ven -verRango-, sacadas de la fila 'renglones' vigente.
+//     Sin renglones, palabrasSinRenglones adelante.
+export type PantallaRepeticion = { renglonesArriba: number; renglonesDebajo: number; palabrasSinRenglones: number }
+// Antes: export type OpcionesRepeticion = { comoElTelefono?: boolean }
+export type OpcionesRepeticion = {
+  comoElTelefono?: boolean
+  arrastres?: 'deducidos' | 'anotados'
+  param?: Param
+  pantalla?: PantallaRepeticion
+}
+
+// -motor-ventana- LO QUE SE VEÍA EN LA TOMA. El alto del contenedor es el de la fila 'pantalla'; las tomas de antes
+// de la tarea 89 no la tienen y se usa ALTO_SUPUESTO. El alto del renglón es letra × 1,4 -filaPx en
+// TeleprompterView-; sin la letra en la cabecera se saca de los cuadros: scroll / renglón trabado. El renglón de la
+// pantalla queda en topBanda -calcularBanda: arriba en 0, al medio o abajo-. Se cuentan los renglones enteros.
+export const ALTO_SUPUESTO = 800
+export const PALABRAS_SIN_RENGLONES = 100
+export type GeometriaToma = PantallaRepeticion & { filaPx: number; alto: number; supuestos: string[] }
+export function geometriaDeToma(corpus: Corpus, texto?: string): GeometriaToma {
+  const supuestos: string[] = []
+  let alto = corpus.altoPantalla ?? 0
+  if (!(alto > 0)) {
+    alto = ALTO_SUPUESTO
+    supuestos.push(`alto ${ALTO_SUPUESTO} px supuesto -sin fila pantalla-`)
+  }
+  let filaPx = corpus.letraPx ? corpus.letraPx * 1.4 : 0
+  if (!(filaPx > 0) && texto) {
+    // scroll = renglón trabado × filaPx + constante: la pendiente entre el primer y el último trabado
+    let a: [number, number] | null = null
+    let b: [number, number] | null = null
+    for (const linea of texto.split(/\r?\n/)) {
+      const m = linea.match(/^\d+\tcuadro\t.*scroll=(\d+).*trabado=(\d+)/)
+      if (!m) continue
+      const par: [number, number] = [parseInt(m[2], 10), parseInt(m[1], 10)]
+      if (!a || par[0] < a[0]) a = par
+      if (!b || par[0] > b[0]) b = par
+    }
+    if (a && b && b[0] - a[0] >= 10) {
+      filaPx = (b[1] - a[1]) / (b[0] - a[0])
+      supuestos.push(`renglón de ${filaPx.toFixed(1)} px sacado de los cuadros -sin letra en la cabecera-`)
+    }
+  }
+  if (!(filaPx > 0)) {
+    filaPx = 24 * 1.4
+    supuestos.push('renglón de 33,6 px supuesto -sin letra ni cuadros-')
+  }
+  const donde = corpus.dondeLees ?? 'arriba'
+  if (!corpus.dondeLees) supuestos.push('donde lees: arriba, supuesto')
+  const banda = 3 * filaPx
+  const topBanda = donde === 'medio' ? (alto - banda) / 2 : donde === 'abajo' ? alto - banda - 20 : 0
+  const renglonesArriba = Math.max(0, Math.floor(topBanda / filaPx))
+  const renglonesDebajo = Math.max(1, Math.floor((alto - topBanda) / filaPx) - 1)
+  if (!corpus.eventos.some((e) => e.tipo === 'renglones')) supuestos.push(`sin renglones: ${PALABRAS_SIN_RENGLONES} palabras adelante`)
+  return { renglonesArriba, renglonesDebajo, palabrasSinRenglones: PALABRAS_SIN_RENGLONES, filaPx, alto, supuestos }
+}
+
+// El renglón de una palabra en los inicios de la fila 'renglones': el último que empieza en ella o antes.
+export function renglonDe(inicios: number[], token: number): number {
+  let a = 0
+  let b = inicios.length - 1
+  if (b < 0) return 0
+  if (token < inicios[0]) return 0
+  while (a < b) {
+    const m = (a + b + 1) >> 1
+    if (inicios[m] <= token) a = m
+    else b = m - 1
+  }
+  return a
+}
 
 type CuadroCorpus = Extract<EventoCorpus, { tipo: 'cuadro' }>
 
@@ -218,7 +324,14 @@ export function repetirLectura(corpus: Corpus, opciones: OpcionesRepeticion = {}
   //   const motor = crearMotorDeAvance(undefined, limitesDeLinea, limitesDeBloque)
   //   const seguidor = crearSeguidor(tokens, idioma ? { idioma } : {})
   //   const cond: Conduccion = { seguidor, motor, tokens, limitesDeLinea }
-  const motor = crearMotorDelModelo(crearModelo(corpus.guion, 0, undefined, idioma ?? 'es'))
+  // -motor-ventana- con los parámetros de la opción, si vienen. Antes:
+  // const motor = crearMotorDelModelo(crearModelo(corpus.guion, 0, undefined, idioma ?? 'es'))
+  const motor = crearMotorDelModelo(crearModelo(corpus.guion, 0, opciones.param, idioma ?? 'es'))
+  const anotados = opciones.arrastres === 'anotados'
+  const arrastres = corpus.eventos.filter((e): e is Extract<EventoCorpus, { tipo: 'arrastre' }> => e.tipo === 'arrastre')
+  const versionesRenglones = corpus.eventos.filter((e): e is Extract<EventoCorpus, { tipo: 'renglones' }> => e.tipo === 'renglones')
+  let iArrastre = 0
+  let iRenglones = -1
 
   const eventosOyo = corpus.eventos.filter((e): e is Extract<EventoCorpus, { tipo: 'oyo' }> => e.tipo === 'oyo')
   // -banco-largo, 17-10-2026- Un recorrido -lib/maximo.ts-: Math.max con «...» sobre todos los eventos
@@ -259,15 +372,47 @@ export function repetirLectura(corpus: Corpus, opciones: OpcionesRepeticion = {}
   const aMano = (token: number, tMs: number) => {
     motor.irAToken(token, tMs)
   }
-  if (comoTelefono && cuadrosTel.length > 0 && cuadrosTel[0].calce > 0) aMano(cuadrosTel[0].calce, cuadrosTel[0].ms)
+  // -motor-ventana- DONDE EMPEZÓ, CON 'anotados'. Los registros de antes no anotan los arrastres; uno hecho antes
+  // de la primera voz no es parte de la lectura: es dónde se puso el texto para empezar. En ingles-27-sep a5b30cb3
+  // la toma heredó 388 y a los 2,2 s, sin voz todavía, el dedo lo llevó a 0. Sin arrastres anotados, se empieza
+  // donde estaba el teléfono en el último cuadro antes del primer 'oyo'. Con arrastres anotados, en el primer
+  // cuadro, como siempre. Antes: siempre en el primer cuadro.
+  let inicioTel = cuadrosTel.length > 0 ? cuadrosTel[0] : null
+  if (anotados && arrastres.length === 0 && eventosOyo.length > 0) {
+    for (const c of cuadrosTel) {
+      if (c.ms >= eventosOyo[0].ms) break
+      inicioTel = c
+    }
+  }
+  if (comoTelefono && inicioTel && inicioTel.calce > 0) aMano(inicioTel.calce, cuadrosTel[0].ms)
 
   let tPrevio = pasos.length > 0 ? pasos[0] - stepMs : 0
   for (let k = 0; k < pasos.length; k++) {
     const t = pasos[k]
     let movidoAMano = false
-    if (comoTelefono && k > 0 && Math.abs(cuadrosTel[k].posicion - cuadrosTel[k - 1].posicion) > SALTO_A_MANO) {
+    // -motor-ventana- con 'anotados', solo los arrastres del registro, cada uno a su hora. Antes, siempre deducidos:
+    // if (comoTelefono && k > 0 && Math.abs(cuadrosTel[k].posicion - cuadrosTel[k - 1].posicion) > SALTO_A_MANO) {
+    if (anotados) {
+      while (iArrastre < arrastres.length && arrastres[iArrastre].ms <= t) {
+        aMano(arrastres[iArrastre].token, arrastres[iArrastre].ms)
+        movidoAMano = true
+        iArrastre++
+      }
+    } else if (comoTelefono && k > 0 && Math.abs(cuadrosTel[k].posicion - cuadrosTel[k - 1].posicion) > SALTO_A_MANO) {
       aMano(cuadrosTel[k].calce, t)
       movidoAMano = true
+    }
+    // -motor-ventana- lo que se ve con la pantalla donde quedó en el paso anterior -prevPos-, como en la vista
+    if (opciones.pantalla && motor.verRango) {
+      while (iRenglones + 1 < versionesRenglones.length && versionesRenglones[iRenglones + 1].ms <= t) iRenglones++
+      const pos = Math.max(0, Math.floor(prevPos))
+      if (iRenglones >= 0) {
+        const ini = versionesRenglones[iRenglones].inicios
+        const r = renglonDe(ini, pos)
+        const desde = Math.max(0, r - opciones.pantalla.renglonesArriba)
+        const hasta = r + opciones.pantalla.renglonesDebajo
+        motor.verRango(ini[desde], hasta + 1 < ini.length ? ini[hasta + 1] - 1 : motor.modelo.N - 1)
+      } else motor.verRango(pos, pos + opciones.pantalla.palabrasSinRenglones)
     }
     while (eventoIdx < eventosOyo.length && eventosOyo[eventoIdx].ms <= t) {
       const ev = eventosOyo[eventoIdx]

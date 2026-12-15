@@ -4,7 +4,8 @@ import { MotorDeAvance, EstadoModo } from '../lib/avance'
 import { tokenizarGuion, Token } from '../lib/tokensGuion'
 // Antes -hasta 2026-10-10-: import { Guion } from '../datos/modelo'
 import { Guion, contarPalabras, duracionDeLecturaReloj } from '../datos/modelo'
-import { agruparEnRenglones, indiceDeRenglon, Renglon, MedidaToken } from '../lib/renglones'
+// -motor-ventana- también rangoVisible. Antes: import { agruparEnRenglones, indiceDeRenglon, Renglon, MedidaToken } from '../lib/renglones'
+import { agruparEnRenglones, indiceDeRenglon, Renglon, MedidaToken, rangoVisible } from '../lib/renglones'
 // Antes: import { SANGRIA_PRIMERA_LINEA_PX, primeraLineaConTexto } from '../lib/cortesDeRenglon'
 // -segunda vuelta- también las ligaduras.
 // -espacios-del-usuario- lineasDeEspacio.
@@ -321,6 +322,9 @@ interface TeleprompterViewProps {
   // Si los controles de la lectura están a la vista. En la tableta vertical, con ellos vuelve la
   // barra de arriba y el texto baja lo que ella mide, para que no quede encima de la palabra viva.
   controlesVisibles?: boolean
+  // -motor-ventana, 15-12-2026- Lo que tapan abajo los controles de la ventana flotante, en px: esos renglones no se
+  // ven y el salto lejano del modelo no va a ellos -rangoVisible-. En Leer, 0. Antes: no existía
+  tapadoAbajoPx?: number
   // -tarea 88, 04-10-2026- La toma en pausa: el punto de grabar parpadea -P9, cerrada-.
   enPausa?: boolean
   // -tarea 88- Control por gestos, para la fila del panel de la cámara -FichasListo-. El motivo lo
@@ -460,6 +464,7 @@ export default function TeleprompterView({
   setEsquinaRecuadroH,
   layout,
   controlesVisibles = false,
+  tapadoAbajoPx = 0,
   enPausa = false,
   gestosAlGrabar = false,
   setGestosAlGrabar,
@@ -694,6 +699,9 @@ export default function TeleprompterView({
   const fontFamilyCss = familiaLectura(tipoFuente)
 
   const renglonesRef = useRef<Renglon[]>([])
+  // -motor-ventana- lo que tapan los controles de la ventana, para el lazo sin rehacerlo. Antes: no existía
+  const tapadoAbajoRef = useRef(tapadoAbajoPx)
+  tapadoAbajoRef.current = tapadoAbajoPx
   // En que encendido del registro se anotaron los renglones. La toma lo enciende
   // DESPUES de que la vista midio sus renglones -el video empieza con la lectura-,
   // asi que el lazo los vuelve a anotar la primera vez que lo ve encendido.
@@ -1183,6 +1191,15 @@ export default function TeleprompterView({
         scrollSuaveRef.current = acercarScroll(scrollSuaveRef.current, topObjetivo, dtCuadro)
       }
       const top = scrollSuaveRef.current
+
+      // -motor-ventana, 15-12-2026- LO QUE SE VE VA AL MOTOR: la primera y la última palabra en pantalla, con el
+      // texto donde queda en este cuadro -o donde lo dejó el dedo-. El salto lejano del modelo solo va ahí
+      // -modelo.ts, VENTANA-. Sin renglones o sin alto manda NaN y el modelo usa su ventana fija. Antes: no existía
+      if (motorAvance?.verRango) {
+        const scrollVisto = modoManualRef.current && containerRef.current ? containerRef.current.scrollTop : top
+        const r = altoContenedor > 0 ? rangoVisible(renglones, scrollVisto, altoContenedor, filaPx, tapadoAbajoRef.current) : null
+        motorAvance.verRango(r ? r.primera : Number.NaN, r ? r.ultima : Number.NaN)
+      }
 
       if (diagnostico && containerRef.current) {
         const el = document.getElementById('diag-prompter')

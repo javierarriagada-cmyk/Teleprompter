@@ -19,6 +19,7 @@
     "ficha": "node scripts/ficha.mjs",
     "calidad": "node scripts/calidad.mjs",
     "banco": "vite-node scripts/banco-motor.ts",
+    "saltos": "vite-node scripts/saltos-motor.ts",
     "ilusion": "vite-node scripts/ilusion.ts"
   },
   "dependencies": {

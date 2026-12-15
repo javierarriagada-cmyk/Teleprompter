@@ -48,7 +48,9 @@
 // cuadros- quedan vacias.
 
 // Antes: import { leerCorpus, repetirLectura } from '../lib/repetidor'
-import { leerCorpus, repetirLectura, cuadrosDelTelefono } from '../lib/repetidor'
+// -motor-ventana- también geometriaDeToma. Antes: import { leerCorpus, repetirLectura, cuadrosDelTelefono } from '../lib/repetidor'
+import { leerCorpus, repetirLectura, cuadrosDelTelefono, geometriaDeToma } from '../lib/repetidor'
+import type { Param } from '../lib/modelo'
 // -G6- compensacion.ts salió con el seguidor viejo: el ancla del renglón es la posición del motor,
 // como en la vista -TeleprompterView-. Antes: import { anclaCompensada, crearCompensacion } from '../lib/compensacion'
 import { indiceDeRenglon, Renglon } from '../lib/renglones'
@@ -90,7 +92,11 @@ export type CambioRenglon = { ms: number; px: number; velMax: number; tiron: num
 // Como desliza el banco: 'hoy' -acercarScroll- o el resorte con su rapidez -lib/deslizar.ts-.
 // -banco-largo- sinTelefono: ver arriba, TOMAS SIN TELEFONO.
 // Antes: export type OpcionesBanco = { deslizar?: 'hoy' | { omega: number } }
-export type OpcionesBanco = { deslizar?: 'hoy' | { omega: number }; sinTelefono?: boolean }
+// -motor-ventana, 15-12-2026- param: los parámetros del modelo, para medir cada cambio por separado. arrastres:
+// 'anotados' -por omisión- repite solo los arrastres que el registro anota; 'deducidos', como antes, mete cada
+// salto del teléfono como arrastre y el banco no ve los saltos del motor -saltosMotor.ts-.
+// Antes: export type OpcionesBanco = { deslizar?: 'hoy' | { omega: number }; sinTelefono?: boolean }
+export type OpcionesBanco = { deslizar?: 'hoy' | { omega: number }; sinTelefono?: boolean; param?: Param; arrastres?: 'anotados' | 'deducidos' }
 
 export type CifrasBanco = {
   muestras: number
@@ -217,7 +223,9 @@ export function juntarCrudos(lista: CrudosToma[]): CrudosToma {
   }
 }
 
-export type ResultadoToma = { cifras: CifrasBanco; crudos: CrudosToma; avisos: string[] }
+// -motor-ventana- y la serie repetida, para medir los saltos del motor -saltosMotor.ts-.
+// Antes: export type ResultadoToma = { cifras: CifrasBanco; crudos: CrudosToma; avisos: string[] }
+export type ResultadoToma = { cifras: CifrasBanco; crudos: CrudosToma; avisos: string[]; serie?: Array<{ ms: number; pos: number; aMano?: boolean }> }
 
 // Mide UNA toma a partir del texto de su .motor.txt.
 // Antes: export function medirTomaEnBanco(texto: string): ResultadoToma {
@@ -231,7 +239,14 @@ export function medirTomaEnBanco(texto: string, opciones: OpcionesBanco = {}): R
   // -banco-largo- El corpus, una vez: lo usa tambien la dif con el telefono. Antes:
   // const rep = repetirLectura(leerCorpus(texto), { comoElTelefono: true })
   const corpus = leerCorpus(texto)
-  const rep = repetirLectura(corpus, { comoElTelefono: true })
+  // -motor-ventana- solo los arrastres anotados, con lo que se veía en la toma -geometriaDeToma- y los parámetros
+  // de la opción. Antes: const rep = repetirLectura(corpus, { comoElTelefono: true })
+  const rep = repetirLectura(corpus, {
+    comoElTelefono: true,
+    arrastres: opciones.arrastres ?? 'anotados',
+    pantalla: geometriaDeToma(corpus, texto),
+    ...(opciones.param ? { param: opciones.param } : {})
+  })
   const sinTelefono = opciones.sinTelefono === true
 
   const letra = parseFloat(reg.cab.letra || '') || LETRA_POR_OMISION
@@ -387,7 +402,8 @@ export function medirTomaEnBanco(texto: string, opciones: OpcionesBanco = {}): R
   // Antes: return { cifras: cifrasDe(crudos, n), crudos, avisos }
   const cifras = cifrasDe(crudos, n)
   if (sinTelefono) cifras.cuadrosSobre50 = NaN
-  return { cifras, crudos, avisos }
+  // -motor-ventana- con la serie repetida. Antes: return { cifras, crudos, avisos }
+  return { cifras, crudos, avisos, serie: rep.serie.map((x) => ({ ms: x.ms, pos: x.pos, ...(x.aMano ? { aMano: true } : {}) })) }
 }
 
 function cerrar(c: CambioRenglon & { inicioMs: number }, ms: number): CambioRenglon {
