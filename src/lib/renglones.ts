@@ -133,3 +133,32 @@ export function pixelDePosicion(
 
   return renglon.top + fraccion * (siguienteTop - renglon.top)
 }
+
+// -motor-ventana, 15-12-2026- LO QUE SE VE: la primera y la última palabra de los renglones que están en pantalla
+// con el texto desplazado a scrollTop, en un contenedor de altoVisible px -menos lo que tapan abajo los controles
+// de la ventana flotante-. Un renglón cuenta si se ve al menos la mitad de su letra -filaPx-. Lo usa el modelo: el
+// salto lejano solo va a lo que se ve -modelo.ts, VENTANA-. Cambia con la letra, el giro y el tamaño de la
+// ventana porque los renglones y el alto se vuelven a medir -recalcularGeometria-. null si no hay renglones o el
+// contenedor todavía no tiene alto: el modelo usa entonces su ventana fija -VENTANA_SIN_RANGO-.
+export function rangoVisible(
+  renglones: Renglon[],
+  scrollTop: number,
+  altoVisible: number,
+  filaPx: number,
+  tapadoAbajoPx = 0
+): { primera: number; ultima: number } | null {
+  const alto = altoVisible - Math.max(0, tapadoAbajoPx)
+  if (renglones.length === 0 || !(alto > 0) || !Number.isFinite(scrollTop)) return null
+  const medio = Math.max(1, filaPx) / 2
+  const desde = scrollTop - medio
+  const hasta = scrollTop + alto - medio
+  let primera = -1
+  let ultima = -1
+  for (const r of renglones) {
+    if (r.top < desde) continue
+    if (r.top > hasta) break
+    if (primera < 0) primera = r.desdeToken
+    ultima = r.hastaToken
+  }
+  return primera < 0 ? null : { primera, ultima }
+}

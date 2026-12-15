@@ -141,6 +141,10 @@ export function crearMotorDelModelo(modelo: Modelo, confSeguir: number = PARAM.C
       ultimo = { ...ultimo, posicion: destino, avanzando: false, ultimoCalce: c ?? 0 }
       tUltimo = Number.NaN
     },
+    // -motor-ventana, 15-12-2026- lo que se ve, desde la vista: va tal cual al modelo -verRango-. Antes: no existía
+    verRango(primera: number, ultima: number) {
+      modelo.verRango(primera, ultima)
+    },
     // Una toma nueva: el modelo como recién creado, la pantalla en 0 y el calce desde el principio.
     reiniciar() {
       modelo.reiniciar()

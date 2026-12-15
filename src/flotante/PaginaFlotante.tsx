@@ -611,6 +611,9 @@ export function PaginaFlotante() {
             sobreImagenAjena
             mostrarTiempo={contrato.mostrarTiempo}
             controlesVisibles={controlesVisibles}
+            // -motor-ventana, 15-12-2026- con los controles a la vista el pie tapa los últimos ALTO_PIE_VENTANA px
+            // -flotante.css, clip-path-: lo que queda ahí no se ve y el modelo no salta ahí. Antes: no se pasaba
+            tapadoAbajoPx={controlesVisibles ? ALTO_PIE_VENTANA : 0}
             enPausa={estado.enPausa}
             // EL DEDO QUE MUEVE EL TEXTO MUEVE TAMBIEN EL SEGUIDOR -11-11-2026-. Javier lo vio grabando la publicidad:
             // en la ventana, al devolverse a mano, el texto volvia solo a donde estaba. TeleprompterView suelta el modo

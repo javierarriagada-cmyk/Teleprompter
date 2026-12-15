@@ -51,10 +51,16 @@ function guionConFrecuentes() {
   return { p1, p2, p3, guion: [...p1, ...p2, ...p3].join(' '), lejos: p1.length + p2.length }
 }
 
+// -motor-ventana- El salto lejano ahora solo va a lo que se ve, y baja con la distancia -VENTANA y VENTANA_RAZON
+// en modelo.ts-: a 588 palabras, como el lugar lejano de estas pruebas, ya no salta nunca por la voz. Estas pruebas
+// miden la evidencia del salto, así que corren con el término lejano repartido en todo el guion, como antes.
+// Antes: con PARAM.
+const SIN_VENTANA = { ...PARAM, VENTANA: 0 }
+
 describe('G3b · el salto lejano pide evidencia', () => {
   test('cuatro palabras frecuentes que calzan seguidas lejos no confirman nada', () => {
     const { p1, p3, guion, lejos } = guionConFrecuentes()
-    const m = crearModelo(guion, 0)
+    const m = crearModelo(guion, 0, SIN_VENTANA)
     const t = leer(m, p1.slice(0, 12), 1000)
     const serie = oirMirando(m, p3.slice(0, 4), t + 300, t + 300 + 4 * MS_PALABRA + 2000)
     // la pantalla no va al lugar lejano -token 600-: queda cerca del hueco -token 12-
@@ -70,19 +76,19 @@ describe('G3b · el salto lejano pide evidencia', () => {
       const t = leer(m, p1.slice(0, 12), 1000)
       return oirMirando(m, p3.slice(0, 6), t + 300, t + 300 + 6 * MS_PALABRA + 2000).some(([, a]) => a >= lejos)
     }
-    expect(llegaCon({ ...PARAM, EVIDENCIA_SALTO: 0 })).toBe(true)
-    expect(llegaCon(PARAM)).toBe(false)
+    expect(llegaCon({ ...SIN_VENTANA, EVIDENCIA_SALTO: 0 })).toBe(true)
+    expect(llegaCon(SIN_VENTANA)).toBe(false)
   })
 
   test('dos palabras raras ya juntan la evidencia; con la tercera la pantalla salta, en 3 s o menos', () => {
     const { p1, p3, guion, lejos } = guionConFrecuentes()
-    const m = crearModelo(guion, 0)
+    const m = crearModelo(guion, 0, SIN_VENTANA)
     const t = leer(m, p1.slice(0, 12), 1000)
     const raras = p3.slice(6, 10) // sócrates habría tenido razón: una vez cada una en el guion
     const t0 = t + 300
     oirMirando(m, raras.slice(0, 2), t0, t0 + 2 * MS_PALABRA + LATENCIA + 50)
     expect(m.estado().evidencia).toBeGreaterThanOrEqual(PARAM.EVIDENCIA_SALTO)
-    const m2 = crearModelo(guion, 0)
+    const m2 = crearModelo(guion, 0, SIN_VENTANA)
     const t2 = leer(m2, p1.slice(0, 12), 1000)
     const serie = oirMirando(m2, raras, t2 + 300, t2 + 300 + 5000)
     const llega = serie.find(([, a]) => a >= lejos + 6)
