@@ -125,7 +125,9 @@ export const PARAM = {
   // falsos de 5 a 3 -157 s lejos a 17- sin perder ni atrasar un salto bueno, pero parejo -VENTANA_RAZON 1- sumó en las
   // tomas largas un salto falso -217 → 235 en toma-25 y toma-30- y una improvisación con salto, y bajando con la distancia
   // atrasa 0,6 s el salto bueno de 14:04 -782 → 812- de esa lectura. Antes: no existía -como 0-
-  VENTANA: 0, //          1: el salto lejano solo a lo que se ve; 0: a todo el guion, como antes
+  // -15-12-2026- Prendida con VENTANA_RAZON 0,998 por decisión de Javier: 0,6 s en un salto bueno contra 95 s con la
+  // pantalla en el comienzo -40:48-, y vuelve la regla vieja de no saltar lejos hacia atrás. Antes: VENTANA: 0
+  VENTANA: 1, //          1: el salto lejano solo a lo que se ve; 0: a todo el guion, como antes
   VENTANA_DENSIDAD: 1, // en la primera sub-palabra de la ventana, cuántas veces lo que valía cada lugar -LEJOS / S-
   // Con 1 -parejo- las tres tomas largas -toma-25, 30 y 34 min- tuvieron 30 saltos falsos y 8 improvisaciones con
   // salto; con 0,998, 0,995 o 0,99 -lo cercano vale más-, 29 y 6. En la lectura de 80 minutos 0,99 atrasa dos saltos
