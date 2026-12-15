@@ -364,6 +364,10 @@ export const pt: Textos = {
   accesibilidadFlotanteTexto: 'O Sigo usa um serviço de acessibilidade para mostrar seu texto sobre outros apps e acompanhar sua voz enquanto você grava. Ele não lê a tela nem o que você digita, e sua voz não sai do celular. Ative: “Sigo · janela flutuante”.',
   // Antes: irAActivarlo: 'Ativar' -la clave cambió de nombre con el texto-.
   abrirAccesibilidad: 'Abrir Acessibilidade',
+  // -12-12-2026, encargo 1 de Duet: Xiaomi- La línea del aviso cuando Android niega la página del servicio y se abre
+  // la lista general. Sirve en los dos casos vistos: en Xiaomi Sigo está un nivel más adentro, en Apps descargadas; en
+  // el Moto g86 ya aparece en la lista. Texto de Javier, 12-12-2026. El nombre del servicio es el de accesibilidadFlotanteTexto.
+  accesibilidadFlotanteAppsDescargadas: 'Procure Sigo · janela flutuante. Em alguns celulares, fica dentro de Apps baixados.',
   consecuenciaFlotante: 'Leia por cima da câmera ou de outro app',
   accesibilidadFlotanteInactivo: '“Sigo · janela flutuante” ainda está desativado.',
   lecturaEnVentanaFlotante: 'A leitura está na janela flutuante',

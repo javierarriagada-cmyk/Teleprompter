@@ -35,6 +35,10 @@ public class VentanaDePruebaPlugin extends Plugin {
                 detalles.putExtra(Intent.EXTRA_COMPONENT_NAME, componente);
                 detalles.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 String pagina = null;
+                // -12-12-2026, encargo 1 de Duet: Xiaomi- Si Android niega la página del servicio, la web lo sabe por
+                // paginaNegada y el aviso dice dónde está el interruptor: en Xiaomi la lista general no muestra a Sigo,
+                // está en Apps descargadas. Esa página no es un camino público de Android, por eso se avisa y no se abre.
+                boolean paginaNegada = false;
                 // EN EL MOTO G86, ANDROID 16 -revisión del 957fc97, 08-11-2026-: la página del servicio existe
                 // -resolveActivity la encuentra- pero abrirla pide OPEN_ACCESSIBILITY_DETAILS_SETTINGS, un permiso
                 // que solo tienen las apps del sistema: SecurityException, y el botón no hacía nada. Ahora, si falla,
@@ -45,6 +49,7 @@ public class VentanaDePruebaPlugin extends Plugin {
                         pagina = "ACCESSIBILITY_DETAILS_SETTINGS";
                     } catch (SecurityException negada) {
                         VentanaDePrueba.anotar(VentanaDePrueba.numero(), "página del servicio negada: " + negada.getMessage());
+                        paginaNegada = true;
                     }
                 }
                 if (pagina == null) {
@@ -67,6 +72,8 @@ public class VentanaDePruebaPlugin extends Plugin {
                 VentanaDePrueba.anotar(VentanaDePrueba.numero(), "ajustes de accesibilidad página=" + pagina);
                 JSObject r = new JSObject();
                 r.put("pagina", pagina);
+                // -12-12-2026, encargo 1 de Duet- Antes: solo «pagina». Un dato en la respuesta, sin evento nuevo de Analytics.
+                r.put("paginaNegada", paginaNegada);
                 call.resolve(r);
             } catch (Exception e) {
                 VentanaDePrueba.anotar(VentanaDePrueba.numero(), "no se abrieron ajustes: " + e);
