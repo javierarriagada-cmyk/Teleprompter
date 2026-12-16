@@ -48,6 +48,15 @@ export function frasesDeMuestra(texto: string, cuantas: number = FRASES_DE_LA_TI
 // al terminar cada uno. Un renglón nunca junta el final de una frase con el comienzo de la siguiente. Una palabra
 // más larga que el máximo va sola en su renglón -el CSS la corta con «…» si no cabe-.
 export const CARACTERES_POR_RENGLON = 26
+// -16-12-2026, Javier- LOS RENGLONES SE MIDEN CON LA CAJA. Con 26 fijos, en el moto -caja de unos 320 de ancho- quedaba
+// un hueco a la derecha y renglones colgando -«No tienes que memorizar ni»-. Ahora el componente mide el ancho del
+// renglon y le cabe lo que cabe: ANCHO_LETRA_EM es el ancho medio de una letra en em, con margen para que la «…» del
+// CSS no corte. 26 queda solo para cuando no hay medida -pruebas, primer cuadro-.
+export const ANCHO_LETRA_EM = 0.52
+export function caracteresParaAncho(anchoPx: number, letraPx: number = 19): number {
+  if (!(anchoPx > 0) || !(letraPx > 0)) return CARACTERES_POR_RENGLON
+  return Math.max(18, Math.min(44, Math.floor(anchoPx / (letraPx * ANCHO_LETRA_EM))))
+}
 export const RENGLONES_DE_LA_TIRA = 6
 
 export function renglonesDeMuestra(

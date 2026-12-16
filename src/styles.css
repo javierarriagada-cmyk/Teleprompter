@@ -58,6 +58,9 @@
   --aire-2: 8px;
   --aire-3: 12px;
   --aire-4: 20px;
+  /* -16-12-2026, Javier: menos aire entre cuadros y pantalla- el relleno lateral de la tarjeta y de las filas de
+     la portada: 16, el margen de Material para telefonos. Antes: usaban --aire-4. */
+  --aire-tarjeta: 16px;
   --aire-5: 32px;
   /* -mejoras-claridad, 21-10-2026- El aviso con acción, de pie y fuera de la lectura, a 96 del borde de abajo:
      encima de los botones y barras de abajo, como pone Material 3 sus avisos. AvisoBreve.tsx.
@@ -97,7 +100,7 @@
      PROTAGONISTA -la tarjeta del ultimo guion-. Solo las usa la portada -.portada, BibliotecaView-; el
      resto de la app sigue con --borde-tarjeta y --sombra-tarjeta hasta la tanda 2. */
   /* 20-10-2026: 86px a 72px, la portada perdio 14 de relleno lateral y el punto de «Sig●» se corrio igual. Antes: at 86px 50px. */
-  --luz-marca: radial-gradient(circle 330px at 72px 50px, rgba(225, 29, 46, 0.20), transparent);
+  --luz-marca: radial-gradient(circle 330px at 66px 50px, rgba(225, 29, 46, 0.20), transparent);
   /* El color del eco; la forma -radial de 320px a 12px del borde derecho y 15px del de abajo- va en .portada-eco-calido. */
   --eco-calido: rgba(194, 65, 12, 0.12);
   /* 160deg y no 180 -agregado aprobado-: el canto de la protagonista. Las superficies siguen en 180. */
@@ -195,7 +198,7 @@
   /* LA PORTADA CON LUZ EN TEMA CLARO -tanda 1 de 2, 15-10-2026-. --sup-fondo y --sup-fondo-video van en
      #FFFDFB y no en #FFFFFF -agregado aprobado-: el blanco puro se despegaba del suelo calido. */
   /* 20-10-2026: 86px a 72px, la portada perdio 14 de relleno lateral y el punto de «Sig●» se corrio igual. Antes: at 86px 50px. */
-  --luz-marca: radial-gradient(circle 330px at 72px 50px, rgba(255, 154, 107, 0.22), transparent);
+  --luz-marca: radial-gradient(circle 330px at 66px 50px, rgba(255, 154, 107, 0.22), transparent);
   --eco-calido: rgba(244, 184, 140, 0.22);
   /* -evolucion visual, 11-11-2026- Antes: --prot-fondo: linear-gradient(180deg, #FFFFFF, #FBF7F3); */
   --prot-fondo: linear-gradient(175deg, #FFFFFF 0%, #FBF6F1 65%, #F4EBE3 100%);
@@ -277,7 +280,7 @@
   --empezar-icono-sobre-blanco: #F3F1ED;
   /* La portada con luz, los mismos valores de :root -el oscuro-. */
   /* 20-10-2026: 86px a 72px, la portada perdio 14 de relleno lateral y el punto de «Sig●» se corrio igual. Antes: at 86px 50px. */
-  --luz-marca: radial-gradient(circle 330px at 72px 50px, rgba(225, 29, 46, 0.20), transparent);
+  --luz-marca: radial-gradient(circle 330px at 66px 50px, rgba(225, 29, 46, 0.20), transparent);
   /* El color del eco; la forma -radial de 320px a 12px del borde derecho y 15px del de abajo- va en .portada-eco-calido. */
   --eco-calido: rgba(194, 65, 12, 0.12);
   /* 160deg y no 180 -agregado aprobado-: el canto de la protagonista. Las superficies siguen en 180. */
@@ -2892,7 +2895,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   pointer-events: none;
   background: var(--luz-marca);
   /* 20-10-2026: sigue al punto de «Sig●», que se corrio 14px. Antes: transform-origin: 86px 50px; */
-  transform-origin: 72px 50px;
+  transform-origin: 66px 50px; /* -16-12-2026- 66 y no 72: el relleno lateral de .portada bajo de 6 a 0. */
   /* Se enciende UNA vez, al abrir la app, cuando la marca termina su viaje -Entrada.tsx quita
      marca-viajando al cabo de MS_VIAJE_MARCA-. Al volver de otra pantalla la capa nace ya
      encendida: no hay cambio de estado y no se repite. */
@@ -3896,7 +3899,9 @@ button.btn-deformable.miniatura-banda:not(:active) {
   position: relative;
   width: 100%;
   box-sizing: border-box;
-  padding: calc(var(--aire-4) + var(--texto-etiqueta)) var(--aire-3) var(--aire-3);
+  /* -16-12-2026- los lados de 12 a 4: el renglon lleva ahora 8 adentro, asi la banda viva tiene aire a los dos
+     lados y el texto queda donde estaba. Antes: ... var(--aire-3) var(--aire-3) var(--aire-3) */
+  padding: calc(var(--aire-4) + var(--texto-etiqueta)) var(--aire-1) var(--aire-3);
   border-radius: var(--redondeo);
   background: var(--tira-fondo);
 }
@@ -3923,6 +3928,8 @@ button.btn-deformable.miniatura-banda:not(:active) {
 }
 .tira-asi-renglon {
   margin: 0;
+  /* -16-12-2026- 8 a cada lado: la banda viva no queda pegada a la primera letra. Antes: sin padding. */
+  padding: 0 var(--aire-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3998,6 +4005,11 @@ button.btn-deformable.miniatura-banda:not(:active) {
   align-items: center;
   justify-content: center;
   gap: var(--aire-2);
+}
+/* -16-12-2026- La tarjeta tenia mas aire abajo que arriba: los 48 del boton dejan unos 14 bajo la letra, encima
+   de los 16 de la tarjeta. Se le quitan 12 por abajo -el area de toque sigue en 48, monta sobre el relleno-. */
+.botones-primera-vez .btn-grabar-texto {
+  margin-bottom: calc(-1 * var(--aire-3));
 }
 .btn-grabar-texto {
   min-height: 48px;

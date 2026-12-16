@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { bloqueDeBienvenida } from '../app/bienvenida'
-import { renglonesDeMuestra, palabrasDe, posicionDelPaso, MS_POR_PALABRA, VUELTAS } from '../lib/tiraAsiTeSigue'
+// -16-12-2026- caracteresParaAncho y RENGLONES_DE_LA_TIRA: los renglones salen del ancho medido.
+// Antes: import { renglonesDeMuestra, palabrasDe, posicionDelPaso, MS_POR_PALABRA, VUELTAS } from '../lib/tiraAsiTeSigue'
+import { renglonesDeMuestra, palabrasDe, posicionDelPaso, MS_POR_PALABRA, VUELTAS, caracteresParaAncho, RENGLONES_DE_LA_TIRA, CARACTERES_POR_RENGLON } from '../lib/tiraAsiTeSigue'
 import { movimientoApagado, MS_PANEL, CURVA_NORMAL } from './movimiento'
 import { t, useTextos } from '../textos'
 
@@ -27,7 +29,13 @@ export function TiraAsiTeSigue() {
   const idioma = useTextos()
   // -16-12-2026- Cada «frase» de la tira es un renglón de la lectura -renglonesDeMuestra-: las frases enteras del
   // Hola no caben en un renglón a 19 px. Antes: frasesDeMuestra(bloqueDeBienvenida(idioma).texto)
-  const frases = useMemo(() => renglonesDeMuestra(bloqueDeBienvenida(idioma).texto), [idioma])
+  // -16-12-2026- maxCaracteres sale del ancho del renglon -efecto de abajo-. Antes:
+  // const frases = useMemo(() => renglonesDeMuestra(bloqueDeBienvenida(idioma).texto), [idioma])
+  const [maxCaracteres, setMaxCaracteres] = useState(CARACTERES_POR_RENGLON)
+  const frases = useMemo(
+    () => renglonesDeMuestra(bloqueDeBienvenida(idioma).texto, RENGLONES_DE_LA_TIRA, maxCaracteres),
+    [idioma, maxCaracteres]
+  )
   const porVuelta = useMemo(() => frases.reduce((n, f) => n + palabrasDe(f).length, 0), [frases])
   const inicio = useMemo(
     () => frases.slice(0, Math.min(FRASE_INICIAL, frases.length)).reduce((n, f) => n + palabrasDe(f).length, 0),
@@ -48,6 +56,26 @@ export function TiraAsiTeSigue() {
   // Al cambiar de idioma, la tira vuelve a empezar.
   useEffect(() => { setPaso(0) }, [frases])
 
+  // -16-12-2026- EL ANCHO DEL RENGLON: el de la ventana menos los 8 de cada lado del renglon -.tira-asi-renglon-.
+  // Se vuelve a medir si la caja cambia -giro, ventana dividida-. Sin ResizeObserver queda el valor fijo.
+  useEffect(() => {
+    const caja = cajaRef.current
+    if (!caja) return
+    const medir = () => {
+      const ventana = caja.querySelector('.tira-asi-ventana') as HTMLElement | null
+      const ancho = (ventana?.clientWidth ?? 0) - 16
+      const letra = columnaRef.current && typeof window.getComputedStyle === 'function'
+        ? parseFloat(window.getComputedStyle(columnaRef.current).fontSize) || 19
+        : 19
+      setMaxCaracteres(caracteresParaAncho(ancho, letra))
+    }
+    medir()
+    if (typeof ResizeObserver === 'undefined') return
+    const obs = new ResizeObserver(medir)
+    obs.observe(caja)
+    return () => obs.disconnect()
+  }, [])
+
   // Fuera de la vista no avanza. Sin IntersectionObserver -jsdom-, se cuenta como a la vista.
   useEffect(() => {
     const caja = cajaRef.current
@@ -62,7 +90,10 @@ export function TiraAsiTeSigue() {
 
   // Un paso cada MS_POR_PALABRA, hasta las dos vueltas.
   useEffect(() => {
-    if (quieta || !enVista || porVuelta === 0 || paso >= total - 1) return
+    // -16-12-2026- se detiene en el paso total y no en total - 1: el paso total cae donde empezo -la primera
+    // palabra de la segunda frase-, con un renglon arriba y otro abajo. En total - 1 caia en la primera frase y el
+    // renglon de arriba quedaba vacio. Antes: paso >= total - 1
+    if (quieta || !enVista || porVuelta === 0 || paso >= total) return
     const id = window.setTimeout(() => setPaso((p) => p + 1), MS_POR_PALABRA)
     return () => window.clearTimeout(id)
   }, [quieta, enVista, porVuelta, paso, total])

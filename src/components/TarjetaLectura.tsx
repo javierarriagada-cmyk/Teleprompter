@@ -88,7 +88,8 @@ export default function TarjetaLectura({
         // portada deja de quedar apretada arriba.
         // 28-09-2026: 20 en todos los lados, no 32 arriba y abajo. Javier, comparando con una propuesta
         // profesional: "nuestros cajones con mucho aire hacen que se vea menos profesional".
-        padding: 'var(--aire-4)',
+        // -16-12-2026, Javier: menos aire entre cuadros y pantalla- de 20 a 16 por lado. Antes: padding: 'var(--aire-4)',
+        padding: 'var(--aire-tarjeta)',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',

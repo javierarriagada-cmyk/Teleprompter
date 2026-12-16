@@ -444,7 +444,8 @@ function FilaGuion({
           // Javier prefirio el contraste entre gris y negro de una auditoria.
           // MAS COMPACTA -28-09-2026-: 20 px de aire arriba y abajo era un tercio mas alto que la
           // propuesta profesional que trajo Javier. Los lados se quedan en 20.
-          padding: 'var(--aire-3) var(--aire-4)',
+          // -16-12-2026- los lados de 20 a 16, iguales a la tarjeta de arriba. Antes: padding: 'var(--aire-3) var(--aire-4)',
+          padding: 'var(--aire-3) var(--aire-tarjeta)',
           // -portada con luz, 15-10-2026- el fondo pasa a .fila-guion-cara -mismo var(--bg-panel)-.
           // Antes: backgroundColor: 'var(--bg-panel)',
           borderRadius: 'var(--redondeo)',
@@ -809,7 +810,9 @@ export default function BibliotecaView({
       // 20-10-2026: relleno lateral de 20 a 6 -arriba y abajo siguen en --aire-4, 20-. Medido en un Redmi de
       // 392 de ancho: las tarjetas quedaban a 36 del borde -16 del marco de App.tsx mas 20 de aqui-; ahora a 22.
       // Antes: padding: 'var(--aire-4)' -20 en los cuatro lados-.
-      style={{ padding: 'var(--aire-4) 6px', maxWidth: 800, margin: '0 auto', position: 'relative', minHeight: '80vh', ...style }}
+      // -16-12-2026, Javier: «dejar tanto aire entre cuadrados y pantalla no es adecuado»- relleno lateral de 6 a 0: las
+      // tarjetas quedan a 16 del borde -solo el marco de App.tsx-, el margen de Material para teléfonos. Antes: 'var(--aire-4) 6px'
+      style={{ padding: 'var(--aire-4) 0', maxWidth: 800, margin: '0 auto', position: 'relative', minHeight: '80vh', ...style }}
     >
       {/* EL FONDO CON LUZ: la luz de la marca -se desplaza con la portada- y el eco calido -fijo abajo a la
           derecha-. Detras de todo, sin tocar nada -pointer-events none, .portada-luz-marca y .portada-eco-calido-. */}
