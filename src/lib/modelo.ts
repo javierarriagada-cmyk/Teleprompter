@@ -134,6 +134,10 @@ export const PARAM = {
   // buenos -8:28 en 0,5 s y 14:04 en 0,6 s- y 0,998 uno -14:04-. Antes: no existía.
   VENTANA_RAZON: 0.998, // cuánto queda por cada sub-palabra más lejos: 1 es parejo en toda la ventana
   VENTANA_SIN_RANGO: 100, // sub-palabras adelante si la vista no mandó qué se ve: el modelo sigue igual
+  // -15-12-2026, Javier- TOPE ADELANTE: además de lo que se ve, el salto lejano no pasa de VENTANA_TOPE sub-palabras.
+  // Medido en 101 tomas -vara-: los saltos buenos hacia adelante van de 6 a 29 palabras; en la lectura de 80 minutos
+  // se veían unas 140 y el salto falso de las 40:06 -2429 → 2550, 121- cabía. Antes: no existía -lo que se ve-
+  VENTANA_TOPE: 60,
 }
 export type Param = typeof PARAM
 
@@ -654,7 +658,8 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   function ventanaLejos(): [number, number] {
     const k0 = Math.max(0, Math.min(S - 1, Math.floor(disp)))
     const valido = rangoHasta >= k0 && rangoDesde <= k0 + p.VENTANA_SIN_RANGO
-    const k1 = valido ? rangoHasta : k0 + p.VENTANA_SIN_RANGO
+    // -15-12-2026- con el tope de VENTANA_TOPE. Antes: return [k0, Math.min(S - 1, k1)]
+    const k1 = Math.min(valido ? rangoHasta : k0 + p.VENTANA_SIN_RANGO, k0 + p.VENTANA_TOPE)
     return [k0, Math.min(S - 1, k1)]
   }
 
