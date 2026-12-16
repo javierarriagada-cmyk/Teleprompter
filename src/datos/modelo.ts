@@ -119,6 +119,9 @@ export type ResumenGuion = {
   // Las primeras palabras del texto: el nombre que se muestra si el guion no tiene titulo
   // -28-09-2026, inicioDelTexto-.
   inicio?: string
+  // -portada y editor, 16-12-2026- El primer renglón del texto, para la fila de la lista: va bajo el título, en una
+  // línea cortada con «…» -primeraLineaDelTexto-. Antes: la fila mostraba solo el título y la meta.
+  primeraLinea?: string
 }
 
 // LAS PRIMERAS PALABRAS, PARA UN GUION SIN TITULO -28-09-2026-. La lista mostraba "Sin titulo" en
@@ -312,4 +315,24 @@ export function calcularDuracionTexto(palabras: number, ppm: number = 150): stri
   const mins = Math.floor(totalSegundos / 60)
   const segs = totalSegundos % 60
   return `${mins}:${segs.toString().padStart(2, '0')}`
+}
+
+// EL PRIMER RENGLÓN, PARA LA FILA DE LA LISTA -portada y editor, 16-12-2026-. Bajo el título de cada guion va el
+// primer renglón con texto, sin acotaciones, en una sola línea que el CSS corta con «…». Se guarda cortado a
+// CARACTERES_DE_LA_PRIMERA_LINEA: más no se ve nunca, y así el resumen de la lista no carga el guion entero.
+// Se calcula donde ya se arma el resumen -RepositorioIndexedDB.listar y RepositorioMemoria.listar-, que ya tienen
+// el guion completo en la mano para contar palabras: no se lee nada de más.
+export const CARACTERES_DE_LA_PRIMERA_LINEA = 120
+
+export function primeraLineaDelTexto(g: Guion): string {
+  if (!g || !g.bloques) return ''
+  const texto = g.bloques.map((b) => b.texto || '').join('\n')
+  for (const renglon of texto.split(/\n+/)) {
+    const limpio = renglon
+      .replace(new RegExp(REGEX_ACOTACION.source, REGEX_ACOTACION.flags), ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (limpio) return limpio.length > CARACTERES_DE_LA_PRIMERA_LINEA ? limpio.slice(0, CARACTERES_DE_LA_PRIMERA_LINEA) : limpio
+  }
+  return ''
 }

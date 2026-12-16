@@ -23,6 +23,8 @@ describe('Pruebas TAREA 46 (T209-T212)', () => {
       'src/components/PanelCorpus.tsx',
       'src/components/BarraDeTiempo.tsx',
       'src/components/TarjetaLectura.tsx',
+      // -portada y editor, 16-12-2026-: la tira «Así te sigue» es un componente nuevo y entra.
+      'src/components/TiraAsiTeSigue.tsx',
       'src/components/Entrada.tsx',
       'src/components/AvisoBreve.tsx',
       'src/components/IndicadorPrecarga.tsx',

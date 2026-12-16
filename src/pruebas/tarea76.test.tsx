@@ -289,26 +289,35 @@ describe('Tarea 76 - videos vacios', () => {
     resetearPrimerMontajeBiblioteca()
   })
 
+  // -portada y editor, 16-12-2026- VIDEOS VACÍO EN UNA LÍNEA, PARA TODOS -TiraGrabaciones.tsx-. El dibujo grande,
+  // el título y la línea se cambiaron por una caja con una camarita y una frase. Antes:
+  // function revisarVacio(textos: typeof es) {
+  //   const vacio = screen.getByTestId('videos-vacio')
+  //   const dibujo = vacio.querySelector('svg') as SVGElement
+  //   expect(dibujo).not.toBeNull()
+  //   expect(dibujo.getAttribute('width')).toBe('96')
+  //   expect(dibujo.getAttribute('height')).toBe('72')
+  //   expect(dibujo.getAttribute('aria-hidden')).toBe('true')
+  //   // Cuatro esquinas y el triangulo en el rojo de la casa; nada de colores escritos a mano.
+  //   const rojos = Array.from(dibujo.querySelectorAll('[style]')).filter((el) => (el as SVGElement).style.stroke === 'var(--color-grabando)')
+  //   expect(rojos.length).toBe(5)
+  //   expect(dibujo.outerHTML).not.toMatch(/#[0-9a-fA-F]{3,6}\b|rgba?\(/)
+  //   expect(vacio.textContent).toContain(textos.videosVacioTitulo)
+  //   expect(vacio.textContent).toContain(textos.videosVacioLinea)
+  // }
   function revisarVacio(textos: typeof es) {
     const vacio = screen.getByTestId('videos-vacio')
-    const dibujo = vacio.querySelector('svg') as SVGElement
-    expect(dibujo).not.toBeNull()
-    expect(dibujo.getAttribute('width')).toBe('96')
-    expect(dibujo.getAttribute('height')).toBe('72')
-    expect(dibujo.getAttribute('aria-hidden')).toBe('true')
-    // Cuatro esquinas y el triangulo en el rojo de la casa; nada de colores escritos a mano.
-    const rojos = Array.from(dibujo.querySelectorAll('[style]')).filter((el) => (el as SVGElement).style.stroke === 'var(--color-grabando)')
-    expect(rojos.length).toBe(5)
-    expect(dibujo.outerHTML).not.toMatch(/#[0-9a-fA-F]{3,6}\b|rgba?\(/)
-    expect(vacio.textContent).toContain(textos.videosVacioTitulo)
-    expect(vacio.textContent).toContain(textos.videosVacioLinea)
+    expect(vacio.querySelector('svg')).not.toBeNull()
+    expect(vacio.textContent).toBe(textos.videosVacioUnaLinea)
   }
 
   test('T76-9 Sin videos: el dibujo, el titulo y la linea, en espanol y en ingles, a traves de la app', async () => {
     await portada(muchos(2))
     revisarVacio(es)
+    // -16-12-2026- Las claves de antes quedan en los textos, sin uso en pantalla.
     expect(es.videosVacioTitulo).toBe('Aún no tienes videos')
     expect(es.videosVacioLinea).toBe('Abre un guion y toca Grabar. Tus tomas aparecerán aquí.')
+    expect(es.videosVacioUnaLinea).toBe('Cuando grabes, tus tomas quedan aquí.')
     act(() => fijarIdioma('en'))
     revisarVacio(en)
     expect(en.videosVacioTitulo).toBe('No videos yet')
@@ -360,7 +369,11 @@ describe('Tarea 76 - las tomas del guion abierto', () => {
     expect(banda.textContent).not.toContain('Titulo de g-1')
     // La banda va en el mismo contenedor fijo que Leer y Grabar, encima de ellos.
     const leer = screen.getByTestId('btn-leer-guion-fijo')
-    expect(leer.parentElement!.contains(banda)).toBe(true)
+    // -portada y editor, 16-12-2026- Leer va dentro de la cápsula: el contenedor fijo se busca por su testid.
+    // Antes: expect(leer.parentElement!.contains(banda)).toBe(true)
+    expect(leer.closest('[data-testid="barra-leer-grabar"]')!.contains(banda)).toBe(true)
+    // Y la banda va fuera de la cápsula: la cápsula envuelve solo los botones.
+    expect(screen.getByTestId('capsula-leer-grabar').contains(banda)).toBe(false)
     expect(banda.compareDocumentPosition(leer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
     await act(async () => {
@@ -435,7 +448,8 @@ describe('Tarea 76 - las tomas del guion abierto', () => {
     expect(screen.queryByTestId('banda-tomas')).toBeNull()
     expect(raiz.style.padding).toContain('var(--alto-banda-tomas)')
     act(() => texto.blur())
-    const contenedor = screen.getByTestId('btn-leer-guion-fijo').parentElement as HTMLElement
+    // -portada y editor, 16-12-2026- Antes: screen.getByTestId('btn-leer-guion-fijo').parentElement as HTMLElement
+    const contenedor = screen.getByTestId('barra-leer-grabar') as HTMLElement
     fireEvent.scroll(window, { target: { scrollY: 100 } })
     expect(contenedor.style.transform).toBe('translateY(calc(120px + var(--alto-banda-tomas) + var(--aire-3)))')
     fireEvent.scroll(window, { target: { scrollY: 40 } })

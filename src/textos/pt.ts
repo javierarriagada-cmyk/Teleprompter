@@ -50,6 +50,13 @@ export const pt: Textos = {
   vacio: 'vazio',
   duracionAproximada: '≈{minutos} min',
   continuarConEsteGuion: 'Continuar com este roteiro',
+  // -portada y editor, 16-12-2026- tuHablasSigoTeSigue, tal cual el sitio -sitio/fuente/textos/pt.js, hablas-.
+  tuPrimerGuion: 'Seu primeiro roteiro',
+  leerEnVozAlta: 'Ler em voz alta',
+  grabarVideo: 'Gravar vídeo',
+  asiTeSigue: 'Assim o Sigo segue você',
+  tuHablasSigoTeSigue: 'Você fala. O Sigo segue você.',
+  videosVacioUnaLinea: 'Quando você gravar, seus takes vão aparecer aqui.',
   nuevoGuion: 'Novo roteiro',
   videos: 'Vídeos',
   videosVacio: 'Seus vídeos vão aparecer aqui.',

@@ -533,9 +533,15 @@ export default function EditorView({
         // el marco de App.tsx ya suma 16px + esa misma area segura: en el editor se contaba DOS
         // veces y quedaba una franja negra de ~80 px sobre "Guiones". Javier, en el telefono: "ese
         // espacio deberia ser la mitad". La portada no la suma: queda igual que ella.
+        // -portada y editor, 16-12-2026- Más la cápsula de Leer y Grabar: su aire de arriba y de abajo
+        // -2 × var(--aire-2)- y sus dos bordes de 1 -.capsula-leer-grabar-. Así el final del guion termina sobre la
+        // cápsula y no tapado por ella ni por la tapa de abajo.
+        // Antes: hayBanda
+        //   ? 'var(--aire-4) var(--aire-4) calc(130px + var(--alto-banda-tomas) + var(--aire-3) + env(safe-area-inset-bottom, 0px)) var(--aire-4)'
+        //   : 'var(--aire-4) var(--aire-4) calc(130px + env(safe-area-inset-bottom, 0px)) var(--aire-4)',
         padding: hayBanda
-          ? 'var(--aire-4) var(--aire-4) calc(130px + var(--alto-banda-tomas) + var(--aire-3) + env(safe-area-inset-bottom, 0px)) var(--aire-4)'
-          : 'var(--aire-4) var(--aire-4) calc(130px + env(safe-area-inset-bottom, 0px)) var(--aire-4)',
+          ? 'var(--aire-4) var(--aire-4) calc(130px + 2 * var(--aire-2) + 2px + var(--alto-banda-tomas) + var(--aire-3) + env(safe-area-inset-bottom, 0px)) var(--aire-4)'
+          : 'var(--aire-4) var(--aire-4) calc(130px + 2 * var(--aire-2) + 2px + env(safe-area-inset-bottom, 0px)) var(--aire-4)',
         position: 'relative',
         ...style
       }}
@@ -881,6 +887,8 @@ export default function EditorView({
           onEntrarGrabar={onEntrarGrabar}
           tomas={tomas}
           onAbrirToma={onAbrirToma}
+          // -portada y editor, 16-12-2026- el negro de la hoja, para la tapa bajo la cápsula.
+          colorHoja={colorFondo}
         />
       )}
 

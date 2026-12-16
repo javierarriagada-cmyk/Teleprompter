@@ -4,6 +4,7 @@ import { movimientoApagado, MS_DEDO, MS_CHICO, CURVA_SALE, CURVA_RESORTE } from 
 import { IconoEmpezar } from './IconosApp'
 import BandaTomas from './BandaTomas'
 import { t } from '../textos'
+import { registrarGrabarTocado, registrarLeerTocado } from '../lib/analitica'
 
 // EL ANCHO MÁXIMO DE LEER Y DE GRABAR en la barra de abajo. Era 160 escrito en los dos botones;
 // desde la tarea 76 -28-09-2026- lo usa también la banda de tomas, que va encima con el ancho
@@ -20,6 +21,9 @@ interface BarraLeerGrabarProps {
   onEntrarGrabar?: (rect?: DOMRect) => void
   tomas?: ResumenGrabacion[]
   onAbrirToma?: (g: ResumenGrabacion) => void
+  // -portada y editor, 16-12-2026- El color de la hoja del editor -colorFondo de EditorView-: con él se tapa el
+  // texto que queda bajo la cápsula, hasta el borde de la pantalla. Sin él, la tapa no se dibuja.
+  colorHoja?: string
 }
 
 export function BarraLeerGrabar({
@@ -31,7 +35,8 @@ export function BarraLeerGrabar({
   onEntrarLectura,
   onEntrarGrabar,
   tomas = [],
-  onAbrirToma
+  onAbrirToma,
+  colorHoja
 }: BarraLeerGrabarProps) {
   return (
     /* Botón de Leer en voz alta Fijo Abajo - Solo cuando hay palabras */
@@ -46,7 +51,16 @@ export function BarraLeerGrabar({
         miniatura empieza donde empieza Leer, a cualquier ancho -ANCHO_BOTON_BARRA-.
         Escondida, la barra baja 120 px más lo que mide la banda con su aire: con 120 solos
         quedaba media banda a la vista. Sin banda, los 120 de siempre. */
+    /* -portada y editor, 16-12-2026- LA CÁPSULA. Leer y Grabar van ahora dentro de una cápsula gris oscura
+        -.capsula-leer-grabar, styles.css-, con 8 de aire por lado; los botones no cambian. La cápsula va DENTRO de
+        este mismo contenedor, así que se esconde al bajar y vuelve al subir con el mismo translateY de siempre, y el
+        bottom seguro sigue acá. Con la banda de tomas, la banda sigue arriba, fuera de la cápsula: la cápsula
+        envuelve solo los botones. Bajo la cápsula, hasta el borde de la pantalla, una tapa del color de la hoja
+        -.tapa-bajo-capsula-, sin degradado, para que el texto no asome debajo. Por eso Leer y Grabar ya no son hijos
+        directos del contenedor: T224 -tarea48.test.tsx- busca el contenedor por su testid.
+        Antes -arriba-: «Leer y Grabar siguen siendo hijos directos de este contenedor». */
     <div
+      data-testid="barra-leer-grabar"
       style={{
         position: 'fixed',
         bottom: 'calc(32px + env(safe-area-inset-bottom, 0px))',
@@ -79,11 +93,14 @@ export function BarraLeerGrabar({
           <BandaTomas tomas={tomas} onAbrirToma={onAbrirToma} />
         </div>
       )}
+      <div className="capsula-leer-grabar" data-testid="capsula-leer-grabar">
       <button
         ref={btnLeerRef}
         className="btn-deformable btn-leer-barra"
         onClick={() => {
           const rect = btnLeerRef.current?.getBoundingClientRect()
+          // -portada y editor, 16-12-2026- leer_tocado -lib/analitica.ts-. Antes: sin evento.
+          registrarLeerTocado('guion')
           onEntrarLectura(rect)
         }}
         data-testid="btn-leer-guion-fijo"
@@ -124,6 +141,8 @@ export function BarraLeerGrabar({
         className="btn-deformable btn-grabar"
         onClick={() => {
           const rect = btnLeerRef.current?.getBoundingClientRect()
+          // -portada y editor, 16-12-2026- grabar_tocado -lib/analitica.ts-. Antes: sin evento.
+          registrarGrabarTocado('guion')
           onEntrarGrabar?.(rect)
         }}
         data-testid="btn-grabar-guion-fijo"
@@ -164,6 +183,10 @@ export function BarraLeerGrabar({
         />
         <span>{t('grabar')}</span>
       </button>
+      </div>
+      {colorHoja && (
+        <div className="tapa-bajo-capsula" aria-hidden="true" style={{ backgroundColor: colorHoja }} />
+      )}
     </div>
   )
 }
