@@ -401,7 +401,14 @@ input.texto-display {
   align-items: center;
   justify-content: space-between;
   gap: var(--aire-3);
-  margin-bottom: var(--aire-3);
+  /* -16-12-2026, Javier: «probemos con los dos dejandolos en 14»- de la linea de la letra de «Guiones» a la primera
+     fila: 14. La fila mide 48 por el boton Nuevo guion, asi que el margen es solo 3. Medido en la web a 412: con 12
+     eran 23. Antes: margin-bottom: var(--aire-3); */
+  margin-bottom: 3px;
+}
+/* -16-12-2026- De la linea de la letra de «Videos» a su caja: 14 -con 12 eran 19-. Antes: marginBottom aire-3 en linea. */
+.titulo-seccion-videos {
+  margin-bottom: 7px;
 }
 /* El "+": se ve un circulo de 34 -el gris de las filas, el borde del engranaje- y se toca un
    cuadrado de 44, el minimo tocable. El margen negativo devuelve lo que agrega el relleno: el
