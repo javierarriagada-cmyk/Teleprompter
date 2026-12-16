@@ -1,6 +1,8 @@
 // -tarea 106- useMemo para el motor de Velocidad fija.
 // Antes: import React, { useCallback, useEffect, useRef, useState } from 'react'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+// -portada y editor, 16-12-2026- useSyncExternalStore: la suscripción entra en la señal de primera vez.
+// Antes: import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { fijarEstiloDeLaApp } from './lib/barrasDelSistema'
 import { cabeceraMotor } from './lib/cabeceraMotor'
@@ -63,7 +65,9 @@ import { RepositorioMemoria } from './datos/RepositorioMemoria'
 import { vigilarRespaldo } from './lib/respaldo'
 import { configuracionLista } from './lib/firebaseConfig'
 // -orden 1, los cimientos del cobro, 26-10-2026- RevenueCat, sin nada visible.
-import { vigilarSuscripcion, tieneSuscripcion, sincronizarLocaleUiPurchases, vigilarLocaleUiPurchases } from './lib/suscripcion'
+// -portada y editor, 16-12-2026- estadoSuscripcion y suscribirSuscripcion para la señal de primera vez.
+// Antes: import { vigilarSuscripcion, tieneSuscripcion, sincronizarLocaleUiPurchases, vigilarLocaleUiPurchases } from './lib/suscripcion'
+import { vigilarSuscripcion, tieneSuscripcion, sincronizarLocaleUiPurchases, vigilarLocaleUiPurchases, estadoSuscripcion, suscribirSuscripcion } from './lib/suscripcion'
 // -proxima-version, 2026-11-07- y el aviso de límite antes de empezar. Antes:
 // import { cargarLimites, limitesActuales, hayQueAvisar, llegoAlLimite, transcurridoSinPausas, accionAlLimiteLectura } from './lib/limites'
 import { cargarLimites, limitesActuales, limiteDe, hayQueAvisar, llegoAlLimite, transcurridoSinPausas, accionAlLimiteLectura, decidirAvisoLimiteGratis, yaSalioAvisoLimite, marcarAvisoLimiteVisto, type TipoToma } from './lib/limites'
@@ -73,7 +77,10 @@ import { discoMicrofonoVisible } from './lib/nivelVoz'
 // 27-10-2026: vía forzada a fija retirada; al límite se pausa (accionAlLimiteLectura).
 import { abrirOferta, abrirOfertaInicialSiCorresponde, decidirOfertaAlLimite } from './lib/oferta'
 // -analytics-embudo, 30-11-2026- El embudo: permiso del micrófono y toma terminada -lib/analitica.ts-.
-import { registrarPermisoMicrofono, registrarTomaTerminada } from './lib/analitica'
+// -portada y editor, 16-12-2026- decidirTomaTerminada: la misma regla del evento decide la marca de la primera toma.
+// Antes: import { registrarPermisoMicrofono, registrarTomaTerminada } from './lib/analitica'
+import { registrarPermisoMicrofono, registrarTomaTerminada, decidirTomaTerminada } from './lib/analitica'
+import { decidirPrimeraVez, decidirEntradaLeer, huboTomaGuardada, marcarTomaHecha } from './lib/portadaPrimeraVez'
 import { aplicarConsentimiento, guardarRespuesta, suscribirAbrirAviso, accionDelAtras } from './lib/consentimiento'
 import { AvisoConsentimiento } from './components/AvisoConsentimiento'
 import { opcionesAvisoQuedaMinuto } from './lib/avisoLimite'
@@ -624,6 +631,21 @@ export default function App({ motor, repoOverride }: AppProps) {
     return () => clearTimeout(t)
   }, [camaraActiva, calidadVideo])
   const [grabaciones, setGrabaciones] = useState<ResumenGrabacion[]>([])
+  // LA PORTADA DE PRIMERA VEZ -portada y editor, 16-12-2026, lib/portadaPrimeraVez.ts-. Sale solo si nunca terminó
+  // una toma -lectura o grabación-, no hay videos ni suscripción, y en la tarjeta y en la lista solo está el Hola.
+  // tomaGuardada parte de las marcas guardadas -incluida la de la oferta de bienvenida que ya escribía la 1.5- y
+  // pasa a true al terminar la primera toma, sin esperar a recargar. No depende de Analytics.
+  const [tomaGuardada, setTomaGuardada] = useState<boolean>(() => huboTomaGuardada())
+  const estadoSubPortada = useSyncExternalStore(suscribirSuscripcion, estadoSuscripcion, estadoSuscripcion)
+  const primeraVez = useMemo(() => decidirPrimeraVez({
+    idGuionTarjeta: guionDeLaTarjeta(guionesResumen)?.id,
+    idsGuiones: guionesResumen.map((g) => g.id),
+    cantidadGrabaciones: grabaciones.length,
+    conSuscripcion: estadoSubPortada.tipo === 'conSuscripcion',
+    huboToma: tomaGuardada
+  }), [guionesResumen, grabaciones, estadoSubPortada, tomaGuardada])
+  // «Leer en voz alta» la primera vez: abre el Hola y empieza solo, sin el dock de LISTO. Ver handleLeerDirecto.
+  const [empezarDirectoPendiente, setEmpezarDirectoPendiente] = useState(false)
   const [grabandoVideo, setGrabandoVideo] = useState<boolean>(false)
   const [grabacionAbierta, setGrabacionAbierta] = useState<ResumenGrabacion | null>(null)
   const grabandoVideoRef = useRef<boolean>(false)
@@ -2358,6 +2380,18 @@ export default function App({ motor, repoOverride }: AppProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empezarFlotanteSinCamara, conCamara, camaraActiva])
 
+  // -portada y editor, 16-12-2026- LEER EN VOZ ALTA, DIRECTO, LA PRIMERA VEZ. handleLeerDirecto entra a la lectura
+  // como siempre y deja pedido el arranque; aquí, ya en LISTO, se arranca con handleEmpezarDesdeListo leído fresco
+  // -el mismo camino que el botón de empezar del dock: el aviso del límite gratis si toca, el micrófono se pide
+  // ahí y, si se niega, sale el diálogo de siempre-. Los ajustes son los de siempre: voz, la letra guardada y sin
+  // ventana flotante. Mismo patrón que empezarFlotanteSinCamara, arriba.
+  useEffect(() => {
+    if (!empezarDirectoPendiente || vista !== 'lectura' || estadoToma !== 'listo') return
+    setEmpezarDirectoPendiente(false)
+    void handleEmpezarDesdeListo()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [empezarDirectoPendiente, vista, estadoToma])
+
   // Con la X desde Grabar, la cámara vuelve al volver Sigo al frente.
   useEffect(() => {
     if (!(Capacitor.isNativePlatform())) return
@@ -2463,7 +2497,12 @@ export default function App({ motor, repoOverride }: AppProps) {
       const g = await repoRef.current.abrir(id)
       if (g) {
         setGuionActual(g)
+        // -portada y editor, 16-12-2026- La primera vez, «Leer en voz alta» va directo a leer con voz: se entra a
+        // la lectura como siempre y se pide el arranque -efecto de empezarDirectoPendiente-. Desde la primera toma,
+        // el dock de LISTO como siempre -decidirEntradaLeer-. Antes: solo await handleEntrarLectura(...).
+        const directo = decidirEntradaLeer(primeraVez) === 'directo'
         await handleEntrarLectura('biblioteca', rect, false)
+        if (directo) setEmpezarDirectoPendiente(true)
       }
     } catch (e) {
       console.warn('[App] Error al abrir directo para lectura:', e)
@@ -2699,6 +2738,12 @@ export default function App({ motor, repoOverride }: AppProps) {
     // -analytics-embudo, 30-11-2026- toma_terminada: solo si la toma partió -pasada la cuenta-, el corte por límite
     // gratis sí cuenta y la de menos de 1 s que se borró no. Sin await: no retrasa el cierre de la toma.
     registrarTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara })
+    // -portada y editor, 16-12-2026- La marca propia de la primera toma -sigo_toma_hecha-, con la misma regla del
+    // evento: desde aquí la portada deja de ser la de primera vez. Se escribe aunque Analytics esté apagado.
+    if (decidirTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara }) !== null) {
+      marcarTomaHecha()
+      setTomaGuardada(true)
+    }
     await stop()
     // El audio se corta DESPUES del motor, no antes: si se cortara primero, los ultimos
     // calces quedarian anotados con un milisegundo que ya no existe en el archivo.
@@ -4090,6 +4135,7 @@ export default function App({ motor, repoOverride }: AppProps) {
       {(vista === 'biblioteca' || vista === 'editor' || (vista === 'lectura' && origenLecturaRef.current === 'biblioteca')) && (
         <Pantalla direccion={direccion}>
           <BibliotecaView
+            primeraVez={primeraVez}
             guiones={guionesResumen.filter((g) => !idsPendientesBorrado.includes(g.id))}
             onAbrir={handleAbrirGuion}
             onLeerDirecto={handleLeerDirecto}

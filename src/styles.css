@@ -3878,3 +3878,210 @@ button.btn-deformable.miniatura-banda:not(:active) {
   color: var(--color-texto);
   cursor: pointer;
 }
+
+/* ============================================================================================================
+   PORTADA DE PRIMERA VEZ Y CÁPSULA DEL EDITOR -portada y editor, 16-12-2026, encargo aprobado por Javier-.
+   Todo lo de colores y medidas de esta tanda vive aquí y no en los componentes -T209, tarea46.test.tsx-.
+   ============================================================================================================ */
+
+/* LA TIRA «ASÍ TE SIGUE» -TiraAsiTeSigue.tsx-. Un rectángulo casi negro con tres renglones del Hola a 19 px: el
+   del medio vivo, en blanco sobre una banda suave; el de arriba y el de abajo, apagados. Es casi negra en los
+   dos temas a propósito: es una muestra de la lectura, y la lectura es así. */
+.tira-asi {
+  --tira-fondo: #0E0C0B;
+  --tira-texto: #FFFFFF;
+  --tira-apagado: rgba(255, 255, 255, 0.38);
+  --tira-banda: rgba(255, 255, 255, 0.07);
+  --tira-renglon: calc(19px * 1.35);
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--aire-4) + var(--texto-etiqueta)) var(--aire-3) var(--aire-3);
+  border-radius: var(--redondeo);
+  background: var(--tira-fondo);
+}
+/* «Así te sigue»: chica, arriba a la izquierda, apagada, en la letra de las etiquetas de la casa. */
+.tira-asi-etiqueta {
+  position: absolute;
+  top: var(--aire-2);
+  left: var(--aire-3);
+  font-size: var(--texto-etiqueta);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--tira-apagado);
+}
+/* La ventana deja ver tres renglones; la columna de adentro sube con translateY -lo mide el componente-. */
+.tira-asi-ventana {
+  position: relative;
+  height: calc(3 * var(--tira-renglon));
+  overflow: hidden;
+}
+.tira-asi-columna {
+  font-size: 19px;
+  line-height: 1.35;
+  will-change: transform;
+}
+.tira-asi-renglon {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--tira-apagado);
+}
+.tira-asi-renglon-vivo {
+  color: var(--tira-texto);
+  background: var(--tira-banda);
+  border-radius: var(--forma-chica);
+}
+/* La palabra que va: subrayado en el rojo de la marca, de 3 de grueso y a 4 bajo la letra. */
+.tira-asi-palabra-viva {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-grabando);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+/* LA LEYENDA: cuatro barritas rojas de voz y «Tú hablas. Sigo te sigue.». Las barras laten suave; con el
+   movimiento reducido quedan quietas. */
+.leyenda-voz {
+  display: flex;
+  align-items: center;
+  gap: var(--aire-2);
+  font-size: var(--texto-meta);
+  color: var(--dato-texto, var(--color-apagado));
+  margin-top: calc(-1 * var(--aire-1));
+}
+.leyenda-voz-barras {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.leyenda-voz-barras > span {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: var(--redondeo-pildora);
+  background: var(--color-grabando);
+  transform-origin: center;
+  animation: tiraAsiBarra 1.6s ease-in-out infinite;
+}
+.leyenda-voz-barras > span:nth-child(1) { height: 45%; animation-delay: 0s; }
+.leyenda-voz-barras > span:nth-child(2) { height: 85%; animation-delay: 0.2s; }
+.leyenda-voz-barras > span:nth-child(3) { height: 60%; animation-delay: 0.4s; }
+.leyenda-voz-barras > span:nth-child(4) { height: 35%; animation-delay: 0.6s; }
+@keyframes tiraAsiBarra {
+  0%, 100% { transform: scaleY(0.75); }
+  50% { transform: scaleY(1); }
+}
+
+/* LOS BOTONES DE LA PRIMERA VEZ -TarjetaLectura.tsx-. «Leer en voz alta» a todo el ancho, con las medidas del
+   Leer de siempre -que las lleva en línea-; el fondo y el brillo los pone .portada .btn-leer-tarjeta. Debajo,
+   «Grabar video» como botón de texto con el punto rojo, de al menos 48 de alto para el dedo. */
+.botones-primera-vez {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--aire-1);
+  width: 100%;
+}
+.btn-leer-primera-vez {
+  width: 100%;
+  padding: var(--aire-3) var(--aire-4);
+  border: none;
+  border-radius: var(--redondeo-pildora);
+  font-size: var(--texto-titulo);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--aire-2);
+}
+.btn-grabar-texto {
+  min-height: 48px;
+  padding: 0 var(--aire-4);
+  border: none;
+  border-radius: var(--redondeo-pildora);
+  background: transparent;
+  color: var(--color-texto);
+  font-size: var(--texto-cuerpo);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--aire-2);
+}
+.punto-grabar {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--redondeo-pildora);
+  background: var(--color-grabando);
+  flex-shrink: 0;
+}
+
+/* VIDEOS VACÍO EN UNA LÍNEA -TiraGrabaciones.tsx-, para todos. Antes: .videos-vacio con el dibujo grande, el
+   título y la línea -ver arriba, se dejan las reglas por si se vuelve-. Ahora una caja de borde fino, la camarita
+   y una sola frase. */
+.videos-vacio-una-linea {
+  display: flex;
+  align-items: center;
+  gap: var(--aire-2);
+  padding: var(--aire-3) var(--aire-3);
+  border: 1px solid var(--color-separador);
+  border-radius: var(--redondeo);
+  font-size: var(--texto-meta);
+  line-height: 1.4;
+  color: var(--color-apagado);
+}
+.videos-vacio-una-linea svg {
+  flex-shrink: 0;
+}
+
+/* LA CÁPSULA DE LEER Y GRABAR EN EL EDITOR -BarraLeerGrabar.tsx-, para todos. Un gris oscuro, borde blanco al
+   9 %, sombra suave, redondeada entera, con 8 de aire por lado alrededor de los dos botones -que no cambian-.
+   Va dentro del contenedor que sube y baja: se esconde y vuelve con los botones. */
+.capsula-leer-grabar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: var(--aire-2);
+  width: 100%;
+  max-width: calc(2 * 160px + 3 * var(--aire-2));
+  box-sizing: border-box;
+  padding: var(--aire-2);
+  border-radius: var(--redondeo-pildora);
+  background: #2B2725;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+}
+/* Bajo la cápsula y hasta el borde de la pantalla, el texto se tapa con el color de la hoja -lo pone el
+   componente, que lo recibe del editor-. Sin degradado. */
+.tapa-bajo-capsula {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: calc(32px + env(safe-area-inset-bottom, 0px) + 2px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leyenda-voz-barras > span { animation: none; transform: none; }
+  .tira-asi-columna { transition: none !important; }
+}
+
+/* EL PRIMER RENGLÓN EN LA FILA DE LA LISTA -BibliotecaView.tsx, 16-12-2026-: una sola línea cortada con «…»,
+   entre el título y la meta, un poco más clara que la meta. */
+.fila-primera-linea {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-texto);
+  opacity: 0.72;
+  margin-bottom: var(--aire-1);
+}

@@ -54,6 +54,13 @@ export const en: Textos = {
   duracionAproximada: '≈{minutos} min',
   // -mejoras-claridad- La etiqueta chica arriba del título de la tarjeta grande y la palabra del «+».
   continuarConEsteGuion: 'Continue with this script',
+  // -portada y editor, 16-12-2026- tuHablasSigoTeSigue, tal cual el sitio -sitio/fuente/textos/en.js, hablas-.
+  tuPrimerGuion: 'Your first script',
+  leerEnVozAlta: 'Read out loud',
+  grabarVideo: 'Record video',
+  asiTeSigue: 'How Sigo follows you',
+  tuHablasSigoTeSigue: 'You speak. Sigo follows.',
+  videosVacioUnaLinea: 'When you record, your takes will show up here.',
   nuevoGuion: 'New script',
   videos: 'Videos',
   videosVacio: 'Your videos will show up here.',

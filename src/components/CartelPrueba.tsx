@@ -12,7 +12,9 @@ import { IconoCerrar } from './IconosApp'
 //     del editor y de la lectura: ahí no se dibuja ni manda «visto», igual que la bienvenida Sigo+.
 //   - La pregunta a RevenueCat va sin trabar la portada: el cartel entra cuando llega la respuesta.
 //   - La suscripción se lee en vivo: en cuanto se ve una, el cartel queda cerrado para siempre.
-export function CartelPrueba({ visible }: { visible: boolean }) {
+//   - primeraVez -portada y editor, 16-12-2026-: en la portada de primera vez no sale -decidirCartelPrueba-.
+// Antes: export function CartelPrueba({ visible }: { visible: boolean }) {
+export function CartelPrueba({ visible, primeraVez = false }: { visible: boolean; primeraVez?: boolean }) {
   useTextos()
   const estadoSub = useSyncExternalStore(suscribirSuscripcion, estadoSuscripcion, estadoSuscripcion)
   const conSuscripcion = estadoSub.tipo === 'conSuscripcion'
@@ -34,7 +36,8 @@ export function CartelPrueba({ visible }: { visible: boolean }) {
     setCerrado(true)
   }, [conSuscripcion, cerrado])
 
-  const mostrar = visible && decidirCartelPrueba({ conSuscripcion, traePrueba, cerrado })
+  // Antes: const mostrar = visible && decidirCartelPrueba({ conSuscripcion, traePrueba, cerrado })
+  const mostrar = visible && decidirCartelPrueba({ conSuscripcion, traePrueba, cerrado, primeraVez })
 
   // 'visto' una vez por instalación, la primera vez que aparece en pantalla -registrarCartelVisto lo cuida-.
   useEffect(() => {

@@ -30,7 +30,15 @@ export function olvidarCartel(): void {
 }
 
 // ¿Se muestra? Solo con las tres condiciones. traePrueba null -todavía no responde o no se pudo preguntar- no muestra.
-export function decidirCartelPrueba(c: { conSuscripcion: boolean; traePrueba: boolean | null; cerrado: boolean }): boolean {
+// -portada y editor, 16-12-2026, decisión de Javier- Y nunca en la portada de primera vez -lib/portadaPrimeraVez.ts-:
+// mientras no hay una toma, la portada enseña a leer y no vende. Desde la primera toma vuelve con las reglas de
+// siempre. primeraVez es opcional: quien no la pasa decide como antes. No cierra el cartel: solo lo deja para después.
+// Antes:
+// export function decidirCartelPrueba(c: { conSuscripcion: boolean; traePrueba: boolean | null; cerrado: boolean }): boolean {
+//   return !c.conSuscripcion && c.traePrueba === true && !c.cerrado
+// }
+export function decidirCartelPrueba(c: { conSuscripcion: boolean; traePrueba: boolean | null; cerrado: boolean; primeraVez?: boolean }): boolean {
+  if (c.primeraVez === true) return false
   return !c.conSuscripcion && c.traePrueba === true && !c.cerrado
 }
 

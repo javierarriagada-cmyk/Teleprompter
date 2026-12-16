@@ -265,24 +265,29 @@ describe('Pruebas TAREA 48 (T219-T225)', () => {
     )
 
     const barraLeer = screen.getByTestId('btn-leer-guion-fijo')
+    // -portada y editor, 16-12-2026- Leer ya no es hijo directo del contenedor que sube y baja: va dentro de la
+    // cápsula -BarraLeerGrabar.tsx-. El contenedor se busca por su testid; lo que se prueba es lo mismo.
+    // Antes: barraLeer.parentElement en cada expect de abajo.
+    const contenedorBarra = barraLeer.closest('[data-testid="barra-leer-grabar"]') as HTMLElement | null
+    expect(contenedorBarra).not.toBeNull()
 
     // Inicialmente visible con safe area calc en su contenedor padre
-    expect(barraLeer.parentElement?.style.bottom).not.toBe('')
-    expect(barraLeer.parentElement?.style.bottom).toContain('safe-area-inset-bottom')
-    expect(barraLeer.parentElement?.style.transform).toBe('translateY(0)')
+    expect(contenedorBarra?.style.bottom).not.toBe('')
+    expect(contenedorBarra?.style.bottom).toContain('safe-area-inset-bottom')
+    expect(contenedorBarra?.style.transform).toBe('translateY(0)')
 
     // Simular scroll en window hacia abajo
     fireEvent.scroll(window, { target: { scrollY: 100 } })
 
     // Se esconde fuera de vista
-    expect(barraLeer.parentElement?.style.transform).toBe('translateY(120px)')
+    expect(contenedorBarra?.style.transform).toBe('translateY(120px)')
 
     // Simular scroll en window hacia arriba
     fireEvent.scroll(window, { target: { scrollY: 40 } })
 
     // Vuelve a estar visible y conserva el bottom seguro en su contenedor
-    expect(barraLeer.parentElement?.style.transform).toBe('translateY(0)')
-    expect(barraLeer.parentElement?.style.bottom).toContain('safe-area-inset-bottom')
+    expect(contenedorBarra?.style.transform).toBe('translateY(0)')
+    expect(contenedorBarra?.style.bottom).toContain('safe-area-inset-bottom')
   })
 
   test('T225 - LA BARRITA DEL SCROLL SOLO SE APAGA EN LA LECTURA.', async () => {

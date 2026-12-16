@@ -1,5 +1,5 @@
 import { RepositorioGuiones } from './RepositorioGuiones'
-import { Guion, ResumenGuion, contarPalabras, inicioDelTexto } from './modelo'
+import { Guion, ResumenGuion, contarPalabras, inicioDelTexto, primeraLineaDelTexto } from './modelo'
 import { abrirDb, STORE_GUIONES } from './abrirDb'
 
 export class RepositorioIndexedDB implements RepositorioGuiones {
@@ -27,6 +27,8 @@ export class RepositorioIndexedDB implements RepositorioGuiones {
             modificado: g.modificado,
             palabras: contarPalabras(g),
             inicio: inicioDelTexto(g),
+            // -portada y editor, 16-12-2026- el primer renglón para la fila de la lista. Antes: no estaba.
+            primeraLinea: primeraLineaDelTexto(g),
             archivado: Boolean(g.archivado)
           }))
           resumenes.sort((a, b) => b.modificado - a.modificado)

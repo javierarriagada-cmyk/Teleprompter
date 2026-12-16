@@ -13,6 +13,8 @@ import { IconoEngranaje, IconoMas, IconoChevron, IconoTacho, IconoArchivar, Icon
 import { MarcaSigo } from './MarcaSigo'
 // -«Sigo+ se nota», 22-11-2026- La placa «Plus» junto a la marca y la bienvenida tras pagar.
 import { estadoSuscripcion, suscribirSuscripcion } from '../lib/suscripcion'
+// -portada y editor, 16-12-2026- los eventos de Leer y Grabar de la tarjeta.
+import { registrarGrabarTocado, registrarLeerTocado } from '../lib/analitica'
 import { BienvenidaSigoMas } from './BienvenidaSigoMas'
 // -G7, 10-12-2026- El cartel de la prueba en la portada.
 import { CartelPrueba } from './CartelPrueba'
@@ -26,6 +28,9 @@ import { guionDeLaTarjeta } from '../lib/portada'
 
 interface BibliotecaViewProps {
   guiones: ResumenGuion[]
+  // -portada y editor, 16-12-2026- La portada de primera vez -App.tsx con lib/portadaPrimeraVez.ts-: la tarjeta
+  // muestra «Tu primer guion», la tira y la leyenda, y no sale el cartel de Sigo+. Sin ella, todo como antes.
+  primeraVez?: boolean
   onAbrir: (id: string) => void
   onLeerDirecto?: (id: string, rect?: DOMRect) => void
   onGrabarDirecto?: (id: string, rect?: DOMRect) => void
@@ -471,6 +476,15 @@ function FilaGuion({
           <div className="texto-titulo" style={{ color: 'var(--color-texto)', marginBottom: 'var(--aire-1)' }}>
             {tituloMostrar} {g.archivado && <span style={{ fontSize: 'var(--texto-meta)', color: 'var(--color-apagado)' }}>{t('marcaArchivado')}</span>}
           </div>
+          {/* -portada y editor, 16-12-2026- EL PRIMER RENGLÓN DEL GUION bajo el título, en una línea cortada con «…»
+              -.fila-primera-linea, styles.css-. Para todos los guiones. Sale del resumen de la lista -primeraLinea,
+              datos/modelo.ts-, que se arma donde ya se cuentan las palabras: no se lee el guion de nuevo por fila.
+              Un guion sin título ya muestra sus primeras palabras como título -tituloOInicio-: ahí no se repite. */}
+          {g.titulo?.trim() && g.primeraLinea && (
+            <div className="texto-meta fila-primera-linea" data-testid="fila-primera-linea">
+              {g.primeraLinea}
+            </div>
+          )}
           <div className="texto-meta" style={{ color: 'var(--color-apagado)' }}>
             {metaTexto}
           </div>
@@ -562,7 +576,8 @@ export default function BibliotecaView({
   'aria-hidden': ariaHidden,
   ocultaPorAjustes,
   style,
-  onAnimationEnd
+  onAnimationEnd,
+  primeraVez = false
 }: BibliotecaViewProps) {
   useTextos()
   // -«Sigo+ se nota», 22-11-2026- La placa «Plus» solo con el derecho activo: sin derecho o con «sinDatos», no va.
@@ -909,7 +924,9 @@ export default function BibliotecaView({
       {/* -G7, 10-12-2026- EL CARTEL DE LA PRUEBA, bajo la barra de la marca y encima de la bienvenida y de «Continuar»
           -CartelPrueba.tsx-. Solo con la portada a la vista y fuera de Archivados -decisión de Javier-. Antes: la
           bienvenida era lo primero bajo la barra. */}
-      <CartelPrueba visible={mostrarBotonCrear && !mostrarArchivados} />
+      {/* -portada y editor, 16-12-2026- La primera vez no sale el cartel de Sigo+: desde la primera toma vuelve como
+          siempre -decidirCartelPrueba-. Antes: <CartelPrueba visible={mostrarBotonCrear && !mostrarArchivados} /> */}
+      <CartelPrueba visible={mostrarBotonCrear && !mostrarArchivados} primeraVez={primeraVez} />
       {mostrarBotonCrear && <BienvenidaSigoMas lugar="portada" className="en-portada" />}
 
       {/* Tarjeta de Portada */}
@@ -917,16 +934,22 @@ export default function BibliotecaView({
       <div style={{ position: 'relative', marginBottom: 'var(--aire-4)', ...animacionTituloStyle }}>
         <TarjetaLectura
           guionResumen={guionMasReciente}
+          primeraVez={primeraVez}
           onAbrir={() => {
             if (guionMasReciente) onAbrir(guionMasReciente.id)
           }}
+          // -portada y editor, 16-12-2026- leer_tocado y grabar_tocado con lugar 'portada' -lib/analitica.ts-. Van
+          // aquí y no en TarjetaLectura: la tarjeta no importa nada de lib/ -T219, tarea48.test.tsx-. El Grabar del
+          // mantener apretado sobre Leer también pasa por onGrabar y cuenta como Grabar. Antes: sin eventos.
           onLeer={(rect) => {
             if (guionMasReciente) {
+              registrarLeerTocado('portada')
               if (onLeerDirecto) onLeerDirecto(guionMasReciente.id, rect)
               else onAbrir(guionMasReciente.id)
             }
           }}
           onGrabar={(rect) => {
+            if (guionMasReciente) registrarGrabarTocado('portada')
             if (guionMasReciente && onGrabarDirecto) onGrabarDirecto(guionMasReciente.id, rect)
           }}
           onCrearNuevo={onCrearNuevo}

@@ -1,5 +1,5 @@
 import { RepositorioGuiones } from './RepositorioGuiones'
-import { Guion, ResumenGuion, contarPalabras, inicioDelTexto } from './modelo'
+import { Guion, ResumenGuion, contarPalabras, inicioDelTexto, primeraLineaDelTexto } from './modelo'
 
 export class RepositorioMemoria implements RepositorioGuiones {
   private guionesMap = new Map<string, Guion>()
@@ -15,6 +15,8 @@ export class RepositorioMemoria implements RepositorioGuiones {
         modificado: g.modificado,
         palabras: contarPalabras(g),
         inicio: inicioDelTexto(g),
+        // -portada y editor, 16-12-2026- el primer renglón para la fila de la lista. Antes: no estaba.
+        primeraLinea: primeraLineaDelTexto(g),
         archivado: Boolean(g.archivado)
       })
     }

@@ -2,7 +2,9 @@ import React from 'react'
 import { Capacitor } from '@capacitor/core'
 import { ResumenGrabacion, ResumenGuion } from '../datos/modelo'
 import { t, useTextos, tituloVisible, tituloOInicio, fechaCortaDosDigitos, horaCorta } from '../textos'
-import { IconoSinVideos, IconoEmpezar } from './IconosApp'
+// -portada y editor, 16-12-2026- IconoCamaraVideo para la caja de una línea. Antes: import { IconoSinVideos, IconoEmpezar } from './IconosApp'
+// IconoSinVideos queda importado: es el dibujo de antes, guardado en el comentario de abajo.
+import { IconoSinVideos, IconoEmpezar, IconoCamaraVideo } from './IconosApp'
 import { duracionVisible } from '../lib/tramos'
 
 // UNA RUTA DE DISCO TAMBIEN HAY QUE CONVERTIRLA. El WebView no puede abrir
@@ -171,11 +173,21 @@ export default function TiraGrabaciones({ grabaciones, onAbrir, onBorrar: _onBor
           es cuánto se dice. La clave videosVacio queda en los textos; el testid también. Con
           videos, la tira queda exactamente como estaba. Medidas y aire en .videos-vacio,
           styles.css. */}
+      {/* -portada y editor, 16-12-2026- CAMBIA OTRA VEZ, A UNA LÍNEA, PARA TODOS. Javier aprobó el encargo del 16-12:
+          el dibujo grande y las dos líneas ocupaban media portada justo debajo de la tarjeta, la primera vez y
+          siempre que no hay videos. Ahora una caja de borde fino con una camarita y «Cuando grabes, tus tomas quedan
+          aquí.» -.videos-vacio-una-linea, styles.css-. El motivo del 27-09 sigue: no queda el título solo. El testid
+          es el mismo. Las claves videosVacioTitulo y videosVacioLinea quedan en los textos.
+          Antes:
+          <div data-testid="videos-vacio" className="videos-vacio">
+            <IconoSinVideos />
+            <div className="videos-vacio-titulo">{t('videosVacioTitulo')}</div>
+            <div className="videos-vacio-linea">{t('videosVacioLinea')}</div>
+          </div> */}
       {(!grabaciones || grabaciones.length === 0) ? (
-        <div data-testid="videos-vacio" className="videos-vacio">
-          <IconoSinVideos />
-          <div className="videos-vacio-titulo">{t('videosVacioTitulo')}</div>
-          <div className="videos-vacio-linea">{t('videosVacioLinea')}</div>
+        <div data-testid="videos-vacio" className="videos-vacio-una-linea">
+          <IconoCamaraVideo tamano={18} />
+          <span>{t('videosVacioUnaLinea')}</span>
         </div>
       ) : (
         <div style={{ display: 'flex', gap: 'var(--aire-3)', overflowX: 'auto', paddingBottom: 'var(--aire-2)', WebkitOverflowScrolling: 'touch' }}>
@@ -196,3 +208,6 @@ export default function TiraGrabaciones({ grabaciones, onAbrir, onBorrar: _onBor
     </div>
   )
 }
+
+// Lo usa solo el comentario «Antes:» del vacío de una línea -16-12-2026-; así el import no queda suelto.
+void IconoSinVideos

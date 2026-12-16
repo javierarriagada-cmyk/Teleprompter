@@ -4,6 +4,7 @@ import { IconoEmpezar, IconoReloj } from './IconosApp'
 import { ResumenGuion, duracionAproximada } from '../datos/modelo'
 import { estiloComprimirPorAviso, useMantenerApretado } from './mantenerApretado'
 import { t, useTextos, tituloOInicio } from '../textos'
+import { TiraAsiTeSigue, LeyendaVoz } from './TiraAsiTeSigue'
 
 interface TarjetaLecturaProps {
   guionResumen?: ResumenGuion
@@ -11,6 +12,9 @@ interface TarjetaLecturaProps {
   onLeer: (rect?: DOMRect) => void
   onGrabar?: (rect?: DOMRect) => void
   onCrearNuevo: () => void
+  // -portada y editor, 16-12-2026- La portada de primera vez: sin ninguna toma terminada y con «Hola» en la tarjeta
+  // -lib/portadaPrimeraVez.ts, decidirPrimeraVez-. La decide App; aquí solo se dibuja. Sin ella, todo como antes.
+  primeraVez?: boolean
 }
 
 export default function TarjetaLectura({
@@ -18,7 +22,8 @@ export default function TarjetaLectura({
   onAbrir,
   onLeer,
   onGrabar,
-  onCrearNuevo
+  onCrearNuevo,
+  primeraVez = false
 }: TarjetaLecturaProps) {
   useTextos()
   const cardRef = React.useRef<HTMLDivElement>(null)
@@ -30,6 +35,8 @@ export default function TarjetaLectura({
   // lectura se ven donde se eligen -cajon Aa- y al leer.
   const parejaColor = { fondo: 'var(--bg-panel)', letra: 'var(--color-texto)' }
   const hayGuion = Boolean(guionResumen)
+  // -16-12-2026- Solo con guion: sin guion no hay Hola que mostrar.
+  const esPrimeraVez = primeraVez && hayGuion
 
   // DOS PUERTAS VISIBLES, igual que al pie del editor. Mantener apretado
   // sobre ▶ Leer sigue siendo el atajo a grabar, no la unica forma de llegar.
@@ -196,7 +203,9 @@ export default function TarjetaLectura({
           <div className="cabecera-continuar">
             {/* -mejoras-claridad, 21-10-2026- «Continuar con este guion», entre la duración y el título, justo arriba del
                 título: dice qué es la tarjeta. La letra de la etiqueta de la duración -.etiqueta-continuar-. */}
-            <span className="etiqueta-continuar">{t('continuarConEsteGuion')}</span>
+            {/* -portada y editor, 16-12-2026- La primera vez, «Tu primer guion»: la tarjeta no continúa nada todavía.
+                La pastilla de la duración se queda. Antes: <span className="etiqueta-continuar">{t('continuarConEsteGuion')}</span> */}
+            <span className="etiqueta-continuar">{t(esPrimeraVez ? 'tuPrimerGuion' : 'continuarConEsteGuion')}</span>
             <span
               data-testid="time-code-tarjeta"
               // -portada con luz, 15-10-2026- la letra es --dato-texto, en .portada .duracion-tarjeta.
@@ -227,7 +236,57 @@ export default function TarjetaLectura({
           {tituloText}
         </h2>
 
-        {hayGuion ? (
+        {/* LA TIRA «ASÍ TE SIGUE», SOLO LA PRIMERA VEZ -portada y editor, 16-12-2026, decisión de Javier-.
+            No vuelve el texto fantasma de arriba -SIN TEXTO FANTASMA, 24-09-2026-: aquel era una miniatura de
+            cinco renglones a 18 px, cortados por velos, que no se alcanzaban a leer, competían con el título y
+            salían siempre. Esta tira es otra cosa, por tres razones:
+              - se lee: tres renglones del Hola a 19 px, el del medio en blanco sobre casi negro;
+              - sale solo la primera vez, cuando todavía no hay ninguna toma -lib/portadaPrimeraVez.ts-, y desde
+                la primera toma la tarjeta vuelve a ser la de siempre;
+              - muestra lo único que no se entiende sin verlo: cómo avanza el texto mientras hablas -el subrayado
+                rojo palabra por palabra y el renglón que sube-.
+            Debajo, la leyenda con las barras de voz. Ver TiraAsiTeSigue.tsx. */}
+        {esPrimeraVez && <TiraAsiTeSigue />}
+        {esPrimeraVez && <LeyendaVoz />}
+
+        {esPrimeraVez ? (
+          /* -portada y editor, 16-12-2026- LA PRIMERA VEZ, UNA PUERTA GRANDE Y UNA CHICA. «Leer en voz alta» a todo
+             el ancho, relleno, como el Leer de siempre -.btn-leer-tarjeta-; va directo a la lectura con voz, sin el
+             dock de LISTO -App.tsx, handleLeerDirecto-. Debajo, «Grabar video» como botón de texto con el punto rojo,
+             de al menos 48 de alto -.btn-grabar-texto-, que hace lo mismo que el Grabar de siempre. Los testid son
+             los de siempre: son los mismos dos botones. */
+          <div className="botones-primera-vez">
+            <button
+              type="button"
+              data-testid="btn-leer-tarjeta"
+              {...gestoLeer.props}
+              onClick={(e) => {
+                e.stopPropagation()
+                if (gestoLeer.fueLongPressRef.current) return
+                const rect = cardRef.current?.getBoundingClientRect()
+                onLeer(rect)
+              }}
+              className="btn-deformable btn-leer-tarjeta btn-leer-primera-vez"
+              style={estiloComprimirPorAviso(gestoLeer.avisado)}
+            >
+              <IconoEmpezar tamano={16} />
+              <span>{t('leerEnVozAlta')}</span>
+            </button>
+            <button
+              type="button"
+              data-testid="btn-grabar-tarjeta"
+              className="btn-deformable btn-grabar-texto"
+              onClick={(e) => {
+                e.stopPropagation()
+                const rect = cardRef.current?.getBoundingClientRect()
+                if (onGrabar) onGrabar(rect)
+              }}
+            >
+              <span className="punto-grabar" aria-hidden="true" />
+              <span>{t('grabarVideo')}</span>
+            </button>
+          </div>
+        ) : hayGuion ? (
           /* El triangulo era el caracter "▶" y ahora es IconoEmpezar, el mismo SVG
              que usa el boton Leer del editor. Son los DOS botones de empezar a
              leer de la aplicacion y se veian distintos: el caracter no tiene ni el

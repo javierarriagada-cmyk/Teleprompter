@@ -36,7 +36,13 @@ export type ParametrosDe = {
   // -G7, 10-12-2026- El cartel de la prueba en la portada: 'visto' una vez por instalación, 'probar' y 'cerrar' al
   // tocar. Antes: sin cartel_prueba.
   cartel_prueba: { accion: AccionCartel }
+  // -portada y editor, 16-12-2026- Leer y Grabar tocados, en la portada y en la barra del editor. primera: la primera
+  // vez que se toca ESE botón en la instalación. Antes: terminaba en cartel_prueba.
+  leer_tocado: { lugar: LugarBoton; primera: SiNo }
+  grabar_tocado: { lugar: LugarBoton; primera: SiNo }
 }
+// -portada y editor, 16-12-2026- Dónde se tocó Leer o Grabar: la tarjeta de la portada o la barra del editor.
+export type LugarBoton = 'portada' | 'guion'
 // -G7, 10-12-2026- Las acciones del cartel de la prueba -CartelPrueba.tsx-.
 export type AccionCartel = 'visto' | 'probar' | 'cerrar'
 export type EventoAnalitica = keyof ParametrosDe
@@ -58,6 +64,8 @@ const SI_NO: readonly string[] = ['si', 'no']
 const RESULTADOS: readonly ResultadoOferta[] = ['PURCHASED', 'CANCELLED', 'RESTORED', 'ERROR', 'NOT_PRESENTED']
 // -G7, 10-12-2026- Las acciones del cartel, en tiempo de ejecución.
 const ACCIONES_CARTEL: readonly AccionCartel[] = ['visto', 'probar', 'cerrar']
+// -portada y editor, 16-12-2026- Los lugares de Leer y Grabar, en tiempo de ejecución.
+const LUGARES_BOTON: readonly LugarBoton[] = ['portada', 'guion']
 // -G7, 10-12-2026- accion, para cartel_prueba. Antes: sin accion -resultado era el último-.
 const VALORES = {
   concedido: SI_NO,
@@ -77,7 +85,18 @@ export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[
   prueba_iniciada: ['lugar'],
   compra_hecha: ['lugar'],
   // -G7, 10-12-2026- Antes: terminaba en compra_hecha.
-  cartel_prueba: ['accion']
+  cartel_prueba: ['accion'],
+  // -portada y editor, 16-12-2026- Antes: terminaba en cartel_prueba.
+  leer_tocado: ['lugar', 'primera'],
+  grabar_tocado: ['lugar', 'primera']
+}
+
+// -portada y editor, 16-12-2026- UN PARÁMETRO CON OTRA LISTA EN UN EVENTO. «lugar» es el de la oferta en los eventos
+// de la oferta y el del botón en leer_tocado y grabar_tocado: la lista del evento manda sobre la de VALORES. Así un
+// lugar de la oferta no pasa en leer_tocado, ni 'portada' en oferta_vista. Antes: solo VALORES, una lista por nombre.
+const VALORES_DEL_EVENTO: { [E in EventoAnalitica]?: Partial<Record<keyof typeof VALORES, readonly string[]>> } = {
+  leer_tocado: { lugar: LUGARES_BOTON },
+  grabar_tocado: { lugar: LUGARES_BOTON }
 }
 
 function avisar(...cosas: unknown[]) {
@@ -94,7 +113,9 @@ export function limpiarParametros<E extends EventoAnalitica>(evento: E, params: 
   const limpios: Record<string, string> = {}
   for (const clave of permitidos) {
     const valor = (params as Record<string, unknown> | null | undefined)?.[clave]
-    if (typeof valor !== 'string' || !(VALORES[clave] as readonly string[]).includes(valor)) {
+    // -portada y editor, 16-12-2026- La lista del evento, si tiene una. Antes: (VALORES[clave] as readonly string[])
+    const lista = (VALORES_DEL_EVENTO[evento]?.[clave] ?? VALORES[clave]) as readonly string[]
+    if (typeof valor !== 'string' || !lista.includes(valor)) {
       // No se escribe el valor: podría ser justo lo que no tiene que salir.
       avisar(`${evento} descartado: ${clave} fuera de la lista`)
       return null
@@ -222,4 +243,17 @@ export const CLAVE_CARTEL_VISTO = 'sigo_analitica_cartel_prueba_visto'
 export function registrarCartelVisto(): void {
   if (!primeraVez(CLAVE_CARTEL_VISTO)) return
   void registrar('cartel_prueba', { accion: 'visto' })
+}
+
+// LEER Y GRABAR TOCADOS -encargo «portada y editor», 16-12-2026, decisión de Javier-. Al tocar Leer o Grabar en la
+// tarjeta de la portada -lugar 'portada'- y en la barra del editor -lugar 'guion'-. primera: 'si' solo la primera vez
+// que se toca ese botón en la instalación, con la misma marca de «primera vez» de arriba: con la recolección apagada
+// la marca se gasta igual -conocido y aceptado en AN1- y el SDK no manda nada. Nada del guion ni de la persona.
+export const CLAVE_PRIMER_LEER = 'sigo_analitica_primer_leer_tocado'
+export const CLAVE_PRIMER_GRABAR = 'sigo_analitica_primer_grabar_tocado'
+export function registrarLeerTocado(lugar: LugarBoton): void {
+  void registrar('leer_tocado', { lugar, primera: primeraVez(CLAVE_PRIMER_LEER) ? 'si' : 'no' })
+}
+export function registrarGrabarTocado(lugar: LugarBoton): void {
+  void registrar('grabar_tocado', { lugar, primera: primeraVez(CLAVE_PRIMER_GRABAR) ? 'si' : 'no' })
 }

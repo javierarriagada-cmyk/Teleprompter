@@ -60,6 +60,14 @@ export const es = {
   duracionAproximada: '≈{minutos} min',
   // -mejoras-claridad- La etiqueta chica arriba del título de la tarjeta grande y la palabra del «+».
   continuarConEsteGuion: 'Continuar con este guion',
+  // -portada y editor, 16-12-2026- La portada de primera vez -lib/portadaPrimeraVez.ts-, la leyenda de la tira y
+  // Videos vacío en una línea. tuHablasSigoTeSigue es la promesa de los anuncios: la misma del sitio y del Hola.
+  tuPrimerGuion: 'Tu primer guion',
+  leerEnVozAlta: 'Leer en voz alta',
+  grabarVideo: 'Grabar video',
+  asiTeSigue: 'Así te sigue',
+  tuHablasSigoTeSigue: 'Tú hablas. Sigo te sigue.',
+  videosVacioUnaLinea: 'Cuando grabes, tus tomas quedan aquí.',
   nuevoGuion: 'Nuevo guion',
   videos: 'Videos',
   videosVacio: 'Tus videos aparecerán aquí.',
