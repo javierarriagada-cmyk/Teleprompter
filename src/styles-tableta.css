@@ -65,7 +65,7 @@
   min-height: 60px;
   padding: 8px 16px;
   border-radius: 10px;
-  font-size: 15px;
+  font-size: var(--texto-cuerpo); /* -escala de letra, 17-12-2026- Antes: font-size: 15px; */
   gap: 8px;
 }
 .layout-tab-v .ficha-listo.grande::before,
@@ -312,7 +312,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   font-family: "Source Serif 4", serif;
-  font-size: 18px;
+  font-size: var(--texto-titulo); /* -escala de letra, 17-12-2026- Antes: font-size: 18px; */
   font-weight: 600;
   color: var(--color-texto);
 }

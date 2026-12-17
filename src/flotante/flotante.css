@@ -131,7 +131,7 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
 }
 
 .flotante-aviso-micro {
@@ -140,7 +140,7 @@ html, body, #root {
   border-radius: var(--redondeo-grande, 16px);
   background: var(--aviso-fondo);
   color: var(--aviso-texto, inherit);
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
 }
 
 .flotante-oculto {
@@ -231,7 +231,7 @@ html, body, #root {
 .flotante-raiz .flotante-asa {
   background: color-mix(in srgb, var(--color-texto) 60%, transparent);
 }
-.flotante-raiz .flotante-texto { font-size: 15px; font-weight: 600; white-space: nowrap; padding: 0 8px; }
+.flotante-raiz .flotante-texto { font-size: var(--texto-cuerpo); /* -escala de letra, 17-12-2026- Antes: font-size: 15px; */ font-weight: 600; white-space: nowrap; padding: 0 8px; }
 /* Antes -hasta 2026-11-09, corrección de la banda A-: .flotante-raiz .flotante-pildora { min-height: 40px; ... } con el
    fondo de color-mix en el mismo botón -.flotante-pildora-. Motivo: el botón medía 40 de alto y, con el radio de
    píldora, el toque en sus esquinas no llegaba. Ahora el botón tiene los 48 del pie y es un rectángulo; la píldora
@@ -244,7 +244,7 @@ html, body, #root {
   border-radius: 0;
   background: transparent;
   padding: 0 14px 0 10px;
-  font-size: 15px;
+  font-size: var(--texto-cuerpo); /* -escala de letra, 17-12-2026- Antes: font-size: 15px; */
   font-weight: 600;
   gap: 6px;
   margin-right: 4px;
@@ -285,13 +285,13 @@ html, body, #root {
 .flotante-raiz.flotante-amplia .pastilla-tiempo:not(.pastilla-microfono-sola) {
   min-width: 150px;
   padding: 6px 14px 8px;
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   letter-spacing: 0.04em;
 }
 .flotante-raiz.flotante-media .pastilla-tiempo:not(.pastilla-microfono-sola) {
   min-width: 0;
   padding: 5px 8px 7px;
-  font-size: 11px;
+  font-size: var(--texto-etiqueta); /* -escala de letra, 17-12-2026- Antes: font-size: 11px; */
   letter-spacing: 0;
 }
 
@@ -306,7 +306,7 @@ html, body, #root {
   bottom: 8px;
   margin: 0;
   z-index: 4;
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   padding: 8px 12px;
 }
 .flotante-raiz.con-controles .flotante-aviso-micro { bottom: calc(var(--alto-pie-ventana) + 4px); }
@@ -354,8 +354,8 @@ html.flotante-documento-menu #root { background: transparent; }
   border-radius: var(--redondeo-grande, 16px);
   background: var(--aviso-fondo);
   color: var(--aviso-texto, inherit);
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
 }
 .flotante-aviso-limite-titulo { font-weight: 600; }
-.flotante-aviso-limite-nota { font-weight: 400; font-size: 13px; }
+.flotante-aviso-limite-nota { font-weight: 400; font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */ }
 .flotante-aviso-limite-boton { min-height: 48px; padding: 0 8px; margin-left: -8px; }

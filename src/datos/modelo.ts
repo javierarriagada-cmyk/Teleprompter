@@ -122,6 +122,11 @@ export type ResumenGuion = {
   // -portada y editor, 16-12-2026- El primer renglón del texto, para la fila de la lista: va bajo el título, en una
   // línea cortada con «…» -primeraLineaDelTexto-. Antes: la fila mostraba solo el título y la meta.
   primeraLinea?: string
+  // -estetica general, 17-12-2026- El comienzo del texto, para la caja de la tarjeta «Continuar»: los primeros
+  // parrafos con texto, sin acotaciones, separados por salto de linea y cortados a CARACTERES_DEL_COMIENZO
+  // -comienzoDelTexto-. primeraLinea sola no alcanza: si el guion empieza con «Hola.», el segundo renglon de la
+  // caja quedaria vacio. Antes: no estaba.
+  comienzo?: string
 }
 
 // LAS PRIMERAS PALABRAS, PARA UN GUION SIN TITULO -28-09-2026-. La lista mostraba "Sin titulo" en
@@ -335,4 +340,31 @@ export function primeraLineaDelTexto(g: Guion): string {
     if (limpio) return limpio.length > CARACTERES_DE_LA_PRIMERA_LINEA ? limpio.slice(0, CARACTERES_DE_LA_PRIMERA_LINEA) : limpio
   }
   return ''
+}
+
+// EL COMIENZO DEL TEXTO, PARA LA CAJA DE LA TARJETA «CONTINUAR» -estetica general, 17-12-2026, encargo aprobado por
+// Javier el 16-12-. La caja muestra dos renglones del guion, como se ven al leer: cada parrafo empieza renglon. Se
+// guardan los primeros parrafos con texto, sin acotaciones, separados por «\n», hasta CARACTERES_DEL_COMIENZO. Dos
+// renglones de la caja son a lo mas 2 x 44 caracteres -caracteresParaAncho-, asi que 120 sobran y el corte nunca se
+// ve. Como primeraLinea, se calcula donde ya se arma el resumen de la lista: la portada no lee textos completos.
+// El guion no guarda donde quedo la ultima lectura, asi que la caja empieza siempre por el comienzo.
+export const CARACTERES_DEL_COMIENZO = 120
+
+export function comienzoDelTexto(g: Guion): string {
+  if (!g || !g.bloques) return ''
+  const texto = g.bloques.map((b) => b.texto || '').join('\n')
+  const parrafos: string[] = []
+  let largo = 0
+  for (const renglon of texto.split(/\n+/)) {
+    const limpio = renglon
+      .replace(new RegExp(REGEX_ACOTACION.source, REGEX_ACOTACION.flags), ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (!limpio) continue
+    const resta = CARACTERES_DEL_COMIENZO - largo
+    parrafos.push(limpio.length > resta ? limpio.slice(0, resta) : limpio)
+    largo += Math.min(limpio.length, resta) + 1
+    if (largo >= CARACTERES_DEL_COMIENZO) break
+  }
+  return parrafos.join('\n')
 }

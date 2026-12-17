@@ -53,6 +53,23 @@
   --texto-cuerpo: 15px;
   --texto-meta: 13px;
   --texto-etiqueta: 11px;
+  /* UNA SOLA ESCALA DE LETRA -estetica general, 17-12-2026, encargo aprobado por Javier el 16-12-. Habia 83 tamanos
+     escritos a mano en px por las hojas de estilo -12, 14, 16, 19, 23, 24, 26 y 36 sin rol-. Ahora todo font-size
+     sale de un rol de aqui y la guardiana -escalaLetra.test.ts- falla si vuelve un px fuera de :root. La regla: un
+     tamano se mueve al rol vecino solo si la diferencia es de 1px; si no, tiene rol con nombre. Ningun tamano se
+     movio: los que quedaban a 1px de un rol tienen razon para quedarse -16 lo subio Javier en Ajustes el 21-10, 19
+     es la letra de las muestras de lectura y de los Aa, 23 es la oferta Sigo+, que no cambia-. Los roles nuevos
+     siguen a Material 3 donde existe el escalon -Label Large 14, Label Medium 12, Body Large 16, Headline Small 24,
+     Display Small 36-. La letra de la lectura no esta aqui: es la que elige cada persona -PASOS_LETRA-. */
+  --texto-label: 14px;
+  --texto-label-chico: 12px;
+  --texto-cuerpo-grande: 16px;
+  --texto-muestra-lectura: 19px;
+  --texto-grande: 20px;
+  --texto-oferta-titulo: 23px;
+  --texto-titular-chico: 24px;
+  --texto-oferta-cerrar: 26px;
+  --texto-titular: 36px;
 
   --aire-1: 4px;
   --aire-2: 8px;
@@ -783,7 +800,7 @@ textarea::placeholder {
 /* 36 y no 44 -28-09-2026-: con dos renglones, 44 hacia de la tarjeta el objeto mas alto de la
    portada; la propuesta profesional que trajo Javier lo contiene. */
 .titulo-tarjeta {
-  font-size: 36px;
+  font-size: var(--texto-titular); /* -escala de letra, 17-12-2026- Antes: font-size: 36px; */
   font-family: "Source Serif 4", serif;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -982,7 +999,7 @@ textarea::placeholder {
   max-width: 100%;
   white-space: nowrap;
   padding: 6px clamp(8px, 3vw, 14px) 8px;
-  font-size: clamp(11px, 3.2vw, 13px);
+  font-size: clamp(var(--texto-etiqueta), 3.2vw, var(--texto-meta)); /* -escala de letra, 17-12-2026- Antes: font-size: clamp(11px, 3.2vw, 13px); */
 }
 /* El lugar de la pastilla: desde el borde derecho del circulo de 72 -centrado- mas 8 de aire,
    hasta el margen derecho. La pastilla se apoya a la derecha de ese espacio. */
@@ -1014,7 +1031,7 @@ textarea::placeholder {
   .pastilla-tiempo {
     letter-spacing: 0;
     padding: 6px 8px 8px;
-    font-size: 11px;
+    font-size: var(--texto-etiqueta); /* -escala de letra, 17-12-2026- Antes: font-size: 11px; */
     /* Sin ancho minimo: mide lo que mide la hora -unos 75 px- y queda aire para el halo del
        circulo cuando respira. */
     min-width: 0;
@@ -1139,7 +1156,7 @@ textarea::placeholder {
   display: block;
   clear: both;
   padding-top: 12px;
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
   line-height: 1.4;
   color: var(--color-sugerencia-lectura);
   pointer-events: none;
@@ -1246,10 +1263,10 @@ textarea::placeholder {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.letra-aa-chica { font-size: 14px; font-weight: 600; }
-.letra-aa-grande { font-size: 22px; font-weight: 600; }
-.aa-sans { font-family: "Source Sans 3", sans-serif; font-size: 19px; }
-.aa-serif { font-family: "Source Serif 4", serif; font-size: 19px; }
+.letra-aa-chica { font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */ font-weight: 600; }
+.letra-aa-grande { font-size: var(--texto-seccion); /* -escala de letra, 17-12-2026- Antes: font-size: 22px; */ font-weight: 600; }
+.aa-sans { font-family: "Source Sans 3", sans-serif; font-size: var(--texto-muestra-lectura); /* -escala de letra, 17-12-2026- Antes: font-size: 19px; */ }
+.aa-serif { font-family: "Source Serif 4", serif; font-size: var(--texto-muestra-lectura); /* -escala de letra, 17-12-2026- Antes: font-size: 19px; */ }
 /* El paso de una pareja de colores a otra se ve, no salta. */
 .hoja-editor,
 .hoja-editor > div {
@@ -1271,7 +1288,7 @@ textarea::placeholder {
   background: var(--ajustes-vidrio);
   border: 1px solid var(--ajustes-borde);
   border-radius: var(--redondeo-pildora);
-  font-size: 24px;
+  font-size: var(--texto-titular-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 24px; */
   font-weight: 700;
   line-height: 1;
   color: var(--color-texto);
@@ -1431,7 +1448,7 @@ textarea::placeholder {
   height: 100%;
   border-radius: calc(var(--redondeo) - 4px);
   box-shadow: inset 0 0 0 1px var(--color-borde);
-  font-size: 22px;
+  font-size: var(--texto-seccion); /* -escala de letra, 17-12-2026- Antes: font-size: 22px; */
   font-weight: 600;
 }
 /* Texto que existe para el lector de pantalla y no para la vista. */
@@ -2309,7 +2326,7 @@ button.opcion-subtitulos {
   color: #CFC8C3;
   border: 2px solid transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   cursor: pointer;
 }
 button.btn-deformable.opcion-subtitulos:not(:active) {
@@ -2323,7 +2340,7 @@ button.opcion-subtitulos.activa {
    va sobre la imagen, no sobre la app. */
 .muestra-subtitulo {
   font-family: "Source Sans 3", system-ui, sans-serif;
-  font-size: 20px;
+  font-size: var(--texto-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 20px; */
   font-weight: 600;
   line-height: 1;
   color: #FFFFFF;
@@ -2395,7 +2412,7 @@ button.miniatura-filtro {
   color: var(--color-apagado);
   font: inherit;
   /* 12, el rótulo más chico de los controles del visor -ROTULO_MINIMO, lib/visorDeLado.ts-. */
-  font-size: 12px;
+  font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   line-height: 1.2;
   cursor: pointer;
   scroll-snap-align: start;
@@ -2626,7 +2643,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   border-radius: 4px;
   color: #fff;
   /* -pulido-1- Solo aquí, sin tocar la variable. Antes: font-size: var(--texto-etiqueta); */
-  font-size: 12px;
+  font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -2736,7 +2753,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   font-weight: 700;
 }
 .casilla-cuadro.marcada {
@@ -2763,7 +2780,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   font-weight: 700;
 }
 
@@ -2781,7 +2798,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
   box-sizing: border-box;
   font-family: "Source Sans 3", system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  font-size: 15px;
+  font-size: var(--texto-cuerpo); /* -escala de letra, 17-12-2026- Antes: font-size: 15px; */
   line-height: 1.35;
   font-weight: 400;
 }
@@ -3387,8 +3404,8 @@ button.btn-deformable.miniatura-banda:not(:active) {
   background: var(--bg-menu);
 }
 .selector-flotante-textos { min-width: 0; }
-.selector-flotante-textos b { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; }
-.selector-flotante-textos small { display: block; font-size: 13px; color: var(--color-apagado); line-height: 1.3; }
+.selector-flotante-textos b { display: block; font-size: var(--texto-cuerpo); /* -escala de letra, 17-12-2026- Antes: font-size: 15px; */ font-weight: 600; line-height: 1.25; }
+.selector-flotante-textos small { display: block; font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */ color: var(--color-apagado); line-height: 1.3; }
 .selector-flotante-marca {
   box-sizing: border-box;
   width: 24px;
@@ -3413,7 +3430,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   margin: 0;
 }
 .riel-lugar-selector-flotante .selector-flotante-icono { display: none; }
-.riel-lugar-selector-flotante .selector-flotante-textos small { font-size: 12px; }
+.riel-lugar-selector-flotante .selector-flotante-textos small { font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */ }
 
 /* La marca en Empezar: esta lectura va a la ventana. */
 .marca-empezar-flotante {
@@ -3449,7 +3466,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
   padding: 10px 12px;
   border-radius: var(--forma-media);
   background: var(--menu-elegida-fondo);
@@ -3533,7 +3550,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   min-height: 56px;
   padding: 8px 6px 8px 10px;
 }
-.riel-lugar-selector-flotante .selector-flotante-textos b { font-size: 12px; line-height: 1.2; }
+.riel-lugar-selector-flotante .selector-flotante-textos b { font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */ line-height: 1.2; }
 .riel-lugar-selector-flotante .selector-flotante-textos small {
   position: absolute;
   width: 1px;
@@ -3736,19 +3753,19 @@ button.btn-deformable.miniatura-banda:not(:active) {
   margin: 0 0 6px;
   font-family: "Source Serif 4", serif;
   font-weight: 600;
-  font-size: 23px;
+  font-size: var(--texto-oferta-titulo); /* -escala de letra, 17-12-2026- Antes: font-size: 23px; */
   line-height: 1.25;
   color: var(--color-texto);
 }
 .bienvenida-sigo-mas-cuerpo {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--texto-cuerpo); /* -escala de letra, 17-12-2026- Antes: font-size: 15px; */
   line-height: 1.4;
   color: var(--color-texto);
 }
 .bienvenida-sigo-mas-detalle {
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   line-height: 1.35;
   color: var(--sigo-mas-secundario);
 }
@@ -3768,7 +3785,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   background: transparent;
   color: var(--sigo-mas-secundario);
   font-family: inherit;
-  font-size: 26px;
+  font-size: var(--texto-oferta-cerrar); /* -escala de letra, 17-12-2026- Antes: font-size: 26px; */
   line-height: 1;
   cursor: pointer;
 }
@@ -3823,7 +3840,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   display: inline-block;
   flex-shrink: 0;
   font-family: "Source Sans 3", system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  font-size: 12px;
+  font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: 0.2px;
@@ -3907,7 +3924,8 @@ button.btn-deformable.miniatura-banda:not(:active) {
   --tira-texto: #FFFFFF;
   --tira-apagado: rgba(255, 255, 255, 0.38);
   --tira-banda: rgba(255, 255, 255, 0.07);
-  --tira-renglon: calc(19px * 1.35);
+  /* -escala de letra, 17-12-2026- el renglon sale del rol de la letra de la tira. Antes: --tira-renglon: calc(19px * 1.35); */
+  --tira-renglon: calc(var(--texto-muestra-lectura) * 1.35);
   position: relative;
   width: 100%;
   box-sizing: border-box;
@@ -3934,7 +3952,7 @@ button.btn-deformable.miniatura-banda:not(:active) {
   overflow: hidden;
 }
 .tira-asi-columna {
-  font-size: 19px;
+  font-size: var(--texto-muestra-lectura); /* -escala de letra, 17-12-2026- Antes: font-size: 19px; */
   line-height: 1.35;
   will-change: transform;
 }
@@ -3951,6 +3969,18 @@ button.btn-deformable.miniatura-banda:not(:active) {
   color: var(--tira-texto);
   background: var(--tira-banda);
   border-radius: var(--forma-chica);
+}
+/* LA CAJA QUIETA DE LA TARJETA «CONTINUAR» -ComienzoDelGuion, estetica general, 17-12-2026-. La misma caja de la
+   tira, sin rotulo arriba -por eso 12 arriba y no 20 + la etiqueta- y con dos renglones: el vivo y uno apagado. No se
+   mueve, asi que la columna no necesita capa propia. */
+.tira-asi-quieta {
+  padding: var(--aire-3) var(--aire-1);
+}
+.tira-asi-quieta .tira-asi-ventana {
+  height: calc(2 * var(--tira-renglon));
+}
+.tira-asi-quieta .tira-asi-columna {
+  will-change: auto;
 }
 /* La palabra que va: subrayado en el rojo de la marca, de 3 de grueso y a 4 bajo la letra. */
 .tira-asi-palabra-viva {

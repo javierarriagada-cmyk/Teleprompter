@@ -4,7 +4,9 @@ import { IconoEmpezar, IconoReloj } from './IconosApp'
 import { ResumenGuion, duracionAproximada } from '../datos/modelo'
 import { estiloComprimirPorAviso, useMantenerApretado } from './mantenerApretado'
 import { t, useTextos, tituloOInicio } from '../textos'
-import { TiraAsiTeSigue, LeyendaVoz } from './TiraAsiTeSigue'
+// -estetica general, 17-12-2026- ComienzoDelGuion: la caja quieta con el comienzo del guion. Antes:
+// import { TiraAsiTeSigue, LeyendaVoz } from './TiraAsiTeSigue'
+import { TiraAsiTeSigue, LeyendaVoz, ComienzoDelGuion } from './TiraAsiTeSigue'
 
 interface TarjetaLecturaProps {
   guionResumen?: ResumenGuion
@@ -249,6 +251,19 @@ export default function TarjetaLectura({
             Debajo, la leyenda con las barras de voz. Ver TiraAsiTeSigue.tsx. */}
         {esPrimeraVez && <TiraAsiTeSigue />}
         {esPrimeraVez && <LeyendaVoz />}
+
+        {/* EL COMIENZO DEL GUION, PARA TODOS -estetica general, 16-12-2026, encargo aprobado por Javier: «la idea es que
+            esteticamente algo mejore en general»-. Bajo el titulo, dos renglones del guion en la misma caja casi negra
+            de la tira de la primera vez, pero quieta: sin subrayado, sin animacion, sin rotulo y sin leyenda.
+            No es el texto fantasma que se fue el 24-09-2026 -ver SIN TEXTO FANTASMA, arriba-. Aquel eran cinco
+            renglones a 18 px, cortados por velos y casi todos atenuados: no se alcanzaban a leer, competian con el
+            titulo y Javier sintio que «nos desordena un poco la pantalla». Esta caja son dos renglones a 19 px que se
+            leen enteros -el primero en blanco sobre casi negro-, con el borde de una caja que los ordena, y medidos con
+            el ancho de la caja para que no cuelgue una palabra suelta. Dice lo que el titulo no dice: como empieza el
+            guion que vas a leer, y como se ve al leerlo.
+            El texto sale del resumen de la lista -ResumenGuion.comienzo-, no del guion completo. Sin texto, no hay
+            caja. La primera vez ya esta la tira viva y la caja no se repite. */}
+        {!esPrimeraVez && hayGuion && guionResumen?.comienzo ? <ComienzoDelGuion texto={guionResumen.comienzo} /> : null}
 
         {esPrimeraVez ? (
           /* -portada y editor, 16-12-2026- LA PRIMERA VEZ, UNA PUERTA GRANDE Y UNA CHICA. «Leer en voz alta» a todo

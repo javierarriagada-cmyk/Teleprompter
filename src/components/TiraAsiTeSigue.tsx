@@ -2,7 +2,9 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { bloqueDeBienvenida } from '../app/bienvenida'
 // -16-12-2026- caracteresParaAncho y RENGLONES_DE_LA_TIRA: los renglones salen del ancho medido.
 // Antes: import { renglonesDeMuestra, palabrasDe, posicionDelPaso, MS_POR_PALABRA, VUELTAS } from '../lib/tiraAsiTeSigue'
-import { renglonesDeMuestra, palabrasDe, posicionDelPaso, MS_POR_PALABRA, VUELTAS, caracteresParaAncho, RENGLONES_DE_LA_TIRA, CARACTERES_POR_RENGLON } from '../lib/tiraAsiTeSigue'
+// -estetica general, 17-12-2026- renglonesDelComienzo, para la caja quieta de la tarjeta «Continuar». Antes:
+// import { renglonesDeMuestra, palabrasDe, posicionDelPaso, MS_POR_PALABRA, VUELTAS, caracteresParaAncho, RENGLONES_DE_LA_TIRA, CARACTERES_POR_RENGLON } from '../lib/tiraAsiTeSigue'
+import { renglonesDeMuestra, palabrasDe, posicionDelPaso, MS_POR_PALABRA, VUELTAS, caracteresParaAncho, RENGLONES_DE_LA_TIRA, CARACTERES_POR_RENGLON, renglonesDelComienzo } from '../lib/tiraAsiTeSigue'
 import { movimientoApagado, MS_PANEL, CURVA_NORMAL } from './movimiento'
 import { t, useTextos } from '../textos'
 
@@ -160,6 +162,52 @@ export function LeyendaVoz() {
         <span /><span /><span /><span />
       </span>
       <span>{t('tuHablasSigoTeSigue')}</span>
+    </div>
+  )
+}
+
+// EL COMIENZO DEL GUION EN LA TARJETA «CONTINUAR» -estetica general, 17-12-2026, encargo aprobado por Javier el 16-12-.
+// La misma caja casi negra de la tira «Asi te sigue», pero quieta: sin subrayado, sin animacion, sin rotulo y sin la
+// leyenda de la voz. Dos renglones del guion, como se ven al leer: el primero vivo -blanco, con la banda suave- y el
+// segundo apagado. El texto llega ya resumido -ResumenGuion.comienzo, modelo.ts-: la portada no lee textos completos.
+// Los renglones se miden con la caja, como en la tira. Sin texto no hay caja: lo decide TarjetaLectura.
+export function ComienzoDelGuion({ texto }: { texto: string }) {
+  const [maxCaracteres, setMaxCaracteres] = useState(CARACTERES_POR_RENGLON)
+  const renglones = useMemo(() => renglonesDelComienzo(texto, maxCaracteres), [texto, maxCaracteres])
+  const cajaRef = useRef<HTMLDivElement>(null)
+  const columnaRef = useRef<HTMLDivElement>(null)
+
+  // El ancho del renglon: el de la ventana menos los 8 de cada lado del renglon, igual que en la tira.
+  useEffect(() => {
+    const caja = cajaRef.current
+    if (!caja) return
+    const medir = () => {
+      const ventana = caja.querySelector('.tira-asi-ventana') as HTMLElement | null
+      const ancho = (ventana?.clientWidth ?? 0) - 16
+      const letra = columnaRef.current && typeof window.getComputedStyle === 'function'
+        ? parseFloat(window.getComputedStyle(columnaRef.current).fontSize) || 19
+        : 19
+      setMaxCaracteres(caracteresParaAncho(ancho, letra))
+    }
+    medir()
+    if (typeof ResizeObserver === 'undefined') return
+    const obs = new ResizeObserver(medir)
+    obs.observe(caja)
+    return () => obs.disconnect()
+  }, [])
+
+  if (renglones.length === 0) return null
+  return (
+    <div ref={cajaRef} className="tira-asi tira-asi-quieta" data-testid="comienzo-del-guion" aria-hidden="true">
+      <div className="tira-asi-ventana">
+        <div ref={columnaRef} className="tira-asi-columna">
+          {renglones.map((r, i) => (
+            <p key={i} className={i === 0 ? 'tira-asi-renglon tira-asi-renglon-vivo' : 'tira-asi-renglon'}>
+              {r}
+            </p>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

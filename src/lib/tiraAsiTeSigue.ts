@@ -107,3 +107,36 @@ export function posicionDelPaso(frases: readonly string[], paso: number, vueltas
   }
   return { frase: frases.length - 1, palabra: 0 }
 }
+
+// LOS DOS RENGLONES DE LA TARJETA «CONTINUAR» -estetica general, 17-12-2026, encargo aprobado por Javier el 16-12-.
+// La caja quieta de la portada muestra el comienzo del guion como se ve al leer: cada parrafo empieza renglon y las
+// palabras se reparten hasta maxCaracteres -el que da caracteresParaAncho con el ancho medido de la caja-. Una palabra
+// mas larga que el maximo va sola en su renglon y el CSS la corta con «…». Sin texto, ningun renglon: no hay caja.
+export const RENGLONES_DEL_COMIENZO = 2
+
+export function renglonesDelComienzo(
+  comienzo: string,
+  maxCaracteres: number = CARACTERES_POR_RENGLON,
+  cuantos: number = RENGLONES_DEL_COMIENZO
+): string[] {
+  const renglones: string[] = []
+  if (!(cuantos > 0)) return renglones
+  for (const parrafo of (comienzo || '').split(/\n+/)) {
+    let actual = ''
+    for (const palabra of parrafo.split(/\s+/).filter(Boolean)) {
+      const junto = actual ? `${actual} ${palabra}` : palabra
+      if (actual && junto.length > maxCaracteres) {
+        renglones.push(actual)
+        if (renglones.length >= cuantos) return renglones
+        actual = palabra
+      } else {
+        actual = junto
+      }
+    }
+    if (actual) {
+      renglones.push(actual)
+      if (renglones.length >= cuantos) return renglones
+    }
+  }
+  return renglones
+}

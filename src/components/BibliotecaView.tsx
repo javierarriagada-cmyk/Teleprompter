@@ -620,6 +620,8 @@ export default function BibliotecaView({
   const guionMasReciente = guionDeLaTarjeta(guiones)
   // La tarjeta ya no muestra el texto del guion -TarjetaLectura.tsx, 24-09-2026-,
   // asi que ya no se lee el guion completo para dibujarla.
+  // -estetica general, 17-12-2026- La tarjeta vuelve a mostrar dos renglones del comienzo -ComienzoDelGuion-, pero
+  // salen del resumen de la lista -ResumenGuion.comienzo, ya cortado a 120 caracteres-: tampoco se lee el guion completo.
 
 
   useEffect(() => {

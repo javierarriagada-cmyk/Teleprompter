@@ -72,7 +72,7 @@
   border: 1px solid transparent;
   background: transparent;
   color: var(--color-texto);
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -158,7 +158,7 @@
   align-items: baseline;
   gap: 12px;
   margin-bottom: 12px;
-  font-size: 12px;
+  font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -168,7 +168,7 @@
   text-transform: none;
   letter-spacing: 0;
   font-weight: 500;
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   color: var(--color-texto);
 }
 
@@ -186,7 +186,7 @@
   border: none;
   background: transparent;
   color: var(--color-texto);
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -221,7 +221,7 @@
   border: 1px solid var(--borde-tarjeta);
   background: var(--bg-panel);
   color: var(--color-texto);
-  font-size: 20px;
+  font-size: var(--texto-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 20px; */
   line-height: 1;
 }
 /* EL DESLIZADOR COMO EN EL DIBUJO APROBADO -28-09-2026-: pista gruesa de 16 con el relleno en crema
@@ -277,13 +277,13 @@
   background: none;
   border: none;
   color: var(--color-texto);
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
   font-weight: 500;
   padding: 8px 0;
 }
 .aviso-ficha {
   margin-top: 10px;
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   color: var(--color-apagado);
 }
 .aviso-ficha-urgente {
@@ -377,13 +377,13 @@
   min-width: 0;
 }
 .fila-gestos-nombre {
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
   font-weight: 500;
   color: var(--color-texto);
 }
 .fila-gestos-explicacion {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   color: var(--color-apagado);
 }
 .fila-gestos.deshabilitada .fila-gestos-nombre {
@@ -420,7 +420,7 @@
 }
 .titulo-ajustes {
   font-family: "Source Serif 4", serif;
-  font-size: 22px;
+  font-size: var(--texto-seccion); /* -escala de letra, 17-12-2026- Antes: font-size: 22px; */
   font-weight: 600;
   margin: 0;
 }
@@ -433,7 +433,7 @@
    notan mas claramente diferenciados". Mas aire arriba que abajo: el titulo se pega a su grupo. */
 .titulo-seccion-ajustes {
   margin: 32px 16px 8px;
-  font-size: 12px;
+  font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -521,15 +521,15 @@
   min-width: 0;
 }
 .fila-ajuste-nombre {
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
 }
 .fila-ajuste-explicacion {
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   color: var(--color-apagado);
   margin-top: 2px;
 }
 .fila-ajuste-valor {
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
   color: var(--color-apagado);
   flex-shrink: 0;
 }
@@ -585,7 +585,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--color-texto);
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
   text-align: left;
   padding: 0 14px;
   display: flex;
@@ -603,7 +603,7 @@
   flex-shrink: 0;
   width: 20px;
   text-align: center;
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
   line-height: 1;
   color: var(--color-texto);
 }
@@ -673,7 +673,7 @@
 }
 .texto-dialogo {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
   line-height: 1.5;
   color: var(--color-apagado);
 }
@@ -687,7 +687,7 @@
   border-radius: var(--redondeo-pildora);
   background: transparent;
   color: var(--color-texto);
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
   font-weight: 500;
   cursor: pointer;
 }
@@ -731,7 +731,7 @@
   min-width: 0;
 }
 .fila-consentimiento-nombre {
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
   font-weight: 500;
   color: var(--color-texto);
   margin-bottom: 4px;
@@ -750,7 +750,7 @@
   border: none;
   background: transparent;
   color: var(--color-apagado);
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
   text-decoration: underline;
   cursor: pointer;
 }
@@ -771,7 +771,7 @@
 }
 .dialogo-ajustes-titulo {
   font-family: "Source Serif 4", serif;
-  font-size: 22px;
+  font-size: var(--texto-seccion); /* -escala de letra, 17-12-2026- Antes: font-size: 22px; */
   font-weight: 600;
   margin: 0 0 12px;
 }
@@ -785,7 +785,7 @@
   border-radius: var(--redondeo);
   background: transparent;
   color: var(--color-texto);
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
   text-align: left;
   padding: 0 12px;
   display: flex;
@@ -803,7 +803,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
   font-weight: 600;
   border: 1px solid var(--borde-tarjeta);
 }
@@ -884,7 +884,7 @@
 }
 .menu-adjunto-guion-titulo {
   padding: 8px 14px 6px;
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   font-weight: 600;
   color: var(--color-apagado);
   white-space: nowrap;
@@ -898,7 +898,7 @@
   border: none;
   background: transparent;
   color: var(--color-texto);
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
   text-align: left;
   padding: 0 14px;
   display: flex;
@@ -927,7 +927,7 @@
    el avance de los gestos, debajo de su nombre. En el color normal del texto: el rojo queda para grabar
    y borrar -Javier-. En el boceto -boceto/tarea104- los dos avisos iban en --color-grabando-texto. */
 .aviso-voz-listo-texto {
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   color: var(--color-texto);
   margin-bottom: 12px;
 }
@@ -1123,7 +1123,7 @@
 .rotulo-grupo-fichas {
   padding-left: 4px;
   /* -pulido-1- Antes: font-size: 10px; */
-  font-size: 12px;
+  font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1139,10 +1139,22 @@
   margin: 18px 0 8px;
   background: rgba(255, 255, 255, 0.12);
 }
+/* EL PANEL LISTO A LA MEDIDA DE MATERIAL 3 -estetica general, 17-12-2026, encargo aprobado por Javier el 16-12-.
+   Las fichas son las chips de asistencia de Material 3 -AssistChipTokens-: 32 de alto -la pastilla ::before,
+   que ya media 32-, la palabra en Label Large -14- y el icono de 18. Mismo lugar, mismo color, mismo orden, sin
+   satinado. En el panel quedan tres tamanos de letra: 12 -los rotulos-, 14 -las fichas- y 20 -la duracion-. */
 .dock-listo .ficha-listo {
   padding: 8px 9px;
-  font-size: 12px;
+  /* -estetica general, 17-12-2026- de 12 a 14, Label Large de Material 3. Antes: font-size: 12px; */
+  font-size: var(--texto-label);
   gap: 4px;
+}
+/* -estetica general, 17-12-2026- El icono de cada ficha del panel, de 16 a 18 -AssistChipTokens.IconSize-. Va aqui y
+   no en cada componente: las fichas son las mismas en el riel de lado y en la tableta, donde siguen en 16.
+   Antes: el icono media lo que decia su tamano={16}. */
+.dock-listo .ficha-listo svg {
+  width: 18px;
+  height: 18px;
 }
 .dock-listo .ficha-listo::before {
   border-radius: 999px;
@@ -1207,8 +1219,23 @@
   border: 1px solid rgba(255, 255, 255, 0.10);
 }
 .dock-rotulo-chico {
-  font-size: 11px;
+  font-size: var(--texto-etiqueta); /* -escala de letra, 17-12-2026- Antes: font-size: 11px; */
   color: var(--color-apagado);
+}
+/* -estetica general, 17-12-2026- En el panel LISTO, «sigue tu voz», «dura aprox.» y «Voltear» van de 11 a 12, Label
+   Medium de Material 3, como los rotulos TEXTO y CAMARA. Fuera del panel -la velocidad al leer, el menu del modo-
+   siguen en 11. Antes: 11 tambien aqui. */
+.dock-listo .dock-rotulo-chico {
+  font-size: var(--texto-label-chico);
+}
+/* -estetica general, 17-12-2026- El selector «Ventana flotante» del panel, a los mismos dos tamanos: el nombre en 14
+   y la consecuencia en 12, para que el panel tenga tres tamanos y no cinco. Fuera del panel queda en 15 y 13.
+   Antes: 15 y 13 tambien aqui. */
+.dock-listo .selector-flotante-textos b {
+  font-size: var(--texto-label);
+}
+.dock-listo .selector-flotante-textos small {
+  font-size: var(--texto-label-chico);
 }
 /* Grabar, el botón de hoy, con un brillo rojo suave alrededor. El brillo va en el lugar y no en el
    botón: el botón ya usa box-shadow para su pulso -pulsoEmpezar- y uno pisaría al otro. */
@@ -1249,7 +1276,7 @@
   font-variant-numeric: tabular-nums;
 }
 .dock-duracion {
-  font-size: 20px;
+  font-size: var(--texto-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 20px; */
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--color-texto);
@@ -1290,7 +1317,7 @@
 }
 .dock-panel-titulo {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--texto-titulo); /* -escala de letra, 17-12-2026- Antes: font-size: 18px; */
   font-weight: 600;
   color: var(--color-texto);
   outline: none;
@@ -1350,7 +1377,7 @@
 .dock-seccion,
 .etiqueta-vista-previa {
   margin: 12px 8px 2px;
-  font-size: 11px;
+  font-size: var(--texto-etiqueta); /* -escala de letra, 17-12-2026- Antes: font-size: 11px; */
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1377,12 +1404,12 @@
 /* -mejoras-claridad, 21-10-2026- De 15 a 16: se leía chico. El alto de las filas sigue en 48. Antes: font-size: 15px; */
 .dock-listo .fila-ajuste-nombre,
 .panel-ajustes-flotante .fila-ajuste-nombre {
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
 }
 /* -cuarta vuelta- También en el panel flotante. Antes: .dock-listo .fila-ajuste-valor solo. */
 .dock-listo .fila-ajuste-valor,
 .panel-ajustes-flotante .fila-ajuste-valor {
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
 }
 /* -cuarta vuelta- También en el panel flotante. Antes: .dock-listo .dock-panel-cuerpo .fila-ajuste:last-child solo. */
 .dock-listo .dock-panel-cuerpo .fila-ajuste:last-child,
@@ -1410,10 +1437,10 @@
    ControlesVelocidad.tsx. */
 .selector-modo-bloque { display: flex; flex-direction: column; gap: 8px; padding: 0 0 12px; }
 .selector-modo { display: grid; grid-template-columns: 1fr 1fr; height: 48px; border-radius: 999px; border: 1px solid var(--borde-tarjeta); overflow: hidden; }
-.selector-modo-mitad { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; background: transparent; color: var(--color-texto); font-size: 14px; font-weight: 500; }
+.selector-modo-mitad { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; background: transparent; color: var(--color-texto); font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */ font-weight: 500; }
 .selector-modo-mitad + .selector-modo-mitad { border-left: 1px solid var(--borde-tarjeta); }
 .selector-modo-mitad.elegida { background: var(--color-acento); color: var(--color-texto-acento); }
-.selector-modo-explicacion { font-size: 13px; color: var(--color-apagado); padding: 0 4px; }
+.selector-modo-explicacion { font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */ color: var(--color-apagado); padding: 0 4px; }
 .tarjeta-velocidad { margin: 4px 0 0; }
 .tarjeta-velocidad .fila-ajuste { padding-right: 8px; }
 .icono-menu-modo { display: inline-flex; margin-right: 12px; color: var(--color-apagado); }
@@ -1496,7 +1523,7 @@
   color: #E3E3E3;
   font-family: Roboto, 'Source Sans 3', system-ui, sans-serif;
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--texto-label); /* -escala de letra, 17-12-2026- Antes: font-size: 14px; */
   line-height: 20px;
   cursor: pointer;
 }
@@ -1542,7 +1569,7 @@
   /* El título de las tarjetas del panel -.dock-panel-titulo-. */
   margin: 0;
   /* -segunda corrección del 20-10-2026- Antes: font-size: 18px; */
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
   font-weight: 600;
   color: var(--color-texto);
 }
@@ -1550,7 +1577,7 @@
   /* -segunda corrección del 20-10-2026- 4 px bajo el título y 12 px antes del botón.
      Antes: margin: 6px 0 16px; font-size: 14px; */
   margin: 4px 0 12px;
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   line-height: 1.4;
   color: var(--color-apagado);
 }
@@ -1571,7 +1598,7 @@
   justify-content: center;
   background: var(--color-acento);
   color: var(--color-texto-acento);
-  font-size: 18px;
+  font-size: var(--texto-titulo); /* -escala de letra, 17-12-2026- Antes: font-size: 18px; */
   font-weight: 600;
 }
 /* El correo largo se corta con «…»: nunca en dos renglones ni fuera de la tarjeta. min-width: 0 deja que
@@ -1593,7 +1620,7 @@
    de .dock-listo y .panel-ajustes-flotante va con display: none, y no se veían. El mismo aspecto que
    .fila-ajuste-explicacion; la regla que la esconde en las demás filas no se toca. */
 .linea-secundaria-cuenta {
-  font-size: 13px;
+  font-size: var(--texto-meta); /* -escala de letra, 17-12-2026- Antes: font-size: 13px; */
   color: var(--color-apagado);
   margin-top: 2px;
 }
@@ -1682,7 +1709,7 @@
 .tarjeta-sigo-mas-titulo {
   font-family: "Source Serif 4", serif;
   font-weight: 600;
-  font-size: 28px;
+  font-size: var(--texto-display); /* -escala de letra, 17-12-2026- Antes: font-size: 28px; */
   line-height: 1.15;
   letter-spacing: -0.7px;
   color: var(--color-texto);
@@ -1693,7 +1720,7 @@
 .tarjeta-sigo-mas-etiqueta {
   flex-shrink: 0;
   font-family: "Source Sans 3", system-ui, sans-serif;
-  font-size: 12px;
+  font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   font-weight: 600;
   line-height: 1.25;
   padding: 4px 9px;
@@ -1717,7 +1744,7 @@
   grid-template-columns: 26px 1fr;
   column-gap: 10px;
   align-items: start;
-  font-size: 15px;
+  font-size: var(--texto-cuerpo); /* -escala de letra, 17-12-2026- Antes: font-size: 15px; */
   line-height: 1.25;
   color: var(--color-texto);
 }
@@ -1731,7 +1758,7 @@
 }
 .tarjeta-sigo-mas-nota {
   display: block;
-  font-size: 12px;
+  font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   line-height: 1.3333;
   color: var(--sigo-mas-secundario);
 }
@@ -1747,7 +1774,7 @@
   justify-content: center;
   font-family: "Source Sans 3", system-ui, sans-serif;
   font-weight: 600;
-  font-size: 16px;
+  font-size: var(--texto-cuerpo-grande); /* -escala de letra, 17-12-2026- Antes: font-size: 16px; */
   line-height: 1.25;
   color: var(--empezar-icono);
   background: var(--empezar-fondo);
@@ -1796,7 +1823,7 @@
   100% { opacity: 0; transform: translateX(430%) skewX(-18deg); }
 }
 .fila-sigo-activo-micro {
-  font-size: 12px;
+  font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   color: var(--color-apagado);
   line-height: 1.3;
   padding: 0 16px 10px 54px;
