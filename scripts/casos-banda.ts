@@ -16,7 +16,9 @@ const VARIANTES: Array<{ nombre: string; param: Param }> = [
   { nombre: 'b20/60 ancla cStar', param: { ...B, BANDA_ANCLA: 1 } },
   { nombre: 'b20/60 visible', param: { ...B, BANDA_VISIBLE: 1 } },
   { nombre: 'b20/60 sin vuelta', param: { ...B, BANDA_VUELTA: 0 } },
-  { nombre: 'b20/100 poda', param: { ...B, BANDA_ADELANTE: 100, VUELTA_MS: Infinity, K_EVIDENCIA: Infinity } },
+  // -17-12 noche- la poda es solo el piso de la evidencia -ver saltos-motor.ts-. Antes: también VUELTA_MS: Infinity
+  { nombre: 'b20/100 poda', param: { ...B, BANDA_ADELANTE: 100, K_EVIDENCIA: Infinity } },
+  { nombre: 'b20/100 poda y vuelta sin hora', param: { ...B, BANDA_ADELANTE: 100, VUELTA_MS: Infinity, K_EVIDENCIA: Infinity } },
   { nombre: 'B 35', param: { ...B, BANDA_ADELANTE: 100, BANDA_B: 35 } },
   { nombre: 'B 55', param: { ...B, BANDA_ADELANTE: 100, BANDA_B: 55 } },
   { nombre: 'B 80', param: { ...B, BANDA_ADELANTE: 100, BANDA_B: 80 } }

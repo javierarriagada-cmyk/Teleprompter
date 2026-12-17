@@ -8,9 +8,9 @@ import { casosBanda, leerCasoBanda, revisarVocabulario } from './sinteticoBanda'
 
 const casos = casosBanda()
 const BANDA = { ...PARAM, BANDA: 1, BANDA_ATRAS: 20, BANDA_ADELANTE: 60 }
-// -17-12- la variante que el informe recomienda medir en el teléfono: 20 atrás, 100 adelante, y sin las dos reglas
-// que la banda deja de más -la vuelta que caduca y el piso de evidencia-.
-const PODA = { ...PARAM, BANDA: 1, BANDA_ATRAS: 20, BANDA_ADELANTE: 100, VUELTA_MS: Infinity, K_EVIDENCIA: Infinity }
+// -17-12- la variante que el informe recomienda medir en el teléfono: 20 atrás, 100 adelante, y sin el piso de la
+// evidencia, que con la banda sobra. La hora de la vuelta se queda: sin ella la lectura de 80 min empeora.
+const PODA = { ...PARAM, BANDA: 1, BANDA_ATRAS: 20, BANDA_ADELANTE: 100, K_EVIDENCIA: Infinity }
 const COSTO = ['reinicios', 'cita adelante', 'saltos adelante']
 
 describe('la banda del motor -estudio-', () => {

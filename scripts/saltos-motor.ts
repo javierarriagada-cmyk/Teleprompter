@@ -65,7 +65,11 @@ const ESTUDIO_BANDA: Array<{ nombre: string; param: Param }> = [
   { nombre: 'b30/60', param: { ...BASE_BANDA, BANDA_ATRAS: 30, BANDA_ADELANTE: 60 } },
   // -motor-banda, revisión- la banda sin la vuelta en el tramo, la 20/100 sin las reglas que sobran y la alternativa B
   { nombre: 'b20/60 sin vuelta', param: { ...BASE_BANDA, BANDA_VUELTA: 0 } },
-  { nombre: 'b20/100 poda', param: { ...BASE_BANDA, BANDA_ADELANTE: 100, VUELTA_MS: Infinity, K_EVIDENCIA: Infinity } },
+  // -17-12 noche- la poda es solo el piso de la evidencia: sin él da igual en todo. Quitar además la hora de la vuelta
+  // mejora un falso de toma-34 y empeora uno de la lectura de 80 min -12:41, 3,3 → 10,2 s-: una vuelta vieja que no
+  // caduca tapa la nueva. Se queda. Antes: 'b20/100 poda' era también VUELTA_MS: Infinity
+  { nombre: 'b20/100 poda', param: { ...BASE_BANDA, BANDA_ADELANTE: 100, K_EVIDENCIA: Infinity } },
+  { nombre: 'b20/100 poda y vuelta sin hora', param: { ...BASE_BANDA, BANDA_ADELANTE: 100, VUELTA_MS: Infinity, K_EVIDENCIA: Infinity } },
   { nombre: 'B 55', param: { ...BASE_BANDA, BANDA_ADELANTE: 100, BANDA_B: 55 } }
 ]
 let sobre: Param = AB
