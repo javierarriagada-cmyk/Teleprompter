@@ -76,3 +76,35 @@ test('CameraPreview.java: conserva los fines de línea CRLF', () => {
   assert.equal(texto.replace(/\r\n/g, '\n'), parcharPreview(preview()).texto)
   assert.deepEqual(parcharPreview(texto), { texto, cambio: false })
 })
+
+// -17-12-2026- CameraXView.java: el resguardo del cambio de proporción -NPE de la 858 en CameraXView.java:4943-. El
+// texto copia el ancla de la 8.11.4 con su sangría, y otra «previewContainer.post(() -> {» que no se toca.
+import { RESGUARDOS_VISTA } from '../parcharCamara.mjs'
+const vista = (fin = '\n') => [
+  '            previewContainer.post(() -> {',
+  '                updateGridOverlayBounds();',
+  '            });',
+  '                // Update grid overlay bounds after aspect ratio change',
+  '                previewContainer.post(() -> {',
+  '                    Log.d(',
+  '                        TAG,',
+  ''
+].join(fin)
+
+test('CameraXView.java: el resguardo queda como primera línea de la función que sigue al ancla, y solo ahí', () => {
+  const { texto, cambio } = parcharPreview(vista(), RESGUARDOS_VISTA, 'CameraXView.java')
+  assert.equal(cambio, true)
+  const l = texto.split('\n')
+  assert.equal(l[5], `                    if (previewContainer == null) return; ${MARCA}`)
+  assert.equal(l[6], '                    Log.d(')
+  assert.equal(lineasMarcadas(texto).length, 1)
+  assert.deepEqual(parcharPreview(texto, RESGUARDOS_VISTA, 'CameraXView.java'), { texto, cambio: false })
+  assert.equal(parcharPreview(vista('\r\n'), RESGUARDOS_VISTA, 'CameraXView.java').texto.replace(/\r\n/g, '\n'), texto)
+})
+
+test('CameraXView.java: falla si falta el ancla o si la línea siguiente ya no abre la función', () => {
+  const sin = vista().split('\n').filter((l) => !l.includes('aspect ratio change')).join('\n')
+  assert.throws(() => parcharPreview(sin, RESGUARDOS_VISTA, 'CameraXView.java'), /^Error: CameraXView\.java: esperaba una vez/)
+  const otra = vista().replace('                previewContainer.post(() -> {\n                    Log', '                otraCosa();\n                    Log')
+  assert.throws(() => parcharPreview(otra, RESGUARDOS_VISTA, 'CameraXView.java'), /después de «\/\/ Update grid overlay bounds after aspect ratio change» esperaba/)
+})

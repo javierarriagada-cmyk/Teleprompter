@@ -33,9 +33,20 @@
 // una vez, FALLA y para el armado, igual que con el Recorder. Si los resguardos ya están, no hace nada. Subir el
 // plugin no sirve: la 8.15.4 y el main de Cap-go al 19-11-2026 traen las mismas líneas.
 //
+// RESGUARDO AL CAMBIAR LA PROPORCION -17-12-2026-. En Play, la 1.6 (858) se cerro una vez el 16-12 con
+// NullPointerException en CameraXView.java:4943, en un samsung Galaxy A07 con Android 16, al girar el telefono. Es la
+// misma causa de arriba, del otro lado: al cambiar la proporcion el plugin deja para despues, con
+// previewContainer.post, una funcion que lee previewContainer, y si la camara se apago entretanto ese campo ya es
+// null -CameraXView.java:1033-. Este script le pone a CameraXView.java un cuarto resguardo de una linea, como primera
+// linea de esa funcion: sin previewContainer, fuera -ver RESGUARDOS_VISTA-. Subir el plugin no sirve: la 8.15.8 y la
+// 9.0.1 traen el mismo codigo -revisado el 17-12-2026-.
+//
 // LICENCIA: el plugin es MPL-2.0. Un archivo suyo modificado que viaja dentro del APK obliga a ofrecer el
 // código fuente de ese archivo. Los archivos modificados son CameraXView.java y CameraPreview.java, y el cambio
-// entero es la LINEA de abajo -CameraXView.java- y las tres líneas de RESGUARDOS -CameraPreview.java-.
+// entero es la LINEA de abajo y la línea de RESGUARDOS_VISTA -CameraXView.java- y las tres líneas de RESGUARDOS
+// -CameraPreview.java-.
+// Antes -hasta el 17-12-2026-: «entero es la LINEA de abajo -CameraXView.java- y las tres líneas de RESGUARDOS
+// -CameraPreview.java-.» Razón: el resguardo del cambio de proporción, en CameraXView.java.
 // Antes -hasta el 21-11-2026-: «código fuente de ese archivo. El cambio entero es la LINEA de abajo.»
 // Razón: desde el 21-11-2026 también se modifica CameraPreview.java -los tres resguardos de arriba-.
 import fs from 'node:fs'
@@ -95,35 +106,56 @@ export const RESGUARDOS = [
   }
 ]
 
+// -17-12-2026- El resguardo de CameraXView.java -ver la cabecera-. «previewContainer.post(() -> {» está varias veces en
+// el archivo, así que el ancla es el comentario de arriba, que está una sola vez, y el lugar es «dentro de la
+// siguiente»: la línea que sigue al ancla abre la función y el resguardo va como su primera línea.
+export const RESGUARDOS_VISTA = [
+  {
+    ancla: '// Update grid overlay bounds after aspect ratio change',
+    abre: 'previewContainer.post(() -> {',
+    lugar: 'dentro de la siguiente',
+    linea: `if (previewContainer == null) return; ${MARCA}`
+  }
+]
+
 // Pura, igual que parchar(): devuelve CameraPreview.java con los tres resguardos puestos, o tal cual si ya estaban.
 // Trabaja por líneas y conserva el fin de línea del archivo: con CRLF, la línea nueva también lleva su \r.
-export function parcharPreview(texto) {
+// -17-12-2026- con resguardos y nombre: también pone RESGUARDOS_VISTA en CameraXView.java. Antes:
+// export function parcharPreview(texto) {
+export function parcharPreview(texto, resguardos = RESGUARDOS, nombre = 'CameraPreview.java') {
   const lineas = texto.split('\n')
   const crlf = texto.includes('\r\n')
   const sinCr = (l) => l.endsWith('\r') ? l.slice(0, -1) : l
   // Primero se revisan todas las anclas: si una falla, no se toca nada.
-  const posiciones = RESGUARDOS.map((r) => {
+  const posiciones = resguardos.map((r) => {
     const donde = []
     lineas.forEach((l, i) => { if (sinCr(l).trim() === r.ancla) donde.push(i) })
     if (donde.length !== 1) {
-      throw new Error(`CameraPreview.java: esperaba una vez «${r.ancla}» y está ${donde.length}. ` +
+      throw new Error(`${nombre}: esperaba una vez «${r.ancla}» y está ${donde.length}. ` +
         '¿Cambió la versión de @capgo/camera-preview? La cámara quedaría sin el resguardo -scripts/parcharCamara.mjs-.')
     }
-    return donde[0]
+    // -17-12-2026- «dentro de la siguiente»: la línea que sigue al ancla tiene que abrir la función. Antes: no existía
+    if (r.lugar === 'dentro de la siguiente' && sinCr(lineas[donde[0] + 1] ?? '').trim() !== r.abre) {
+      throw new Error(`${nombre}: después de «${r.ancla}» esperaba «${r.abre}». ` +
+        '¿Cambió la versión de @capgo/camera-preview? La cámara quedaría sin el resguardo -scripts/parcharCamara.mjs-.')
+    }
+    return r.lugar === 'dentro de la siguiente' ? donde[0] + 1 : donde[0]
   })
   const nuevas = []
-  RESGUARDOS.forEach((r, k) => {
+  resguardos.forEach((r, k) => {
+    // -17-12-2026- «dentro de la siguiente» se pone igual que «dentro», sobre la línea que abre. Antes: sin esta línea
+    const dentro = r.lugar === 'dentro' || r.lugar === 'dentro de la siguiente'
     const i = posiciones[k]
     const sangria = sinCr(lineas[i]).match(/^[ \t]*/)[0]
-    const vecina = r.lugar === 'dentro' ? lineas[i + 1] : lineas[i - 1]
+    const vecina = dentro ? lineas[i + 1] : lineas[i - 1]
     if (vecina !== undefined && sinCr(vecina).trim() === r.linea) return
     const veces = lineas.filter((l) => sinCr(l).trim() === r.linea).length
     if (veces > 0) {
-      throw new Error(`CameraPreview.java: el resguardo de «${r.ancla}» está fuera de lugar -scripts/parcharCamara.mjs-.`)
+      throw new Error(`${nombre}: el resguardo de «${r.ancla}» está fuera de lugar -scripts/parcharCamara.mjs-.`)
     }
     nuevas.push({
-      despuesDe: r.lugar === 'dentro' ? i : i - 1,
-      texto: (r.lugar === 'dentro' ? sangria + '    ' : sangria) + r.linea + (crlf ? '\r' : '')
+      despuesDe: dentro ? i : i - 1,
+      texto: (dentro ? sangria + '    ' : sangria) + r.linea + (crlf ? '\r' : '')
     })
   })
   if (nuevas.length === 0) return { texto, cambio: false }
@@ -145,14 +177,23 @@ export function parcharPreview(texto) {
 // ninguno: si un ancla falla, el armado para sin dejar el plugin a medio parchar.
 export function parcharCamara() {
   const original = fs.readFileSync(ARCHIVO, 'utf8')
-  const { texto, cambio } = parchar(original)
+  // -17-12-2026- el bitrate y después el resguardo del cambio de proporción, en el mismo archivo. Antes:
+  // const { texto, cambio } = parchar(original)
+  const bitrate = parchar(original)
+  const vista = parcharPreview(bitrate.texto, RESGUARDOS_VISTA, 'CameraXView.java')
+  const texto = vista.texto
+  const cambio = bitrate.cambio || vista.cambio
   const originalPreview = fs.readFileSync(ARCHIVO_PREVIEW, 'utf8')
   const preview = parcharPreview(originalPreview)
   if (cambio) fs.writeFileSync(ARCHIVO, texto)
   if (preview.cambio) fs.writeFileSync(ARCHIVO_PREVIEW, preview.texto)
-  console.log(cambio
+  // -17-12-2026- el aviso del bitrate mira solo el bitrate. Antes: console.log(cambio
+  console.log(bitrate.cambio
     ? 'Cámara: la grabación queda a 12 Mbps -CameraXView.java del plugin, parchado-'
     : 'Cámara: CameraXView.java ya graba a 12 Mbps')
+  console.log(vista.cambio
+    ? 'Cámara: CameraXView.java queda con el resguardo del cambio de proporción -parchado-'
+    : 'Cámara: CameraXView.java ya tiene el resguardo del cambio de proporción')
   console.log(preview.cambio
     ? 'Cámara: CameraPreview.java queda con los tres resguardos de cámara apagada -parchado-'
     : 'Cámara: CameraPreview.java ya tiene los tres resguardos')
