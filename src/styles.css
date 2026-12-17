@@ -61,6 +61,8 @@
   /* -16-12-2026, Javier: menos aire entre cuadros y pantalla- el relleno lateral de la tarjeta y de las filas de
      la portada: 16, el margen de Material para telefonos. Antes: usaban --aire-4. */
   --aire-tarjeta: 16px;
+  /* -16-12-2026, Javier- 12 visibles arriba y abajo del boton Nuevo guion, que sobresale 6 de su fila. */
+  --aire-titulo-con-boton: 18px;
   --aire-5: 32px;
   /* -mejoras-claridad, 21-10-2026- El aviso con acción, de pie y fuera de la lectura, a 96 del borde de abajo:
      encima de los botones y barras de abajo, como pone Material 3 sus avisos. AvisoBreve.tsx.
@@ -404,7 +406,10 @@ input.texto-display {
   /* -16-12-2026, Javier: «probemos con los dos dejandolos en 14»- de la linea de la letra de «Guiones» a la primera
      fila: 14. La fila mide 48 por el boton Nuevo guion, asi que el margen es solo 3. Medido en la web a 412: con 12
      eran 23. Antes: margin-bottom: var(--aire-3); */
-  margin-bottom: 3px;
+  /* -16-12-2026, Javier- Con 3 el boton Nuevo guion quedaba con 16 arriba y 3 abajo: manda el boton, 12 y 12. La letra
+     de «Guiones» vuelve a quedar a ~23 de su fila. El boton sobresale 6 -margin -6px-: 18 deja 12 visibles.
+     Antes: margin-bottom: 3px; */
+  margin-bottom: var(--aire-titulo-con-boton);
 }
 /* -16-12-2026- De la linea de la letra de «Videos» a su caja: 14 -con 12 eran 19-. Antes: marginBottom aire-3 en linea. */
 .titulo-seccion-videos {

@@ -936,8 +936,11 @@ export default function BibliotecaView({
       {/* 20 y no 32 entre la tarjeta y Guiones -28-09-2026-, la pasada de densidad. */}
       {/* -16-12-2026, Javier- ENTRE SECCIONES, 24 PAREJO: medido en la web a 412, de la tarjeta a la letra de «Guiones»
           habia 28 y de la ultima fila a «Videos» 37. Con 16 aqui y 8 arriba de Videos -TiraGrabaciones- quedan 24 y 25.
-          Antes: marginBottom: 'var(--aire-4)' */}
-      <div style={{ position: 'relative', marginBottom: 'var(--aire-tarjeta)', ...animacionTituloStyle }}>
+          Antes: marginBottom: 'var(--aire-4)'
+          -16-12-2026, Javier: «claramente no es la misma diferencia arriba y abajo del boton»- el boton Nuevo guion -48- es lo
+          mas alto de la fila del titulo: 12 arriba y 12 abajo -.fila-titulo-seccion-. El boton sobresale 6 de la fila -margin -6px-,
+          por eso el token es 18 -medido en la web a 412: 12,0 y 12,7-. Antes: marginBottom: 'var(--aire-tarjeta)' */}
+      <div style={{ position: 'relative', marginBottom: 'var(--aire-titulo-con-boton)', ...animacionTituloStyle }}>
         <TarjetaLectura
           guionResumen={guionMasReciente}
           primeraVez={primeraVez}
