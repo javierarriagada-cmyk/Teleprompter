@@ -20,6 +20,14 @@
 //       ADELANTE_LEJOS o menos del destino, es una CORRECCIÓN: la pantalla vuelve adonde se lee después de un salto
 //       falso hacia adelante -80 min, 40:13, 2556 → 2428-. Si no, falso. Los reinicios quedan para el dedo
 //       -decidido el 15-12-2026- y se informan aparte.
+//   -motor-banda, 17-12-2026- REGLA NUEVA PARA ATRÁS: un retroceso de la pantalla de más de ATRAS_LEJOS que no hizo
+//     el dedo es FALSO, siempre. La regla de arriba -reinicio y corrección- se sigue calculando y queda en 'antes'
+//     para el informe, pero ya no cuenta. Por qué: el 17-12 -moto, 1:47- el lector iba en el token 113 y repitió
+//     de memoria las 21 palabras del primer verso; la pantalla volvió a 25 a los 88,7 s y esta clasificación la
+//     contó como corrección -la voz leía en orden ahí: estaba citando-. Sin el motor de la ventana, el mismo caso
+//     contaba como reinicio a los 79,6 s -la voz nunca volvió: el lector se calló y usó el dedo-. La vara no
+//     distingue una cita larga de un reinicio hasta que el lector sigue; la pantalla no puede esperar a saberlo.
+//     Los reinicios -decidido el 15-12-2026- son del dedo. Antes: reinicio y corrección no contaban como falsos.
 //   - SEGUNDOS LEJOS de un salto falso: hacia atrás, hasta que la pantalla vuelve a ATRAS_LEJOS palabras de donde
 //     estaba -a la mitad del salto si fue más corto-; hacia adelante, hasta que la voz alcanza la pantalla
 //     -ADELANTE_LEJOS- o la pantalla vuelve. En los dos, también si el dedo la mueve o hace otro movimiento lejano.
@@ -48,7 +56,8 @@ export type VaraSaltos = {
 export type PasoSerie = { ms: number; pos: number; aMano?: boolean }
 
 export type TipoMovimiento = 'bueno' | 'falso' | 'reinicio' | 'correccion' | 'relectura' | 'mano'
-export type Movimiento = { ms: number; de: number; a: number; tipo: TipoMovimiento; segundosLejos: number }
+// antes: lo que decía la regla vieja de atrás -reinicio o correccion- cuando la nueva lo cuenta falso. Antes: no existía
+export type Movimiento = { ms: number; de: number; a: number; tipo: TipoMovimiento; segundosLejos: number; antes?: TipoMovimiento }
 
 export type SaltosToma = {
   movimientos: Movimiento[]
@@ -94,6 +103,13 @@ function saltoAtrasDeLaVoz(v: VaraSaltos, ms: number, a: number): 'reinicio' | '
   return r
 }
 
+// -motor-banda, revisión- lo más adelante que leyó la voz entre desde y hasta -ms-; NaN si no leyó. Antes: no existía
+function maxVoz(oc: Array<{ tok: number; ini: number }>, desde: number, hasta: number): number {
+  let m = Number.NaN
+  for (const o of oc) if (o.ini >= desde && o.ini <= hasta && !(o.tok <= m)) m = o.tok
+  return m
+}
+
 // Dónde está la voz en ms: la última palabra que la vara ubicó hasta ese momento.
 function lectorEn(oc: Array<{ tok: number; ini: number }>, ms: number): number {
   let lo = 0
@@ -109,15 +125,37 @@ function lectorEn(oc: Array<{ tok: number; ini: number }>, ms: number): number {
   return i < 0 ? Number.NaN : oc[i].tok
 }
 
-export function medirSaltos(serie: PasoSerie[], vara: VaraSaltos): SaltosToma {
+// -motor-banda, revisión- LAS ACOTACIONES NO SE DICEN. hablados[t]: cuántos tokens dichos -sin acotaciones- hay
+// antes del token t. Con él la distancia de un movimiento se cuenta en palabras dichas: la pantalla que pasa sobre un
+// verso entre corchetes avanza 20 o 30 tokens y el lector solo 3 palabras -toma-25 y toma-34: 46 «falsos» hacia
+// adelante de hoy y de la banda eran eso-. Sin hablados, en tokens, como antes. Antes: siempre en tokens
+export function enHablados(hablados: number[] | undefined, pos: number): number {
+  if (!hablados || !hablados.length) return pos
+  const t = Math.max(0, Math.min(hablados.length - 1, Math.floor(pos)))
+  return hablados[t] + (pos - Math.floor(pos))
+}
+export function contarHablados(esAcotacion: boolean[]): number[] {
+  const h: number[] = []
+  let n = 0
+  for (const a of esAcotacion) {
+    h.push(n)
+    if (!a) n++
+  }
+  h.push(n)
+  return h
+}
+
+export function medirSaltos(serie: PasoSerie[], vara: VaraSaltos, hablados?: number[]): SaltosToma {
   const movimientos: Movimiento[] = []
   const oc = [...vara.ocurrencias].sort((x, y) => x.ini - y.ini)
   for (let k = 1; k < serie.length; k++) {
     const de = serie[k - 1].pos
     const a = serie[k].pos
-    const d = a - de
+    const d0 = a - de
+    // -motor-banda, revisión- la distancia en palabras dichas -enHablados-. Antes: const d = a - de
+    const d = hablados ? enHablados(hablados, a) - enHablados(hablados, de) : d0
     if (serie[k].aMano) {
-      if (Math.abs(d) > 0.5) movimientos.push({ ms: serie[k].ms, de, a, tipo: 'mano', segundosLejos: 0 })
+      if (Math.abs(d0) > 0.5) movimientos.push({ ms: serie[k].ms, de, a, tipo: 'mano', segundosLejos: 0 })
       continue
     }
     if (d <= ADELANTE_LEJOS && d >= -ATRAS_VISIBLE) continue
@@ -136,6 +174,19 @@ export function medirSaltos(serie: PasoSerie[], vara: VaraSaltos): SaltosToma {
       // se contaba falso con 17 s lejos.
       else if (Math.abs(lector3s - a) <= ADELANTE_LEJOS || rachaEnOrden(vara, Math.floor(a) - 10, Math.floor(a) + 30, serie[k].ms - 10000, serie[k].ms + 10000) >= LEE_EN_ORDEN) tipo = 'correccion'
       else tipo = 'falso'
+    }
+    // -motor-banda- la regla nueva: atrás de ATRAS_LEJOS sin el dedo es falso. Antes: reinicio y correccion quedaban
+    // -motor-banda, revisión- una corrección de verdad es la pantalla que vuelve a la voz después de haberse ido
+    // adelante: en los 30 s antes, la voz no llegó a ADELANTE_LEJOS de donde estaba la pantalla. Esa no es falsa
+    // -se contaba dos veces: el salto falso adelante y su vuelta-. Si la voz sí estuvo con la pantalla, el retroceso
+    // la sacó de donde se leía -la cita del 17-12: la voz iba en 113 a los 78 s- y es falso. Antes: toda
+    // corrección de más de ATRAS_LEJOS era falsa
+    const vozMax = maxVoz(oc, serie[k].ms - 30000, serie[k].ms)
+    const adelantada = Number.isFinite(vozMax) && vozMax < de - ADELANTE_LEJOS
+    let antes: TipoMovimiento | undefined
+    if (d < -ATRAS_LEJOS && (tipo === 'reinicio' || (tipo === 'correccion' && !adelantada))) {
+      antes = tipo
+      tipo = 'falso'
     }
     let segundosLejos = 0
     if (tipo === 'falso' && d > 0) {
@@ -162,7 +213,7 @@ export function medirSaltos(serie: PasoSerie[], vara: VaraSaltos): SaltosToma {
       }
       segundosLejos = (fin - serie[k].ms) / 1000
     }
-    movimientos.push({ ms: serie[k].ms, de, a, tipo, segundosLejos })
+    movimientos.push({ ms: serie[k].ms, de, a, tipo, segundosLejos, ...(antes ? { antes } : {}) })
   }
   const lejanos = movimientos.filter((m) => m.tipo === 'bueno' || m.tipo === 'falso' || m.tipo === 'reinicio' || m.tipo === 'correccion')
   const conSalto = (tramos: Array<{ desde: number; hasta: number }>) =>
@@ -214,4 +265,93 @@ export function compararBuenos(hoy: Movimiento[], variante: PasoSerie[]): Compar
     else if (atraso < -ATRASO_TOLERADO_MS) adelantados++
   }
   return { perdidos, dentroDeReinicio, atrasados, adelantados }
+}
+
+// -motor-banda, 17-12-2026- PERDIDO Y VUELTO SOLO. Un tramo en que la pantalla está a más de ATRAS_LEJOS palabras
+// de donde lee la voz -atrás o adelante- mientras la voz lee el guion -la vara ubicó una palabra en los últimos
+// VOZ_RECIENTE_MS-, por PERDIDO_MIN_MS o más. Termina cuando la pantalla vuelve a ADELANTE_LEJOS o menos de la voz:
+// VUELTO SOLO si el dedo no la movió en el tramo, AL DEDO si la movió; SIN VOLVER si la toma termina antes. Lo que
+// se quiere saber de la banda: si el motor que hoy se pierde y vuelve solo sigue volviendo con el tramo.
+// Límite: la vara pone a la voz donde calzan las palabras; en una cita larga dicha de memoria la pone en el pasaje
+// citado, y una pantalla quieta cuenta ahí como perdida -17-12, 1:18 a 1:31-.
+export const PERDIDO_MIN_MS = 2000
+export const VOZ_RECIENTE_MS = 3000
+// -motor-banda, revisión- los segundos son de voz: una pausa o una improvisación sin palabras del guion no suma
+// -antes sumaba todo, hasta que la pantalla volvía-. Y el tramo en que la pantalla no se movió y la voz volvió a
+// ella se separa: CITA si la voz volvió de un salto -vara, saltos_naturales: el lector citaba y la pantalla estaba
+// bien-, ESPERA si volvió leyendo en orden -un reinicio: la pantalla esperó a que el lector llegara-. Antes: los
+// dos eran 'solo'
+export type FinPerdida = 'solo' | 'espera' | 'cita' | 'dedo' | 'sin volver'
+export type Perdidas = { tramos: number; vueltoSolo: number; espera: number; cita: number; alDedo: number; sinVolver: number; segundos: number; segundosEspera: number; segundosCita: number; lista: Array<{ ms: number; hastaMs: number; fin: FinPerdida; peor: number; segundos: number }> }
+
+export function medirPerdidas(serie: PasoSerie[], vara: VaraSaltos, hablados?: number[]): Perdidas {
+  const oc = [...vara.ocurrencias].sort((x, y) => x.ini - y.ini)
+  const r: Perdidas = { tramos: 0, vueltoSolo: 0, espera: 0, cita: 0, alDedo: 0, sinVolver: 0, segundos: 0, segundosEspera: 0, segundosCita: 0, lista: [] }
+  let desde = Number.NaN
+  let dedo = false
+  let peor = 0
+  let conVoz = 0 // ms de voz dentro del tramo
+  let ultimo = Number.NaN // ms de la última muestra con voz
+  let posDesde = 0
+  let movio = false
+  const cerrar = (hasta: number, fin0: 'solo' | 'dedo' | 'sin volver', posHasta: number) => {
+    if (conVoz >= PERDIDO_MIN_MS) {
+      let fin: FinPerdida = fin0
+      if (fin0 === 'solo' && !movio && Math.abs(posHasta - posDesde) <= ADELANTE_LEJOS) {
+        const salto = vara.saltos_naturales.some((t) => t.ms >= desde && t.ms <= hasta + 1000 && Math.abs(t.a_tok - posHasta) <= ATRAS_LEJOS)
+        fin = salto ? 'cita' : 'espera'
+      }
+      const seg = conVoz / 1000
+      r.tramos++
+      if (fin === 'solo') r.vueltoSolo++
+      else if (fin === 'espera') r.espera++
+      else if (fin === 'cita') r.cita++
+      else if (fin === 'dedo') r.alDedo++
+      else r.sinVolver++
+      if (fin === 'cita') r.segundosCita += seg
+      else r.segundos += seg
+      if (fin === 'espera') r.segundosEspera += seg
+      r.lista.push({ ms: desde, hastaMs: hasta, fin, peor, segundos: seg })
+    }
+    desde = Number.NaN
+    dedo = false
+    peor = 0
+    conVoz = 0
+    movio = false
+  }
+  for (const p of serie) {
+    if (Number.isFinite(desde) && p.aMano) dedo = true
+    if (Number.isFinite(desde) && Math.abs(p.pos - posDesde) > ADELANTE_LEJOS) movio = true
+    const i = ultimaHasta(oc, p.ms)
+    if (i < 0 || p.ms - oc[i].ini > VOZ_RECIENTE_MS) continue
+    const gap = enHablados(hablados, p.pos) - enHablados(hablados, oc[i].tok) // -revisión- en palabras dichas
+    if (Number.isFinite(desde) && Number.isFinite(ultimo) && p.ms - ultimo <= VOZ_RECIENTE_MS) conVoz += p.ms - ultimo
+    ultimo = p.ms
+    if (!Number.isFinite(desde)) {
+      if (gap < -ATRAS_LEJOS || gap > ATRAS_LEJOS) {
+        desde = p.ms
+        peor = gap
+        posDesde = p.pos
+        conVoz = 0
+      }
+    } else {
+      if (Math.abs(gap) > Math.abs(peor)) peor = gap
+      if (Math.abs(gap) <= ADELANTE_LEJOS) cerrar(p.ms, dedo ? 'dedo' : 'solo', p.pos)
+    }
+  }
+  if (Number.isFinite(desde) && serie.length) cerrar(serie[serie.length - 1].ms, dedo ? 'dedo' : 'sin volver', serie[serie.length - 1].pos)
+  return r
+}
+function ultimaHasta(oc: Array<{ tok: number; ini: number }>, ms: number): number {
+  let lo = 0
+  let hi = oc.length - 1
+  let i = -1
+  while (lo <= hi) {
+    const m = (lo + hi) >> 1
+    if (oc[m].ini <= ms) {
+      i = m
+      lo = m + 1
+    } else hi = m - 1
+  }
+  return i
 }

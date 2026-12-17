@@ -138,6 +138,23 @@ export const PARAM = {
   // Medido en 101 tomas -vara-: los saltos buenos hacia adelante van de 6 a 29 palabras; en la lectura de 80 minutos
   // se veían unas 140 y el salto falso de las 40:06 -2429 → 2550, 121- cabía. Antes: no existía -lo que se ve-
   VENTANA_TOPE: 60,
+  // 6. -motor-banda, 17-12-2026- LA BANDA. PROTOTIPO PARA MEDIR, rama motor-banda: no es parte del producto. Con
+  // BANDA en 0 el modelo es el de b1db191, sin ningún cambio. Con BANDA en 1 el estado del filtro -R y F, paso-
+  // existe solo en un tramo alrededor del ancla: BANDA_ATRAS sub-palabras atrás y BANDA_ADELANTE adelante; fuera
+  // de él vale 0. El tramo se mueve con el ancla; más lejos se va con el dedo -recolocar-, que pone el ancla donde
+  // se tocó. El salto lejano -LEJOS, VOLVER_LEJOS- se reparte solo hacia adelante dentro del tramo, como lo hacía
+  // la ventana -VENTANA_RAZON por sub-palabra-; hacia atrás queda la relectura de ATRAS_MAX, recortada al tramo.
+  // Por qué 20 y 60: en 101 tomas -vara, 15-12-2026- las 104 relecturas fueron de 17 palabras o menos y solo 3
+  // vueltas pasaron de 20 -reinicios de 38, 109 y 127-; los 12 saltos naturales adelante, de 6 a 29; VENTANA_TOPE 60
+  // no perdió ningún salto bueno en la lectura de 80 minutos. Se miden también otros tramos -informe en
+  // /mnt/project-files/sigo-motor-banda/, fuera del repositorio-. Antes: no existía -como 0-
+  BANDA: 0, //            1: el filtro solo existe en el tramo; 0: en todo el guion, como antes
+  BANDA_ATRAS: 20, //     sub-palabras atrás del ancla
+  BANDA_ADELANTE: 60, //  sub-palabras adelante del ancla
+  BANDA_ANCLA: 0, //      0: la pantalla del modelo -disp-; 1: el mejor lugar del modelo -cStar-
+  BANDA_VISIBLE: 0, //    1: además, el salto adelante solo hasta lo último que se ve -verRango-, como la ventana
+  BANDA_VUELTA: 1, //     1: el tramo incluye la vuelta de un salto adelante -banda-; 0: no
+  BANDA_B: 0, //          > 0: alternativa B -crearModeloB-, sub-palabras en orden fuera del tramo para irse allá
 }
 export type Param = typeof PARAM
 
@@ -201,11 +218,15 @@ export type Modelo = {
   // -G6, RESPUESTA-G6-1 punto 3b- Cuánto guarda el modelo: muestras de volumen -vozMs, vozAcum- y emisiones en el
   // caché -cacheE-. Solo lee: es para el test de la lectura de 60 minutos, que prueba que la memoria queda plana.
   memoria(): { voz: number; cacheE: number }
+  // -motor-banda- prototipo: las veces que el tramo quedó vacío y el tramo de ahora, en sub-palabras. Antes: no existía
+  banda?(): { rescates: number; tramo: [number, number]; relocaciones?: number }
 }
 
 type Sub = { w: string; tok: number; frac: number }
 
-function leven(a: string, b: string): number {
+// -motor-banda, 17-12-2026- leven y parecida se exportan para que los guiones sintéticos -sinteticoBanda.ts- midan
+// con la misma regla del motor qué palabras le parecen iguales. No cambia nada del modelo. Antes: sin export
+export function leven(a: string, b: string): number {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
   for (let i = 1; i <= a.length; i++) {
     const cur = [i]
@@ -214,7 +235,7 @@ function leven(a: string, b: string): number {
   }
   return prev[b.length]
 }
-function parecida(a: string, b: string): boolean {
+export function parecida(a: string, b: string): boolean {
   if (Math.abs(a.length - b.length) > 2) return false
   return leven(a, b) <= Math.max(1, Math.floor(Math.min(a.length, b.length) / 4))
 }
@@ -224,7 +245,74 @@ function parecida(a: string, b: string): boolean {
 // ya entregan las palabras en el reloj de performance.now() -ceroAudioPerf + start × 1000, ver
 // palabrasConTiempo en motor/registroVoz.ts-, así que ahí inicio es 0. idioma: si no viene, el del guion; un
 // guion de texto suelto se toma en castellano, como el prototipo.
+// -motor-banda, 17-12-2026- ALTERNATIVA B, PROTOTIPO PARA MEDIR. La banda y, en paralelo, un segundo modelo sin
+// banda ni ventana -el salto lejano a todo el guion- que solo mira: si su mejor lugar queda fuera del tramo y avanza
+// en orden BANDA_B sub-palabras seguidas, con BANDA_B palabras oídas desde su último salto y sin improvisar -una cita
+// larga leída de corrido-, la banda se pone ahí, como con el dedo.
+// Con BANDA_B en 0 no existe. Antes: no existía
+function crearModeloB(guion: Guion | string, inicio: number, p: Param, idioma?: string): Modelo {
+  const m = crearModeloBase(guion, inicio, { ...p, BANDA_B: 0 }, idioma)
+  const g = crearModeloBase(guion, inicio, { ...p, BANDA: 0, BANDA_B: 0, VENTANA: 0 }, idioma)
+  let desde = Number.NaN // sub-palabra donde empezó la racha en orden del modelo global
+  let previo = Number.NaN
+  let relocaciones = 0
+  return {
+    ...m,
+    oirParcial: (t, ms) => {
+      m.oirParcial(t, ms)
+      g.oirParcial(t, ms)
+    },
+    oirFinal: (pal, ms) => {
+      m.oirFinal(pal, ms)
+      g.oirFinal(pal, ms)
+    },
+    oirVolumen: (r, ms) => {
+      m.oirVolumen(r, ms)
+      g.oirVolumen(r, ms)
+    },
+    verRango: (a, b) => {
+      m.verRango(a, b)
+      g.verRango(a, b)
+    },
+    recolocar: (tok) => {
+      m.recolocar(tok)
+      g.recolocar(tok)
+      desde = previo = Number.NaN
+    },
+    reiniciar: () => {
+      m.reiniciar()
+      g.reiniciar()
+      desde = previo = Number.NaN
+    },
+    mostrar: (ms) => {
+      g.mostrar(ms)
+      const eg = g.estado()
+      const c = eg.cStar
+      // la racha: el mejor lugar global avanza en orden -0 a 3 sub-palabras, o retrocede lo que el reconocedor corrige-
+      if (!Number.isFinite(previo) || c < previo - REVISION_PARCIAL || c > previo + 8) desde = c
+      previo = c
+      const tm = m.banda!().tramo
+      const fuera = c < tm[0] || c > tm[1]
+      if (!fuera) desde = c
+      else if (c - desde >= p.BANDA_B && eg.desdeSalto >= p.BANDA_B && eg.leyendo >= p.BANDA_B && !eg.fuera && eg.conf >= p.CONF_SALTO) {
+        const tok = g.tokenDicho()
+        if (tok !== null) {
+          m.recolocar(tok + 1)
+          relocaciones++
+          desde = c
+        }
+      }
+      return m.mostrar(ms)
+    },
+    banda: () => ({ ...m.banda!(), relocaciones })
+  }
+}
+
 export function crearModelo(guion: Guion | string, inicio: number, p: Param = PARAM, idioma?: string): Modelo {
+  return p.BANDA > 0 && p.BANDA_B > 0 ? crearModeloB(guion, inicio, p, idioma) : crearModeloBase(guion, inicio, p, idioma)
+}
+
+function crearModeloBase(guion: Guion | string, inicio: number, p: Param = PARAM, idioma?: string): Modelo {
   const idiomaGuion = idioma ?? (typeof guion === 'string' ? 'es' : guion.idioma || 'es')
   const enCastellano = idiomaGuion.toLowerCase().startsWith('es')
   // -G6- EL INGLÉS COMPARA TAMBIÉN POR SONIDO, como el seguidor viejo -suenanParecido, fonetica.ts-: Vosk oye
@@ -288,13 +376,17 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
 
   // Un paso del filtro: R[c] = prob. de estar leyendo con c sub-palabras ya dichas; F[c], improvisando después
   // de c. Costo O(S × 25): el salto a cualquier parte se suma una vez -Nakamura 2016-.
-  function paso(R: Float64Array, F: Float64Array, w: string): [Float64Array, Float64Array] {
+  // -motor-banda- t: el tramo de este paso. Al repetir un parcial desde el puesto de control -avanzar- cada palabra
+  // usa el tramo que tuvo la primera vez, no el de la pantalla de ahora. Antes: sin t
+  function paso(R: Float64Array, F: Float64Array, w: string, t?: [number, number]): [Float64Array, Float64Array] {
     const e = emisiones(w)
     const R2 = new Float64Array(S + 1)
     const F2 = new Float64Array(S + 1)
     let totR = 0
     let totF = 0
-    for (let c = 0; c <= S; c++) {
+    // -motor-banda- el tramo donde existe el filtro: todo el guion sin BANDA. Antes: el for iba de 0 a S
+    const [b0, b1] = p.BANDA > 0 ? (t ?? banda()) : [0, S]
+    for (let c = b0; c <= b1; c++) {
       const a = R[c]
       const f = F[c]
       totR += a
@@ -320,7 +412,20 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     // const lejos = (totR * p.LEJOS + totF * p.VOLVER_LEJOS) / Math.max(1, S)
     // for (let k = 0; k < S; k++) R2[k + 1] += lejos * e[k]
     const lejos = (totR * p.LEJOS + totF * p.VOLVER_LEJOS) / Math.max(1, S)
-    if (p.VENTANA > 0) {
+    if (p.BANDA > 0) {
+      // -motor-banda- el salto lejano, solo adelante y dentro del tramo; con BANDA_VISIBLE, además hasta lo que se ve.
+      // Después, lo que la relectura o el paso dejaron fuera del tramo se borra.
+      const k0 = Math.max(0, Math.min(S - 1, ancla()))
+      let k1 = Math.min(S - 1, b1 - 1)
+      if (p.BANDA_VISIBLE > 0 && rangoHasta >= k0) k1 = Math.min(k1, rangoHasta)
+      let g = lejos * p.VENTANA_DENSIDAD
+      for (let k = k0; k <= k1; k++) {
+        R2[k + 1] += g * e[k]
+        g *= p.VENTANA_RAZON
+      }
+      for (let c = 0; c < b0; c++) R2[c] = F2[c] = 0
+      for (let c = b1 + 1; c <= S; c++) R2[c] = F2[c] = 0
+    } else if (p.VENTANA > 0) {
       const [k0, k1] = ventanaLejos()
       let g = lejos * p.VENTANA_DENSIDAD
       for (let k = k0; k <= k1 && k < S; k++) {
@@ -330,6 +435,13 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     } else for (let k = 0; k < S; k++) R2[k + 1] += lejos * e[k]
     let z = 0
     for (let c = 0; c <= S; c++) z += R2[c] + F2[c]
+    // -motor-banda- si nada quedó en el tramo -no debería pasar: SOBRA deja algo donde estaba-, el lector está en el
+    // ancla. Se cuenta, para el informe. Antes: no existía
+    if (p.BANDA > 0 && !(z > 0)) {
+      rescates++
+      R2[Math.max(b0, Math.min(b1, ancla()))] = 1
+      z = 1
+    }
     for (let c = 0; c <= S; c++) {
       R2[c] /= z
       F2[c] /= z
@@ -341,16 +453,21 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   // guardando el estado tras cada palabra para no repetir el prefijo que no cambió.
   let cpR: Float64Array = new Float64Array(S + 1)
   let cpF: Float64Array = new Float64Array(S + 1)
-  let cache: Array<{ w: string; R: Float64Array; F: Float64Array }> = []
+  // -motor-banda- t: el tramo con que se dio cada paso. Antes: sin t
+  let cache: Array<{ w: string; R: Float64Array; F: Float64Array; t?: [number, number] }> = []
   function avanzar(ws: string[]) {
     let i = 0
     while (i < cache.length && i < ws.length && cache[i].w === ws[i]) i++
+    // -motor-banda- los tramos de los pasos que se van a repetir: el parcial corregido se vuelve a dar donde se dio,
+    // aunque la pantalla ya haya avanzado con él. Antes: no existía
+    const tramos = cache.map((x) => x.t)
     cache.length = i
     let R = i ? cache[i - 1].R : cpR
     let F = i ? cache[i - 1].F : cpF
     for (; i < ws.length; i++) {
-      ;[R, F] = paso(R, F, ws[i])
-      cache.push({ w: ws[i], R, F })
+      const t = p.BANDA > 0 ? (tramos[i] ?? banda()) : undefined
+      ;[R, F] = paso(R, F, ws[i], t)
+      cache.push({ w: ws[i], R, F, t })
     }
     return { R, F }
   }
@@ -398,6 +515,8 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
   let rangoHasta = -1
   // -G4- B3: dónde volvió el mejor lugar en el último retroceso -ver mostrar-; NaN si no volvió atrás. Antes: no existía
   let inicioAtras = Number.NaN
+  // -motor-banda- veces que el tramo quedó vacío -paso-. Antes: no existía
+  let rescates = 0
 
   function ponerEn(c: number) {
     cpR = new Float64Array(S + 1)
@@ -654,6 +773,24 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     rangoDesde = subDeToken(Math.max(0, Math.floor(primera)))
     rangoHasta = subDeToken(Math.floor(ultima) + 1) - 1
   }
+  // -motor-banda- el ancla del tramo y el tramo -[b0, b1], en sub-palabras-. Antes: no existía
+  function ancla(): number {
+    return p.BANDA_ANCLA > 0 ? cStar : Math.floor(disp)
+  }
+  function banda(): [number, number] {
+    const a = ancla()
+    let b0 = Math.max(0, a - p.BANDA_ATRAS)
+    const b1 = Math.min(S, a + p.BANDA_ADELANTE)
+    // -motor-banda- LA VUELTA QUEDA EN EL TRAMO. Si la pantalla saltó adelante -vuelta, mostrar- y el lector seguía
+    // donde estaba -una cita de más adelante-, el tramo nuevo dejaba ese lugar afuera y la pantalla no volvía nunca:
+    // con una cita de 30 a 55 adelante quedaba de 26 a 46 palabras adelante. Mientras la vuelta esté a
+    // BANDA_ADELANTE + BANDA_ATRAS o menos detrás -el salto llega hasta BANDA_ADELANTE y la cita sigue un poco-,
+    // el tramo llega hasta BANDA_ATRAS antes de ella. Más lejos, la vuelta ya no estira el tramo: tras un salto bueno
+    // el tramo no crece hacia atrás sin fin. Antes: no existía
+    if (p.BANDA_VUELTA > 0 && Number.isFinite(vuelta) && vuelta < disp && disp - vuelta <= p.BANDA_ADELANTE + p.BANDA_ATRAS)
+      b0 = Math.min(b0, Math.max(0, Math.floor(vuelta) - p.BANDA_ATRAS))
+    return [b0, b1]
+  }
   // Las sub-palabras adonde puede ir el salto lejano: desde la pantalla del modelo hasta la última que se ve.
   function ventanaLejos(): [number, number] {
     const k0 = Math.max(0, Math.min(S - 1, Math.floor(disp)))
@@ -782,6 +919,8 @@ export function crearModelo(guion: Guion | string, inicio: number, p: Param = PA
     // -G6, RESPUESTA-G6-1-
     tokenDicho,
     // -G6, RESPUESTA-G6-1 punto 3b- Antes: no existía.
-    memoria: () => ({ voz: vozMs.length, cacheE: cacheE.size })
+    memoria: () => ({ voz: vozMs.length, cacheE: cacheE.size }),
+    // -motor-banda- solo para medir el prototipo. Antes: no existía
+    banda: () => ({ rescates, tramo: p.BANDA > 0 ? banda() : [0, S] })
   }
 }
