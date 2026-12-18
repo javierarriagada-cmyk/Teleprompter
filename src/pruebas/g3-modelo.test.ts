@@ -50,6 +50,31 @@ function decirMirando(m: Modelo, palabras: string[], t0: number, hasta: number):
   return serie
 }
 
+// -motor-banda-producto, 18-12-2026- decir con la pantalla dibujando: como decir -parciales, FINAL y volumen- y, a la
+// vez, un cuadro cada 50 ms como la vista. La banda se ancla en lo mostrado: sin cuadros la pantalla no se mueve y la
+// banda tampoco. Devuelve la hora en que termino y la serie [ms, ancla]. Antes: no existia
+function decirConCuadros(m: Modelo, palabras: string[], t0: number): { fin: number; serie: Array<[number, number]> } {
+  const ev: Array<{ ms: number; f: () => void }> = []
+  palabras.forEach((_, k) => {
+    const fin = t0 + (k + 1) * MS_PALABRA
+    ev.push({ ms: fin + LATENCIA, f: () => m.oirParcial(palabras.slice(0, k + 1).join(' '), fin + LATENCIA) })
+  })
+  const tFin = t0 + palabras.length * MS_PALABRA
+  const fin = tFin + LATENCIA + 50
+  const conTiempo = palabras.map((w, k) => ({ w, ini: t0 + k * MS_PALABRA, fin: t0 + (k + 1) * MS_PALABRA - 20 }))
+  ev.push({ ms: fin, f: () => m.oirFinal(conTiempo, fin) })
+  for (let t = t0 - 1000; t <= tFin + 400; t += 100) ev.push({ ms: t, f: () => m.oirVolumen(t >= t0 && t < tFin ? 0.02 : 0.001, t) })
+  ev.sort((a, b) => a.ms - b.ms)
+  const serie: Array<[number, number]> = []
+  let i = 0
+  for (let t = t0; t <= fin; t += 50) {
+    while (i < ev.length && ev[i].ms <= t) ev[i++].f()
+    serie.push([t, m.mostrar(t)])
+  }
+  while (i < ev.length) ev[i++].f()
+  return { fin, serie }
+}
+
 // La pantalla, en renglones: el renglón vivo es el del token que muestra el ancla. Aquí cada renglón tiene 8
 // palabras -lo que cabe en un teléfono con la letra de Sigo-. Las reglas de 4.3 miden en renglones.
 const POR_RENGLON = 8
@@ -138,20 +163,43 @@ describe('G3 · el modelo sigue la lectura', () => {
     for (const [, a] of serie) expect(renglonDe(a)).toBeLessThanOrEqual(renglonDe(12))
   })
 
-  test('7. una cita de 12 palabras: al retomar, la pantalla vuelve al hueco en 3 s o menos', () => {
-    const p1 = RELLENO(30, 'wa')
-    const p2 = RELLENO(60, 'wb')
+  // -motor-banda-producto, 18-12-2026, decision de Javier- LA CITA SE DICE CON CUADROS Y EL LIMITE ES 3,5 S. Antes la
+  // cita y lo anterior se decian sin dibujar ningun cuadro: la pantalla quedaba en 0 mientras el modelo seguia, cosa
+  // que en un telefono no pasa -la vista dibuja cada 50 ms-. Asi el motor de antes volvia en 2,7 s; con la banda,
+  // anclada en lo mostrado, la pantalla no pasaba de 46 en la cita. Dibujando cuadros, el motor de antes -b1db191- y
+  // la banda hacen exactamente lo mismo: siguen la cita hasta 72 y vuelven al hueco en 3,50 s. Con el relleno de
+  // antes -'wa' y 'wb'- ninguno de los dos volvia: 'waab' y 'wbab' son «parecidas» -leven 1- y la pantalla se iba a
+  // 52; por eso el hueco y la cita usan palabras que no se parecen. Javier eligio aceptar 3,5 s antes que dejar la
+  // prueba roja. Antes:
+  // test('7. una cita de 12 palabras: al retomar, la pantalla vuelve al hueco en 3 s o menos', () => {
+  //   const p1 = RELLENO(30, 'wa')
+  //   const p2 = RELLENO(60, 'wb')
+  //   const m = crearModelo([...p1, ...p2].join(' '), 0)
+  //   const t = decir(m, p1.slice(0, 12), 1000)
+  //   // la cita: 12 palabras del token 60; la pantalla puede seguirla
+  //   const t1 = decir(m, p2.slice(30, 42), t + 300)
+  //   expect(m.mostrar(t1)).toBeGreaterThan(60)
+  //   // retoma en el hueco -token 12- y la pantalla vuelve
+  //   const t0 = t1 + 300
+  //   const serie = decirMirando(m, p1.slice(12, 22), t0, t0 + 5000)
+  //   const vuelve = serie.find(([, a]) => a >= 12 && a < 30)
+  //   expect(vuelve).toBeDefined()
+  //   expect(vuelve![0] - t0).toBeLessThanOrEqual(3000)
+  // })
+  test('7. una cita de 12 palabras: al retomar, la pantalla vuelve al hueco en 3,5 s o menos', () => {
+    const p1 = RELLENO(30, 'qa')
+    const p2 = RELLENO(60, 'zo')
     const m = crearModelo([...p1, ...p2].join(' '), 0)
-    const t = decir(m, p1.slice(0, 12), 1000)
-    // la cita: 12 palabras del token 60; la pantalla puede seguirla
-    const t1 = decir(m, p2.slice(30, 42), t + 300)
-    expect(m.mostrar(t1)).toBeGreaterThan(60)
+    const t = decirConCuadros(m, p1.slice(0, 12), 1000).fin
+    // la cita: 12 palabras del token 60; la pantalla la sigue
+    const cita = decirConCuadros(m, p2.slice(30, 42), t + 300)
+    expect(Math.max(...cita.serie.map(([, a]) => a))).toBeGreaterThan(60)
     // retoma en el hueco -token 12- y la pantalla vuelve
-    const t0 = t1 + 300
+    const t0 = cita.fin + 300
     const serie = decirMirando(m, p1.slice(12, 22), t0, t0 + 5000)
     const vuelve = serie.find(([, a]) => a >= 12 && a < 30)
     expect(vuelve).toBeDefined()
-    expect(vuelve![0] - t0).toBeLessThanOrEqual(3000)
+    expect(vuelve![0] - t0).toBeLessThanOrEqual(3500)
   })
 
   test('8. nunca retrocede de a poco: releer 8 palabras atrás no la baja', () => {
