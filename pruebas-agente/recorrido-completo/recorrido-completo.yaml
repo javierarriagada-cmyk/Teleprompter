@@ -1,0 +1,119 @@
+# -18-12-2026- SIN TIEMPOS PARA EL ROBOT: el agente de Test Lab no mide segundos. En el Galaxy A10 (1.7, 872) grabo 1:24
+# cuando se le pedian 8 s y se enredo con las pausas: el recorrido pedia algo que el robot no puede cumplir y la prueba
+# salia roja en cada version sin que Sigo fallara. Ahora cada paso es una accion que se ve, y el largo de la toma da igual.
+# Recorrido completo de la 1.4 -837- para Test Lab, 02-12-2026, pedido por la sesion principal de Sigo.
+# Tres pruebas independientes en el mismo envio: si el agente se enreda en una no tapa a las otras.
+#  1. portada y oferta de Sigo+ abierta desde Ajustes -tarjeta C1-.
+#  2. grabar con velocidad fija y CON PAUSAS, guardar con filtro Calido en la galeria -C10, #189-.
+#  3. dos toques seguidos en «Nuevo guion» y volver a la lista, sin guion fantasma -#191-.
+# La APK universal sacada del AAB no trae las voces -son paquetes a pedido y Play responde -15 a una APK instalada
+# a mano-: «Con la voz» no se puede probar aqui, por eso se graba con «Velocidad fija». La oferta inicial de Sigo+
+# sale SOLA una vez, al terminar la primera toma: el agente la cierra con la X y sigue.
+# LIMITE: el agente toca de a un paso, con segundos entre uno y otro. El doble toque de la prueba 3 es lo mas rapido
+# que puede hacer, NO garantiza reproducir la carrera de #191 -que se midio con la lista demorada 30 ms-.
+tests:
+  - id: portada-y-oferta
+    displayName: Portada y oferta de Sigo+ desde Ajustes
+    steps:
+      - goal: Open the app and wait until the main screen is shown.
+        hint: >-
+          The main screen shows the brand "Sigo" at the top and a large card with a welcome
+          script titled "Hola". If a welcome or offer screen appears first, close it.
+        finalScreenAssertion: The main screen shows the word "Sigo" and a script titled "Hola".
+      - goal: Open the app settings.
+        hint: >-
+          Tap the round gear button at the top right of the main screen, named "Abrir ajustes".
+        finalScreenAssertion: A settings panel titled "Ajustes" is shown.
+      - goal: Open the Sigo+ offer from its card.
+        hint: >-
+          In the settings panel, find the card titled "Sigo+" (scroll down if needed) and tap its
+          button "Ver Sigo+".
+        # Antes: exigia ver los dos planes y la prueba de 7 dias. Los telefonos de Test Lab no tienen cuenta de
+        # Google Play con compras: el muro de compra abre con un aviso de que la compra no esta disponible
+        # -BILLING_UNAVAILABLE en el logcat, 1.7 872- y la prueba salia roja en los 4 telefonos en cada version.
+        finalScreenAssertion: >-
+          A Sigo+ purchase screen opened. On test phones purchases are not available, so instead
+          of plans it may show a message saying that the purchase is not possible; that is fine.
+          Do NOT buy anything.
+      - goal: Close the offer without buying and go back to the main screen.
+        hint: >-
+          If a message about the purchase is shown, close it with its button. Then tap the round X
+          button at the top right of the offer, or press the system back button once. Then close the
+          settings panel and, if needed, press the system back button once.
+        finalScreenAssertion: >-
+          The main screen shows the word "Sigo" and a script titled "Hola", and no crash dialog
+          and no Android home screen is visible.
+
+  - id: grabar-con-pausas-y-filtro
+    displayName: Grabar con pausas y guardar con filtro Calido
+    steps:
+      - goal: Open the app and wait until the main screen is shown.
+        hint: >-
+          The main screen shows the brand "Sigo" at the top and a large card with a welcome
+          script titled "Hola". If a welcome or offer screen appears first, close it.
+        finalScreenAssertion: The main screen shows the word "Sigo" and a script titled "Hola".
+      - goal: Open the welcome script in recording mode with fixed speed.
+        hint: >-
+          On the large card at the top, tap "Grabar". If Android asks for permission to use the
+          camera or the microphone, allow it. On the recording screen there is a small pill that
+          says "Con la voz" above the other small buttons; tap it and choose "Velocidad fija".
+          If a message about downloading the voice appears, close it.
+        finalScreenAssertion: >-
+          A recording screen with a round start button near the bottom, and the pill shows
+          "Velocidad fija" or a small level bar instead of "Con la voz".
+      # Antes: grabar 4 s, pausar 3 s y seguir 4 s -tiempos que el robot no sabe medir-
+      - goal: Start recording and wait until the text starts moving.
+        hint: >-
+          Tap the round "Empezar" button and wait for the 3, 2, 1 countdown. Then the text starts
+          scrolling up and a time counter near the bottom runs.
+        finalScreenAssertion: The text is scrolling and a time counter near the bottom is running.
+      - goal: Pause the recording.
+        hint: >-
+          Tap once on the text to show the controls, then tap the button named "Pausa". While paused
+          the same button is named "Seguir".
+        finalScreenAssertion: The recording is paused and a button "Seguir" is shown.
+      - goal: Continue the recording.
+        hint: Tap the button "Seguir". The text starts scrolling again.
+        finalScreenAssertion: The text is scrolling again and the time counter is running.
+      - goal: Stop the recording.
+        hint: >-
+          Press the system back button once: that stops the recording. If an offer screen with
+          "Sigo+" and two plans appears, close it with the round X at the top right, without buying.
+        finalScreenAssertion: A video player shows the recorded take, with a button "Guardar".
+      - goal: Apply the warm filter to the take.
+        hint: >-
+          In the video player, tap the control "Filtro". A row of small thumbnails opens; tap
+          the one named "Cálido".
+        finalScreenAssertion: The "Filtro" control shows the value "Cálido".
+      - goal: Save the take to the gallery and wait until it finishes.
+        hint: >-
+          Tap the button "Guardar" (its full name is "Guardar en galería"). It shows "Guardando"
+          and a percentage while it works; wait up to 90 seconds until that ends. Do not tap
+          anything else meanwhile.
+        finalScreenAssertion: >-
+          The app is still open, the message "Tu video quedó guardado." was shown or the
+          "Guardar" button is gone, and no message "No se pudo guardar en la galería", no
+          crash dialog and no Android home screen is visible.
+
+  - id: dos-toques-en-mas
+    displayName: Dos toques en Nuevo guion no dejan un guion fantasma
+    steps:
+      - goal: Open the app and wait until the main screen is shown.
+        hint: >-
+          The main screen shows the brand "Sigo" at the top, a large card with a welcome script
+          titled "Hola" and, below, a section "Guiones" with one script "Hola". If a welcome or
+          offer screen appears first, close it.
+        finalScreenAssertion: >-
+          The main screen shows the word "Sigo" and, in the section "Guiones", exactly one script
+          titled "Hola".
+      - goal: Tap the button "Nuevo guion" twice in a row, as fast as possible.
+        hint: >-
+          The button "Nuevo guion" has a plus sign and is at the right of the title "Guiones". Tap
+          it, and immediately tap it a second time, with no pause between the two taps.
+        finalScreenAssertion: A script editor is shown, with a back button named "Guiones" at the top left.
+      - goal: Go back to the list of scripts without writing anything.
+        hint: >-
+          Tap the back button named "Guiones" at the top left of the editor. Do not type anything.
+        finalScreenAssertion: >-
+          The main screen shows the section "Guiones" with exactly one script titled "Hola" and no
+          script titled "Sin título", no empty script, no crash dialog and no Android home screen.

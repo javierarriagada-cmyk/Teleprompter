@@ -276,8 +276,12 @@ A. EN EL PC -Claude-
        se corre en Test Lab con los recorridos de pruebas-agente/build-de-play -abrir, y guardar con marca
        de agua y con filtro-: `npx firebase-tools apptesting:execute <apk> --project sigoteleprompter --app
        1:505619935722:android:449893e0c5d723d98d8293 --test-dir pruebas-agente/build-de-play
-       --test-devices "model=RMX3231,version=30,locale=es_419,orientation=portrait"`, y lo mismo con
-       model=pa1q,version=36. Tiene que abrir y guardar sin cierre, y en el logcat no puede aparecer
+       --test-devices "model=java,version=30,locale=es_419,orientation=portrait"`, y lo mismo con
+       model=pa1q,version=36. -18-12-2026- Antes: model=RMX3231, un realme de capacidad baja que se quedaba
+       horas en la cola -1.7, 872: 212 minutos-; java es un Moto G20 de Android 11, de capacidad alta. Se lanza
+       con --test-non-blocking y se revisa con teleprom\03-pruebas\test-lab\herramientas\revisar.cjs: la CLI
+       esperando se corta con el primer fallo. Los recorridos largos -grabar con pausas, caratula, portada y
+       oferta- estan en pruebas-agente/recorrido-completo. Tiene que abrir y guardar sin cierre, y en el logcat no puede aparecer
        LogSessionId. El comando sube la APK como una versión de App Distribution, sin repartirla.
      - 16 KB: `node scripts/elf16k.mjs <carpeta>\base\lib\arm64-v8a`, con las dos condiciones del punto 4.
      - Lo que no viaja -punto 3-: en base/assets/public/assets/ no tienen que estar panel-corpus,

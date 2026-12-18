@@ -1,3 +1,6 @@
+# -18-12-2026- SIN TIEMPOS PARA EL ROBOT: el agente de Test Lab no mide segundos. En el Galaxy A10 (1.7, 872) grabo 1:24
+# cuando se le pedian 8 s y se enredo con las pausas: el recorrido pedia algo que el robot no puede cumplir y la prueba
+# salia roja en cada version sin que Sigo fallara. Ahora cada paso es una accion que se ve, y el largo de la toma da igual.
 # -12-11-2026- Vive en el repo desde ese dia: todo armado de Play se corre con estos recorridos en Test Lab
 # antes de darlo por bueno, con la APK universal sacada del AAB -docs/play/ANTES-DE-SUBIR.txt, paso A3-.
 # EL CIERRE DE ANDROID 11 AL GUARDAR -12-11-2026-. Google Play vio en la 1.0 (792) un cierre en un OPPO
@@ -24,10 +27,14 @@ tests:
         finalScreenAssertion: >-
           A recording screen with a round start button near the bottom, and the pill shows
           "Velocidad fija" or a small level bar instead of "Con la voz".
-      - goal: Record for about 8 seconds and then stop.
+      # Antes: goal "Record for about 8 seconds and then stop." -con 8 segundos que el robot no sabe medir-
+      - goal: Start the recording, and stop it once the text has started moving.
         hint: >-
-          Tap the round "Empezar" button, wait for the 3, 2, 1 countdown and then about 8 more
-          seconds. Then press the system back button once: that stops the recording.
+          Tap the round "Empezar" button. A 3, 2, 1 countdown appears and then the text starts
+          scrolling up. As soon as you see the text move, press the system back button once:
+          that stops the recording. The length of the take does not matter, a long take is fine.
+          If an offer screen with "Sigo+" appears, close it with the round X at the top right,
+          without buying.
         finalScreenAssertion: A video player shows the recorded take, with a button "Guardar".
       - goal: Save the take to the gallery and wait until it finishes.
         hint: >-
@@ -56,10 +63,14 @@ tests:
         finalScreenAssertion: >-
           A recording screen with a round start button near the bottom, and the pill shows
           "Velocidad fija" or a small level bar instead of "Con la voz".
-      - goal: Record for about 8 seconds and then stop.
+      # Antes: goal "Record for about 8 seconds and then stop." -con 8 segundos que el robot no sabe medir-
+      - goal: Start the recording, and stop it once the text has started moving.
         hint: >-
-          Tap the round "Empezar" button, wait for the 3, 2, 1 countdown and then about 8 more
-          seconds. Then press the system back button once: that stops the recording.
+          Tap the round "Empezar" button. A 3, 2, 1 countdown appears and then the text starts
+          scrolling up. As soon as you see the text move, press the system back button once:
+          that stops the recording. The length of the take does not matter, a long take is fine.
+          If an offer screen with "Sigo+" appears, close it with the round X at the top right,
+          without buying.
         finalScreenAssertion: A video player shows the recorded take, with a button "Guardar".
       - goal: Apply the warm filter to the take.
         hint: >-

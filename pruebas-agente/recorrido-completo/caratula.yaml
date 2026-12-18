@@ -1,0 +1,55 @@
+# -18-12-2026- SIN TIEMPOS PARA EL ROBOT: el agente de Test Lab no mide segundos. En el Galaxy A10 (1.7, 872) grabo 1:24
+# cuando se le pedian 8 s y se enredo con las pausas: el recorrido pedia algo que el robot no puede cumplir y la prueba
+# salia roja en cada version sin que Sigo fallara. Ahora cada paso es una accion que se ve, y el largo de la toma da igual.
+# 1.6, 10-12-2026: la caratula de la toma guardada con efecto -G7, cambio nativo en CamaraNativaPlugin.extraerMiniatura,
+# que ahora abre content:// por el ContentResolver-. Grabar, aplicar un filtro, guardar, cerrar el visor y volver a abrir la
+# toma: no puede cerrarse la app. APK universal, sin voces: velocidad fija.
+tests:
+  - id: caratula-con-efecto
+    displayName: La caratula de la toma guardada con filtro
+    steps:
+      - goal: Open the app and wait until the main screen is shown.
+        hint: >-
+          The main screen shows the brand "Sigo" at the top and a large card with a welcome
+          script titled "Hola". If a welcome or offer screen appears first, close it.
+        finalScreenAssertion: The main screen shows the word "Sigo" and a script titled "Hola".
+      - goal: Open the welcome script in recording mode with fixed speed.
+        hint: >-
+          On the large card at the top, tap "Grabar". If Android asks for permission to use the
+          camera or the microphone, allow it. On the recording screen there is a small pill that
+          says "Con la voz" above the other small buttons; tap it and choose "Velocidad fija".
+          If a message about downloading the voice appears, close it.
+        finalScreenAssertion: A recording screen with a round start button near the bottom.
+      # Antes: goal "Record for about 8 seconds and then stop." -con 8 segundos que el robot no sabe medir-
+      - goal: Start the recording, and stop it once the text has started moving.
+        hint: >-
+          Tap the round "Empezar" button. A 3, 2, 1 countdown appears and then the text starts
+          scrolling up. As soon as you see the text move, press the system back button once:
+          that stops the recording. The length of the take does not matter, a long take is fine.
+          If an offer screen with "Sigo+" appears, close it with the round X at the top right,
+          without buying.
+        finalScreenAssertion: A video player shows the recorded take, with a button "Guardar".
+      - goal: Apply the "Vivo" filter to the take.
+        # -18-12-2026- En el A10 el robot toco el control y no siguio: la tira puede necesitar correrse de lado.
+        hint: >-
+          In the video player, tap the control that starts with "Filtro" (it shows the current
+          filter next to it). A row of small thumbnails opens below it; tap the one named "Vivo".
+          If "Vivo" is not visible, swipe the row of thumbnails sideways.
+        finalScreenAssertion: The "Filtro" control shows the value "Vivo".
+      - goal: Save the take to the gallery and wait until it finishes.
+        hint: >-
+          Tap the button "Guardar". It shows "Guardando" and a percentage while it works; wait up to
+          90 seconds until that ends. Do not tap anything else meanwhile.
+        finalScreenAssertion: >-
+          The message "Tu video quedó guardado." was shown or the "Guardar" button is gone, and no
+          crash dialog is visible.
+      - goal: Close the video player and find the saved take with its cover image.
+        hint: >-
+          Tap the X at the top right of the video player. Then look for the recorded takes: they are
+          shown with a small cover image, on the main screen or on the recording screen of the script.
+          Press back if needed to return to the main screen.
+        finalScreenAssertion: The Sigo app is still on screen, with no crash dialog and not on the Android home screen.
+      - goal: Open the saved take again.
+        hint: Tap the cover image of the recorded take to open it in the video player. Wait a few seconds.
+        finalScreenAssertion: >-
+          A video player of Sigo shows the saved take, with no crash dialog and no Android home screen.
