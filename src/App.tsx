@@ -647,6 +647,13 @@ export default function App({ motor, repoOverride }: AppProps) {
   }), [guionesResumen, grabaciones, estadoSubPortada, tomaGuardada])
   // «Leer en voz alta» la primera vez: abre el Hola y empieza solo, sin el dock de LISTO. Ver handleLeerDirecto.
   const [empezarDirectoPendiente, setEmpezarDirectoPendiente] = useState(false)
+  // -momento heroe, 18-12-2026- ARRANQUE EN CURSO: desde que Empezar se acepta hasta que la toma empieza o no logra
+  // empezar -handleEmpezarDesdeListo-. Con esto el boton de empezar queda «en marcha» -cuadrado redondeado- tambien
+  // en el camino directo de la primera vez, que no pasa por el boton, y vuelve a circulo si la toma no empieza
+  // -microfono negado, voz sin bajar, aviso del limite gratis-: TeleprompterView, botonTransformado. Se cuenta con
+  // una referencia por si llega un segundo toque mientras baja la voz.
+  const [arrancandoToma, setArrancandoToma] = useState(false)
+  const arranquesEnCursoRef = useRef(0)
   const [grabandoVideo, setGrabandoVideo] = useState<boolean>(false)
   const [grabacionAbierta, setGrabacionAbierta] = useState<ResumenGrabacion | null>(null)
   const grabandoVideoRef = useRef<boolean>(false)
@@ -1974,8 +1981,16 @@ export default function App({ motor, repoOverride }: AppProps) {
     // -9-nov-2026, orden t160u, punto 1, segunda vuelta- El intento de la ventana con que se llega, si se llega con la
     // intención: antes de abrir se comprueba que siga vigente -la hoja pudo cerrarse durante el micrófono o la voz-.
     const intentoFlotante = intencionFlotanteRef.current ? intentoEnEsperaFlotanteRef.current : null
+    // -momento heroe, 18-12-2026- arrancoAqui: esta llamada marco el arranque en curso; el finally lo suelta.
+    let arrancoAqui = false
     try {
     if (estadoToma === 'leyendo') return
+    // -momento heroe- Con «Ventana flotante» elegida el boton no se transforma -prototipo del 09-11-, igual aqui.
+    if (!flotanteElegido) {
+      arrancoAqui = true
+      arranquesEnCursoRef.current += 1
+      setArrancandoToma(true)
+    }
     hapticaToqueMedio()
     // -proxima-version, 2026-11-07- EL AVISO DE LÍMITE GRATIS, ANTES DEL MICRÓFONO. Sin Sigo+, si el guion dura
     // más que el límite -de Remote Config, limitesActuales()- se dice ANTES de empezar, una vez por guion y por
@@ -2174,6 +2189,11 @@ export default function App({ motor, repoOverride }: AppProps) {
       setEstadoToma('listo')
     }
     } finally {
+      // -momento heroe, 18-12-2026- Fin del arranque, haya empezado la toma o no.
+      if (arrancoAqui) {
+        arranquesEnCursoRef.current = Math.max(0, arranquesEnCursoRef.current - 1)
+        if (arranquesEnCursoRef.current === 0) setArrancandoToma(false)
+      }
       if (Capacitor.isNativePlatform()) {
         // Antes: también se limpiaba intencionFlotanteRef aquí, y el aviso de límite o el
         // diálogo del micrófono dejaban el siguiente intento sin ventana.
@@ -4537,6 +4557,8 @@ export default function App({ motor, repoOverride }: AppProps) {
                 setLadoCamara((l) => (l === 'frontal' ? 'trasera' : 'frontal'))
               }}
               onEmpezar={handleEmpezarDesdeListo}
+              // -momento heroe, 18-12-2026- El boton de empezar sigue el arranque: ver arrancandoToma.
+              arrancandoToma={arrancandoToma}
               onVolverListo={handleVolverDesdeListo}
               // -banda A, 09-11-2026- El selector de la ventana flotante, en el dock o en el riel. Hasta el 10-11 solo en la APK de
               // prueba y en las mismas condiciones del botón de antes.
@@ -4634,7 +4656,10 @@ export default function App({ motor, repoOverride }: AppProps) {
                 }}
               />
             )}
-            <CuentaRegresiva valor={cuentaRegresiva} />
+            {/* -momento heroe, 18-12-2026- El numero va en el color de la letra de la pareja: con la pareja blanca el
+                velo de arriba es blanco y el numero, que era blanco fijo, no se veia. Vale tambien para la cuenta al
+                volver de la pausa -empezarCuentaDePausa-. Antes: <CuentaRegresiva valor={cuentaRegresiva} /> */}
+            <CuentaRegresiva valor={cuentaRegresiva} colorLetra={colorLetra} />
             {/* -tarea 88, punto 16- EL SÍMBOLO GRANDE DE PAUSA: solo cuando pausa un gesto. Ver
                 .simbolo-pausa-grande en styles.css. */}
             {simboloPausa && (

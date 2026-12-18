@@ -145,8 +145,12 @@ describe('Pruebas TAREA 47 (T213-T217)', () => {
         const fileContent = fs.readFileSync(path.resolve(process.cwd(), 'src/components/BibliotecaView.tsx'), 'utf8')
         usaResorteEnComponente = fileContent.includes(`panelSube \${MS_PANEL}ms \${CURVA_RESORTE}`)
       } else if (keyframe === 'cuentaRegresivaEntra') {
-        const fileContent = fs.readFileSync(path.resolve(process.cwd(), 'src/components/CuentaRegresiva.tsx'), 'utf8')
-        usaResorteEnComponente = fileContent.includes(`cuentaRegresivaEntra \${MS_CHICO}ms \${CURVA_RESORTE}`)
+        // -momento heroe, 18-12-2026- La cuenta atras entra con el resorte rapido espacial de M3 -.cuenta-numero.animada,
+        // styles.css-, no con CURVA_RESORTE: es parte del momento heroe. La comprobacion vieja pasaba solo por el
+        // comentario «Antes:» de CuentaRegresiva.tsx. Antes:
+        // const fileContent = fs.readFileSync(path.resolve(process.cwd(), 'src/components/CuentaRegresiva.tsx'), 'utf8')
+        // usaResorteEnComponente = fileContent.includes(`cuentaRegresivaEntra \${MS_CHICO}ms \${CURVA_RESORTE}`)
+        usaResorteEnComponente = /\.cuenta-numero\.animada \{[^}]*var\(--resorte-rapido-espacial\)/.test(contenidoCSS)
       } else if (keyframe === 'menuCreceEsquina') {
         const fileContent = fs.readFileSync(path.resolve(process.cwd(), 'src/components/BibliotecaView.tsx'), 'utf8')
         usaResorteEnComponente = fileContent.includes(`menuCreceEsquina \${MS_CHICO}ms \${CURVA_RESORTE}`)

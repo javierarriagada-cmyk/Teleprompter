@@ -142,8 +142,13 @@ describe('Tarea 83 - La tableta: leer y grabar en vertical y de lado', () => {
     expect(fichasEn(dock)).toEqual(['ficha-modo-lectura', 'ficha-letra', 'ficha-anclaje', 'ficha-brillo'])
     dock.querySelectorAll('[data-testid^="ficha-"]').forEach((f) => expect(f.className).toContain('grande'))
     const empezarBtn = within(dock).getByTestId('btn-empezar-toma') as HTMLElement
-    expect(empezarBtn.style.width).toBe('72px')
-    expect(empezarBtn.style.height).toBe('72px')
+    // -momento heroe, 18-12-2026- El tamano de Empezar paso de la linea a la clase .btn-empezar-heroe -T209-.
+    // Antes:
+    // expect(empezarBtn.style.width).toBe('72px')
+    // expect(empezarBtn.style.height).toBe('72px')
+    expect(empezarBtn.classList.contains('btn-empezar-heroe')).toBe(true)
+    const hojaPrincipal = fs.readFileSync(path.resolve(process.cwd(), 'src/styles.css'), 'utf8')
+    expect(hojaPrincipal).toMatch(/button\.btn-deformable\.btn-empezar-heroe \{[^}]*width: 72px;[^}]*height: 72px;/)
     expect(screen.queryByTestId('velo-controles')).toBeNull()
     expect(screen.queryByTestId('riel-izquierdo')).toBeNull()
     // Las medidas de la hoja -sección 3-: barra 72 y dock 172, en la hoja de estilos.

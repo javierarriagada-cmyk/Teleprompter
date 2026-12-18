@@ -8,6 +8,10 @@ import '@fontsource/source-sans-3/latin-400.css'
 import '@fontsource/source-sans-3/latin-600.css'
 import '@fontsource/source-sans-3/latin-ext-400.css'
 import '@fontsource/source-sans-3/latin-ext-600.css'
+// -momento heroe, 18-12-2026- El 800 de Source Sans 3, solo para el numero de la cuenta atras -.cuenta-numero,
+// styles.css-. Ya venia en @fontsource/source-sans-3: no es una dependencia nueva. Solo latin y latin-ext, como arriba.
+import '@fontsource/source-sans-3/latin-800.css'
+import '@fontsource/source-sans-3/latin-ext-800.css'
 import '@fontsource/source-serif-4/latin-400.css'
 import '@fontsource/source-serif-4/latin-600.css'
 import '@fontsource/source-serif-4/latin-ext-400.css'

@@ -214,7 +214,9 @@ describe('Ajustes de pantallas: el dock de LISTO en Grabar', () => {
     fireEvent.click(screen.getByTestId('btn-empezar-toma'))
     await esperar(3200)
     expect(estadoToma()).toBe('leyendo')
-    expect(screen.queryByTestId('dock-listo')).toBeNull()
+    // -momento heroe, 18-12-2026- Al empezar el dock ya no se va de golpe: baja y se apaga en 200 ms. Se espera a que
+    // termine de salir. Antes: expect(screen.queryByTestId('dock-listo')).toBeNull()
+    await waitFor(() => expect(screen.queryByTestId('dock-listo')).toBeNull())
     expect(screen.getByLabelText(es.tiempoTranscurrido)).toBeTruthy()
   })
 

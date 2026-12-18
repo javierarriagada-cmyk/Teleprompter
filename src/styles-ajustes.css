@@ -1252,12 +1252,37 @@
   width: 72px;
   height: 72px;
   margin: -36px 0 0 -36px;
-  border-radius: 999px;
+  /* -momento heroe, 18-12-2026- 36, la mitad de 72: con 999 el cambio a 22 no se veria. Sigue al boton con el mismo
+     resorte. Antes: border-radius: 999px; */
+  border-radius: 36px;
+  transition: border-radius var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial);
   /* Tanda 2, 15-10-2026: el brillo de Grabar es el de toda la app. Antes:
        box-shadow: 0 0 28px 6px rgba(225, 29, 46, 0.45);
        box-shadow: 0 0 28px 6px color-mix(in srgb, var(--color-grabando) 45%, transparent); */
   box-shadow: var(--grabar-brillo);
   pointer-events: none;
+}
+/* -momento heroe, 18-12-2026- EL ARO SE QUEDA Y SIGUE LA FORMA: con el boton en marcha el brillo toma su radio de 22.
+   La clase la pone DockListo -enMarcha-, sin :has(). */
+.dock-lugar-grabar.en-marcha::before {
+  border-radius: 22px;
+}
+/* -momento heroe- AL EMPEZAR EL DOCK NO DESAPARECE DE GOLPE: baja 16 y se apaga en 200 ms con el resorte de efectos de
+   M3 -fase 'saliendo' de useAparecer, TeleprompterView-. Solo transform y opacity. Sin toques mientras sale. Con quitar
+   animaciones useAparecer no pasa por 'saliendo'. Antes: el dock se desmontaba con LISTO. */
+.dock-listo.saliendo {
+  transform: translateY(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--ms-resorte-efectos) var(--resorte-efectos),
+    opacity var(--ms-resorte-efectos) var(--resorte-efectos);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-listo.saliendo,
+  .dock-lugar-grabar::before {
+    transition: none;
+  }
 }
 /* -cuarta vuelta- En Leer el play de hoy va en el mismo lugar, sin el brillo rojo de Grabar. */
 .dock-lugar-grabar.sin-brillo::before {

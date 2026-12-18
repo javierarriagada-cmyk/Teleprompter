@@ -2,12 +2,18 @@ import React from 'react'
 import { CURVA_RESORTE, movimientoApagado } from './movimiento'
 
 /** Ícono M3 Expressive que se transforma suavemente con resorte entre Play (triángulo) y Pausa (dos barras). */
+// -momento heroe, 18-12-2026- transicion: el boton de empezar cambia el icono con el resorte de efectos de M3, sin
+// rebote -RESORTE_EFECTOS, 200 ms-, para que la pausa no quede torcida mientras el boton rebota. Sin transicion,
+// como siempre: 300 ms con CURVA_RESORTE -la pausa de la fila de la toma, App.tsx-.
+// Antes: }: { esPlay?: boolean; tamano?: number } & React.SVGProps<SVGSVGElement>) {
 export function IconoEmpezarAPausa({
   esPlay = true,
   tamano = 22,
+  transicion,
   ...props
-}: { esPlay?: boolean; tamano?: number } & React.SVGProps<SVGSVGElement>) {
+}: { esPlay?: boolean; tamano?: number; transicion?: string } & React.SVGProps<SVGSVGElement>) {
   const animar = !movimientoApagado()
+  const transicionD = transicion ?? `d 300ms ${CURVA_RESORTE}`
   /* Antes:
   {esPlay ? <IconoEmpezar tamano={tamano} /> : <IconoPausa tamano={tamano} />}
   */
@@ -32,13 +38,15 @@ export function IconoEmpezarAPausa({
       <path
         d={esPlay ? path1Play : path1Pausa}
         style={{
-          transition: animar ? `d 300ms ${CURVA_RESORTE}` : 'none'
+          // Antes: transition: animar ? `d 300ms ${CURVA_RESORTE}` : 'none'
+          transition: animar ? transicionD : 'none'
         }}
       />
       <path
         d={esPlay ? path2Play : path2Pausa}
         style={{
-          transition: animar ? `d 300ms ${CURVA_RESORTE}` : 'none'
+          // Antes: transition: animar ? `d 300ms ${CURVA_RESORTE}` : 'none'
+          transition: animar ? transicionD : 'none'
         }}
       />
     </svg>

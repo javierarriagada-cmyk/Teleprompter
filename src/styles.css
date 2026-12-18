@@ -9,6 +9,17 @@
   --curva-sale: cubic-bezier(0.3, 0, 0.8, 0.15);
   --curva-normal: cubic-bezier(0.2, 0, 0, 1);
   --curva-resorte: cubic-bezier(.34, 1.3, .64, 1);
+  /* -momento heroe, 18-12-2026- Resortes de M3 Expressive, solo para el boton de empezar, la cuenta atras y la
+     salida del dock. Conversion web oficial: m3.material.io/styles/motion/overview/specs, vista Expressive.
+     Espejo de RESORTE_* en movimiento.tsx. No reemplazan --curva-resorte en el resto de la app. */
+  --resorte-rapido-espacial: cubic-bezier(0.42, 1.67, 0.21, 0.90);
+  --ms-resorte-rapido-espacial: 350ms;
+  --resorte-espacial: cubic-bezier(0.38, 1.21, 0.22, 1.00);
+  --ms-resorte-espacial: 500ms;
+  --resorte-rapido-efectos: cubic-bezier(0.31, 0.94, 0.34, 1.00);
+  --ms-resorte-rapido-efectos: 150ms;
+  --resorte-efectos: cubic-bezier(0.34, 0.80, 0.34, 1.00);
+  --ms-resorte-efectos: 200ms;
 
   /* Escala de formas de Material 3 (https://m3.material.io/styles/shape/corner-radius-scale) */
   --forma-chica: 8px;
@@ -66,6 +77,8 @@
   --texto-cuerpo-grande: 16px;
   --texto-muestra-lectura: 19px;
   --texto-grande: 20px;
+  /* -momento heroe, 18-12-2026- El numero de la cuenta atras -.cuenta-numero-. Antes: 120 en linea en CuentaRegresiva. */
+  --texto-cuenta: 120px;
   --texto-oferta-titulo: 23px;
   --texto-titular-chico: 24px;
   --texto-oferta-cerrar: 26px;
@@ -673,6 +686,54 @@ button.btn-deformable:active,
     transform: scale(1);
     opacity: 1;
   }
+}
+
+/* -momento heroe, 18-12-2026- LA CUENTA ATRAS, LEGIBLE EN CUALQUIER PAREJA. Antes los estilos iban en linea en
+   CuentaRegresiva.tsx -T209-: 120 en negrita, blanco al 75 % fijo, y con la pareja blanca el velo blanco de la cuenta
+   lo dejaba blanco sobre blanco. Ahora el color es el de la letra de la pareja, sin transparencia ---cuenta-color, lo
+   fija el componente-, en Source Sans 3 de 800 con cifras tabulares. Entra con escala de 0,6 a 1 -resorte rapido
+   espacial de M3- y opacidad -resorte rapido de efectos-; el que sale se apaga en 150 ms. Solo transform y opacity:
+   en ese momento arranca el reconocedor. cuentaRegresivaEntra, arriba, queda sin uso. */
+.cuenta-regresiva {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 10;
+}
+.cuenta-numero {
+  grid-area: 1 / 1;
+  font-family: "Source Sans 3", system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--texto-cuenta);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--cuenta-color, #fff);
+  user-select: none;
+}
+.cuenta-numero.animada {
+  animation:
+    cuentaNumeroEscala var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial) both,
+    cuentaNumeroAparece var(--ms-resorte-rapido-efectos) var(--resorte-rapido-efectos) both;
+}
+.cuenta-numero.saliendo {
+  animation: cuentaNumeroSale var(--ms-resorte-rapido-efectos) var(--resorte-rapido-efectos) forwards;
+}
+@keyframes cuentaNumeroEscala {
+  from { transform: scale(0.6); }
+  to { transform: scale(1); }
+}
+@keyframes cuentaNumeroAparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes cuentaNumeroSale {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes panelControlesEntra {
@@ -1637,6 +1698,60 @@ label.selector-aa-opcion {
   background-color: var(--empezar-fondo-sobre-blanco);
   color: var(--empezar-icono-sobre-blanco);
   --pulso-empezar: var(--empezar-fondo-sobre-blanco);
+}
+/* -momento heroe, 18-12-2026- EL BOTON DE EMPEZAR CAMBIA DE FORMA. Antes su tamano y su radio iban en linea
+   -TeleprompterView-, y el radio en linea le ganaba al :active de .btn-deformable: el boton no cambiaba de forma.
+   - Circulo de 72: radio 36, la mitad. Con 999 la transicion no se veria hasta bajar de 36.
+   - Al apretar: escala pareja de 0,92 y radio 24, solo este boton; .btn-deformable del resto no cambia.
+   - Al soltar, en marcha: cuadrado redondeado de 72 con radio 22, con el resorte rapido espacial de M3 -350 ms-.
+   - EL ARO SE QUEDA -decision de Javier-: el borde rojo de Grabar y el latido siguen la forma solos -border y
+     box-shadow siguen el radio-; el brillo del dock la toma con .dock-lugar-grabar.en-marcha -styles-ajustes.css-.
+     El latido se apaga mientras esta en marcha.
+   - El icono: el punto de Grabar pasa a cuadrado con el resorte de efectos, sin rebote, 200 ms; el play a pausa,
+     igual -IconoEmpezarAPausa con transicion-. */
+button.btn-deformable.btn-empezar-heroe {
+  pointer-events: auto;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 36px;
+  transform: scale(1);
+  transition:
+    border-radius var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial),
+    transform var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial);
+}
+button.btn-deformable.btn-empezar-heroe:active {
+  border-radius: 24px;
+  transform: scale(0.92);
+  transition: border-radius var(--ms-dedo) ease-out, transform var(--ms-dedo) ease-out;
+}
+button.btn-deformable.btn-empezar-heroe.en-marcha {
+  border-radius: 22px;
+  animation: none;
+}
+.btn-empezar-heroe .punto-grabar {
+  transition:
+    border-radius var(--ms-resorte-efectos) var(--resorte-efectos),
+    transform var(--ms-resorte-efectos) var(--resorte-efectos);
+}
+/* Con quitar animaciones -movimientoApagado(), que lee prefers-reduced-motion- cambia de forma sin transicion. */
+button.btn-deformable.btn-empezar-heroe.sin-movimiento,
+button.btn-deformable.btn-empezar-heroe.sin-movimiento:active,
+.btn-empezar-heroe.sin-movimiento .punto-grabar {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  button.btn-deformable.btn-empezar-heroe,
+  button.btn-deformable.btn-empezar-heroe:active,
+  .cuenta-numero.animada,
+  .cuenta-numero.saliendo {
+    transition: none;
+    animation: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   /* 2026-10-05: también Grabar. Antes: .btn-empezar-leer { animation: none; } */

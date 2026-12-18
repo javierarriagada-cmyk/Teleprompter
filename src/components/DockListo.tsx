@@ -20,6 +20,8 @@ import { PanelAjustes } from './PanelAjustes'
 import { t, useTextos } from '../textos'
 // Antes: import { movimientoApagado, CURVA_RESORTE } from './movimiento'
 import { movimientoApagado, CURVA_RESORTE, MS_CHICO } from './movimiento'
+// -momento heroe, 18-12-2026- La fase de salida del dock.
+import type { FaseAparecer } from '../hooks/useAparecer'
 
 // GRABAR EN LISTO: UN SOLO DOCK DE VIDRIO -ajustes de pantallas, 10-10-2026, boceto 5-.
 //
@@ -127,7 +129,9 @@ export function DockListo({
   setEstabilizar,
   soportaEstabilizacion,
   oculto = false,
-  encabezado
+  encabezado,
+  fase = 'visible',
+  enMarcha = false
 }: {
   // Las fichas de la fila de arriba: FichasListo con enDock, que llama a abrirAjustes con el engranaje.
   fichas: (abrirAjustes: () => void) => React.ReactNode
@@ -157,6 +161,11 @@ export function DockListo({
   // PROTOTIPO DE LA VENTANA FLOTANTE, 09-11-2026: el selector «Ventana flotante», arriba de las fichas -boceto A-.
   // Antes: no existía.
   encabezado?: React.ReactNode
+  // -momento heroe, 18-12-2026- La fase del dock -useAparecer, TeleprompterView-: 'saliendo' al empezar la toma, baja
+  // 16 y se apaga en 200 ms -.dock-listo.saliendo, styles-ajustes.css-. Antes: no existia; se desmontaba de golpe.
+  fase?: FaseAparecer
+  // -momento heroe- El boton de empezar esta en marcha -cuadrado redondeado-: el brillo del lugar toma su forma.
+  enMarcha?: boolean
 }) {
   useTextos()
   const [abierto, setAbierto] = useState(false)
@@ -192,7 +201,9 @@ export function DockListo({
         />
       )}
       <div
-        className={`dock-listo${abierto ? ' abierto' : ''}`}
+        // -momento heroe, 18-12-2026- saliendo: al empezar. Antes: className={`dock-listo${abierto ? ' abierto' : ''}`}
+        className={`dock-listo${abierto ? ' abierto' : ''}${fase === 'saliendo' ? ' saliendo' : ''}`}
+        data-fase={fase ?? 'visible'}
         data-testid="dock-listo"
         data-abierto={abierto ? 'si' : 'no'}
         // El dock es oscuro siempre -fondo al 62 %-: adentro manda el tema oscuro, también con la
@@ -250,7 +261,9 @@ export function DockListo({
               lo cierra y arranca -el toque llega igual al botón-. */}
           {/* -cuarta vuelta- En Leer el lugar es el mismo, sin el brillo rojo: el rojo es de grabar.
               Antes: <div className="dock-lugar-grabar" onClickCapture={cerrar}> */}
-          <div className={`dock-lugar-grabar${conCamara ? '' : ' sin-brillo'}`} onClickCapture={cerrar}>
+          {/* -momento heroe, 18-12-2026- en-marcha: el brillo toma el radio del boton en marcha -sin :has()-.
+              Antes: <div className={`dock-lugar-grabar${conCamara ? '' : ' sin-brillo'}`} onClickCapture={cerrar}> */}
+          <div className={`dock-lugar-grabar${conCamara ? '' : ' sin-brillo'}${enMarcha ? ' en-marcha' : ''}`} onClickCapture={cerrar}>
             {botonGrabar}
           </div>
           <div className="dock-lugar-duracion" data-testid="dock-duracion">

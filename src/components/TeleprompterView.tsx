@@ -100,7 +100,10 @@ import type { FondoToma } from '../lib/fondoToma'
 import {
   IconoAtras, IconoEmpezar, IconoEmpezarAPausa, IconoVentanaFlotante
 } from './IconosApp'
-import { movimientoApagado } from './movimiento'
+// Antes: import { movimientoApagado } from './movimiento'
+import { movimientoApagado, RESORTE_EFECTOS, MS_RESORTE_EFECTOS } from './movimiento'
+// -momento heroe, 18-12-2026- La salida del dock de LISTO: baja 16 y se apaga en 200 ms.
+import { useAparecer } from '../hooks/useAparecer'
 // Antes: import { familiaLectura, colorLetraEfectiva, columnaLectura, INTERLINEADO_LECTURA, MARGEN_RENGLON_LECTURA_PX } from './estiloLectura'
 import { familiaLectura, colorLetraEfectiva, columnaLectura, rellenoLecturaDePie, INTERLINEADO_LECTURA, MARGEN_RENGLON_LECTURA_PX } from './estiloLectura'
 import { sinCarrilRecuadroTelH } from '../lib/recuadroAbajoTelH'
@@ -297,6 +300,10 @@ interface TeleprompterViewProps {
   soportaEstabilizacion?: boolean
   onVoltear?: () => void
   onEmpezar?: () => void
+  // -momento heroe, 18-12-2026- true desde que Empezar se acepta hasta que la toma empieza o no logra empezar
+  // -App, arrancandoToma-. Con el, el boton queda en marcha en el camino directo de la primera vez y vuelve a
+  // circulo si la toma no empieza.
+  arrancandoToma?: boolean
   onVolverListo?: () => void
   onToggleControles?: () => void
   onNavegacionManual?: (token: number) => void
@@ -454,6 +461,7 @@ export default function TeleprompterView({
   soportaEstabilizacion,
   onVoltear,
   onEmpezar,
+  arrancandoToma = false,
   onVolverListo,
   onToggleControles,
   onNavegacionManual,
@@ -558,6 +566,20 @@ export default function TeleprompterView({
       setBotonTransformado(false)
     }
   }, [estadoToma])
+  // -momento heroe, 18-12-2026- EL BOTON SIGUE EL ARRANQUE. Mientras App arranca la toma, el boton queda en marcha
+  // -tambien en el camino directo de la primera vez, que no lo toca-. Si el arranque termina y la toma sigue en LISTO
+  // -microfono negado, la voz no bajo, el aviso del limite gratis-, vuelve a circulo. Antes solo volvia al volver
+  // estadoToma a 'listo', y en esos casos estadoToma nunca habia dejado 'listo': el boton quedaba cuadrado.
+  const arrancandoAntesRef = useRef(arrancandoToma)
+  useEffect(() => {
+    const antes = arrancandoAntesRef.current
+    arrancandoAntesRef.current = arrancandoToma
+    if (arrancandoToma && !antes) {
+      setBotonTransformado(true)
+    } else if (!arrancandoToma && antes && estadoToma === 'listo') {
+      setBotonTransformado(false)
+    }
+  }, [arrancandoToma, estadoToma])
   const [panelFicha, setPanelFicha] = React.useState<PanelFicha>(null)
   // La barra de brillo parte del brillo que tiene la pantalla ahora.
   useEffect(() => {
@@ -1410,6 +1432,8 @@ export default function TeleprompterView({
   // play de hoy abajo al centro. Antes: const conDock = conCamara && !horizontal && !tableta
   // Antes: const conDock = !horizontal && !tableta
   const conDock = !ocultarCromoDeLeer && !horizontal && !tableta
+  // -momento heroe, 18-12-2026- La fase del dock de LISTO: a la vista en LISTO, saliendo 200 ms al empezar.
+  const faseDock = useAparecer(estadoToma === 'listo', MS_RESORTE_EFECTOS)
   // Sin ajustesLectura -las pruebas que montan TeleprompterView sola- el panel muestra los valores que
   // llegan; lo que no tiene manejador acá no cambia y lo dice en la consola. App siempre los pasa.
   const sinManejador = (que: string) => () => {
@@ -1515,7 +1539,12 @@ export default function TeleprompterView({
       // -últimos detalles del PR #87, 11-10-2026- Dentro del dock -oscuro siempre- el play de Leer va en su
       // versión clara, también con el fondo de lectura blanco: sin empezar-sobre-blanco con dock. Antes:
       // className={`btn-deformable ${conCamara ? 'btn-empezar-grabar' : 'btn-empezar-leer'}${!conCamara && !horizontal && !tableta && isWhiteBg ? ' empezar-sobre-blanco' : ''}${conCamara && !horizontal && !tableta && isWhiteBg ? ' halo-sobre-claro' : ''}`}
-      className={`btn-deformable ${conCamara ? 'btn-empezar-grabar' : 'btn-empezar-leer'}${!conCamara && !horizontal && !tableta && !conDock && isWhiteBg ? ' empezar-sobre-blanco' : ''}${conCamara && !horizontal && !tableta && isWhiteBg ? ' halo-sobre-claro' : ''}`}
+      // -momento heroe, 18-12-2026- btn-empezar-heroe lleva el tamano, la forma y el resorte de M3 -styles.css-; en-marcha
+      // es el cuadrado redondeado de 72 con radio 22 al soltar, y apaga el latido. sin-movimiento: con quitar
+      // animaciones cambia de forma sin transicion. Antes:
+      // className={`btn-deformable ${conCamara ? 'btn-empezar-grabar' : 'btn-empezar-leer'}${!conCamara && !horizontal && !tableta && !conDock && isWhiteBg ? ' empezar-sobre-blanco' : ''}${conCamara && !horizontal && !tableta && isWhiteBg ? ' halo-sobre-claro' : ''}`}
+      className={`btn-deformable btn-empezar-heroe ${conCamara ? 'btn-empezar-grabar' : 'btn-empezar-leer'}${!conCamara && !horizontal && !tableta && !conDock && isWhiteBg ? ' empezar-sobre-blanco' : ''}${conCamara && !horizontal && !tableta && isWhiteBg ? ' halo-sobre-claro' : ''}${botonTransformado ? ' en-marcha' : ''}${movimientoApagado() ? ' sin-movimiento' : ''}`}
+      data-en-marcha={botonTransformado ? 'si' : 'no'}
       aria-label={t('empezar')}
       onClick={(e) => {
         e.stopPropagation()
@@ -1524,23 +1553,18 @@ export default function TeleprompterView({
         if (!flotanteElegido) setBotonTransformado(true)
         onEmpezar?.()
       }}
-      style={{
-        pointerEvents: 'auto',
-        width: 72,
-        height: 72,
-        padding: 0,
-        cursor: 'pointer',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: 'var(--redondeo-pildora)'
-      }}
+      // -momento heroe, 18-12-2026- Los estilos en linea pasan a .btn-empezar-heroe -T209-: el radio en linea le
+      // ganaba al :active de .btn-deformable y el boton no cambiaba de forma al apretarlo. Antes:
+      // style={{ pointerEvents: 'auto', width: 72, height: 72, padding: 0, cursor: 'pointer', display: 'flex',
+      //   alignItems: 'center', justifyContent: 'center', borderRadius: 'var(--redondeo-pildora)' }}
     >
       {/* Antes: {conCamara ? <span className="punto-grabar" aria-hidden="true" /> : <IconoEmpezar tamano={30} />} */}
       {conCamara ? (
         <span className={`punto-grabar${botonTransformado ? ' cuadrado' : ''}`} aria-hidden="true" />
       ) : (
-        <IconoEmpezarAPausa esPlay={!botonTransformado} tamano={30} />
+        // -momento heroe, 18-12-2026- El icono va con el resorte de efectos, sin rebote, 200 ms.
+        // Antes: <IconoEmpezarAPausa esPlay={!botonTransformado} tamano={30} />
+        <IconoEmpezarAPausa esPlay={!botonTransformado} tamano={30} transicion={`d ${MS_RESORTE_EFECTOS}ms ${RESORTE_EFECTOS}`} />
       )}
       {/* PROTOTIPO, 09-11-2026: la marca de que esta lectura va a la ventana flotante -boceto A-. */}
       {flotanteElegido && (
@@ -2157,38 +2181,10 @@ export default function TeleprompterView({
               {!arrastrandoRecuadro && selectorFlotante && <div className="tab-lugar-selector-flotante">{selectorFlotante}</div>}
             </div>
           ) : conDock ? (
-            // GRABAR EN LISTO, DE PIE EN EL TELÉFONO: UN SOLO DOCK DE VIDRIO -ajustes de pantallas,
-            // 10-10-2026, boceto 5-. Las fichas arriba, con el engranaje que abre Ajustes de la toma en
-            // el mismo dock; abajo Voltear, el Grabar de siempre y lo que dura el guion. Al empezar se
-            // va y vuelve el contador de hoy -la pastilla de BarraDeTiempo, la monta App-.
-            <DockListo
-              fichas={(abrirAjustes) => fichasListo(false, abrirAjustes)}
-              // -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar va arriba de todo en el dock: entre el
-              // texto y Empezar, sin velo, y el dock crece hacia arriba con ella. Antes: encabezado={selectorFlotante}
-              encabezado={<><BienvenidaSigoMas lugar="lectura" className="en-dock" />{selectorFlotante}</>}
-              botonGrabar={botonEmpezar}
-              onVoltear={onVoltear}
-              // La misma condición del Voltear del panel de la cámara: la ficha Cámara está con la cámara.
-              conVoltear={conCamara}
-              // -tarea 106- Con Velocidad fija, palabras ÷ palabras por minuto del nivel.
-              // Antes: duracion={duracionDeLecturaReloj(contarPalabras(guionObj))}
-              duracion={velocidad.modo === 'fija'
-                ? duracionDeLecturaReloj(contarPalabras(guionObj), ppmDeNivel(velocidad.nivel))
-                : duracionDeLecturaReloj(contarPalabras(guionObj))}
-              // Como la pastilla que reemplaza en LISTO: la apaga Mostrar tiempo.
-              mostrarDuracion={mostrarTiempo}
-              preparandoVoz={preparandoVoz}
-              ajustesLectura={ajustesLectura ?? ajustesLecturaDeRespaldo}
-              conCamara={conCamara}
-              calidadVideo={calidadVideo}
-              setCalidadVideo={setCalidadVideo}
-              calidadesSoportadas={calidadesSoportadas}
-              minutosDisponibles={minutosDisponibles}
-              estabilizar={estabilizar}
-              setEstabilizar={setEstabilizar}
-              soportaEstabilizacion={soportaEstabilizacion}
-              oculto={arrastrandoRecuadro}
-            />
+            // -momento heroe, 18-12-2026- El dock de LISTO se dibuja abajo, fuera de este bloque, para que al empezar
+            // no desaparezca de golpe: baja 16 y se apaga en 200 ms -faseDock-. Antes estaba aqui
+            // <DockListo ... /> -el mismo, sin cambios de props salvo fase y enMarcha-.
+            null
           ) : (
             <>
             {/* ABAJO AL CENTRO: EMPEZAR. Un circulo translucido flotando sobre
@@ -2226,6 +2222,49 @@ export default function TeleprompterView({
             </>
           )}
         </>
+      )}
+
+      {/* -momento heroe, 18-12-2026- EL DOCK DE LISTO, DE PIE EN EL TELEFONO. Antes vivia dentro del bloque de LISTO y
+          se desmontaba de golpe al empezar. Ahora sigue montado mientras sale -faseDock, useAparecer- y despues se va.
+          Mismo lugar en el arbol con o sin LISTO, para que React no lo vuelva a montar al empezar. */}
+      {conDock && faseDock !== null && (
+        // GRABAR EN LISTO, DE PIE EN EL TELÉFONO: UN SOLO DOCK DE VIDRIO -ajustes de pantallas,
+        // 10-10-2026, boceto 5-. Las fichas arriba, con el engranaje que abre Ajustes de la toma en
+        // el mismo dock; abajo Voltear, el Grabar de siempre y lo que dura el guion. Al empezar se
+        // va y vuelve el contador de hoy -la pastilla de BarraDeTiempo, la monta App-.
+        <DockListo
+          fichas={(abrirAjustes) => fichasListo(false, abrirAjustes)}
+          // -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar va arriba de todo en el dock: entre el
+          // texto y Empezar, sin velo, y el dock crece hacia arriba con ella. Antes: encabezado={selectorFlotante}
+          encabezado={<><BienvenidaSigoMas lugar="lectura" className="en-dock" />{selectorFlotante}</>}
+          botonGrabar={botonEmpezar}
+          onVoltear={onVoltear}
+          // La misma condición del Voltear del panel de la cámara: la ficha Cámara está con la cámara.
+          conVoltear={conCamara}
+          // -tarea 106- Con Velocidad fija, palabras ÷ palabras por minuto del nivel.
+          // Antes: duracion={duracionDeLecturaReloj(contarPalabras(guionObj))}
+          duracion={velocidad.modo === 'fija'
+            ? duracionDeLecturaReloj(contarPalabras(guionObj), ppmDeNivel(velocidad.nivel))
+            : duracionDeLecturaReloj(contarPalabras(guionObj))}
+          // Como la pastilla que reemplaza en LISTO: la apaga Mostrar tiempo.
+          mostrarDuracion={mostrarTiempo}
+          preparandoVoz={preparandoVoz}
+          ajustesLectura={ajustesLectura ?? ajustesLecturaDeRespaldo}
+          conCamara={conCamara}
+          calidadVideo={calidadVideo}
+          setCalidadVideo={setCalidadVideo}
+          calidadesSoportadas={calidadesSoportadas}
+          minutosDisponibles={minutosDisponibles}
+          estabilizar={estabilizar}
+          setEstabilizar={setEstabilizar}
+          soportaEstabilizacion={soportaEstabilizacion}
+          oculto={arrastrandoRecuadro}
+          // -momento heroe, 18-12-2026- Al empezar el dock baja 16 y se apaga en 200 ms -resorte de efectos-; el
+          // boton se ve cambiar de forma mientras se va. Con quitar animaciones se va de inmediato -useAparecer-.
+          fase={faseDock}
+          // -momento heroe- El brillo del lugar de Grabar toma la forma del boton en marcha.
+          enMarcha={botonTransformado}
+        />
       )}
 
       {/* -«Sigo+ se nota», 22-11-2026- LA BIENVENIDA TRAS PAGAR, EN LISTO Y EN LA PAUSA. En el espacio libre entre

@@ -347,7 +347,9 @@ describe('Tarea 83, correcciones: el halo de Grabar y la pastilla en pausa', () 
     expect(CSS).toMatch(/@keyframes pulsoEmpezar\s*\{[^}]*box-shadow[^}]*var\(--pulso-empezar-opacidad, 55%\)/)
     // Al apretarlo se apaga: el botón deja de estar; grabando, Parar no lleva el pulso.
     await empezarYMostrarControles()
-    expect(screen.queryByTestId('btn-empezar-toma')).toBeNull()
+    // -momento heroe, 18-12-2026- El boton se va con el dock, que ahora sale en 200 ms. Se espera a que salga.
+    // Antes: expect(screen.queryByTestId('btn-empezar-toma')).toBeNull()
+    await waitFor(() => expect(screen.queryByTestId('btn-empezar-toma')).toBeNull())
     expect(screen.getByTestId('btn-parar-lectura').classList.contains('btn-empezar-grabar')).toBe(false)
   })
 
