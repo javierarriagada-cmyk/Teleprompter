@@ -96,7 +96,9 @@ android {
         // decide la web -#192, A10-. Antes: versionName "1.4"
         // -10-12-2026- 1.6: un solo motor de voz -el modelo, G6-, el cartel de la prueba en la portada y la caratula
         // de la toma guardada con efecto -G7-. Antes: versionName "1.5"
-        versionName "1.6"
+        // -18-12-2026- 1.7: la banda es el motor -20 atras, 60 adelante, el salto solo a lo que se ve; PR #200- y el
+        // resguardo de la camara al cambiar la proporcion -el cierre de la 858 en CameraXView.java:4943-. Antes: versionName "1.6"
+        versionName "1.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // SOLO LOS PROCESADORES DE LOS TELEFONOS -24-09-2026-. Las bibliotecas nativas -Vosk,
         // la camara- venian para seis arquitecturas, y las x86 son solo de emuladores: 21 MB
