@@ -6,6 +6,10 @@
 // buenos, falsos y sus segundos lejos, reinicios, la pantalla en relecturas e improvisaciones-, los buenos de hoy
 // perdidos o atrasados en cada variante y las cifras de siempre del banco -bancoMotor.ts-.
 //
+// -motor-banda-producto, 18-12-2026- la banda es el único motor: sin variantes de fábrica, solo 'banda' -PARAM-.
+// La primera variante es la referencia de los buenos perdidos y atrasados -antes era siempre 'hoy'-. Para comparar
+// con el motor de antes hay que correr el banco en esa versión. Antes: tres modelos, el de hoy primero.
+//
 // La repetición usa solo los arrastres anotados y lo que se veía en cada toma -geometriaDeToma, repetidor.ts-.
 // La verdad de dónde estaba la voz es la vara -scripts/vara.ts-.
 //
@@ -26,14 +30,16 @@ import { tokenizarGuion } from '../src/lib/tokensGuion'
 import { medirSaltos, compararBuenos, medirPerdidas, contarHablados, type SaltosToma, type Movimiento, type PasoSerie, type Perdidas } from '../src/pruebas/saltosMotor'
 import { calcularVara } from './vara'
 
-export const HOY: Param = { ...PARAM, VUELTA_MS: Infinity, K_EVIDENCIA: Infinity, VENTANA: 0 }
-export const AB: Param = { ...HOY, VUELTA_MS: 60000, K_EVIDENCIA: 10 }
-export const VENTANA: Param = { ...AB, VENTANA: 1 }
-export const VARIANTES: Array<{ nombre: string; param: Param }> = [
-  { nombre: 'hoy', param: HOY },
-  { nombre: '+A+B', param: AB },
-  { nombre: '+ventana', param: VENTANA }
-]
+// -motor-banda-producto- salen HOY, AB y VENTANA: usaban K_EVIDENCIA y VENTANA, que ya no existen. Antes:
+// export const HOY: Param = { ...PARAM, VUELTA_MS: Infinity, K_EVIDENCIA: Infinity, VENTANA: 0 }
+// export const AB: Param = { ...HOY, VUELTA_MS: 60000, K_EVIDENCIA: 10 }
+// export const VENTANA: Param = { ...AB, VENTANA: 1 }
+// export const VARIANTES: Array<{ nombre: string; param: Param }> = [
+//   { nombre: 'hoy', param: HOY },
+//   { nombre: '+A+B', param: AB },
+//   { nombre: '+ventana', param: VENTANA }
+// ]
+export const VARIANTES: Array<{ nombre: string; param: Param }> = [{ nombre: 'banda', param: PARAM }]
 
 const GRUPOS: Array<{ nombre: string; archivos: string[]; sinTelefono?: boolean }> = [
   { nombre: 'Español', archivos: tomasEn('docs/registros/motor-24-sep') },
@@ -53,43 +59,52 @@ function tomasEn(carpeta: string): string[] {
   return r.sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
 }
 
-// -motor-banda, 17-12-2026- --banda: las variantes del estudio de la banda, sobre el motor de b1db191 -PARAM, con
-// la ventana-, que pasa a ser 'hoy'. Cada --variante va entonces sobre PARAM. Antes: no existía
-const BASE_BANDA: Param = { ...PARAM, BANDA: 1 }
-const ESTUDIO_BANDA: Array<{ nombre: string; param: Param }> = [
-  { nombre: 'hoy', param: PARAM },
-  { nombre: 'b20/40', param: { ...BASE_BANDA, BANDA_ATRAS: 20, BANDA_ADELANTE: 40 } },
-  { nombre: 'b20/60', param: { ...BASE_BANDA, BANDA_ATRAS: 20, BANDA_ADELANTE: 60 } },
-  { nombre: 'b20/100', param: { ...BASE_BANDA, BANDA_ATRAS: 20, BANDA_ADELANTE: 100 } },
-  { nombre: 'b10/60', param: { ...BASE_BANDA, BANDA_ATRAS: 10, BANDA_ADELANTE: 60 } },
-  { nombre: 'b30/60', param: { ...BASE_BANDA, BANDA_ATRAS: 30, BANDA_ADELANTE: 60 } },
-  // -motor-banda, revisión- la banda sin la vuelta en el tramo, la 20/100 sin las reglas que sobran y la alternativa B
-  { nombre: 'b20/60 sin vuelta', param: { ...BASE_BANDA, BANDA_VUELTA: 0 } },
-  // -17-12 noche- la poda es solo el piso de la evidencia: sin él da igual en todo. Quitar además la hora de la vuelta
-  // mejora un falso de toma-34 y empeora uno de la lectura de 80 min -12:41, 3,3 → 10,2 s-: una vuelta vieja que no
-  // caduca tapa la nueva. Se queda. Antes: 'b20/100 poda' era también VUELTA_MS: Infinity
-  { nombre: 'b20/100 poda', param: { ...BASE_BANDA, BANDA_ADELANTE: 100, K_EVIDENCIA: Infinity } },
-  { nombre: 'b20/100 poda y vuelta sin hora', param: { ...BASE_BANDA, BANDA_ADELANTE: 100, VUELTA_MS: Infinity, K_EVIDENCIA: Infinity } },
-  { nombre: 'B 55', param: { ...BASE_BANDA, BANDA_ADELANTE: 100, BANDA_B: 55 } }
-]
-let sobre: Param = AB
+// -motor-banda-producto, 18-12-2026- sale --banda: las variantes del estudio -la banda prendida o no, sus anchos, el
+// ancla, la vuelta, la poda y la B- usaban parámetros que ya no existen. El estudio está en el informe del 17-12, en
+// Drive. Las anchas que quedan se prueban con --variante 'b20/100={"BANDA_ADELANTE":100}'. Antes:
+// // -motor-banda, 17-12-2026- --banda: las variantes del estudio de la banda, sobre el motor de b1db191 -PARAM, con
+// // la ventana-, que pasa a ser 'hoy'. Cada --variante va entonces sobre PARAM. Antes: no existía
+// const BASE_BANDA: Param = { ...PARAM, BANDA: 1 }
+// const ESTUDIO_BANDA: Array<{ nombre: string; param: Param }> = [
+//   { nombre: 'hoy', param: PARAM },
+//   { nombre: 'b20/40', param: { ...BASE_BANDA, BANDA_ATRAS: 20, BANDA_ADELANTE: 40 } },
+//   { nombre: 'b20/60', param: { ...BASE_BANDA, BANDA_ATRAS: 20, BANDA_ADELANTE: 60 } },
+//   { nombre: 'b20/100', param: { ...BASE_BANDA, BANDA_ATRAS: 20, BANDA_ADELANTE: 100 } },
+//   { nombre: 'b10/60', param: { ...BASE_BANDA, BANDA_ATRAS: 10, BANDA_ADELANTE: 60 } },
+//   { nombre: 'b30/60', param: { ...BASE_BANDA, BANDA_ATRAS: 30, BANDA_ADELANTE: 60 } },
+//   // -motor-banda, revisión- la banda sin la vuelta en el tramo, la 20/100 sin las reglas que sobran y la alternativa B
+//   { nombre: 'b20/60 sin vuelta', param: { ...BASE_BANDA, BANDA_VUELTA: 0 } },
+//   // -17-12 noche- la poda es solo el piso de la evidencia: sin él da igual en todo. Quitar además la hora de la vuelta
+//   // mejora un falso de toma-34 y empeora uno de la lectura de 80 min -12:41, 3,3 → 10,2 s-: una vuelta vieja que no
+//   // caduca tapa la nueva. Se queda. Antes: 'b20/100 poda' era también VUELTA_MS: Infinity
+//   { nombre: 'b20/100 poda', param: { ...BASE_BANDA, BANDA_ADELANTE: 100, K_EVIDENCIA: Infinity } },
+//   { nombre: 'b20/100 poda y vuelta sin hora', param: { ...BASE_BANDA, BANDA_ADELANTE: 100, VUELTA_MS: Infinity, K_EVIDENCIA: Infinity } },
+//   { nombre: 'B 55', param: { ...BASE_BANDA, BANDA_ADELANTE: 100, BANDA_B: 55 } }
+// ]
+// let sobre: Param = AB
+// const args = process.argv.slice(2)
+// // -motor-banda, revisión- --en-tokens: las distancias en tokens, con las acotaciones, como antes del 17-12
+// const SIN_ACOTACIONES = args.includes('--en-tokens')
+// if (args.includes('--banda')) {
+//   args.splice(args.indexOf('--banda'), 1)
+//   VARIANTES.splice(0, VARIANTES.length, ...ESTUDIO_BANDA)
+//   sobre = PARAM
+// }
+const sobre: Param = PARAM
 const args = process.argv.slice(2)
 // -motor-banda, revisión- --en-tokens: las distancias en tokens, con las acotaciones, como antes del 17-12
 const SIN_ACOTACIONES = args.includes('--en-tokens')
-if (args.includes('--banda')) {
-  args.splice(args.indexOf('--banda'), 1)
-  VARIANTES.splice(0, VARIANTES.length, ...ESTUDIO_BANDA)
-  sobre = PARAM
-}
 // --solo a,b: solo esas variantes -'hoy' siempre-. Antes: no existía
+// -motor-banda-producto- la primera siempre. Antes: const quedan = new Set(['hoy', ...args[i + 1].split(',')])
 if (args.includes('--solo')) {
   const i = args.indexOf('--solo')
-  const quedan = new Set(['hoy', ...args[i + 1].split(',')])
+  const quedan = new Set([VARIANTES[0].nombre, ...args[i + 1].split(',')])
   args.splice(i, 2)
   for (let k = VARIANTES.length - 1; k >= 0; k--) if (!quedan.has(VARIANTES[k].nombre)) VARIANTES.splice(k, 1)
 }
 // --variante nombre=JSON: una variante más, sobre +A+B -los valores "Inf" son Infinity-. --grupos A,B: solo esos
 // grupos del banco -y los registros pasados como argumento-. Sirven para barrer los parámetros de la ventana.
+// -motor-banda-producto- las variantes van sobre PARAM, el motor de la banda.
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--variante') {
     const [nombre, json] = args[i + 1].split(/=(.*)/s)
@@ -149,7 +164,8 @@ for (const g of GRUPOS) {
       for (const m of s.movimientos) if (m.antes) pv.cambiados.push({ toma: path.basename(a), m })
       pv.crudos.push(r.crudos)
       pv.archivos.push(path.basename(a))
-      if (v.nombre === 'hoy') movHoy = s.movimientos
+      // -motor-banda-producto- la referencia es la primera variante. Antes: if (v.nombre === 'hoy') movHoy = s.movimientos
+      if (v === VARIANTES[0]) movHoy = s.movimientos
       else {
         const c = compararBuenos(movHoy, serie)
         pv.perdidos += c.perdidos.length
@@ -203,8 +219,9 @@ for (const g of GRUPOS) {
       cambiados: pv.cambiados.map((c) => ({ toma: c.toma, ms: c.m.ms, de: c.m.de, a: c.m.a, antes: c.m.antes, segundosLejos: c.m.segundosLejos }))
     }
     grupo.variantes[v.nombre] = r
-    const comp = v.nombre === 'hoy' ? '-' : String(r.perdidos)
-    const atr = v.nombre === 'hoy' ? '-' : `${r.atrasados.length}${r.atrasados.length ? ` (máx ${(Math.max(...r.atrasados.map((x) => x.atrasoMs)) / 1000).toFixed(1)} s)` : ''}`
+    // -motor-banda-producto- la primera variante no se compara. Antes: v.nombre === 'hoy' en las dos
+    const comp = v === VARIANTES[0] ? '-' : String(r.perdidos)
+    const atr = v === VARIANTES[0] ? '-' : `${r.atrasados.length}${r.atrasados.length ? ` (máx ${(Math.max(...r.atrasados.map((x) => x.atrasoMs)) / 1000).toFixed(1)} s)` : ''}`
     filas.push(`| ${g.nombre} (${tomas.length}) | ${v.nombre} | ${r.buenos} | ${r.falsos} | ${f1(r.segundosFalsos)} | ${r.cambiados.length} | ${comp} | ${atr} | ${r.relecturasConSalto} de ${r.relecturasVoz} | ${r.fueraConSalto} de ${r.fueraVoz} | ${r.perdidasTramos - r.cita} (${r.vueltoSolo}/${r.espera}/${r.alDedo}/${r.sinVolver}) | ${f1(r.segundosPerdido)} (${f1(r.segundosEspera)}) | ${r.cita} / ${f1(r.segundosCita)} | ${f1(cifras.atrasoMedio)} | ${f1(cifras.atrasoP90)} | ${cifras.renglonVivo.toFixed(0)} | ${cifras.masAbajo.toFixed(0)} | ${cifras.cambiosDeRenglon} | ${r.cifrasSinReinicio ? `${f1(r.cifrasSinReinicio.atrasoMedio)} / ${f1(r.cifrasSinReinicio.atrasoP90)} / ${r.cifrasSinReinicio.renglonVivo.toFixed(0)}` : '-'} |`)
   }
   resultado.grupos.push(grupo)

@@ -127,6 +127,7 @@ function textoDe(palabras: string[], x: number | string): string {
 
 // Lee un caso y mira la pantalla cada 50 ms. conRango: la vista le pasa al modelo la primera y la última palabra en
 // pantalla; sin él, el modelo usa su ventana fija -VENTANA_SIN_RANGO-.
+// -motor-banda-producto, 18-12-2026- VENTANA_SIN_RANGO ya no existe: sin el rango, el salto llega a BANDA_ADELANTE.
 export function leerCaso(g: GuionSintetico, caso: CasoSintetico, param: Param = PARAM, conRango = true, mirar?: (pantalla: number) => void): ResultadoSintetico {
   // el segundo argumento es el cero del audio -0: los tiempos de la voz ya van en el reloj de la prueba-; el lugar
   // donde empieza a leer se pone con recolocar, como el dedo en la app

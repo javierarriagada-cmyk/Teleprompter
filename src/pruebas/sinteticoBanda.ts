@@ -419,7 +419,10 @@ export function casosBanda(): CasoBanda[] {
 export type ResultadoBanda = { nombre: string; grupo: string; espera: EsperaBanda; ok: boolean; peorAtras: number; peorAdelante: number; antesAtras: number; antesAdelante: number; llegaS: number; vuelveS: number; peorAdelanteCita: number; dispFinal: number; ms: number }
 
 // Lee un caso y mira la pantalla cada 50 ms, con el rango visible como lo manda la vista.
-export function leerCasoBanda(caso: CasoBanda, param: Param = PARAM, mirar?: (t: number, pantalla: number, lector: number) => void): ResultadoBanda {
+// -motor-banda-producto, 18-12-2026- mirar recibe también el modelo, para que la foto del motor -foto de los casos,
+// motor-banda.test.ts- guarde lo que ubica en cada cuadro -tokenDicho, cStar-, no solo lo que muestra. Solo lee.
+// Antes: mirar?: (t: number, pantalla: number, lector: number) => void
+export function leerCasoBanda(caso: CasoBanda, param: Param = PARAM, mirar?: (t: number, pantalla: number, lector: number, m: Modelo) => void): ResultadoBanda {
   const t0Reloj = Date.now()
   const m: Modelo = crearModelo(caso.palabras.join(' '), 0, param)
   m.recolocar(caso.inicio)
@@ -481,7 +484,7 @@ export function leerCasoBanda(caso: CasoBanda, param: Param = PARAM, mirar?: (t:
     disp = m.mostrar(s)
     while (j + 1 < dichas.length && dichas[j + 1].ini <= s) j++
     const lector = dichas.length ? dichas[j].lugar : caso.inicio
-    mirar?.(s, disp, lector)
+    mirar?.(s, disp, lector, m)
     peorAtras = Math.max(peorAtras, lector - disp)
     if (s >= g0 && s < g1) peorAdelanteCita = Math.max(peorAdelanteCita, disp - lector)
     else peorAdelante = Math.max(peorAdelante, disp - lector)

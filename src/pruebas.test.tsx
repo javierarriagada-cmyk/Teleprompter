@@ -2795,6 +2795,85 @@ describe('Pruebas TAREA 19 (T102-T107)', () => {
     // -G6- Aquí estaba la prueba «T129 DESLIZ: 20 palabras con finales 600 ms tarde. Entre muestras cada 200 ms el salto <= 2 tokens».
     // Probaba el motor de avance viejo -sus frenos, correa, inercia o búsqueda ciega-, que salió en G6: el modelo decide solo. Lo que la pantalla hace con la lectura lo mide el banco -npm run ilusion, fila modelo-.
 
+    // -motor-banda-producto, 18-12-2026- T130 AL RITMO DE UNA TOMA. Antes las 31 líneas -unas 370 palabras- llegaban
+    // como FINAL cada 10 ms y nadie dibujaba un cuadro mientras tanto: la pantalla quedaba en 0 y la banda, que existe
+    // hasta 60 adelante de la pantalla, no dejaba al modelo pasar del token 46 -se pedía > 250-. En un teléfono eso no
+    // pasa: medido en las 57 tomas y lecturas reales -el banco, las 7 del 17-12 y la de 80 min-, entre dos cuadros
+    // dibujados pasan a lo más 315 ms y llegan a lo más 4 palabras nuevas; ningún parcial o final trae más de 5
+    // palabras que no hubieran llegado antes. El lector va más de 40 palabras dichas delante de la pantalla solo en
+    // 2 de las 57, y siempre porque él mismo se fue adelante y la banda no lo siguió: lo que leyó desde el token 108 a
+    // los 10-11 s -1797550361510, 7,3 s; 1797551287387, 21 s- y el trozo que Javier se saltó a propósito a los 78-81
+    // s -1797551287387, 22 s, y 1 s más a los 102 s, al volver-. Leyendo de corrido, como esta prueba, nunca: lo más
+    // es 37 -la de 80 min-. Ahora
+    // las mismas líneas se dicen a 400 ms por palabra -150 por minuto, la voz de las pruebas del modelo-, con el
+    // parcial que crece palabra a palabra, el FINAL con la hora de cada palabra y un cuadro cada 50 ms. Los límites no
+    // cambian: > 250, avance <= 1 token, BUSCANDO o DETENIDO. Antes:
+    // test('T130 ANCLA Y FUERA DE GUION: frase de línea 3 no mueve ancla en línea 30. 3s de frases ajenas avanza <= 1 token y entra a BUSCANDO o DETENIDO', async () => {
+    //   const lineas = Array.from({ length: 35 }, (_, i) => {
+    //     if (i === 3 || i === 30) return 'Esta es la frase repetida de prueba especial en la linea'
+    //     return `Esta es la línea número ${i + 1} con contenido diferente para la prueba`
+    //   })
+    //   const guion = guionSimple(lineas.join('\n'))
+    //
+    //   let hookResult: ReturnType<typeof import('./hooks/useSeguidor').useSeguidor> = null!
+    //
+    //   const TestComp = () => {
+    //     const seg = useSeguidor(guion)
+    //     hookResult = seg
+    //     return null
+    //   }
+    //
+    //   await act(async () => {
+    //     render(<TestComp />)
+    //   })
+    //
+    //   await act(async () => {
+    //     for (let i = 0; i <= 30; i++) {
+    //       hookResult.alRecibirFinal(lineas[i])
+    //       await new Promise(r => setTimeout(r, 10))
+    //     }
+    //   })
+    //
+    //   const tNow = performance.now()
+    //   const stL30 = hookResult.motorAvance!.estadoEn(tNow)
+    //   expect(stL30.ultimoCalce).toBeGreaterThan(250)
+    //
+    //   await act(async () => {
+    //     hookResult.alRecibirFinal(lineas[3])
+    //   })
+    //
+    //   const stTrasRepetida = hookResult.motorAvance!.estadoEn(performance.now())
+    //   expect(stTrasRepetida.ultimoCalce).toBeGreaterThan(250)
+    //
+    //   // 3. Frases ajenas (fuera de guión)
+    //   await act(async () => {
+    //     for (let i = 0; i < 10; i++) {
+    //       hookResult.alRecibirFinal('palabras totalmente ajenas improvisadas fuera del guion de prueba')
+    //       await new Promise(r => setTimeout(r, 10))
+    //     }
+    //   })
+    //
+    //   const stTras3s = hookResult.motorAvance!.estadoEn(performance.now())
+    //   expect(['BUSCANDO', 'DETENIDO']).toContain(stTras3s.estado)
+    //
+    //   const posFrenado = stTras3s.posicion
+    //
+    //   await act(async () => {
+    //     for (let i = 0; i < 10; i++) {
+    //       hookResult.alRecibirFinal('palabras totalmente ajenas improvisadas fuera del guion de prueba')
+    //       await new Promise(r => setTimeout(r, 10))
+    //     }
+    //   })
+    //
+    //   const stFinalOffScript = hookResult.motorAvance!.estadoEn(performance.now())
+    //   const avanceOffScript = stFinalOffScript.posicion - posFrenado
+    //
+    //   console.log(`[T130] Avance estando fuera de guion: ${avanceOffScript.toFixed(2)} tokens (límite <= 1.0)`)
+    //   console.log(`[T130] Estado tras fuera de guion: ${stFinalOffScript.estado}`)
+    //
+    //   expect(avanceOffScript).toBeLessThanOrEqual(1.0)
+    //   expect(['BUSCANDO', 'DETENIDO']).toContain(stFinalOffScript.estado)
+    // })
     test('T130 ANCLA Y FUERA DE GUION: frase de línea 3 no mueve ancla en línea 30. 3s de frases ajenas avanza <= 1 token y entra a BUSCANDO o DETENIDO', async () => {
       const lineas = Array.from({ length: 35 }, (_, i) => {
         if (i === 3 || i === 30) return 'Esta es la frase repetida de prueba especial en la linea'
@@ -2802,64 +2881,77 @@ describe('Pruebas TAREA 19 (T102-T107)', () => {
       })
       const guion = guionSimple(lineas.join('\n'))
 
-      let hookResult: ReturnType<typeof import('./hooks/useSeguidor').useSeguidor> = null!
+      // el reloj de la toma: el hook lee performance.now() al recibir cada parcial y cada FINAL
+      let reloj = 1000
+      const espia = vi.spyOn(performance, 'now').mockImplementation(() => reloj)
+      try {
+        let hookResult: ReturnType<typeof import('./hooks/useSeguidor').useSeguidor> = null!
 
-      const TestComp = () => {
-        const seg = useSeguidor(guion)
-        hookResult = seg
-        return null
+        const TestComp = () => {
+          const seg = useSeguidor(guion)
+          hookResult = seg
+          return null
+        }
+
+        await act(async () => {
+          render(<TestComp />)
+        })
+
+        const MS_PALABRA = 400
+        const CUADRO_MS = 50
+        // una frase dicha al ritmo de una toma: un cuadro cada 50 ms, el parcial al terminar cada palabra y el FINAL
+        // con la hora de cada una
+        const decir = async (frase: string) => {
+          const ws = frase.split(/\s+/).filter(Boolean)
+          const inicioMs = reloj
+          const palabras: Array<{ w: string; ini: number; fin: number }> = []
+          await act(async () => {
+            for (let k = 0; k < ws.length; k++) {
+              const ini = reloj
+              for (let c = 0; c < MS_PALABRA / CUADRO_MS; c++) {
+                reloj += CUADRO_MS
+                hookResult.motorAvance!.estadoEn(reloj)
+              }
+              palabras.push({ w: ws[k], ini, fin: reloj - 20 })
+              hookResult.alRecibirParcial(ws.slice(0, k + 1).join(' '))
+            }
+            hookResult.alRecibirFinal({ texto: frase, inicioMs, finMs: reloj, palabras })
+            reloj += CUADRO_MS
+            hookResult.motorAvance!.estadoEn(reloj)
+          })
+        }
+
+        for (let i = 0; i <= 30; i++) await decir(lineas[i])
+
+        const stL30 = hookResult.motorAvance!.estadoEn(reloj)
+        expect(stL30.ultimoCalce).toBeGreaterThan(250)
+
+        await decir(lineas[3])
+
+        const stTrasRepetida = hookResult.motorAvance!.estadoEn(reloj)
+        expect(stTrasRepetida.ultimoCalce).toBeGreaterThan(250)
+
+        // 3. Frases ajenas (fuera de guión)
+        for (let i = 0; i < 10; i++) await decir('palabras totalmente ajenas improvisadas fuera del guion de prueba')
+
+        const stTras3s = hookResult.motorAvance!.estadoEn(reloj)
+        expect(['BUSCANDO', 'DETENIDO']).toContain(stTras3s.estado)
+
+        const posFrenado = stTras3s.posicion
+
+        for (let i = 0; i < 10; i++) await decir('palabras totalmente ajenas improvisadas fuera del guion de prueba')
+
+        const stFinalOffScript = hookResult.motorAvance!.estadoEn(reloj)
+        const avanceOffScript = stFinalOffScript.posicion - posFrenado
+
+        console.log(`[T130] Avance estando fuera de guion: ${avanceOffScript.toFixed(2)} tokens (límite <= 1.0)`)
+        console.log(`[T130] Estado tras fuera de guion: ${stFinalOffScript.estado}`)
+
+        expect(avanceOffScript).toBeLessThanOrEqual(1.0)
+        expect(['BUSCANDO', 'DETENIDO']).toContain(stFinalOffScript.estado)
+      } finally {
+        espia.mockRestore()
       }
-
-      await act(async () => {
-        render(<TestComp />)
-      })
-
-      await act(async () => {
-        for (let i = 0; i <= 30; i++) {
-          hookResult.alRecibirFinal(lineas[i])
-          await new Promise(r => setTimeout(r, 10))
-        }
-      })
-
-      const tNow = performance.now()
-      const stL30 = hookResult.motorAvance!.estadoEn(tNow)
-      expect(stL30.ultimoCalce).toBeGreaterThan(250)
-
-      await act(async () => {
-        hookResult.alRecibirFinal(lineas[3])
-      })
-
-      const stTrasRepetida = hookResult.motorAvance!.estadoEn(performance.now())
-      expect(stTrasRepetida.ultimoCalce).toBeGreaterThan(250)
-
-      // 3. Frases ajenas (fuera de guión)
-      await act(async () => {
-        for (let i = 0; i < 10; i++) {
-          hookResult.alRecibirFinal('palabras totalmente ajenas improvisadas fuera del guion de prueba')
-          await new Promise(r => setTimeout(r, 10))
-        }
-      })
-
-      const stTras3s = hookResult.motorAvance!.estadoEn(performance.now())
-      expect(['BUSCANDO', 'DETENIDO']).toContain(stTras3s.estado)
-
-      const posFrenado = stTras3s.posicion
-
-      await act(async () => {
-        for (let i = 0; i < 10; i++) {
-          hookResult.alRecibirFinal('palabras totalmente ajenas improvisadas fuera del guion de prueba')
-          await new Promise(r => setTimeout(r, 10))
-        }
-      })
-
-      const stFinalOffScript = hookResult.motorAvance!.estadoEn(performance.now())
-      const avanceOffScript = stFinalOffScript.posicion - posFrenado
-
-      console.log(`[T130] Avance estando fuera de guion: ${avanceOffScript.toFixed(2)} tokens (límite <= 1.0)`)
-      console.log(`[T130] Estado tras fuera de guion: ${stFinalOffScript.estado}`)
-
-      expect(avanceOffScript).toBeLessThanOrEqual(1.0)
-      expect(['BUSCANDO', 'DETENIDO']).toContain(stFinalOffScript.estado)
     })
 
     test('T131 RETOMA: tras estar fuera de guion, las 4 palabras siguientes del guion retoman la lectura en <= 2 s', async () => {
