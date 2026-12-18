@@ -1,14 +1,20 @@
-﻿Versión 1.5 (841), a producción al 100 % el 04-12-2026. Aprobadas por Javier: «Sí, notas y subir».
-Antes: las notas de la 1.4 (837) -tomas con pausas guardadas con filtro, dos toques en «+» y el aviso de privacidad en Europa-, que ya está en producción al 20 %.
+﻿Versión 1.7 (873), 18-12-2026. Aprobadas por Javier: «Sí, apruebo».
+Antes: las notas de la 1.5 (841) -cierre con voz en Android 15 y el botón atrás después de la oferta-, en producción desde el 05-12.
 <es-419>
-• Arreglamos que Sigo se cerrara al empezar o cancelar una grabación con voz en algunos teléfonos con Android 15.
-• Arreglamos que el botón atrás, después de cerrar la oferta de Sigo+, sacara la app en Android 12 o anterior.
+• El texto sigue mejor tu voz cuando te adelantas o vuelves a leer una frase.
+• Nuevo inicio de grabación: el botón, la cuenta regresiva y los controles se renovaron.
+• Las tomas ahora se guardan también en teléfonos que no aceptaban la calidad más alta.
+• Arreglamos un cierre al cambiar la proporción de la cámara.
 </es-419>
 <en-US>
-• We fixed Sigo closing when starting or canceling a voice recording on some Android 15 phones.
-• We fixed the back button closing the app after dismissing the Sigo+ offer on Android 12 or older.
+• The text follows your voice better when you skip ahead or reread a sentence.
+• A new recording start: refreshed button, countdown and controls.
+• Takes now save on phones that could not handle the highest quality.
+• We fixed a crash when changing the camera aspect ratio.
 </en-US>
 <pt-BR>
-• Corrigimos o fechamento do Sigo ao iniciar ou cancelar uma gravação com voz em alguns celulares com Android 15.
-• Corrigimos o botão voltar, que fechava o app depois de fechar a oferta do Sigo+ no Android 12 ou anterior.
+• O texto acompanha melhor a sua voz quando você pula ou relê uma frase.
+• Novo início de gravação: botão, contagem regressiva e controles renovados.
+• Agora os vídeos são salvos também em celulares que não aceitavam a qualidade mais alta.
+• Corrigimos um fechamento ao mudar a proporção da câmera.
 </pt-BR>
