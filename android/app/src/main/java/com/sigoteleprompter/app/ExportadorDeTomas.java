@@ -43,6 +43,12 @@ final class ExportadorDeTomas {
     @androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
     // -orden 2- Antes: composicionConTramos(..., CapaDeSubtitulos capa) sin rotacion -la marca la pide-.
     static androidx.media3.transformer.Composition composicionConTramos(java.io.File origen, RecetaExportacion receta, CapaDeSubtitulos capa, int rotacion) {
+        return composicionConTramos(origen, receta, capa, rotacion, null);
+    }
+
+    // -18-12-2026- Lo mismo, con el achique del intento 3 del guardado al final de los efectos -ver
+    // achiqueDe-. null = los efectos de siempre.
+    static androidx.media3.transformer.Composition composicionConTramos(java.io.File origen, RecetaExportacion receta, CapaDeSubtitulos capa, int rotacion, androidx.media3.common.Effect achique) {
         java.util.List<androidx.media3.transformer.EditedMediaItem> items = new java.util.ArrayList<>();
         for (long[] t : receta.tramosMs) {
             androidx.media3.common.MediaItem mi = new androidx.media3.common.MediaItem.Builder()
@@ -57,7 +63,8 @@ final class ExportadorDeTomas {
         androidx.media3.transformer.EditedMediaItemSequence secuencia =
             new androidx.media3.transformer.EditedMediaItemSequence.Builder(items).build();
         return new androidx.media3.transformer.Composition.Builder(secuencia)
-            .setEffects(new androidx.media3.transformer.Effects(ImmutableList.of(), efectosDeVideo(receta, capa, rotacion)))
+            // -18-12-2026- Antes: .setEffects(new androidx.media3.transformer.Effects(ImmutableList.of(), efectosDeVideo(receta, capa, rotacion)))
+            .setEffects(new androidx.media3.transformer.Effects(ImmutableList.of(), efectosDeVideo(receta, capa, rotacion, achique)))
             .build();
     }
 
@@ -85,6 +92,12 @@ final class ExportadorDeTomas {
 
     // -orden 2- Antes: efectosDeVideo(receta, capa) sin rotacion.
     static ImmutableList<androidx.media3.common.Effect> efectosDeVideo(RecetaExportacion receta, CapaDeSubtitulos capa, int rotacion) {
+        return efectosDeVideo(receta, capa, rotacion, null);
+    }
+
+    // -18-12-2026- Lo mismo, con el achique del intento 3 del guardado AL FINAL, después de la marca:
+    // se achica el cuadro ya compuesto, con filtro, subtítulos y marca. null = los efectos de siempre.
+    static ImmutableList<androidx.media3.common.Effect> efectosDeVideo(RecetaExportacion receta, CapaDeSubtitulos capa, int rotacion, androidx.media3.common.Effect achique) {
         ImmutableList.Builder<androidx.media3.common.Effect> efectos = ImmutableList.builder();
         // 1. Filtros -plan 3-: vacío en esta tarea -receta.filtro es siempre null-.
         // -tarea 96, 05-10-2026- Ya no está vacío: el filtro de la receta, ANTES de la capa, para que los
@@ -99,6 +112,26 @@ final class ExportadorDeTomas {
         if (receta.hayMarca()) capas.add(new CapaDeMarca(rotacion));
         ImmutableList<androidx.media3.effect.TextureOverlay> capasOrdenadas = capas.build();
         if (!capasOrdenadas.isEmpty()) efectos.add(new androidx.media3.effect.OverlayEffect(capasOrdenadas));
+        // 4. -18-12-2026- El achique del intento 3, al final de la lista.
+        if (achique != null) efectos.add(achique);
         return efectos.build();
+    }
+
+    // EL ACHIQUE DEL INTENTO 3 -18-12-2026-. null si el intento no pide lado corto -1 y 2- o si la
+    // toma ya es igual o más chica: no se agranda. ancho y alto son los del archivo, sin girar.
+    // Media3 gira el cuadro antes de los efectos, así que el achique recibe la toma ya derecha y el
+    // tamaño se pide derecho: una toma de pie queda de pie -ReintentoDeGuardado.tamanoDeSalida-.
+    // Se pide el tamaño exacto, con los dos lados pares, y no Presentation.createForShortSide(720):
+    // esa no redondea a par -divisor 1- y agranda una toma más chica. La diferencia de proporción
+    // es de menos de un píxel, por eso LAYOUT_STRETCH_TO_FIT: ni franjas ni recorte.
+    // Si no se conoce el tamaño de la toma, createForShortSide, que respeta la orientación igual.
+    static androidx.media3.common.Effect achiqueDe(ReintentoDeGuardado.Intento intento, int ancho, int alto, int rotacion) {
+        if (intento.ladoCorto <= 0) return null;
+        int[] salida = ReintentoDeGuardado.tamanoDeSalida(ancho, alto, rotacion, intento.ladoCorto);
+        if (salida == null) return androidx.media3.effect.Presentation.createForShortSide(intento.ladoCorto);
+        int[] derecha = ReintentoDeGuardado.tamanoDeSalida(ancho, alto, rotacion, 0);
+        if (salida[0] == derecha[0] && salida[1] == derecha[1]) return null;
+        return androidx.media3.effect.Presentation.createForWidthAndHeight(
+            salida[0], salida[1], androidx.media3.effect.Presentation.LAYOUT_STRETCH_TO_FIT);
     }
 }

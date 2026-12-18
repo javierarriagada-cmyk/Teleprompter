@@ -632,6 +632,8 @@ public class CamaraNativaPlugin extends Plugin {
                     ret.put("uri", itemUri.toString());
                     ret.put("recodifico", false);
                     ret.put("msGuardado", msGuardado);
+                    // -18-12-2026- La copia no recodifica: siempre sale al primer intento.
+                    ret.put("intento", 1);
                     if (midiendo) medir(MedicionExport.linea("guardado_fin",
                         "id", idMedicion, "resultado", "ok", "msTransformer", 0, "msCopia", msGuardado,
                         "msGuardado", msGuardado, "bytes_salida", origen.length(), "cuadros", null,
@@ -695,20 +697,63 @@ public class CamaraNativaPlugin extends Plugin {
         File salida = new File(getContext().getCacheDir(), "receta-" + System.currentTimeMillis() + ".mp4");
         String nombre = origen.getName().replace(".mp4", "") + "-subtitulos.mp4";
         android.os.Handler hilo = new android.os.Handler(android.os.Looper.getMainLooper());
-        hilo.post(() -> {
+        // EL REINTENTO -18-12-2026-. En el Galaxy A10 de Test Lab el codificador no aceptaba la
+        // configuración de siempre -errorCode=4001- y la toma no se guardaba. Ahora, si Transformer
+        // falla con un error del codificador -4001, 4002 o 4003-, se vuelve a intentar con una
+        // configuración más conservadora, hasta tres intentos en total: ver ReintentoDeGuardado.
+        // Cada intento arma un Transformer nuevo con la misma receta, los mismos tramos, el mismo
+        // filtro y la misma marca, desde el mismo origen: la toma original no se toca nunca. Solo
+        // cambian el codificador y, en el 3, el tamaño. Con cualquier otro error se rechaza al
+        // primer intento, como antes. Si fallan los tres, el mismo rechazo de antes.
+        // Antes: hilo.post(() -> { ... }) con un solo intento.
+        final int[] anchoAlto = anchoYAltoDelArchivo(origen);
+        final ReintentoDeGuardado.Intento[] intento = { ReintentoDeGuardado.primero(BITRATE_EXPORTACION) };
+        final CapaDeSubtitulos[] capaDelIntento = { capa };
+        final Runnable[] intentar = new Runnable[1];
+        intentar[0] = () -> {
+            final ReintentoDeGuardado.Intento este = intento[0];
             try {
+                // -18-12-2026- Desde el intento 2, una capa nueva con los mismos subtítulos de la receta.
+                // BitmapOverlay guarda el número de su textura y solo lo suelta en release(); si el
+                // Transformer que falló no llegó a soltarla, la textura vieja no sirve en el contexto
+                // gráfico del Transformer nuevo. CapaDeMarca ya se arma nueva en cada efectosDeVideo.
+                if (este.numero > 1) {
+                    capaDelIntento[0] = ExportadorDeTomas.capaDe(receta, rotacion);
+                    if (midiendo && capaDelIntento[0] != null) {
+                        capaDelIntento[0].medirCon(idMedicion, this::medir);
+                        if (recetaExport.tramosMs != null) capaDelIntento[0].anotarTramos(ExportadorDeTomas.iniciosEnSalidaUs(recetaExport.tramosMs));
+                    }
+                }
+                final CapaDeSubtitulos capaEste = capaDelIntento[0];
+                // -18-12-2026- En el intento 3, el achique a 720 de lado corto al final de los efectos.
+                // En los intentos 1 y 2, null: los efectos de siempre.
+                final androidx.media3.common.Effect achique = ExportadorDeTomas.achiqueDe(este, anchoAlto[0], anchoAlto[1], rotacion);
                 androidx.media3.transformer.EditedMediaItem item = new androidx.media3.transformer.EditedMediaItem.Builder(
                     androidx.media3.common.MediaItem.fromUri(android.net.Uri.fromFile(origen)))
                     .setEffects(new androidx.media3.transformer.Effects(
                         com.google.common.collect.ImmutableList.of(),
-                        ExportadorDeTomas.efectosDeVideo(receta, capa, rotacion)))
+                        // Antes: ExportadorDeTomas.efectosDeVideo(receta, capa, rotacion)))
+                        ExportadorDeTomas.efectosDeVideo(receta, capaEste, rotacion, achique)))
                     .build();
                 final androidx.media3.transformer.Transformer[] t = new androidx.media3.transformer.Transformer[1];
                 final boolean[] terminado = { false };
                 // 14 Mbps, como guardarConSubtitulos -ver allá por qué-. -18-10-2026- Antes: 12 Mbps, como guardarConSubtitulos -ver allá por qué-.
                 // Antes, hasta el 30-10-2026: 14 Mbps. Ahora ambos exportadores usan BITRATE_EXPORTACION.
+                // -18-12-2026- El bitrate es el del intento: 12 Mbps -BITRATE_EXPORTACION- en el 1, 8 en
+                // el 2 y 5 en el 3. En el 2 y el 3, sin parámetros de rendimiento: RATE_UNSET en los dos
+                // hace que DefaultEncoderFactory no ponga ni KEY_OPERATING_RATE ni KEY_PRIORITY -javadoc
+                // de VideoEncoderSettings.Builder.setEncoderPerformanceParameters y de RATE_UNSET, Media3
+                // 1.9.0-. Con NO_VALUE, lo de siempre, pone operating-rate=2147483647 y priority=1, que
+                // es lo que el A10 no aceptó.
+                // Antes: .setRequestedVideoEncoderSettings(new androidx.media3.transformer.VideoEncoderSettings.Builder().setBitrate(BITRATE_EXPORTACION).build())
+                androidx.media3.transformer.VideoEncoderSettings.Builder ajustes = new androidx.media3.transformer.VideoEncoderSettings.Builder().setBitrate(este.bitrate);
+                if (este.sinParametrosDeRendimiento) {
+                    ajustes.setEncoderPerformanceParameters(
+                        androidx.media3.transformer.VideoEncoderSettings.RATE_UNSET,
+                        androidx.media3.transformer.VideoEncoderSettings.RATE_UNSET);
+                }
                 androidx.media3.transformer.DefaultEncoderFactory codificador = new androidx.media3.transformer.DefaultEncoderFactory.Builder(getContext())
-                    .setRequestedVideoEncoderSettings(new androidx.media3.transformer.VideoEncoderSettings.Builder().setBitrate(BITRATE_EXPORTACION).build())
+                    .setRequestedVideoEncoderSettings(ajustes.build())
                     .build();
                 t[0] = new androidx.media3.transformer.Transformer.Builder(getContext())
                     .setEncoderFactory(codificador)
@@ -716,6 +761,8 @@ public class CamaraNativaPlugin extends Plugin {
                         @Override
                         public void onCompleted(androidx.media3.transformer.Composition c, androidx.media3.transformer.ExportResult r) {
                             terminado[0] = true;
+                            // -18-12-2026- Si salió en un intento posterior al primero, se anota para leerlo en Test Lab.
+                            if (este.numero > 1) Log.i("SigoGuardar", "guardado en el intento " + este.numero);
                             final long msTransformer = MedicionExport.msDesde(nanoInicio);
                             final long nanoCopia = System.nanoTime();
                             final long bytesSalida = salida.length();
@@ -733,6 +780,8 @@ public class CamaraNativaPlugin extends Plugin {
                                     ret.put("msGuardado", msGuardado);
                                     ret.put("msTransformer", msTransformer);
                                     ret.put("msCopia", msCopia);
+                                    // -18-12-2026- En qué intento salió: 1, 2 o 3.
+                                    ret.put("intento", este.numero);
                                     if (midiendo) medir(MedicionExport.linea("guardado_fin",
                                         "id", idMedicion, "resultado", "ok", "msTransformer", msTransformer,
                                         "msCopia", msCopia, "msGuardado", msGuardado, "bytes_salida", bytesSalida,
@@ -755,12 +804,27 @@ public class CamaraNativaPlugin extends Plugin {
                         public void onError(androidx.media3.transformer.Composition c, androidx.media3.transformer.ExportResult r, androidx.media3.transformer.ExportException e) {
                             terminado[0] = true;
                             salida.delete();
-                            if (midiendo) medir(MedicionExport.linea("guardado_fin",
+                            // -18-12-2026- El siguiente intento, o null si no hay más -ReintentoDeGuardado-.
+                            final ReintentoDeGuardado.Intento otro = ReintentoDeGuardado.siguiente(este.numero, e.errorCode);
+                            // -18-12-2026- La línea guardado_fin va solo al final, como antes: una por guardado.
+                            // Antes: if (midiendo) medir(...) en cada error.
+                            if (otro == null && midiendo) medir(MedicionExport.linea("guardado_fin",
                                 "id", idMedicion, "resultado", "error", "msTransformer", MedicionExport.msDesde(nanoInicio),
                                 "msCopia", null, "msGuardado", MedicionExport.msDesde(nanoInicio), "bytes_salida", null,
                                 "cuadros", null, "bitrate_salida_bps", null, "error", e.getMessage()));
                             // C10, 01-12-2026: el registro con los tramos y lo que sacó tramosConAudio, sin el guion.
-                            registrarErrorAlGuardar(e, tramosOriginales, sacoAudio);
+                            // -18-12-2026- Con el número de intento. Antes: registrarErrorAlGuardar(e, tramosOriginales, sacoAudio);
+                            registrarErrorAlGuardar(e, tramosOriginales, sacoAudio, este.numero);
+                            if (otro != null) {
+                                // -18-12-2026- El temporal ya se borró arriba. El avance vuelve a empezar y se
+                                // arma un Transformer nuevo, fuera de este aviso de error.
+                                intento[0] = otro;
+                                JSObject d = new JSObject();
+                                d.put("porcentaje", 0);
+                                notifyListeners("progresoGuardado", d);
+                                hilo.post(intentar[0]);
+                                return;
+                            }
                             // C10, 01-12-2026: el código «exportacion» hace que el aviso use galeriaDetalleExportacion.
                             // Antes: call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), e);
                             call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), "exportacion", e);
@@ -774,7 +838,9 @@ public class CamaraNativaPlugin extends Plugin {
                 if (receta.tramosMs != null && (recetaExport.tramosMs == null || recetaExport.tramosMs.length == 0)) {
                     throw new IllegalStateException("No quedan tramos con audio");
                 }
-                if (recetaExport.tramosMs != null) t[0].start(ExportadorDeTomas.composicionConTramos(origen, recetaExport, capa, rotacion), salida.getAbsolutePath());
+                // -18-12-2026- Con la capa y el achique del intento.
+                // Antes: if (recetaExport.tramosMs != null) t[0].start(ExportadorDeTomas.composicionConTramos(origen, recetaExport, capa, rotacion), salida.getAbsolutePath());
+                if (recetaExport.tramosMs != null) t[0].start(ExportadorDeTomas.composicionConTramos(origen, recetaExport, capaEste, rotacion, achique), salida.getAbsolutePath());
                 else t[0].start(item, salida.getAbsolutePath());
                 androidx.media3.transformer.ProgressHolder avance = new androidx.media3.transformer.ProgressHolder();
                 hilo.postDelayed(new Runnable() {
@@ -796,12 +862,14 @@ public class CamaraNativaPlugin extends Plugin {
                     "msGuardado", MedicionExport.msDesde(nanoInicio), "bytes_salida", null, "cuadros", null,
                     "bitrate_salida_bps", null, "error", e.getMessage()));
                 // C10, 01-12-2026: el registro con los tramos y lo que sacó tramosConAudio, sin el guion.
-                registrarErrorAlGuardar(e, tramosOriginales, sacoAudio);
+                // -18-12-2026- Con el número de intento. Antes: registrarErrorAlGuardar(e, tramosOriginales, sacoAudio);
+                registrarErrorAlGuardar(e, tramosOriginales, sacoAudio, este.numero);
                 // C10, 01-12-2026: el código «exportacion» hace que el aviso use galeriaDetalleExportacion.
                 // Antes: call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), e);
                 call.reject("No se pudieron poner los subtítulos: " + e.getMessage(), "exportacion", e);
             }
-        });
+        };
+        hilo.post(intentar[0]);
     }
 
     // ===================================================================================
@@ -822,7 +890,9 @@ public class CamaraNativaPlugin extends Plugin {
     // C10, 01-12-2026: una línea SigoGuardar en el onError y en el catch de exportarToma.
     // Lleva e.errorCode -si es ExportException-, el mensaje, los tramos y lo que sacó
     // tramosConAudio. Nada del guion.
-    private static void registrarErrorAlGuardar(Exception e, long[][] tramosMs, long[][] saco) {
+    // -18-12-2026- Con el número de intento al final -intento=1, 2 o 3-, para leer en Test Lab cuál falló.
+    // Antes: private static void registrarErrorAlGuardar(Exception e, long[][] tramosMs, long[][] saco) {
+    private static void registrarErrorAlGuardar(Exception e, long[][] tramosMs, long[][] saco, int intento) {
         String codigo = "-";
         if (e instanceof androidx.media3.transformer.ExportException) {
             codigo = String.valueOf(((androidx.media3.transformer.ExportException) e).errorCode);
@@ -830,7 +900,9 @@ public class CamaraNativaPlugin extends Plugin {
         Log.w("SigoGuardar", "errorCode=" + codigo
             + " mensaje=" + e.getMessage()
             + " tramos=" + (tramosMs == null ? "" : ExportadorDeTomas.tramosTexto(tramosMs))
-            + " saco=" + (saco == null || saco.length == 0 ? "" : ExportadorDeTomas.tramosTexto(saco)));
+            // Antes: + " saco=" + (saco == null || saco.length == 0 ? "" : ExportadorDeTomas.tramosTexto(saco)));
+            + " saco=" + (saco == null || saco.length == 0 ? "" : ExportadorDeTomas.tramosTexto(saco))
+            + " intento=" + intento);
     }
 
     // C10, 01-12-2026: duración y cuadro de la pista de audio, para tramosConAudio.
@@ -875,6 +947,23 @@ public class CamaraNativaPlugin extends Plugin {
             if (rot != null) r[0] = Integer.parseInt(rot);
             String dur = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
             if (dur != null) r[1] = (int) Math.min(Integer.MAX_VALUE, Long.parseLong(dur));
+        } catch (Exception ignorada) {
+        } finally {
+            try { mmr.release(); } catch (Exception ignorada) {}
+        }
+        return r;
+    }
+
+    // -18-12-2026- Ancho y alto del video tal como está en el archivo, sin girar -la rotación va
+    // aparte, en rotacionYDuracion-. Para el tamaño del intento 3 del guardado: ver
+    // ReintentoDeGuardado.tamanoDeSalida. { 0, 0 } si MediaMetadataRetriever no los da.
+    private static int[] anchoYAltoDelArchivo(File f) {
+        int[] r = { 0, 0 };
+        MediaMetadataRetriever mmr = new MediaMetadataRetriever();
+        try {
+            mmr.setDataSource(f.getAbsolutePath());
+            r[0] = entero(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
+            r[1] = entero(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
         } catch (Exception ignorada) {
         } finally {
             try { mmr.release(); } catch (Exception ignorada) {}

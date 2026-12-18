@@ -41,7 +41,10 @@ export interface CamaraNativaPlugin {
   // LA RECETA COMÚN -tarea 87, parte B, 04-10-2026-. La receta va como JSON -lib/recetaExportacion.ts-;
   // el nativo la lee en RecetaExportacion.java. Un APK viejo no la tiene: rechaza "not implemented"
   // y guardarEnGaleriaConSubtitulos cae a guardarConSubtitulos.
-  exportarToma(options: { ruta: string; receta: string }): Promise<{ ok: boolean; uri?: string; recodifico: boolean; msGuardado: number }>
+  // -18-12-2026- intento: en cuál de los tres intentos del guardado salió -ReintentoDeGuardado.java-.
+  // Opcional: un APK anterior no lo manda. Nada en la app lo usa todavía.
+  // Antes: exportarToma(options: { ruta: string; receta: string }): Promise<{ ok: boolean; uri?: string; recodifico: boolean; msGuardado: number }>
+  exportarToma(options: { ruta: string; receta: string }): Promise<{ ok: boolean; uri?: string; recodifico: boolean; msGuardado: number; intento?: number }>
   addListener(evento: 'progresoGuardado', cb: (d: { porcentaje: number }) => void): Promise<{ remove: () => Promise<void> }>
   // LAS MEDICIONES DE EXPORTACIÓN -tarea 87, paso 0, 03-10-2026-. Solo las usa el panel de
   // mediciones de la APK de prueba -PanelMediciones.tsx-. El nativo escribe al logcat con la
