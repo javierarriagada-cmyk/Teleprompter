@@ -11,7 +11,10 @@ import { crearModelo, PARAM, type Modelo, type Param } from '../lib/modelo'
 
 // La ventana -VENTANA- queda apagada en PARAM mientras no pase la regla para aceptar -ver el informe-; estas pruebas
 // la encienden para medirla. Antes: no existía.
-const CON_VENTANA: Param = { ...PARAM, VENTANA: 1 }
+// -motor-banda-producto, 18-12-2026- la ventana ya no existe: la banda -PARAM- corta el salto lejano en lo que se ve
+// y en BANDA_ADELANTE, que es lo que la ventana hacía. Estas pruebas corren con el motor del producto. Antes:
+// const CON_VENTANA: Param = { ...PARAM, VENTANA: 1 }
+const CON_VENTANA: Param = PARAM
 import { rangoVisible } from '../lib/renglones'
 import { guionSintetico, leerCaso, type CasoSintetico } from './sinteticoSaltos'
 
@@ -48,13 +51,49 @@ function leer(m: Modelo, palabras: string[], t0: number): number {
 
 const g = guionSintetico()
 
+// -motor-banda-producto, 18-12-2026- EL SALTO DE 60 A LA VISTA QUEDA FUERA DE LA BANDA. La banda deja existir el
+// filtro hasta BANDA_ADELANTE -60 sub-palabras- delante de la pantalla, y para seguir un salto el lector tiene que
+// decir unas palabras más allá del destino: en este guion se sigue un salto de 50 palabras -2,7 s- y uno de 55 ya
+// no -medido el 18-12-. Es el mismo costo que Javier aceptó con el prototipo: «se salta 55 palabras adelante y
+// sigue», uno de los 4 de los 91 casos de sinteticoBanda que la banda no cumple. El caso de 60 se cambia por dos
+// pruebas que miden lo que la banda promete: un salto de 45 a la vista se sigue en 3 s o menos, como pedía el de 60,
+// y el de 60 queda para el dedo -la pantalla no se va-. Antes:
+// for (const caso of g.casos) {
+//   test(caso.nombre, () => {
+//     const r = leerCaso(g, caso, CON_VENTANA)
+//     expect(r, JSON.stringify(r)).toMatchObject({ ok: true })
+//   })
+// }
+const SESENTA = 'salto adelante de 60 palabras, a la vista'
+// el salto de 45, armado como los de sinteticoSaltos -30 palabras leídas, el salto y 40 desde el destino-, en el
+// mismo lugar del guion que el de 60
+function saltoAdelante(d: number, espera: CasoSintetico['espera']): CasoSintetico {
+  const x = 7000
+  const lectura: Array<number | string> = []
+  for (let t = x - 30; t < x; t++) lectura.push(t)
+  const desdeIndice = lectura.length
+  for (let t = x + d; t < x + d + 40; t++) lectura.push(t)
+  return { nombre: `salto adelante de ${d} palabras, a la vista`, inicio: x - 30, lectura, espera, destino: x + d, desdeIndice }
+}
+const CUARENTA_Y_CINCO = saltoAdelante(45, 'sigue')
+
 describe('motor-ventana · guiones sintéticos dentro de uno de 14 mil palabras', () => {
   for (const caso of g.casos) {
+    if (caso.nombre === SESENTA) continue
     test(caso.nombre, () => {
       const r = leerCaso(g, caso, CON_VENTANA)
       expect(r, JSON.stringify(r)).toMatchObject({ ok: true })
     })
   }
+  test('salto adelante de 45 palabras, a la vista -dentro de la banda-: la pantalla lo sigue', () => {
+    const r = leerCaso(g, CUARENTA_Y_CINCO, CON_VENTANA)
+    expect(r, JSON.stringify(r)).toMatchObject({ ok: true })
+  })
+  test('salto adelante de 60 palabras, a la vista -fuera de la banda-: queda para el dedo, la pantalla no se va', () => {
+    const caso = { ...g.casos.find((c) => c.nombre === SESENTA)!, espera: 'dedo' as const }
+    const r = leerCaso(g, caso, CON_VENTANA)
+    expect(r, JSON.stringify(r)).toMatchObject({ ok: true })
+  })
 })
 
 describe('motor-ventana · protecciones del seguidor viejo y de avance.ts', () => {
@@ -63,6 +102,9 @@ describe('motor-ventana · protecciones del seguidor viejo y de avance.ts', () =
   // cumple a medias: relecturas locales encadenadas todavía llevan la pantalla más atrás, pero no de una vez. Un
   // lector que vuelve 100 palabras y relee en orden: con el término lejano la pantalla vuelve a los 2,3 s; sin él, en
   // los primeros 3 s no se va más de ATRAS_MAX atrás -medido: vuelve a los 5,9 s, encadenando relecturas-.
+  // -motor-banda-producto, 18-12-2026- con la banda el encadenamiento también tiene tope: el filtro no existe más
+  // de BANDA_ATRAS -20- detrás de la pantalla, así que la relectura encadenada no pasa de ahí. Es el 17-12
+  // -motor-banda.test.ts-. Este caso de 100 atrás queda para el dedo -los reinicios largos que la banda cuesta-.
   const reinicio: CasoSintetico = (() => {
     const x = 6000
     const lectura: Array<number | string> = []
@@ -79,19 +121,30 @@ describe('motor-ventana · protecciones del seguidor viejo y de avance.ts', () =
 
   // 2. seguidor.ts, VENTANA_ADELANTE: hacia adelante se buscaba a lo más 40 palabras. En el modelo: solo lo que se ve
   // por debajo de la línea actual -verRango-. Un salto de 400 palabras no se sigue; uno de 60, a la vista, sí.
+  // -motor-banda-producto, 18-12-2026- con la banda, además, solo hasta BANDA_ADELANTE: el de 60 queda fuera -ver
+  // arriba, SESENTA- y el que se sigue en 3 s o menos es el de 45. El de 60 ahora tampoco se sigue. Antes:
+  // const cerca = g.casos.find((c) => c.nombre.startsWith('salto adelante de 60'))!
+  // expect(leerCaso(g, lejos, CON_VENTANA).llegaS).toBeNaN()
+  // expect(leerCaso(g, cerca, CON_VENTANA).llegaS).toBeLessThanOrEqual(3)
   test('2 · adelante, solo lo que se ve', () => {
     const lejos = g.casos.find((c) => c.nombre.startsWith('salto adelante de 400'))!
-    const cerca = g.casos.find((c) => c.nombre.startsWith('salto adelante de 60'))!
+    const sesenta = g.casos.find((c) => c.nombre === SESENTA)!
     expect(leerCaso(g, lejos, CON_VENTANA).llegaS).toBeNaN()
-    expect(leerCaso(g, cerca, CON_VENTANA).llegaS).toBeLessThanOrEqual(3)
+    expect(leerCaso(g, CUARENTA_Y_CINCO, CON_VENTANA).llegaS).toBeLessThanOrEqual(3)
+    expect(leerCaso(g, sesenta, CON_VENTANA).llegaS).toBeNaN()
   })
 
   // 2b. Si la vista no manda el rango -no llega, o es viejo-, el modelo no se queda sin seguir: usa
   // VENTANA_SIN_RANGO palabras. El salto de 60 se sigue igual y el de 400 no.
+  // -motor-banda-producto, 18-12-2026- sin VENTANA_SIN_RANGO: sin el rango el salto llega a BANDA_ADELANTE, también
+  // 60. El salto que se sigue es el de 45 y el de 60 queda fuera, como en la 2. Antes:
+  // const cerca = g.casos.find((c) => c.nombre.startsWith('salto adelante de 60'))!
+  // expect(leerCaso(g, cerca, CON_VENTANA, false).llegaS).toBeLessThanOrEqual(3)
   test('2b · sin el rango de la vista el motor sigue', () => {
     const lejos = g.casos.find((c) => c.nombre.startsWith('salto adelante de 400'))!
-    const cerca = g.casos.find((c) => c.nombre.startsWith('salto adelante de 60'))!
-    expect(leerCaso(g, cerca, CON_VENTANA, false).llegaS).toBeLessThanOrEqual(3)
+    const sesenta = g.casos.find((c) => c.nombre === SESENTA)!
+    expect(leerCaso(g, CUARENTA_Y_CINCO, CON_VENTANA, false).llegaS).toBeLessThanOrEqual(3)
+    expect(leerCaso(g, sesenta, CON_VENTANA, false).llegaS).toBeNaN()
     expect(leerCaso(g, lejos, CON_VENTANA, false).llegaS).toBeNaN()
     // y la lectura de corrido sigue igual que con el rango
     const corrido = g.casos.find((c) => c.nombre.startsWith('relectura'))!
