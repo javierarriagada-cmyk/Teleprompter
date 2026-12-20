@@ -184,7 +184,10 @@ export default {
 
   // -sitio-cuenta, 20-10-2026- Suma Borrar cuenta. Antes:
   // pie: { privacidad: 'Privacidad', soporte: 'Soporte', ayuda: 'Ayuda' },
-  pie: { privacidad: 'Privacidad', terminos: 'Términos', soporte: 'Soporte', ayuda: 'Ayuda', borrarCuenta: 'Borrar cuenta' },
+  // -quienes-somos, 20-12-2026- La línea «Hecho en Chile por …» del pie, con el enlace a Quiénes somos. {nombre}
+  // sale de quienesSomos.fundador: el nombre está una sola vez. Antes:
+  // pie: { privacidad: 'Privacidad', terminos: 'Términos', soporte: 'Soporte', ayuda: 'Ayuda', borrarCuenta: 'Borrar cuenta' },
+  pie: { privacidad: 'Privacidad', terminos: 'Términos', soporte: 'Soporte', ayuda: 'Ayuda', borrarCuenta: 'Borrar cuenta', hechoEn: 'Hecho en Chile por {nombre}', quienesSomos: 'Quiénes somos' },
 
   // EL CORREO DE CONTACTO de cada idioma -Javier, 07-10-2026-: en espanol hola@, en ingles
   // hello@. Los dos reciben. Lo usan el pie, privacidad, soporte y la invitacion a probar.

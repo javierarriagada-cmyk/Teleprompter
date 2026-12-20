@@ -176,7 +176,10 @@ export default {
 
   // -sitio-cuenta, 20-10-2026- Suma Borrar cuenta. Antes:
   // pie: { privacidad: 'Privacy', soporte: 'Support', ayuda: 'Help' },
-  pie: { privacidad: 'Privacy', terminos: 'Terms', soporte: 'Support', ayuda: 'Help', borrarCuenta: 'Delete account' },
+  // -quienes-somos, 20-12-2026- La línea «Hecho en Chile por …» del pie, con el enlace a Quiénes somos. {nombre}
+  // sale de quienesSomos.fundador: el nombre está una sola vez. Antes:
+  // pie: { privacidad: 'Privacy', terminos: 'Terms', soporte: 'Support', ayuda: 'Help', borrarCuenta: 'Delete account' },
+  pie: { privacidad: 'Privacy', terminos: 'Terms', soporte: 'Support', ayuda: 'Help', borrarCuenta: 'Delete account', hechoEn: 'Made in Chile by {nombre}', quienesSomos: 'About' },
 
   // EL CORREO DE CONTACTO en ingles -Javier, 07-10-2026-: hello@. Antes las paginas en ingles
   // decian hola@, el de espanol. Los dos reciben.

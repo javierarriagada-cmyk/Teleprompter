@@ -272,11 +272,18 @@ function selector(t, pagina, lugar) {
 // </footer>`
 // }
 // El mismo pie editorial se usa en la portada y en las páginas que ya enlazan la app y Play.
+// -quienes-somos, 20-12-2026- Suma la línea «Hecho en Chile por Javier Arriagada · Quiénes somos», una sola vez y
+// en todas las páginas, porque todas usan este pie. El nombre sale de quienesSomos.fundador. split/join y no
+// replace: un nombre con «$» no se interpreta. Antes, la función era igual pero sin la línea pie-hecho:
+//   <div class="pie-meta">…</div>
+//   <p class="pie-copyright">${t.nuevaPortada.copyright}</p>
 function pie(t, pagina) {
   const enlaces = ['ayuda', 'soporte', 'privacidad', 'terminos', 'borrarCuenta']
+  const hecho = t.pie.hechoEn.split('{nombre}').join(t.quienesSomos.fundador)
   return `<footer class="pie">
   <ul class="pie-links">${enlaces.map(p => `<li><a href="${t.rutas[p]}">${t.pie[p]}</a></li>`).join('')}</ul>
   <div class="pie-meta"><span><a href="mailto:${t.correo}">${t.correo}</a></span>${selector(t, pagina, 'pie')}</div>
+  <p class="pie-hecho">${hecho} · <a href="${t.rutas.quienesSomos}">${t.pie.quienesSomos}</a></p>
   <p class="pie-copyright">${t.nuevaPortada.copyright}</p>
   ${PLAY_PUBLICADO ? `<p class="pie-marca">${t.nuevaPortada.playAviso}</p>` : ''}
 </footer>`

@@ -186,7 +186,10 @@ export default {
 
   cierre: { frase: 'O teleprompter que acompanha a sua&nbsp;voz.', disponible: 'Em breve no Google Play.' },
 
-  pie: { privacidad: 'Privacidade', terminos: 'Termos', soporte: 'Suporte', ayuda: 'Ajuda', borrarCuenta: 'Excluir conta' },
+  // -quienes-somos, 20-12-2026- La línea «Hecho en Chile por …» del pie, con el enlace a Quiénes somos. {nombre}
+  // sale de quienesSomos.fundador: el nombre está una sola vez. Antes:
+  // pie: { privacidad: 'Privacidade', terminos: 'Termos', soporte: 'Suporte', ayuda: 'Ajuda', borrarCuenta: 'Excluir conta' },
+  pie: { privacidad: 'Privacidade', terminos: 'Termos', soporte: 'Suporte', ayuda: 'Ajuda', borrarCuenta: 'Excluir conta', hechoEn: 'Feito no Chile por {nombre}', quienesSomos: 'Sobre nós' },
 
   // EL CORREO EN PORTUGUÉS es el del español -Javier, 22-10-2026, P4 de docs/portugues.txt-:
   // «Olá» y «hola» se parecen lo bastante, y no hace falta otro reenvío.
