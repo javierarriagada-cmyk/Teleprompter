@@ -150,18 +150,77 @@ function datosEstructuradosPortada(t) {
         // -23-11-2026- Sin aggregateRating ni review. Revisar las pautas de Google cuando existan reseñas reales.
         publisher: { '@id': editorId }
       },
-      {
-        '@type': 'Organization',
-        '@id': editorId,
-        name: 'Sigo Teleprompter',
-        url: DOMINIO,
-        logo: `${DOMINIO}/icono.png`,
-        email: IDIOMAS.es.correo,
-        sameAs: [PLAY_URL]
-      }
+      // -quienes-somos, 20-12-2026- La Organization suma el fundador, el país y Crunchbase, y entra la Person.
+      // Antes:
+      // {
+      //   '@type': 'Organization',
+      //   '@id': editorId,
+      //   name: 'Sigo Teleprompter',
+      //   url: DOMINIO,
+      //   logo: `${DOMINIO}/icono.png`,
+      //   email: IDIOMAS.es.correo,
+      //   sameAs: [PLAY_URL]
+      // }
+      { ...organizacion(), email: IDIOMAS.es.correo },
+      fundador(t)
     ]
   }
-  // Un signo < en los textos se escapa para que el navegador no lo interprete como HTML.
+  return bloqueJsonLd(datos)
+}
+
+// -quienes-somos, 20-12-2026- QUIÉN HACE SIGO, PARA GOOGLE Y LAS IA. El JSON-LD dice solo lo que se lee: el nombre,
+// «Chile» y el enlace a Quiénes somos están en el pie de cada página; el cargo, la ficha de Play y Crunchbase, en
+// Quiénes somos, que es la url de la Person. Sin sameAs en la Person y sin LinkedIn -decisión de Javier, 20-12-.
+// El email queda solo en el grafo de la portada, como estaba: Quiénes somos en inglés muestra hello@, no hola@.
+const ORGANIZACION_ID = `${DOMINIO}/#organization`
+const FUNDADOR_ID = `${DOMINIO}/#fundador`
+function organizacion() {
+  return {
+    '@type': 'Organization',
+    '@id': ORGANIZACION_ID,
+    name: 'Sigo Teleprompter',
+    url: DOMINIO,
+    logo: `${DOMINIO}/icono.png`,
+    founder: { '@id': FUNDADOR_ID },
+    address: { '@type': 'PostalAddress', addressCountry: 'CL' },
+    sameAs: [PLAY_URL, CRUNCHBASE_URL]
+  }
+}
+function fundador(t) {
+  return {
+    '@type': 'Person',
+    '@id': FUNDADOR_ID,
+    name: t.quienesSomos.fundador,
+    jobTitle: t.quienesSomos.cargo,
+    worksFor: { '@id': ORGANIZACION_ID },
+    url: `${DOMINIO}${t.rutas.quienesSomos}`
+  }
+}
+// La página Quiénes somos: una AboutPage cuyo tema principal es la Organization, que nombra al fundador por @id.
+function datosEstructuradosQuienesSomos(t) {
+  const datos = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'AboutPage',
+        '@id': `${DOMINIO}${t.rutas.quienesSomos}#pagina`,
+        url: `${DOMINIO}${t.rutas.quienesSomos}`,
+        name: t.meta.quienesSomosTitulo,
+        inLanguage: t.idioma === 'pt' ? 'pt-BR' : t.idioma,
+        mainEntity: { '@id': ORGANIZACION_ID }
+      },
+      organizacion(),
+      fundador(t)
+    ]
+  }
+  return bloqueJsonLd(datos)
+}
+// Un signo < en los textos se escapa para que el navegador no lo interprete como HTML.
+// -quienes-somos, 20-12-2026- Pasa a una función: ahora la usan la portada y Quiénes somos. Antes, al final de
+// datosEstructuradosPortada:
+//   const json = JSON.stringify(datos, null, 2).replace(/</g, '\\u003c')
+//   return `<script type="application/ld+json">\n${json}\n</script>`
+function bloqueJsonLd(datos) {
   const json = JSON.stringify(datos, null, 2).replace(/</g, '\\u003c')
   return `<script type="application/ld+json">\n${json}\n</script>`
 }
@@ -500,7 +559,8 @@ for (const [idioma, t] of Object.entries(IDIOMAS)) {
   // con Ayuda, #134-.
   paginas[archivoDe(t.rutas.borrarCuenta)] = llenar(textos(leer('sitio/fuente/borrar-cuenta.html'), t, 'borrar-cuenta.html'), { ...comunes('borrarCuenta'), '<!--@marca-->': marcaInterior }, `borrar-cuenta.html (${idioma})`)
   // -quienes-somos, 20-12-2026- Quiénes somos. Sin esta línea no sale, aunque esté en PAGINAS -lo que pasó con Ayuda, #134-.
-  paginas[archivoDe(t.rutas.quienesSomos)] = llenar(textos(leer('sitio/fuente/quienes-somos.html'), t, 'quienes-somos.html'), { ...comunes('quienesSomos'), '<!--@marca-->': marcaInterior }, `quienes-somos.html (${idioma})`)
+  // -quienes-somos, 20-12-2026, punto 3- Suma el JSON-LD AboutPage. Antes: { ...comunes('quienesSomos'), '<!--@marca-->': marcaInterior }
+  paginas[archivoDe(t.rutas.quienesSomos)] = llenar(textos(leer('sitio/fuente/quienes-somos.html'), t, 'quienes-somos.html'), { ...comunes('quienesSomos'), '<!--@marca-->': marcaInterior, '<!--@datos-estructurados-->': datosEstructuradosQuienesSomos(t) }, `quienes-somos.html (${idioma})`)
 }
 
 // Lo que arma este script, y nada mas: lo que quede de un armado anterior se borra.
