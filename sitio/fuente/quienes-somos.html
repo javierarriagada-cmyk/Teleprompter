@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="{{idioma}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{meta.quienesSomosTitulo}}</title>
+<meta name="description" content="{{meta.quienesSomosDescripcion}}">
+<!--@cabecera-idioma-->
+<meta name="theme-color" content="#0B0A09">
+<link rel="icon" type="image/png" href="/icono.png">
+<link rel="apple-touch-icon" href="/icono.png">
+<style>
+/*@estilo*/
+</style>
+</head>
+<body class="interior">
+<!-- -quienes-somos, 20-12-2026- QUIÉNES SOMOS, con el molde de soporte. Todo lo que dice es texto visible y
+     corto: Google for Startups pide que el sitio muestre al equipo, y el JSON-LD de las portadas solo puede
+     decir lo que se lee aquí. La foto -quienesSomos.foto- sale solo si textos/<idioma>.js trae fundadorFoto. -->
+<div class="grano" aria-hidden="true"></div>
+<!--@selector-->
+<header class="cabecera">
+  <!--@marca-->
+</header>
+<main class="texto">
+  <h1>{{quienesSomos.titulo}}</h1>
+  <h2>{{quienesSomos.queEsTitulo}}</h2>
+  <p>{{entrada.titular}}</p>
+  <h2>{{quienesSomos.quienTitulo}}</h2>
+  {{quienesSomos.foto}}
+  <ul class="lista">
+    <li>{{quienesSomos.fundador}}<small>{{quienesSomos.rol}}</small></li>
+  </ul>
+  <p>{{quienesSomos.independiente}}</p>
+  <h2>{{quienesSomos.porQueTitulo}}</h2>
+  <p>{{quienesSomos.porQue}}</p>
+  <h2>{{quienesSomos.contactoTitulo}}</h2>
+  <p><a class="correo" href="mailto:{{correo}}">{{correo}}</a></p>
+  <h2>{{quienesSomos.enlacesTitulo}}</h2>
+  {{quienesSomos.enlaces}}
+</main>
+<!--@pie-->
+</body>
+</html>

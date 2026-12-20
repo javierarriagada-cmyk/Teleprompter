@@ -94,7 +94,9 @@ export default {
   // se sirve de privacidad.html.
   // -sitio-cuenta, 20-10-2026- Suma la página para borrar la cuenta. Antes:
   // rutas: { portada: '/', privacidad: '/privacidad', soporte: '/soporte', ayuda: '/ayuda' },
-  rutas: { guia: '/grabar-video-leyendo-un-guion', portada: '/', privacidad: '/privacidad', terminos: '/terminos', soporte: '/soporte', ayuda: '/ayuda', borrarCuenta: '/borrar-cuenta' },
+  // -quienes-somos, 20-12-2026- Suma la página Quiénes somos. Antes:
+  // rutas: { guia: '/grabar-video-leyendo-un-guion', portada: '/', privacidad: '/privacidad', terminos: '/terminos', soporte: '/soporte', ayuda: '/ayuda', borrarCuenta: '/borrar-cuenta' },
+  rutas: { guia: '/grabar-video-leyendo-un-guion', portada: '/', privacidad: '/privacidad', terminos: '/terminos', soporte: '/soporte', ayuda: '/ayuda', borrarCuenta: '/borrar-cuenta', quienesSomos: '/quienes-somos' },
 
   guia: {
     "titulo": "Cómo grabarte con el celular mientras lees un guion",
@@ -127,7 +129,10 @@ export default {
     ayudaTitulo: 'Ayuda — Sigo',
     ayudaDescripcion: 'Cómo se usa Sigo: leer, grabar, pausar, subtítulos y más.',
     borrarCuentaTitulo: 'Borrar cuenta — Sigo',
-    borrarCuentaDescripcion: 'Cómo borrar tu cuenta de Sigo y la copia de seguridad de tus guiones, desde la app o sin ella.'
+    borrarCuentaDescripcion: 'Cómo borrar tu cuenta de Sigo y la copia de seguridad de tus guiones, desde la app o sin ella.',
+    // -quienes-somos, 20-12-2026- La página nueva. Sin el nombre: el nombre vive solo en quienesSomos.fundador.
+    quienesSomosTitulo: 'Quiénes somos — Sigo',
+    quienesSomosDescripcion: 'Quién hace Sigo, el teleprompter que sigue tu voz, por qué existe y cómo escribirnos.'
   },
 
   selector: { etiqueta: 'Idioma' },
@@ -296,6 +301,32 @@ export default {
       { titulo: 'Tu cuenta y la copia de seguridad', parrafos: ['Con tu cuenta de Google, Sigo hace una copia de seguridad de tus guiones y los tienes en todos tus dispositivos. Es opcional: sin cuenta, Sigo funciona igual.', 'Para entrar, abre Ajustes desde la portada y toca Continuar con Google. Para salir, toca tu cuenta arriba de Ajustes y elige Cerrar sesión. Tus guiones siguen en el teléfono.', 'Para borrarla, toca tu cuenta y elige Borrar cuenta. Se borran tu cuenta y la copia de seguridad en la nube; los guiones del teléfono no se tocan.'], captura: '[CAPTURA: Ajustes desde la portada, con la tarjeta de la cuenta arriba: sin sesión, Nunca pierdas un guion y Continuar con Google; con sesión, el correo y Copia de seguridad completa]' },
     ]
   },
+  // -quienes-somos, 20-12-2026- LA PÁGINA QUIÉNES SOMOS -sitio/fuente/quienes-somos.html-, para que Google for
+  // Startups y las IA sepan quién hace Sigo: Google rechazó la postulación del 02-12-2026 porque el sitio no
+  // mostraba al equipo. «Qué es Sigo» no tiene clave propia: es entrada.titular, la frase de la portada.
+  //   fundador: EL NOMBRE, UNA SOLA VEZ. Lo usan esta página, la línea del pie, el texto alternativo de la foto
+  //     y el JSON-LD. Si Javier prefiere «J. Arriagada», se cambia aquí y nada más.
+  //   cargo: lo que dice el JSON-LD como jobTitle -Founder en inglés-; rol es lo que se lee.
+  //   porQue: PROPUESTA, la aprueba Javier. En el repositorio no hay un texto suyo sobre el origen de Sigo.
+  //   fundadorFoto: vacía hasta que haya una foto real. Va en el sitio -/activos/...-, nunca enlazada desde
+  //     afuera; vacía, la página se arma sin hueco.
+  quienesSomos: {
+    titulo: 'Quiénes somos',
+    queEsTitulo: 'Qué es Sigo',
+    quienTitulo: 'Quién lo hace',
+    fundador: 'Javier Arriagada',
+    rol: 'Fundador y desarrollador',
+    cargo: 'Fundador',
+    independiente: 'Sigo es un proyecto independiente, hecho en Chile.',
+    porQueTitulo: 'Por qué existe',
+    porQue: 'Javier graba videos para su canal de YouTube y necesitaba un teleprompter que lo siguiera al hablar y lo esperara al pensar. Sigo nació de eso.',
+    contactoTitulo: 'Contacto',
+    enlacesTitulo: 'Enlaces',
+    play: 'Sigo en Google Play',
+    crunchbase: 'Sigo en Crunchbase',
+    fundadorFoto: ''
+  },
+
   soporte: {
     titulo: 'Soporte',
     queEs: 'Sigo es un teleprompter que sigue tu voz: lees en voz alta y el texto avanza contigo. Hoy es para teléfonos Android.',
