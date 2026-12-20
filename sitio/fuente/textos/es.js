@@ -79,6 +79,8 @@ export default {
     "playAlt": "Descargar en Google Play",
     "playBoton": "Descargar en Google Play",
     "playAviso": "Google Play y el logotipo de Google Play son marcas de Google LLC.",
+    // -quienes-somos, 20-12-2026- El enlace discreto a Quiénes somos, en el cierre de la portada.
+    "quienesSomos": "Quién hace Sigo",
     // -22-11-2026- La descripción breve coincide con la ficha de Play de este idioma.
     // Antes: "metaPublicada": "Sigo es el teleprompter que sigue tu voz: lees en voz alta y el texto avanza contigo. Si te detienes, te espera.",
     "metaPublicada": "Tú hablas, Sigo te sigue. Si te detienes, el texto te espera.",
