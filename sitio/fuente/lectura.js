@@ -2,11 +2,21 @@
 // docs/el-sitio.md version 2, secciones 3 y 5.
 //
 // Corre EN EL PC, al armar el sitio -armar.mjs lo carga con Vite, que entiende TypeScript-,
-// no en el navegador. Y corre la conduccion de la aplicacion, no una copia: el mismo
-// seguidor -src/lib/seguidor.ts-, el mismo avance -src/lib/avance.ts- y la misma conduccion
-// -src/lib/conduccion.ts-, en el mismo orden en que los llama la aplicacion -useSeguidor.ts
-// y el lazo de TeleprompterView.tsx-, cuadro por cuadro. Lo que sale es desde que palabra
-// habria ido el destacado en la pantalla del telefono con esa voz.
+// no en el navegador. Y corre el motor de la voz de la aplicacion, no una copia: el mismo
+// modelo -src/lib/modelo.ts, crearModelo, con los parametros de fabrica PARAM: los de la 1.7,
+// con la banda- adentro del mismo motor -src/lib/motorModelo.ts, crearMotorDelModelo-, con las
+// palabras de src/lib/tokensGuion.ts, alimentado como lo alimenta useSeguidor.ts -los parciales
+// con su texto y los FINAL con sus palabras y sus tiempos- y leido como lo lee el lazo de
+// TeleprompterView.tsx -estadoEn(t).posicion-, cuadro por cuadro. Lo que sale es desde que
+// palabra habria ido el destacado en la pantalla del telefono con esa voz.
+// -sitio-motor-actual, 20-12-2026- Desde G6 -commit 517d236, 10-12-2026- la app tiene un solo
+// motor, el modelo, y seguidor.ts y conduccion.ts ya no existen: el sitio no se armaba desde
+// main y la portada seguia mostrando lo que hacia el motor viejo. Antes:
+// // no en el navegador. Y corre la conduccion de la aplicacion, no una copia: el mismo
+// // seguidor -src/lib/seguidor.ts-, el mismo avance -src/lib/avance.ts- y la misma conduccion
+// // -src/lib/conduccion.ts-, en el mismo orden en que los llama la aplicacion -useSeguidor.ts
+// // y el lazo de TeleprompterView.tsx-, cuadro por cuadro. Lo que sale es desde que palabra
+// // habria ido el destacado en la pantalla del telefono con esa voz.
 //
 // NADA DE ESTO SE PUBLICA -Javier, 27-09-2026: "la pagina no debe incluir ni copiar la logica
 // del motor"; todo JavaScript publicado se puede leer-. Lo que se publica es un JSON de
@@ -21,7 +31,10 @@
 // proposito, despues de "Si me detengo a pensar,": es la que muestra la escena E2. Con esa
 // voz se escribe un registro con el mismo formato que deja una toma -lineas 'palabras
 // FINAL'- y de ahi en adelante todo es lo de la aplicacion: los parciales como los entrega
-// Vosk, con la demora medida del reconocedor, el seguidor, el avance y los subtitulos.
+// Vosk, con la demora medida del reconocedor, el motor de la voz y los subtitulos.
+// -sitio-motor-actual, 20-12-2026- el motor de la voz -el modelo- en lugar del seguidor y el
+// avance viejos, que salieron en G6. Antes: «... con la demora medida del reconocedor, el
+// seguidor, el avance y los subtitulos.»
 //
 // DOS IDIOMAS -27-09-2026-: el guion, la pausa de pensar y la toma de cada idioma vienen de
 // sitio/fuente/textos/<idioma>.js, en "lectura". armar.mjs llama a armarLectura una vez por
@@ -32,6 +45,9 @@
 // como hace la aplicacion con el idioma de cada guion. El registro de la voz estimada lleva «# idioma:»,
 // como el que escribe App.tsx, para que armarSubtitulos use las palabras que atan en portugues. En
 // espanol y en ingles la lectura tiene que salir identica a la de antes: se comparo el JSON publicado.
+// -sitio-motor-actual, 20-12-2026- el idioma va ahora a tokenizarGuion -tokensGuion.ts- y a crearModelo,
+// como en useSeguidor.ts; crearSeguidor ya no existe. Lo de arriba, «aca va a tokenizarGuion y a
+// crearSeguidor», queda como historia.
 //
 // LA LECTURA DEFINITIVA -la grabacion real de cada idioma: en espanol la hara Javier, en ingles
 // una traductora-. Como se cambia:
@@ -48,9 +64,15 @@
 
 import fs from 'node:fs'
 import { leerCorpus } from '../../src/lib/repetidor'
-import { tokenizarGuion, crearSeguidor } from '../../src/lib/seguidor'
-import { crearMotorDeAvance } from '../../src/lib/avance'
-import { procesarFinal, procesarParcial } from '../../src/lib/conduccion'
+// -sitio-motor-actual, 20-12-2026- EL MOTOR DE HOY. G6 -commit 517d236- borro seguidor.ts y
+// conduccion.ts y dejo en avance.ts solo los tipos: tokenizarGuion vive en tokensGuion.ts y el
+// motor es el modelo adentro de crearMotorDelModelo, como en useSeguidor.ts. Antes:
+// import { tokenizarGuion, crearSeguidor } from '../../src/lib/seguidor'
+// import { crearMotorDeAvance } from '../../src/lib/avance'
+// import { procesarFinal, procesarParcial } from '../../src/lib/conduccion'
+import { tokenizarGuion } from '../../src/lib/tokensGuion'
+import { crearModelo } from '../../src/lib/modelo'
+import { crearMotorDelModelo } from '../../src/lib/motorModelo'
 import { palabrasDelDestacado } from '../../src/lib/destacado'
 import { armarSubtitulos } from '../../src/lib/subtitulos'
 
@@ -210,10 +232,27 @@ function leerPalabras(registro) {
 
 // { ms, final, texto } en orden. Si el registro trae lo que entrego el reconocedor -'oyo'-,
 // se usa tal cual; si no, se arman los parciales palabra por palabra.
+// -sitio-motor-actual, 20-12-2026- UN FINAL LLEVA SUS PALABRAS CON TIEMPOS: el modelo las recibe
+// asi -oirFinal, { w, ini, fin }-, como se las da useSeguidor.ts con lo que entrega Vosk. Salen
+// de las lineas 'palabras FINAL' del registro -leerPalabras-. Con 'oyo', el FINAL toma las
+// palabras de la linea 'palabras FINAL' de hasta 300 ms de distancia, como scripts/ilusion.ts;
+// si no hay, van sin tiempos -NaN-, como en useSeguidor.ts cuando el motor no los da, y el
+// modelo usa la hora de llegada. Antes, los eventos eran solo { ms, final, texto }:
+//   if (oyo.length) return oyo.map((e) => ({ ms: e.ms, final: e.final, texto: e.texto }))
+//   ...
+//   eventos.push({ ms: f.ms, final: true, texto: f.palabras.map((x) => x.w).join(' ') })
+const comoOidas = (palabras) => palabras.map((p) => ({ w: p.w, ini: p.desde, fin: p.hasta }))
 function eventosDelReconocedor(registro, corpus) {
   const oyo = corpus.eventos.filter((e) => e.tipo === 'oyo')
-  if (oyo.length) return oyo.map((e) => ({ ms: e.ms, final: e.final, texto: e.texto }))
   const frases = leerPalabras(registro)
+  if (oyo.length) {
+    return oyo.map((e) => {
+      if (!e.final) return { ms: e.ms, final: false, texto: e.texto }
+      const f = frases.find((x) => Math.abs(x.ms - e.ms) <= 300)
+      const palabras = f ? comoOidas(f.palabras) : e.texto.split(/\s+/).filter(Boolean).map((w) => ({ w, ini: NaN, fin: NaN }))
+      return { ms: e.ms, final: true, texto: e.texto, palabras }
+    })
+  }
   if (!frases.length) throw new Error('El registro no trae lineas "oyo" ni "palabras FINAL": no hay tiempos.')
   const eventos = []
   for (const f of frases) {
@@ -222,7 +261,7 @@ function eventosDelReconocedor(registro, corpus) {
       const ms = Math.min(f.ms, p.hasta + DEMORA_PARCIAL_MS)
       eventos.push({ ms, final: false, texto: f.palabras.slice(0, k + 1).map((x) => x.w).join(' ') })
     })
-    eventos.push({ ms: f.ms, final: true, texto: f.palabras.map((x) => x.w).join(' ') })
+    eventos.push({ ms: f.ms, final: true, texto: f.palabras.map((x) => x.w).join(' '), palabras: comoOidas(f.palabras) })
   }
   return eventos.sort((a, b) => a.ms - b.ms || (a.final ? 1 : 0) - (b.final ? 1 : 0))
 }
@@ -299,16 +338,26 @@ export function armarLectura(raiz, { guion, parrafosLeidos, pausaDespuesDe, toma
   const eventos = eventosDelReconocedor(registro, corpus)
   const hasta = Math.max(...voz.map((v) => v[1])) + 900
 
-  // Como useSeguidor.ts: limites de linea y de bloque, el motor de avance y el seguidor.
-  const limitesLinea = new Map()
-  const limitesBloque = new Map()
-  tokens.forEach((t, i) => { limitesLinea.set(`${t.bloque}-${t.linea}`, i); limitesBloque.set(t.bloque, i) })
-  const limitesDeLinea = [...limitesLinea.values()].sort((a, b) => a - b)
-  const limitesDeBloque = [...limitesBloque.values()].sort((a, b) => a - b)
-  const motor = crearMotorDeAvance(undefined, limitesDeLinea, limitesDeBloque)
-  // -portugues-sitio, 2026-10-24- Con el idioma del guion, como useSeguidor.ts. Antes: const seguidor = crearSeguidor(tokens)
-  const seguidor = crearSeguidor(tokens, { idioma })
-  const conduccion = { seguidor, motor, tokens, limitesDeLinea }
+  // -sitio-motor-actual, 20-12-2026- COMO useSeguidor.ts HOY: el modelo con el guion y su idioma,
+  // inicio 0 -los tiempos del registro ya estan en el reloj de la lectura- y los parametros de
+  // fabrica -PARAM, los de la 1.7 con la banda: no se pasan otros-, adentro del motor de la voz.
+  // Los limites de linea y de bloque eran del motor de avance viejo -su correa y sus frenos- y
+  // salieron con el en G6. Antes:
+  //   // Como useSeguidor.ts: limites de linea y de bloque, el motor de avance y el seguidor.
+  //   const limitesLinea = new Map()
+  //   const limitesBloque = new Map()
+  //   tokens.forEach((t, i) => { limitesLinea.set(`${t.bloque}-${t.linea}`, i); limitesBloque.set(t.bloque, i) })
+  //   const limitesDeLinea = [...limitesLinea.values()].sort((a, b) => a - b)
+  //   const limitesDeBloque = [...limitesBloque.values()].sort((a, b) => a - b)
+  //   const motor = crearMotorDeAvance(undefined, limitesDeLinea, limitesDeBloque)
+  //   // -portugues-sitio, 2026-10-24- Con el idioma del guion, como useSeguidor.ts. Antes: const seguidor = crearSeguidor(tokens)
+  //   const seguidor = crearSeguidor(tokens, { idioma })
+  //   const conduccion = { seguidor, motor, tokens, limitesDeLinea }
+  // LO QUE NO LLEGA AL MOTOR, A PROPOSITO: el volumen -oirVolumen- y lo que se ve -verRango-. La voz
+  // estimada no tiene volumen -en la app lo publica MotorNativo-, y el renglon lo mide la pagina, no
+  // este armado. Sin volumen el modelo no se adelanta por la voz; sin lo que se ve, la banda llega a
+  // BANDA_ADELANTE -modelo.ts-. Es lo mismo que pasa en la app con MotorVosk web y MotorFake.
+  const motor = crearMotorDelModelo(crearModelo(texto, 0, undefined, idioma))
 
   // CUANTAS PALABRAS DESTACA: palabrasDelDestacado de la aplicacion, con las palabras por
   // renglon estimadas -la columna, el 90% de ANCHO_PANTALLA menos el margen, sobre media letra
@@ -327,7 +376,18 @@ export function armarLectura(raiz, { guion, parrafosLeidos, pausaDespuesDe, toma
     while (i < eventos.length && eventos[i].ms <= t) {
       const e = eventos[i++]
       recibidos++
-      if (e.final ? procesarFinal(conduccion, e.texto, t) : procesarParcial(conduccion, e.texto, t)) ubicados++
+      // -sitio-motor-actual, 20-12-2026- Al motor de la voz, como useSeguidor.ts: el parcial con su
+      // texto y el FINAL con sus palabras y sus tiempos, cada uno con la hora en que llego -alla,
+      // performance.now() al recibirlo-. «Ubicada» es una entrega con que subio la ultima palabra
+      // dicha del modelo -tokenDicho-, que es el calce que anota motorModelo.ts. Un FINAL repite las
+      // palabras de sus parciales, asi que casi nunca sube: el umbral de abajo, la mitad, lo aguanta.
+      // Antes:
+      //   if (e.final ? procesarFinal(conduccion, e.texto, t) : procesarParcial(conduccion, e.texto, t)) ubicados++
+      const antes = motor.modelo.tokenDicho()
+      if (e.final) motor.oirFinal(e.palabras, e.ms)
+      else motor.oirParcial(e.texto, e.ms)
+      const despues = motor.modelo.tokenDicho()
+      if (despues !== null && (antes === null || despues > antes)) ubicados++
     }
     // Como el lazo de TeleprompterView.tsx: el destacado va desde la posicion del motor.
     const destacado = Math.max(0, Math.floor(motor.estadoEn(t).posicion))
@@ -338,8 +398,10 @@ export function armarLectura(raiz, { guion, parrafosLeidos, pausaDespuesDe, toma
   }
 
   // NADA FALLA EN SILENCIO.
+  // -sitio-motor-actual, 20-12-2026- «El motor», no «el seguidor», que ya no existe. Antes:
+  //   throw new Error(`El seguidor ubico ${ubicados} de ${recibidos} entregas del reconocedor: la pantalla no avanzaria.`)
   if (recibidos === 0 || ubicados / recibidos < 0.5) {
-    throw new Error(`El seguidor ubico ${ubicados} de ${recibidos} entregas del reconocedor: la pantalla no avanzaria.`)
+    throw new Error(`El motor de la voz ubico ${ubicados} de ${recibidos} entregas del reconocedor: la pantalla no avanzaria.`)
   }
   const ultimo = cuadros[cuadros.length - 1][1]
   if (ultimo < voz.length - 3) {

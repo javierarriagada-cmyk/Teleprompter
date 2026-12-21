@@ -7,8 +7,10 @@
 //
 //   1. LA MARCA sale del trazo de src/components/trazoMarca.ts: el logo de la pagina y el de
 //      la aplicacion son la misma forma. trazoMarca.ts se LEE, no se edita.
-//   2. LA LECTURA del telefono sale de correr la conduccion de la aplicacion -seguidor,
-//      avance- y sus subtitulos AQUI, al armar -sitio/fuente/lectura.js-. A la pagina llega
+//   2. LA LECTURA del telefono sale de correr el motor de la voz de la aplicacion -el modelo,
+//      src/lib/motorModelo.ts- y sus subtitulos AQUI, al armar -sitio/fuente/lectura.js-.
+//      -sitio-motor-actual, 20-12-2026- el seguidor y el avance salieron en G6. Antes: «sale de
+//      correr la conduccion de la aplicacion -seguidor, avance- y sus subtitulos AQUI». A la pagina llega
 //      solo un JSON de numeros. Ningun codigo de la aplicacion viaja a la pagina -todo
 //      JavaScript publicado se puede leer-: ver la comprobacion del empaquetado, abajo.
 //   3. LAS LETRAS son las de la aplicacion -@fontsource, las mismas que importa src/main.tsx-,
