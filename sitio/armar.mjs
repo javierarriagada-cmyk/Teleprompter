@@ -7,8 +7,10 @@
 //
 //   1. LA MARCA sale del trazo de src/components/trazoMarca.ts: el logo de la pagina y el de
 //      la aplicacion son la misma forma. trazoMarca.ts se LEE, no se edita.
-//   2. LA LECTURA del telefono sale de correr la conduccion de la aplicacion -seguidor,
-//      avance- y sus subtitulos AQUI, al armar -sitio/fuente/lectura.js-. A la pagina llega
+//   2. LA LECTURA del telefono sale de correr el motor de la voz de la aplicacion -el modelo,
+//      src/lib/motorModelo.ts- y sus subtitulos AQUI, al armar -sitio/fuente/lectura.js-.
+//      -sitio-motor-actual, 20-12-2026- el seguidor y el avance salieron en G6. Antes: «sale de
+//      correr la conduccion de la aplicacion -seguidor, avance- y sus subtitulos AQUI». A la pagina llega
 //      solo un JSON de numeros. Ningun codigo de la aplicacion viaja a la pagina -todo
 //      JavaScript publicado se puede leer-: ver la comprobacion del empaquetado, abajo.
 //   3. LAS LETRAS son las de la aplicacion -@fontsource, las mismas que importa src/main.tsx-,
@@ -584,18 +586,48 @@ for (const foto of fs.readdirSync(path.join(FUENTE, 'capturas'))) {
 }
 
 // Los activos se publican desde una sola fuente; el MP4 aprobado se conserva únicamente en docs/play.
+// -sitio-motor-actual, 20-12-2026- EL VIDEO DESDE EL REPO. docs/play/ficha/video/<archivo> no está en el
+// repositorio -solo sus licencias-, pero el mismo MP4 ya está publicado en sitio/public/activos/video/. Si falta
+// en docs, se usa el publicado, tal cual: se lee ANTES de borrar activos -abajo se rehace la carpeta entera- y se
+// escribe con los mismos bytes, sin reemplazarlo por otro archivo. Si no está en ninguno de los dos, el armado se
+// para diciendo cuál falta. Antes, este bloque no existía y el copiado de abajo leía solo docs: sin ese archivo
+// el armado se paraba con un ENOENT de copyFileSync, después de haber borrado sitio/public/activos.
+const videos = []
+for (const t of Object.values(IDIOMAS)) {
+  if (!t.video.archivo) continue
+  if (!t.video.archivo.startsWith('/activos/video/') || t.video.archivo.includes('..')) throw new Error('Ruta de video fuera de /activos/video/.')
+  const archivo = path.basename(t.video.archivo)
+  const enDocs = path.join(RAIZ, 'docs/play/ficha/video', archivo)
+  const publicado = path.join(PUBLICO, 'activos/video', archivo)
+  if (fs.existsSync(enDocs)) {
+    videos.push({ archivo, origen: enDocs })
+  } else if (fs.existsSync(publicado)) {
+    videos.push({ archivo, bytes: fs.readFileSync(publicado) })
+    console.log(`video ${archivo}: no está en docs/play/ficha/video; se usa el ya publicado en sitio/public/activos/video, sin cambios`)
+  } else {
+    throw new Error(`Falta el video ${archivo} de textos/${t.idioma}.js -video.archivo-: no está en docs/play/ficha/video/ ni en sitio/public/activos/video/.`)
+  }
+}
 fs.rmSync(path.join(PUBLICO, 'activos'), { recursive: true, force: true })
 // Antes: se copiaba toda la carpeta, incluidas las notas internas .md. La web solo necesita los activos.
 fs.cpSync(path.join(FUENTE, 'activos'), path.join(PUBLICO, 'activos'), {
   recursive: true,
   filter: (origen) => path.extname(origen).toLowerCase() !== '.md'
 })
-for (const t of Object.values(IDIOMAS)) {
-  if (!t.video.archivo) continue
-  if (!t.video.archivo.startsWith('/activos/video/') || t.video.archivo.includes('..')) throw new Error('Ruta de video fuera de /activos/video/.')
-  const archivo = path.basename(t.video.archivo)
+// -sitio-motor-actual, 20-12-2026- Cada video desde donde se encontró arriba: docs, o los bytes del ya publicado.
+// La ruta ya se comprobó arriba. Antes:
+// for (const t of Object.values(IDIOMAS)) {
+//   if (!t.video.archivo) continue
+//   if (!t.video.archivo.startsWith('/activos/video/') || t.video.archivo.includes('..')) throw new Error('Ruta de video fuera de /activos/video/.')
+//   const archivo = path.basename(t.video.archivo)
+//   fs.mkdirSync(path.join(PUBLICO, 'activos/video'), { recursive: true })
+//   fs.copyFileSync(path.join(RAIZ, 'docs/play/ficha/video', archivo), path.join(PUBLICO, 'activos/video', archivo))
+// }
+for (const v of videos) {
   fs.mkdirSync(path.join(PUBLICO, 'activos/video'), { recursive: true })
-  fs.copyFileSync(path.join(RAIZ, 'docs/play/ficha/video', archivo), path.join(PUBLICO, 'activos/video', archivo))
+  const destino = path.join(PUBLICO, 'activos/video', v.archivo)
+  if (v.origen) fs.copyFileSync(v.origen, destino)
+  else fs.writeFileSync(destino, v.bytes)
 }
 
 // -23-11-2026- Las notas internas se quedan en la fuente. Se quitan después de resolver los marcadores,
