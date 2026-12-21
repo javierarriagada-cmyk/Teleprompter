@@ -14,12 +14,20 @@
 //
 // La lógica es pura para probarla sin montar la UI. MarcaGuia solo dibuja.
 
-export type IdMarcaGuia = 'idioma' | 'recuadro' | 'palma' | 'subtitulos'
+// -como-las-mejores, bloque A, 21-12-2026- Cinco pistas nuevas en la portada: deslizar las filas de guiones -sin globo: la primera fila se
+// corre sola y vuelve- y mantener apretado Leer, un guion y una toma -en globo-. Antes:
+// export type IdMarcaGuia = 'idioma' | 'recuadro' | 'palma' | 'subtitulos'
+export type IdMarcaGuia = 'idioma' | 'recuadro' | 'palma' | 'subtitulos' | 'deslizarGuiones' | 'mantenerGuion' | 'mantenerLeer' | 'mantenerToma'
 
 export const CLAVE_MARCA_IDIOMA = 'teleprompter_marca_idioma'
 export const CLAVE_MARCA_RECUADRO = 'teleprompter_marca_recuadro'
 export const CLAVE_MARCA_PALMA = 'teleprompter_marca_palma'
 export const CLAVE_MARCA_SUBTITULOS = 'teleprompter_marca_subtitulos'
+// -como-las-mejores, bloque A, 21-12-2026-
+export const CLAVE_MARCA_DESLIZAR_GUIONES = 'teleprompter_marca_deslizar_guiones'
+export const CLAVE_MARCA_MANTENER_GUION = 'teleprompter_marca_mantener_guion'
+export const CLAVE_MARCA_MANTENER_LEER = 'teleprompter_marca_mantener_leer'
+export const CLAVE_MARCA_MANTENER_TOMA = 'teleprompter_marca_mantener_toma'
 
 // Id del bloque molde del guion Hola -bienvenida.ts-. No es id de guion.
 export const ID_BLOQUE_HOLA = 'b-bienvenida-1'
@@ -28,7 +36,11 @@ const CLAVES: Record<IdMarcaGuia, string> = {
   idioma: CLAVE_MARCA_IDIOMA,
   recuadro: CLAVE_MARCA_RECUADRO,
   palma: CLAVE_MARCA_PALMA,
-  subtitulos: CLAVE_MARCA_SUBTITULOS
+  subtitulos: CLAVE_MARCA_SUBTITULOS,
+  deslizarGuiones: CLAVE_MARCA_DESLIZAR_GUIONES,
+  mantenerGuion: CLAVE_MARCA_MANTENER_GUION,
+  mantenerLeer: CLAVE_MARCA_MANTENER_LEER,
+  mantenerToma: CLAVE_MARCA_MANTENER_TOMA
 }
 
 // Mientras hay una marca a la vista, no sale otra. No se persiste.
@@ -114,6 +126,11 @@ export function reiniciarMarcasGuiaParaPruebas(): void {
     localStorage.removeItem(CLAVE_MARCA_RECUADRO)
     localStorage.removeItem(CLAVE_MARCA_PALMA)
     localStorage.removeItem(CLAVE_MARCA_SUBTITULOS)
+    // -como-las-mejores, bloque A, 21-12-2026- Y las de la portada.
+    localStorage.removeItem(CLAVE_MARCA_DESLIZAR_GUIONES)
+    localStorage.removeItem(CLAVE_MARCA_MANTENER_GUION)
+    localStorage.removeItem(CLAVE_MARCA_MANTENER_LEER)
+    localStorage.removeItem(CLAVE_MARCA_MANTENER_TOMA)
     // -portugues-voz, punto 7, 2026-10-22- También los avisos de idioma del guion.
     localStorage.removeItem(CLAVE_AVISO_IDIOMA_GUION + 'es')
     localStorage.removeItem(CLAVE_AVISO_IDIOMA_GUION + 'en')
@@ -179,6 +196,9 @@ export function debeMostrarMarcaRecuadro(opts: {
   fondoEsRecuadro: boolean
   estadoListo: boolean
   yaArrastro: boolean
+  // -como-las-mejores, bloque A, 21-12-2026- Corrección de Javier: con el menú de «Imagen de la cámara» abierto, el recuadro queda tapado.
+  // La pista espera a que se cierre y apunta al recuadro a la vista. Opcional: sin el dato, como antes.
+  menuAbierto?: boolean
 } & CondicionesComunes): boolean {
   // Si el fondo ya no es Recuadro, se puede volver a elegir después.
   // Antes: sin esta suspensión; al tocar afuera el efecto la sacaba otra vez al instante.
@@ -190,6 +210,7 @@ export function debeMostrarMarcaRecuadro(opts: {
   if (opts.yaVista) return false
   if (opts.yaArrastro) return false
   if (!opts.fondoEsRecuadro || !opts.estadoListo) return false
+  if (opts.menuAbierto) return false
   if (!condicionesComunesOk(opts)) return false
   return true
 }
@@ -242,4 +263,49 @@ export function abrirMarcaSiCorresponde(id: IdMarcaGuia, puede: boolean): boolea
   if (marcaALaVista) return false
   registrarMarcaEnSesion()
   return true
+}
+
+// -como-las-mejores, bloque A, 21-12-2026- LAS PISTAS DE LA PORTADA. Una por visita a la portada, nunca dos a la vez, en este orden:
+//   1. deslizarGuiones: con dos filas de guiones o más, la primera fila se corre sola ~56 px -asoma Borrar-, vuelve
+//      con resorte, se corre al otro lado -asoma Archivar- y vuelve. No es un globo: queda vista al correr.
+//   2. mantenerGuion: «Mantén apretado un guion para ver más opciones.», sobre la primera fila. Espera a deslizar.
+//   3. mantenerLeer: «Mantén apretado Leer para grabar directo.», sobre Leer de la tarjeta.
+//   4. mantenerToma: «Mantén apretada una toma para elegir varias.», sobre la primera toma de Videos.
+// Corrección de Javier: las de mantener apretado nunca en la portada de primera vez ni antes de la primera toma.
+// La tira de Videos no tiene deslizar -TiraGrabaciones.tsx: se desplaza en horizontal y los gestos chocarían-, así
+// que deslizar solo se enseña en la lista de guiones. Una por visita: si salieran seguidas al cerrar la anterior,
+// serían una cadena de globos.
+export type EstadoPortadaPistas = {
+  filasGuiones: number
+  tomas: number
+  huboPrimeraToma: boolean
+  portadaPrimeraVez: boolean
+  hayAlgoEncima: boolean
+}
+
+export const ORDEN_PISTAS_PORTADA: IdMarcaGuia[] = ['deslizarGuiones', 'mantenerGuion', 'mantenerLeer', 'mantenerToma']
+
+export function siguientePistaPortada(e: EstadoPortadaPistas, yaVista: (id: IdMarcaGuia) => boolean = marcaYaVista): IdMarcaGuia | null {
+  if (e.hayAlgoEncima || marcaALaVista) return null
+  if (e.portadaPrimeraVez) return null
+  for (const id of ORDEN_PISTAS_PORTADA) {
+    if (yaVista(id)) continue
+    if (id === 'deslizarGuiones') {
+      if (e.filasGuiones >= 2) return id
+      continue
+    }
+    if (!e.huboPrimeraToma) return null
+    if (id === 'mantenerGuion') {
+      if (e.filasGuiones < 1) continue
+      // En la lista, deslizar va antes que mantener: si deslizar no se pudo enseñar todavía -una sola fila-, mantener
+      // sí puede salir; si se puede enseñar, ya salió arriba.
+      return id
+    }
+    if (id === 'mantenerLeer') return id
+    if (id === 'mantenerToma') {
+      if (e.tomas >= 1) return id
+      continue
+    }
+  }
+  return null
 }

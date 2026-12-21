@@ -3011,6 +3011,56 @@ button.btn-deformable.miniatura-banda:not(:active) {
   }
 }
 
+/* -como-las-mejores, bloque A, 21-12-2026- EL GLOBO DE LAS PISTAS. Reemplaza el aspecto de la burbuja de arriba -sus
+   reglas quedan, estas van después y mandan-: el globo de la lámina aprobada -22 y 23-pistas-: oscuro casi opaco en los
+   dos temas, canto de un pelo, esquinas de 16, una o dos líneas -la primera en negrita, la segunda apagada- y una
+   punta de 14 que cae sobre el centro del control -MarcaGuia.tsx la coloca con left-. Sin mano y sin «Entendido»: el
+   globo entero se toca. Antes: padding 14px 16px 8px, border-radius 12px, fondo #383432 -claro #FAF9F6-, flecha de 12
+   a 20 de la derecha. */
+.marca-guia {
+  max-width: min(300px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(43, 40, 39, 0.97);
+  color: #F2ECE9;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+[data-tema="claro"] .marca-guia {
+  background: rgba(43, 40, 39, 0.97);
+  color: #F2ECE9;
+  box-shadow: 0 8px 24px rgba(26, 24, 21, 0.25);
+}
+.marca-guia:focus-visible { box-shadow: 0 0 0 2px var(--color-acento), 0 8px 24px rgba(0, 0, 0, 0.35); }
+.marca-guia .marca-guia-texto {
+  font-size: var(--texto-cuerpo);
+  line-height: 1.35;
+}
+.marca-guia-l1 { display: block; font-weight: 600; }
+.marca-guia-l2 { display: block; margin-top: 2px; color: #B9B0AC; }
+.marca-guia .marca-guia-flecha {
+  width: 14px;
+  height: 14px;
+  right: auto;
+  background: rgb(43, 40, 39);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: none;
+}
+.marca-guia-abajo .marca-guia-flecha { top: -8px; border-right: none; border-bottom: none; }
+.marca-guia-arriba .marca-guia-flecha { bottom: -8px; border-left: none; border-top: none; }
+[data-tema="claro"] .marca-guia-abajo .marca-guia-flecha,
+[data-tema="claro"] .marca-guia-arriba .marca-guia-flecha { box-shadow: none; }
+/* Antes: marcaGuiaEntra subía 4 px con opacidad. El globo crece desde su punta: un poco de escala y de opacidad. */
+.marca-guia-abajo { transform-origin: top center; }
+.marca-guia-arriba { transform-origin: bottom center; }
+@keyframes marcaGuiaGlobo {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 
 /* ============================================================================================
    LA PORTADA CON LUZ -tanda 1 de 2, boceto aprobado en Penpot el 15-10-2026-. Todo acotado a

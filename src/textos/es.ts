@@ -384,11 +384,17 @@ export const es = {
   marcaGuiaIdioma: 'Sigo escucha tu voz en este idioma. Tócalo si tu guion es en otro.',
   // {idioma} es idiomaEs / idiomaEn -minúscula en español-.
   marcaGuiaIdiomaDetectado: 'Tu guion está en {idioma}: Sigo te escuchará en {idioma}. Toca para cambiarlo.',
-  marcaGuiaRecuadro: 'Arrástralo a donde no te tape.',
+  // -como-las-mejores, bloque A, 21-12-2026- Pistas en globo, en dos renglones -el \n es el corte-. Antes: 'Arrástralo a donde no te tape.'
+  marcaGuiaRecuadro: 'Arrástralo con el dedo.\nDéjalo donde no te tape.',
   // Antes: 'Para seguir, baja la mano y vuelve a mostrar la palma: cuenta 3 segundos.'
   // Por qué cambió: explicaba solo seguir, no pausar ni dejar de hablar.
-  marcaGuiaPalma: 'Para pausar, deja de hablar y muestra la palma. Para seguir, baja la mano y muéstrala de nuevo: cuenta 3 segundos.',
+  // -como-las-mejores, bloque A, 21-12-2026- Texto aprobado por Javier. Antes: 'Para pausar, deja de hablar y muestra la palma. Para seguir, baja la mano y muéstrala de nuevo: cuenta 3 segundos.'
+  marcaGuiaPalma: 'Deja de hablar y muestra la palma para pausar.\nMuéstrala otra vez para seguir.',
   marcaGuiaSubtitulos: 'Elige aquí los subtítulos antes de guardar.',
+  // -como-las-mejores, bloque A, 21-12-2026- Las pistas de mantener apretado y deslizar -marcasGuia.ts-.
+  marcaGuiaMantenerLeer: 'Mantén apretado Leer para grabar directo.',
+  marcaGuiaMantenerGuion: 'Mantén apretado un guion para ver más opciones.',
+  marcaGuiaMantenerToma: 'Mantén apretada una toma para elegir varias.',
   // Ajustes de pantallas -10-10-2026-: el dock de LISTO en Grabar, de pie en el teléfono. Los rótulos
   // de los grupos de fichas, Voltear de la fila de abajo, la duración y el panel de Ajustes de la toma.
   rotuloGrupoTexto: 'Texto',

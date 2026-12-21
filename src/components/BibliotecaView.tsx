@@ -25,6 +25,10 @@ import { t, useTextos, tituloVisible, tituloOInicio, fechaCorta } from '../texto
 import { entrarSeleccion, seleccionarTodas, trasAlternar } from '../lib/seleccionTomas'
 import { bordesSeguros, colocarMenu } from '../lib/bordesSeguros'
 import { guionDeLaTarjeta } from '../lib/portada'
+// -como-las-mejores, bloque A, 21-12-2026- Las pistas de la portada: deslizar las filas y mantener apretado -marcasGuia.ts-.
+import { MarcaGuia } from './MarcaGuia'
+import { abrirMarcaSiCorresponde, liberarMarcaEnSesion, marcarComoVista, siguientePistaPortada, IdMarcaGuia } from '../lib/marcasGuia'
+import { huboTomaGuardada } from '../lib/portadaPrimeraVez'
 
 interface BibliotecaViewProps {
   guiones: ResumenGuion[]
@@ -148,7 +152,16 @@ interface FilaGuionProps {
   menuId: string | null
   setMenuId: (id: string | null) => void
   refMenuFila: React.RefObject<HTMLDivElement>
+  // -como-las-mejores, bloque A, 21-12-2026- La pista de deslizar: la fila se corre sola a un lado y al otro, y vuelve.
+  pistaDeslizar?: boolean
+  onPistaDeslizarTermino?: () => void
 }
+
+// -como-las-mejores, bloque A, 21-12-2026- LA PISTA DE DESLIZAR. La primera fila se corre PISTA_DESLIZAR_PX a la izquierda -asoma el tacho
+// de Borrar-, vuelve con resorte, se corre a la derecha -asoma Archivar- y vuelve. Los pasos, en ms desde que empieza.
+export const PISTA_DESLIZAR_PX = 56
+export const PASOS_PISTA_DESLIZAR: Array<[number, number]> = [[0, -PISTA_DESLIZAR_PX], [650, 0], [1150, PISTA_DESLIZAR_PX], [1800, 0]]
+export const MS_PISTA_DESLIZAR = 2400
 
 function FilaGuion({
   g,
@@ -157,10 +170,39 @@ function FilaGuion({
   onArchivar,
   menuId,
   setMenuId,
-  refMenuFila
+  refMenuFila,
+  pistaDeslizar = false,
+  onPistaDeslizarTermino
 }: FilaGuionProps) {
   useTextos()
   const [dragX, setDragX] = useState(0)
+  // -como-las-mejores, bloque A, 21-12-2026- Mientras corre la pista de deslizar, las acciones de atrás asoman aunque no lleguen a 88.
+  const [enPista, setEnPista] = useState(false)
+  const terminoPistaRef = useRef(onPistaDeslizarTermino)
+  terminoPistaRef.current = onPistaDeslizarTermino
+  const relojesPistaRef = useRef<ReturnType<typeof setTimeout>[]>([])
+  function cortarPista() {
+    relojesPistaRef.current.forEach((r) => clearTimeout(r))
+    relojesPistaRef.current = []
+    setEnPista(false)
+  }
+  useEffect(() => {
+    if (!pistaDeslizar) return
+    if (movimientoApagado()) {
+      terminoPistaRef.current?.()
+      return
+    }
+    setEnPista(true)
+    relojesPistaRef.current = PASOS_PISTA_DESLIZAR.map(([ms, x]) => setTimeout(() => setDragX(x), ms))
+    relojesPistaRef.current.push(setTimeout(() => {
+      setEnPista(false)
+      terminoPistaRef.current?.()
+    }, MS_PISTA_DESLIZAR))
+    return () => {
+      relojesPistaRef.current.forEach((r) => clearTimeout(r))
+      relojesPistaRef.current = []
+    }
+  }, [pistaDeslizar])
   const esArrastrandoRef = useRef(false)
   const startXRef = useRef<number | null>(null)
   const startYRef = useRef<number | null>(null)
@@ -194,6 +236,12 @@ function FilaGuion({
 
   function handlePointerDown(e: React.SyntheticEvent) {
     if ((e.target as HTMLElement).closest('[data-testid^="menu-opciones-"]')) return
+    // -como-las-mejores, bloque A, 21-12-2026- Si la persona toca la fila mientras corre la pista, la pista se corta ahí y la fila vuelve.
+    if (enPista) {
+      cortarPista()
+      setDragX(0)
+      terminoPistaRef.current?.()
+    }
 
     const { x, y } = obtenerPosicion(e)
     startXRef.current = x
@@ -356,7 +404,8 @@ function FilaGuion({
       }}
     >
       {/* Fondo revelado según la dirección del deslizamiento al superar el umbral */}
-      {dragX <= -88 && (
+      {/* -como-las-mejores, bloque A, 21-12-2026- También asoma durante la pista de deslizar. Antes: {dragX <= -88 && ( */}
+      {(dragX <= -88 || (enPista && dragX < 0)) && (
         <div
           data-testid={`accion-revelada-borrar-${g.id}`}
           style={{
@@ -378,7 +427,8 @@ function FilaGuion({
           <IconoTacho tamano={26} strokeWidth={1.6} />
         </div>
       )}
-      {dragX >= 88 && (
+      {/* -como-las-mejores, bloque A, 21-12-2026- También asoma durante la pista. Antes: {dragX >= 88 && ( */}
+      {(dragX >= 88 || (enPista && dragX > 0)) && (
         <div
           data-testid={`accion-revelada-archivar-${g.id}`}
           style={{
@@ -464,10 +514,13 @@ function FilaGuion({
           // apretado el guion no se encoge".
           // En la tarjeta y en la tira no pasa porque ahi no hay deslizamiento.
           transform: `translateX(${dragX}px) scale(${avisado ? ESCALA_AVISO : 1})`,
+          // -como-las-mejores, bloque A, 21-12-2026- En la pista de deslizar, el resorte rápido espacial: va y vuelve con un pequeño rebote.
           transition: esArrastrandoRef.current
             ? 'none'
             : movimientoApagado()
             ? 'none'
+            : enPista
+            ? 'transform var(--ms-resorte-rapido-espacial, 350ms) var(--resorte-rapido-espacial, cubic-bezier(0.42, 1.67, 0.21, 0.9))'
             : `transform ${MS_CHICO}ms ${CURVA_RESORTE}`
         }}
       >
@@ -599,6 +652,25 @@ export default function BibliotecaView({
 
   const [esInicial] = useState<boolean>(esPrimerMontajeBiblioteca)
 
+  // -como-las-mejores, bloque A, 21-12-2026- LAS PISTAS DE LA PORTADA -marcasGuia.ts, siguientePistaPortada-. Una por visita: se decide un
+  // momento después de entrar, cuando la portada ya se asentó, y no se vuelve a decidir hasta la próxima.
+  const [pistaPortada, setPistaPortada] = useState<IdMarcaGuia | null>(null)
+  const [anclaPista, setAnclaPista] = useState<HTMLElement | null>(null)
+  const pistaDecididaRef = useRef(false)
+  const pistaPortadaRef = useRef<IdMarcaGuia | null>(null)
+  pistaPortadaRef.current = pistaPortada
+  function cerrarPistaPortada(vista: boolean) {
+    const id = pistaPortadaRef.current
+    if (!id) return
+    if (vista) marcarComoVista(id)
+    liberarMarcaEnSesion()
+    setPistaPortada(null)
+    setAnclaPista(null)
+  }
+  useEffect(() => () => {
+    if (pistaPortadaRef.current) liberarMarcaEnSesion()
+  }, [])
+
   // Plegada o desplegada -ver GUIONES_A_LA_VISTA-. animarDespliegue es true solo después del
   // toque en "Ver todos": al volver de un guion con la lista ya desplegada, las filas están
   // ahí, no entran de nuevo.
@@ -701,6 +773,54 @@ export default function BibliotecaView({
   const guionesVisibles = listaEntera || hayBusqueda
     ? guionesFiltrados
     : guionesFiltrados.slice(0, GUIONES_A_LA_VISTA)
+
+  // -como-las-mejores, bloque A, 21-12-2026- Decide la pista de esta visita. Con un menú, la selección de tomas, Archivados, una búsqueda o
+  // la portada tapada por otra pantalla, espera.
+  const filasParaPista = Math.min(guionesVisibles.length, GUIONES_A_LA_VISTA)
+  const hayAlgoEncimaPista = menuId !== null || seleccionTomas !== null || mostrarArchivados || hayBusqueda || !!ariaHidden || !!ocultaPorAjustes
+  useEffect(() => {
+    if (pistaDecididaRef.current || hayAlgoEncimaPista) return
+    const reloj = setTimeout(() => {
+      if (pistaDecididaRef.current) return
+      pistaDecididaRef.current = true
+      const id = siguientePistaPortada({
+        filasGuiones: filasParaPista,
+        tomas: (grabaciones || []).length,
+        huboPrimeraToma: huboTomaGuardada() || (grabaciones || []).length > 0,
+        portadaPrimeraVez: primeraVez,
+        hayAlgoEncima: false
+      })
+      if (!id) return
+      if (id === 'deslizarGuiones') {
+        if (!abrirMarcaSiCorresponde(id, true)) return
+        setPistaPortada(id)
+        return
+      }
+      const primera = guionesVisibles[0]
+      const selector = id === 'mantenerGuion'
+        ? (primera ? `[data-testid="fila-guion-${primera.id}"]` : '')
+        : id === 'mantenerLeer'
+        ? '[data-testid="btn-leer-tarjeta"]'
+        : '[data-testid^="tarjeta-grabacion-"]'
+      const el = selector ? (document.querySelector(selector) as HTMLElement | null) : null
+      if (!el) return
+      if (!abrirMarcaSiCorresponde(id, true)) return
+      setAnclaPista(el)
+      setPistaPortada(id)
+    }, 900)
+    return () => clearTimeout(reloj)
+  }, [hayAlgoEncimaPista, filasParaPista, (grabaciones || []).length, primeraVez])
+  // Una visita termina cuando otra pantalla tapa la portada: al volver, puede tocar la siguiente pista.
+  useEffect(() => {
+    if (ariaHidden || ocultaPorAjustes) pistaDecididaRef.current = false
+  }, [ariaHidden, ocultaPorAjustes])
+  // Abrir el menú de un guion con la pista de mantener apretado a la vista es usarla: queda vista. Y si la portada
+  // queda tapada, la pista se cierra sin gastarse.
+  useEffect(() => {
+    if (pistaPortada === 'mantenerGuion' && menuId !== null) cerrarPistaPortada(true)
+    else if (pistaPortada === 'mantenerToma' && seleccionTomas !== null) cerrarPistaPortada(true)
+    else if (pistaPortada && pistaPortada !== 'deslizarGuiones' && (ariaHidden || ocultaPorAjustes)) cerrarPistaPortada(false)
+  }, [menuId, seleccionTomas, ariaHidden, ocultaPorAjustes, pistaPortada])
 
   function alternarLista() {
     hapticaToqueSuave()
@@ -1077,7 +1197,8 @@ export default function BibliotecaView({
           data-retardo-escalonado={esInicial && !movimientoApagado() ? 80 : 0}
           style={{ display: 'flex', flexDirection: 'column', ...animacionListaStyle }}
         >
-          {guionesVisibles.slice(0, GUIONES_A_LA_VISTA).map((g) => (
+          {/* -como-las-mejores, bloque A, 21-12-2026- La primera fila lleva la pista de deslizar cuando le toca. Antes: .map((g) => ( */}
+          {guionesVisibles.slice(0, GUIONES_A_LA_VISTA).map((g, i) => (
             <FilaGuion
               key={g.id}
               g={g}
@@ -1087,6 +1208,8 @@ export default function BibliotecaView({
               menuId={menuId}
               setMenuId={setMenuId}
               refMenuFila={refMenuFila}
+              pistaDeslizar={i === 0 && pistaPortada === 'deslizarGuiones'}
+              onPistaDeslizarTermino={() => cerrarPistaPortada(true)}
             />
           ))}
           {/* DE LA CUARTA EN ADELANTE -tarea 76-. Entran con la misma entrada que la lista al
@@ -1174,6 +1297,18 @@ export default function BibliotecaView({
           {mostrarArchivados ? <IconoAtras tamano={18} /> : <IconoArchivar tamano={18} />}
           <span>{mostrarArchivados ? t('volverATusGuiones') : t('archivadosConteo', { n: cantidadArchivados })}</span>
         </button>
+      )}
+
+      {/* -como-las-mejores, bloque A, 21-12-2026- El globo de las pistas de mantener apretado. Tocarlo lo deja visto; tocar afuera lo cierra. */}
+      {pistaPortada && pistaPortada !== 'deslizarGuiones' && anclaPista && (
+        <MarcaGuia
+          anclaEl={anclaPista}
+          texto={t(pistaPortada === 'mantenerGuion' ? 'marcaGuiaMantenerGuion' : pistaPortada === 'mantenerLeer' ? 'marcaGuiaMantenerLeer' : 'marcaGuiaMantenerToma')}
+          idDescripcion={`marca-guia-${pistaPortada}-desc`}
+          onCerrar={(motivo) => cerrarPistaPortada(motivo === 'entendido')}
+          alinear="izquierda"
+          testid={`marca-guia-${pistaPortada}`}
+        />
       )}
 
       {onAbrirGrabacion && onBorrarGrabacion && (

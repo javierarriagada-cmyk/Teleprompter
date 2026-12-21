@@ -346,11 +346,17 @@ export const en: Textos = {
   entendido: 'Got it',
   marcaGuiaIdioma: 'Sigo listens for your voice in this language. Tap it if your script is in another one.',
   marcaGuiaIdiomaDetectado: 'Your script is in {idioma}: Sigo will listen in {idioma}. Tap to change it.',
-  marcaGuiaRecuadro: "Drag it where it won't cover you.",
+  // -como-las-mejores, bloque A, 21-12-2026- Two-line tips -\n is the break-. Antes: "Drag it where it won't cover you."
+  marcaGuiaRecuadro: "Drag it with your finger.\nLeave it where it won't cover you.",
   // Antes: 'To resume, lower your hand and show your palm again: it counts down 3 seconds.'
   // Why it changed: it only explained resume, not pause or stop talking.
-  marcaGuiaPalma: 'To pause, stop talking and show your palm. To resume, lower your hand and show it again: it counts down 3 seconds.',
+  // -como-las-mejores, bloque A, 21-12-2026- Antes: 'To pause, stop talking and show your palm. To resume, lower your hand and show it again: it counts down 3 seconds.'
+  marcaGuiaPalma: 'Stop talking and show your palm to pause.\nShow it again to resume.',
   marcaGuiaSubtitulos: 'Choose captions here before you save.',
+  // -como-las-mejores, bloque A, 21-12-2026-
+  marcaGuiaMantenerLeer: 'Press and hold Read to record right away.',
+  marcaGuiaMantenerGuion: 'Press and hold a script for more options.',
+  marcaGuiaMantenerToma: 'Press and hold a take to select several.',
   // Ajustes de pantallas -10-10-2026-: el dock de LISTO en Grabar, de pie en el teléfono. Los rótulos
   // de los grupos de fichas, Voltear de la fila de abajo, la duración y el panel de Ajustes de la toma.
   rotuloGrupoTexto: 'Text',

@@ -625,6 +625,9 @@ export default function TeleprompterView({
       fondoEsRecuadro: fondoToma === 'recuadro' && camaraEncendida,
       estadoListo: estadoToma === 'listo',
       yaArrastro: arrastroRecuadroRef.current,
+      // -como-las-mejores, bloque A, 21-12-2026- Con un panel de las fichas abierto -el de «Imagen de la cámara» tapa el recuadro- la pista
+      // espera a que se cierre.
+      menuAbierto: panelFicha !== null,
       ...comunes
     })
     if (!puede) return
@@ -643,7 +646,8 @@ export default function TeleprompterView({
       cancelado = true
       cancelAnimationFrame(id)
     }
-  }, [fondoToma, estadoToma, camaraEncendida, avisoVoz, hayAvisoDescargaVoz, hayDialogoPermiso, marcaActiva, guionObj.id])
+  // -como-las-mejores, bloque A, 21-12-2026- panelFicha en las dependencias. Antes: sin panelFicha.
+  }, [fondoToma, estadoToma, camaraEncendida, avisoVoz, hayAvisoDescargaVoz, hayDialogoPermiso, marcaActiva, guionObj.id, panelFicha])
 
   // -tarea 105- Marca de la palma: primera vez que se encienden los gestos.
   // Espera mientras modeloGestos.estado === 'bajando' o pidiendoGestos (diálogo de Play).

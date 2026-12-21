@@ -307,9 +307,15 @@ export const pt: Textos = {
   entendido: 'Entendi',
   marcaGuiaIdioma: 'O Sigo ouve sua voz neste idioma. Toque aqui se seu roteiro estiver em outro.',
   marcaGuiaIdiomaDetectado: 'Seu roteiro está em {idioma}: o Sigo vai ouvir você em {idioma}. Toque para mudar.',
-  marcaGuiaRecuadro: 'Arraste para onde não cubra você.',
-  marcaGuiaPalma: 'Para pausar, pare de falar e mostre a palma da mão. Para continuar, abaixe a mão e mostre de novo: ela conta 3 segundos.',
+  // -como-las-mejores, bloque A, 21-12-2026- Antes: 'Arraste para onde não cubra você.'
+  marcaGuiaRecuadro: 'Arraste com o dedo.\nDeixe onde não cubra você.',
+  // -como-las-mejores, bloque A, 21-12-2026- Antes: 'Para pausar, pare de falar e mostre a palma da mão. Para continuar, abaixe a mão e mostre de novo: ela conta 3 segundos.'
+  marcaGuiaPalma: 'Pare de falar e mostre a palma da mão para pausar.\nMostre de novo para continuar.',
   marcaGuiaSubtitulos: 'Escolha aqui as legendas antes de salvar.',
+  // -como-las-mejores, bloque A, 21-12-2026-
+  marcaGuiaMantenerLeer: 'Mantenha Ler pressionado para gravar direto.',
+  marcaGuiaMantenerGuion: 'Mantenha um roteiro pressionado para ver mais opções.',
+  marcaGuiaMantenerToma: 'Mantenha um take pressionado para escolher vários.',
   rotuloGrupoTexto: 'Texto',
   rotuloGrupoCamara: 'Câmera',
   voltear: 'Virar',
