@@ -33,8 +33,10 @@ import {
   debeMostrarMarcaRecuadro,
   liberarMarcaEnSesion,
   marcarComoVista,
-  marcaYaVista,
-  registrarCierreAfuera
+  marcaYaVista
+  // -pistas una vez, 21-12-2026- registrarCierreAfuera se retiró: mostrar la pista ya la gasta. Antes:
+  // marcaYaVista,
+  // registrarCierreAfuera
 } from '../lib/marcasGuia'
 import { MarcaGuia } from './MarcaGuia'
 
@@ -537,15 +539,18 @@ export default function TeleprompterView({
     }
   }
   function cerrarMarcaActiva(motivo: 'entendido' | 'afuera') {
-    if (marcaActiva) {
-      if (motivo === 'entendido') {
-        marcarComoVista(marcaActiva)
-      } else {
-        // Antes: marcarComoVista(marcaActiva) también al tocar afuera.
-        // No gasta forever, pero no reaparece mientras recuadro/gestos sigan igual.
-        registrarCierreAfuera(marcaActiva)
-      }
-    }
+    // -pistas una vez, 21-12-2026- La pista quedó vista al abrirse -abrirMarcaSiCorresponde-: tocarla o tocar afuera
+    // solo la cierran. Antes:
+    // if (marcaActiva) {
+    //   if (motivo === 'entendido') {
+    //     marcarComoVista(marcaActiva)
+    //   } else {
+    //     // Antes: marcarComoVista(marcaActiva) también al tocar afuera.
+    //     // No gasta forever, pero no reaparece mientras recuadro/gestos sigan igual.
+    //     registrarCierreAfuera(marcaActiva)
+    //   }
+    // }
+    void motivo
     // Antes: liberar solo con afuera/desmontar; Entendido dejaba el tope de sesión.
     liberarMarcaEnSesion()
     setMarcaActiva(null)
@@ -554,6 +559,7 @@ export default function TeleprompterView({
   const marcaActivaRef = useRef(marcaActiva)
   marcaActivaRef.current = marcaActiva
   // Si se sale de Grabar con la marca a la vista: no queda vista; se libera la sesión.
+  // -pistas una vez, 21-12-2026- Sí queda vista: se gastó al abrirse. Salir solo la cierra y libera.
   useEffect(() => {
     return () => {
       if (marcaActivaRef.current) {
@@ -611,6 +617,7 @@ export default function TeleprompterView({
 
   // -tarea 105- Marca del recuadro: primera vez que el fondo pasa a 'recuadro' en LISTO.
   // Solo se marca vista si el ancla está en el DOM -si no, se reintenta en el siguiente frame-.
+  // -pistas una vez, 21-12-2026- Esa comprobación es la que impide gastar una pista que nadie vio: abrir ya la gasta.
   useEffect(() => {
     if (marcaActiva) return
     const comunes = {

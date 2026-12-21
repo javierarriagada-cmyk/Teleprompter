@@ -9,6 +9,10 @@
 // cerrándola sin gastarla. Entra con --resorte-rapido-efectos. La misma pieza sirve a todas las pistas: recuadro,
 // palma, idioma, subtítulos y las de mantener apretado -marcasGuia.ts-. conMano y tipoMano se aceptan todavía para
 // no tocar a quien las pasa, pero ya no dibujan nada.
+//
+// -pistas una vez, 21-12-2026- Tocar afuera ya no la deja pendiente: la pista quedó vista al abrirse
+// -abrirMarcaSiCorresponde-. El globo se cierra al tocarlo, al tocar afuera o al salir de la pantalla, y no vuelve.
+// Los dos motivos siguen llegando a onCerrar por si alguien los necesita, pero ninguno gasta nada.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { bordesSeguros, colocarMenu } from '../lib/bordesSeguros'
@@ -22,6 +26,7 @@ export type MarcaGuiaProps = {
   // Id del párrafo de la marca: el control anclado lo pone en aria-describedby.
   idDescripcion: string
   // 'entendido' gasta la marca; 'afuera' solo la cierra (no forever). Recuadro/palma no vuelven hasta reelegir / reencender.
+  // -pistas una vez, 21-12-2026- Los dos solo la cierran: se gastó al abrirse.
   onCerrar: (motivo: 'entendido' | 'afuera') => void
   // Mano de línea limpia solo en la marca del recuadro; si no queda refinada se omite.
   conMano?: boolean
@@ -87,6 +92,7 @@ export function MarcaGuia({
 
   // Tocar afuera -ni la burbuja ni el ancla- cierra sin gastar. El ancla se deja pasar: usarlo
   // cuenta como cierre con vista -lo marca quien cablea al usar el control-.
+  // -pistas una vez, 21-12-2026- Ya no «sin gastar»: la pista se gastó al abrirse. Tocar afuera solo la cierra.
   // Antes: onCerrar() sin motivo; el padre marcaba vista también al tocar afuera.
   useEffect(() => {
     function fuera(e: Event) {

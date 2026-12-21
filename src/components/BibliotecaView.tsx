@@ -674,6 +674,9 @@ export default function BibliotecaView({
   const pistaDecididaRef = useRef(false)
   const pistaPortadaRef = useRef<IdMarcaGuia | null>(null)
   pistaPortadaRef.current = pistaPortada
+  // -pistas una vez, 21-12-2026- La pista quedó vista al abrirse -abrirMarcaSiCorresponde-: cerrarla, se haya tocado o
+  // no, solo la cierra. «vista» queda para quien la usa, que con eso confirma lo que ya está guardado. Antes, el mismo
+  // cuerpo, pero tocar afuera o salir de la portada la dejaban pendiente y volvía en la visita siguiente.
   function cerrarPistaPortada(vista: boolean) {
     const id = pistaPortadaRef.current
     if (!id) return
@@ -833,6 +836,7 @@ export default function BibliotecaView({
   }, [ariaHidden, ocultaPorAjustes])
   // Abrir el menú de un guion con la pista de mantener apretado a la vista es usarla: queda vista. Y si la portada
   // queda tapada, la pista se cierra sin gastarse.
+  // -pistas una vez, 21-12-2026- Ya no «sin gastarse»: se gastó al abrirse. La portada tapada solo la cierra.
   useEffect(() => {
     if (pistaPortada === 'mantenerGuion' && menuId !== null) cerrarPistaPortada(true)
     else if (pistaPortada === 'mantenerToma' && seleccionTomas !== null) cerrarPistaPortada(true)
@@ -1321,6 +1325,7 @@ export default function BibliotecaView({
       )}
 
       {/* -como-las-mejores, bloque A, 21-12-2026- El globo de las pistas de mantener apretado. Tocarlo lo deja visto; tocar afuera lo cierra. */}
+      {/* -pistas una vez, 21-12-2026- Quedó vista al abrirse: tocarlo, tocar afuera o salir solo lo cierran, y no vuelve. */}
       {pistaPortada && pistaPortada !== 'deslizarGuiones' && anclaPista && (
         <MarcaGuia
           anclaEl={anclaPista}

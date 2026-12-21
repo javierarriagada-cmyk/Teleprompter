@@ -227,6 +227,7 @@ export default function EditorView({
   }, [guion.idioma, idiomaDeApp, marcaIdioma, mostrarAviso])
 
   // Si se desmonta con la marca a la vista: no queda vista y se libera la de la sesión.
+  // -pistas una vez, 21-12-2026- Sí queda vista: se gastó al abrirse. Desmontar solo la cierra y libera.
   // El disparo blur espera MS_PANTALLA y se cancela aquí si ya no hay editor.
   useEffect(() => {
     montadoEditorRef.current = true
@@ -428,6 +429,9 @@ export default function EditorView({
       hayAvisoVoz: false,
       hayDialogoPermiso: false
     })
+    // -pistas una vez, 21-12-2026- Abrir la gasta: sin el botón del idioma en pantalla, MarcaGuia no se dibujaría y
+    // la pista quedaría gastada sin que nadie la viera. Antes, sin esta comprobación.
+    if (puede && !idiomaBtnRef.current) return
     if (!abrirMarcaSiCorresponde('idioma', puede)) return
     setMarcaIdioma(idiomaAutoCambiadoRef.current ? 'detectado' : 'base')
   }
@@ -445,11 +449,13 @@ export default function EditorView({
   }
 
     function cerrarMarcaIdioma(motivo: 'entendido' | 'afuera') {
-    if (motivo === 'entendido') {
-      marcarComoVista('idioma')
-    } else {
-      // Antes: marcarComoVista('idioma') también al tocar afuera.
-    }
+    // -pistas una vez, 21-12-2026- Quedó vista al abrirse: tocarla o tocar afuera solo la cierran. Antes:
+    // if (motivo === 'entendido') {
+    //   marcarComoVista('idioma')
+    // } else {
+    //   // Antes: marcarComoVista('idioma') también al tocar afuera.
+    // }
+    void motivo
     // Antes: liberar solo con afuera/desmontar; Entendido dejaba el tope de sesión
     // y bloqueaba recuadro/palma en la misma apertura.
     liberarMarcaEnSesion()

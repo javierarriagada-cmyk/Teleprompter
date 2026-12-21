@@ -16,7 +16,9 @@ import { anotar87, medirBordesSeguros, anotarOrientacion } from '../lib/medicion
 import { subtitulosConCortes, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
 import { CapaSubtitulos, SelectorSubtitulos } from './SubtitulosVisor'
 import { MarcaGuia } from './MarcaGuia'
-import { debeMostrarMarcaSubtitulos, abrirMarcaSiCorresponde, marcarComoVista, marcaYaVista, registrarCierreAfuera } from '../lib/marcasGuia'
+// -pistas una vez, 21-12-2026- Sin registrarCierreAfuera, que se retiró, y con liberarMarcaEnSesion. Antes:
+// import { debeMostrarMarcaSubtitulos, abrirMarcaSiCorresponde, marcarComoVista, marcaYaVista, registrarCierreAfuera } from '../lib/marcasGuia'
+import { debeMostrarMarcaSubtitulos, abrirMarcaSiCorresponde, marcarComoVista, marcaYaVista, liberarMarcaEnSesion } from '../lib/marcasGuia'
 // EL FILTRO DE LA TOMA -tarea 96-. Ver lib/filtros.ts y SelectorFiltro.tsx.
 import { SelectorFiltro } from './SelectorFiltro'
 // -tomas-largas- Antes: import { filtroGuardado, guardarFiltro, filtroCss, esNeutro, FiltroToma, TonoFiltro } from '../lib/filtros'
@@ -452,8 +454,22 @@ export default function ReproductorGrabacion({
       hayAvisoVoz: false,
       hayDialogoPermiso: false
     })
+    // -pistas una vez, 21-12-2026- Abrir la gasta: sin el ancla en pantalla no se abre, para no gastar una pista que
+    // nadie vio. Antes: if (abrirMarcaSiCorresponde('subtitulos', puede)) setMarcaSub(true)
+    if (puede && !anclaSubRef.current) return
     if (abrirMarcaSiCorresponde('subtitulos', puede)) setMarcaSub(true)
   }, [subtitulos.length, guardada])
+  // -pistas una vez, 21-12-2026- Cerrar la pista -o salir del visor con ella abierta- libera la de la vista. Antes nadie
+  // la liberaba aquí, y después de esta pista ninguna otra podía salir en el resto de la visita.
+  const marcaSubRef = React.useRef(marcaSub)
+  marcaSubRef.current = marcaSub
+  React.useEffect(() => () => {
+    if (marcaSubRef.current) liberarMarcaEnSesion()
+  }, [])
+  const cerrarMarcaSub = () => {
+    liberarMarcaEnSesion()
+    setMarcaSub(false)
+  }
 
   // El panel de Subtítulos abierto esconde el nombre de la toma: el video gana ~52 dp -respuesta de
   // Claude del 04-10-.
@@ -1139,7 +1155,8 @@ export default function ReproductorGrabacion({
               }}
               abierto={panelAbierto}
               // -tarea 96- abrirSubtitulos cierra la tira de filtros. Antes: onAbrir={setPanelAbierto}.
-              onAbrir={(v) => { abrirSubtitulos(v); if (v) { marcarComoVista('subtitulos'); setMarcaSub(false) } }}
+              onAbrir={(v) => { abrirSubtitulos(v); if (v) { marcarComoVista('subtitulos'); if (marcaSub) cerrarMarcaSub() } }}
+              // -pistas una vez, 21-12-2026- Antes: onAbrir={(v) => { abrirSubtitulos(v); if (v) { marcarComoVista('subtitulos'); setMarcaSub(false) } }}
               desactivado={guardando}
             />
           </div>
@@ -1293,7 +1310,9 @@ export default function ReproductorGrabacion({
           anclaEl={anclaSubRef.current}
           texto={t('marcaGuiaSubtitulos')}
           idDescripcion="marca-guia-subtitulos-desc"
-          onCerrar={(motivo) => { if (motivo === 'entendido') marcarComoVista('subtitulos'); else registrarCierreAfuera('subtitulos'); setMarcaSub(false) }}
+          // -pistas una vez, 21-12-2026- Quedó vista al abrirse; cerrarla solo la cierra y libera. Antes:
+          // onCerrar={(motivo) => { if (motivo === 'entendido') marcarComoVista('subtitulos'); else registrarCierreAfuera('subtitulos'); setMarcaSub(false) }}
+          onCerrar={() => cerrarMarcaSub()}
           testid="marca-guia-subtitulos"
         />
       )}

@@ -13,6 +13,15 @@
 // Antes: afuera no gastaba pero el efecto las volvía a sacar al instante (condición igual).
 //
 // La lógica es pura para probarla sin montar la UI. MarcaGuia solo dibuja.
+//
+// -pistas una vez, 21-12-2026- MOSTRARLA YA LA GASTA. Javier veía «Mantén apretado Leer para grabar directo» cada
+// vez que abría la app: la pista se mostraba sin gastarse y solo la gastaban tocar el globo o usar el control;
+// tocar afuera, entrar a leer o cerrar la app la dejaban pendiente y volvía en la visita siguiente. Ahora
+// abrirMarcaSiCorresponde la deja vista en el acto. El globo se cierra al tocarlo, al tocar afuera o al salir de la
+// pantalla, y no vuelve. Vale para las ocho. Para no gastar una que nadie vio, quien la abre comprueba antes que el
+// control al que apunta exista. marcaYaVista decide si se abre, nunca si se cierra: una abierta sigue a la vista
+// aunque ya figure como vista. Las suspensiones de recuadro y palma ya no hacen falta y quedan como «Antes:».
+// Antes -hasta el 21-12-2026-, el párrafo de arriba que dice que «tocar afuera la cierra pero NO la gasta».
 
 // -como-las-mejores, bloque A, 21-12-2026- Cinco pistas nuevas en la portada: deslizar las filas de guiones -sin globo: la primera fila se
 // corre sola y vuelve- y mantener apretado Leer, un guion y una toma -en globo-. Antes:
@@ -48,10 +57,11 @@ const CLAVES: Record<IdMarcaGuia, string> = {
 // bloqueaba las demás aunque se hubiera cerrado con Entendido.
 let marcaALaVista = false
 
-// Tras tocar afuera, recuadro/palma no vuelven mientras la condición siga.
-// No se persisten. Idioma no usa esto: su disparo es por acción (pegar/blur).
-let suspenderRecuadroHastaSalir = false
-let suspenderPalmaHastaApagar = false
+// -pistas una vez, 21-12-2026- Retiradas: si mostrarla ya la gasta, no hay cierre afuera que suspender. Antes:
+// // Tras tocar afuera, recuadro/palma no vuelven mientras la condición siga.
+// // No se persisten. Idioma no usa esto: su disparo es por acción (pegar/blur).
+// let suspenderRecuadroHastaSalir = false
+// let suspenderPalmaHastaApagar = false
 
 export function hayMarcaALaVista(): boolean {
   return marcaALaVista
@@ -74,12 +84,13 @@ export function liberarMarcaEnSesion(): void {
   marcaALaVista = false
 }
 
-// Tocar afuera: no gasta forever, pero recuadro/palma no reaparecen con la misma
-// condición. Se limpia al salir de Recuadro / apagar gestos (ver debeMostrar*).
-export function registrarCierreAfuera(id: IdMarcaGuia): void {
-  if (id === 'recuadro') suspenderRecuadroHastaSalir = true
-  else if (id === 'palma') suspenderPalmaHastaApagar = true
-}
+// -pistas una vez, 21-12-2026- Retirada: tocar afuera ya no deja nada pendiente, porque la pista se gastó al abrirse. Antes:
+// // Tocar afuera: no gasta forever, pero recuadro/palma no reaparecen con la misma
+// // condición. Se limpia al salir de Recuadro / apagar gestos (ver debeMostrar*).
+// export function registrarCierreAfuera(id: IdMarcaGuia): void {
+//   if (id === 'recuadro') suspenderRecuadroHastaSalir = true
+//   else if (id === 'palma') suspenderPalmaHastaApagar = true
+// }
 
 export function marcaYaVista(id: IdMarcaGuia): boolean {
   try {
@@ -91,6 +102,8 @@ export function marcaYaVista(id: IdMarcaGuia): boolean {
 
 // Queda vista para siempre: «Entendido» o usar el control -ES/EN, arrastrar el recuadro,
 // interruptor-. Antes: también al tocar afuera.
+// -pistas una vez, 21-12-2026- Y al abrirse: abrirMarcaSiCorresponde la llama. Usar el control sin que la pista haya
+// salido sigue gastándola.
 export function marcarComoVista(id: IdMarcaGuia): void {
   try {
     localStorage.setItem(CLAVES[id], 'true')
@@ -119,8 +132,9 @@ export function marcarAvisoIdiomaGuionVisto(idioma: string): void {
 // Solo para las pruebas: deja la marca a la vista y el almacenamiento como al abrir.
 export function reiniciarMarcasGuiaParaPruebas(): void {
   marcaALaVista = false
-  suspenderRecuadroHastaSalir = false
-  suspenderPalmaHastaApagar = false
+  // -pistas una vez, 21-12-2026- Las suspensiones se retiraron. Antes:
+  // suspenderRecuadroHastaSalir = false
+  // suspenderPalmaHastaApagar = false
   try {
     localStorage.removeItem(CLAVE_MARCA_IDIOMA)
     localStorage.removeItem(CLAVE_MARCA_RECUADRO)
@@ -200,13 +214,14 @@ export function debeMostrarMarcaRecuadro(opts: {
   // La pista espera a que se cierre y apunta al recuadro a la vista. Opcional: sin el dato, como antes.
   menuAbierto?: boolean
 } & CondicionesComunes): boolean {
-  // Si el fondo ya no es Recuadro, se puede volver a elegir después.
-  // Antes: sin esta suspensión; al tocar afuera el efecto la sacaba otra vez al instante.
-  if (!opts.fondoEsRecuadro) {
-    suspenderRecuadroHastaSalir = false
-  } else if (suspenderRecuadroHastaSalir) {
-    return false
-  }
+  // -pistas una vez, 21-12-2026- Sin suspensión: al abrirse ya quedó vista, y yaVista la detiene. Antes:
+  // // Si el fondo ya no es Recuadro, se puede volver a elegir después.
+  // // Antes: sin esta suspensión; al tocar afuera el efecto la sacaba otra vez al instante.
+  // if (!opts.fondoEsRecuadro) {
+  //   suspenderRecuadroHastaSalir = false
+  // } else if (suspenderRecuadroHastaSalir) {
+  //   return false
+  // }
   if (opts.yaVista) return false
   if (opts.yaArrastro) return false
   if (!opts.fondoEsRecuadro || !opts.estadoListo) return false
@@ -225,13 +240,14 @@ export function debeMostrarMarcaPalma(opts: {
   modeloBajando: boolean
   pidiendoGestos: boolean
 } & CondicionesComunes): boolean {
-  // Si los gestos se apagan, se pueden volver a encender después.
-  // Antes: sin esta suspensión; al tocar afuera el efecto la sacaba otra vez al instante.
-  if (!opts.gestosEncendidos) {
-    suspenderPalmaHastaApagar = false
-  } else if (suspenderPalmaHastaApagar) {
-    return false
-  }
+  // -pistas una vez, 21-12-2026- Sin suspensión: al abrirse ya quedó vista, y yaVista la detiene. Antes:
+  // // Si los gestos se apagan, se pueden volver a encender después.
+  // // Antes: sin esta suspensión; al tocar afuera el efecto la sacaba otra vez al instante.
+  // if (!opts.gestosEncendidos) {
+  //   suspenderPalmaHastaApagar = false
+  // } else if (suspenderPalmaHastaApagar) {
+  //   return false
+  // }
   if (opts.yaVista) return false
   if (!opts.gestosEncendidos) return false
   if (opts.motivoSinGestos != null) return false
@@ -257,11 +273,15 @@ export function debeMostrarMarcaSubtitulos(opts: {
 // Si puede salir: marca que hay una a la vista. NO la deja vista: eso solo con
 // Entendido o el control. Antes: marcarComoVista(id) al abrir; y el tope era de
 // sesión (no se liberaba con Entendido).
+// -pistas una vez, 21-12-2026- Vuelve a dejarla vista al abrir: mostrarla la gasta. El tope sigue siendo de una a la
+// vista, no de sesión. Quien llama comprueba antes que el control al que apunta exista. Antes, el cuerpo sin
+// marcarComoVista(id): registrarMarcaEnSesion(); return true
 export function abrirMarcaSiCorresponde(id: IdMarcaGuia, puede: boolean): boolean {
   if (!puede) return false
   if (marcaYaVista(id)) return false
   if (marcaALaVista) return false
   registrarMarcaEnSesion()
+  marcarComoVista(id)
   return true
 }
 
