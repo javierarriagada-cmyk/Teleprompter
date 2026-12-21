@@ -31,6 +31,8 @@ import { MarcaGuia } from './MarcaGuia'
 import { Brillo } from './Brillo'
 import { abrirMarcaSiCorresponde, liberarMarcaEnSesion, marcarComoVista, siguientePistaPortada, IdMarcaGuia } from '../lib/marcasGuia'
 import { huboTomaGuardada } from '../lib/portadaPrimeraVez'
+// -como-las-mejores, bloque D, 21-12-2026-
+import { contarTomasPorGuion } from '../lib/tomasPorGuion'
 
 interface BibliotecaViewProps {
   guiones: ResumenGuion[]
@@ -157,6 +159,8 @@ interface FilaGuionProps {
   // -como-las-mejores, bloque A, 21-12-2026- La pista de deslizar: la fila se corre sola a un lado y al otro, y vuelve.
   pistaDeslizar?: boolean
   onPistaDeslizarTermino?: () => void
+  // -como-las-mejores, bloque D, 21-12-2026- Cuántas tomas tiene el guion -lib/tomasPorGuion.ts-.
+  tomas?: number
 }
 
 // -como-las-mejores, bloque A, 21-12-2026- LA PISTA DE DESLIZAR. La primera fila se corre PISTA_DESLIZAR_PX a la izquierda -asoma el tacho
@@ -174,7 +178,8 @@ function FilaGuion({
   setMenuId,
   refMenuFila,
   pistaDeslizar = false,
-  onPistaDeslizarTermino
+  onPistaDeslizarTermino,
+  tomas = 0
 }: FilaGuionProps) {
   useTextos()
   const [dragX, setDragX] = useState(0)
@@ -543,6 +548,14 @@ function FilaGuion({
           )}
           <div className="texto-meta" style={{ color: 'var(--color-apagado)' }}>
             {metaTexto}
+            {/* -como-las-mejores, bloque D, 21-12-2026- «· ● 2 tomas»: el punto rojo de grabar y la cuenta. Con cero, nada. */}
+            {tomas > 0 && (
+              <span className="fila-tomas" data-testid={`fila-tomas-${g.id}`}>
+                {' · '}
+                <span className="fila-tomas-punto" aria-hidden="true" />
+                {tomas === 1 ? t('filaTomasUna') : t('filaTomas', { n: tomas })}
+              </span>
+            )}
           </div>
         </div>
         <IconoChevron tamano={18} className="flecha-fila" />
@@ -778,6 +791,8 @@ export default function BibliotecaView({
 
   // -como-las-mejores, bloque A, 21-12-2026- Decide la pista de esta visita. Con un menú, la selección de tomas, Archivados, una búsqueda o
   // la portada tapada por otra pantalla, espera.
+  // -como-las-mejores, bloque D, 21-12-2026- Las tomas de cada guion, contadas una vez por dibujo con lo que ya está en memoria.
+  const tomasPorGuion = contarTomasPorGuion(grabaciones)
   const filasParaPista = Math.min(guionesVisibles.length, GUIONES_A_LA_VISTA)
   const hayAlgoEncimaPista = menuId !== null || seleccionTomas !== null || mostrarArchivados || hayBusqueda || !!ariaHidden || !!ocultaPorAjustes
   useEffect(() => {
@@ -1214,6 +1229,7 @@ export default function BibliotecaView({
               refMenuFila={refMenuFila}
               pistaDeslizar={i === 0 && pistaPortada === 'deslizarGuiones'}
               onPistaDeslizarTermino={() => cerrarPistaPortada(true)}
+              tomas={tomasPorGuion.get(g.id) || 0}
             />
           ))}
           {/* DE LA CUARTA EN ADELANTE -tarea 76-. Entran con la misma entrada que la lista al
@@ -1248,6 +1264,7 @@ export default function BibliotecaView({
                   menuId={menuId}
                   setMenuId={setMenuId}
                   refMenuFila={refMenuFila}
+                  tomas={tomasPorGuion.get(g.id) || 0}
                 />
               ))}
             </div>

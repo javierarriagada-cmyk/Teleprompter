@@ -357,6 +357,9 @@ export const en: Textos = {
   marcaGuiaMantenerLeer: 'Press and hold Read to record right away.',
   marcaGuiaMantenerGuion: 'Press and hold a script for more options.',
   marcaGuiaMantenerToma: 'Press and hold a take to select several.',
+  // -como-las-mejores, bloque D, 21-12-2026- Cuántas tomas tiene cada guion, en su fila de la portada.
+  filaTomasUna: '1 take',
+  filaTomas: '{n} takes',
   // Ajustes de pantallas -10-10-2026-: el dock de LISTO en Grabar, de pie en el teléfono. Los rótulos
   // de los grupos de fichas, Voltear de la fila de abajo, la duración y el panel de Ajustes de la toma.
   rotuloGrupoTexto: 'Text',

@@ -4562,3 +4562,15 @@ button.btn-deformable.miniatura-banda:not(:active) {
 /* La pastilla visible de la ficha es su ::before -8 px adentro arriba y abajo, redonda-: el brillo va sobre ella y
    no sobre la caja de toque de 48. */
 .ficha-listo > .brillo-borde { top: 8px; bottom: 8px; border-radius: 999px; }
+
+/* -como-las-mejores, bloque D, 21-12-2026- «· ● 2 tomas» en la fila de cada guion: el punto es el rojo de grabar. */
+.fila-tomas { white-space: nowrap; }
+.fila-tomas-punto {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 5px 1px 0;
+  border-radius: 50%;
+  background: var(--color-grabando);
+  vertical-align: middle;
+}

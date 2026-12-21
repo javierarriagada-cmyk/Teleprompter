@@ -316,6 +316,9 @@ export const pt: Textos = {
   marcaGuiaMantenerLeer: 'Mantenha Ler pressionado para gravar direto.',
   marcaGuiaMantenerGuion: 'Mantenha um roteiro pressionado para ver mais opções.',
   marcaGuiaMantenerToma: 'Mantenha um take pressionado para escolher vários.',
+  // -como-las-mejores, bloque D, 21-12-2026- Cuántas tomas tiene cada guion, en su fila de la portada.
+  filaTomasUna: '1 take',
+  filaTomas: '{n} takes',
   rotuloGrupoTexto: 'Texto',
   rotuloGrupoCamara: 'Câmera',
   voltear: 'Virar',
