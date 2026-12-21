@@ -83,6 +83,8 @@
   --texto-titular-chico: 24px;
   --texto-oferta-cerrar: 26px;
   --texto-titular: 36px;
+  /* -como-las-mejores, bloque 0, 21-12-2026- La duración grande de la tarjeta del cierre. */
+  --texto-cierre-duracion: 44px;
 
   --aire-1: 4px;
   --aire-2: 8px;
@@ -4254,3 +4256,178 @@ button.btn-deformable.miniatura-banda:not(:active) {
   opacity: 0.72;
   margin-bottom: var(--aire-1);
 }
+
+/* ============================================================================================
+   EL CIERRE AL TERMINAR LA TOMA -encargo «Sigo como las mejores», bloque 0, 21-12-2026-. CierreToma.tsx,
+   lib/cierreToma.ts y el visor de la toma. Sin linear(), sin :has() y sin color-mix(): la WebView 81 del A10.
+   La tarjeta ocupa el lugar del panel de antes de leer, sola; el guion queda apagado detrás y la pantalla no se
+   oscurece. Movimiento -estudio del cierre, lámina 37-: de 0 a 350 ms el visto, con el resorte rápido espacial; de
+   250 a 450 ms la tarjeta crece de 0,92 a 1 con el resorte de efectos; de 450 a 650 ms la barra llega a lo leído.
+   ============================================================================================ */
+[data-cierre="si"] [data-testid="columna-texto"] { opacity: 0.32; transition: opacity var(--ms-resorte-efectos) var(--resorte-efectos); }
+[data-cierre="si"] .btn-empezar-heroe { visibility: hidden; }
+.lugar-cierre {
+  position: absolute;
+  /* Centrada en la pantalla y no en el contenedor: el contenedor de la lectura puede ser más ancho -el carril del
+     recuadro-. min() está desde Chrome 79: sirve en la WebView 81. */
+  left: 50%;
+  width: min(480px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+}
+.tarjeta-cierre {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  padding: 16px 18px 14px;
+  border-radius: var(--forma-extra-grande);
+  background: var(--bg-superficie);
+  color: var(--color-texto);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transform-origin: 50% 100%;
+  animation: tarjetaCierreCrece var(--ms-resorte-efectos) var(--resorte-efectos) 250ms both;
+}
+[data-tema="claro"] .tarjeta-cierre { border-color: rgba(26, 24, 21, 0.10); box-shadow: 0 8px 28px rgba(26, 24, 21, 0.14); }
+@keyframes tarjetaCierreCrece {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+.tarjeta-cierre-cabecera { display: flex; align-items: center; gap: 10px; }
+.tarjeta-cierre-titulo {
+  flex: 1;
+  margin: 0;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: var(--texto-cuerpo-grande);
+  font-weight: 600;
+}
+.tarjeta-cierre-cerrar {
+  width: 48px;
+  height: 48px;
+  margin: -8px -10px -8px 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--color-apagado);
+  display: grid;
+  place-items: center;
+}
+/* El visto: el cuadrado del Parar se encoge y se apaga mientras el trazo del ✓ se dibuja. */
+.visto-cierre { flex-shrink: 0; color: var(--color-grabando); }
+.visto-cierre-cuadro { fill: var(--color-grabando); transform-origin: 14px 14px; opacity: 0; }
+.visto-cierre-trazo { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.visto-cierre.animar .visto-cierre-cuadro { animation: vistoCuadroSale var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial) both; }
+.visto-cierre.animar .visto-cierre-trazo { animation: vistoTrazo var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial) 120ms both; }
+@keyframes vistoCuadroSale {
+  from { opacity: 1; transform: scale(1.6); }
+  to { opacity: 0; transform: scale(0.4); }
+}
+@keyframes vistoTrazo {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.tarjeta-cierre-datos { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.tarjeta-cierre-duracion {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: var(--texto-cierre-duracion);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tarjeta-cierre-lado { display: flex; flex-direction: column; gap: 2px; font-size: var(--texto-cuerpo); }
+.tarjeta-cierre-palabras { font-weight: 600; }
+.tarjeta-cierre-siguio { color: var(--color-apagado); }
+.tarjeta-cierre-avance { margin-top: 14px; }
+.tarjeta-cierre-barra { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+[data-tema="claro"] .tarjeta-cierre-barra { background: rgba(26, 24, 21, 0.10); }
+.tarjeta-cierre-barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-grabando);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--fraccion));
+  animation: barraCierreLlega var(--ms-resorte-efectos) var(--resorte-efectos) 450ms both;
+}
+@keyframes barraCierreLlega { from { transform: scaleX(0); } }
+.tarjeta-cierre-llegaste { margin: 8px 0 0; font-size: var(--texto-meta); color: var(--color-apagado); line-height: 1.35; }
+.tarjeta-cierre-acciones { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.boton-cierre-lleno {
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--redondeo-pildora);
+  background: var(--color-acento);
+  color: var(--color-texto-acento);
+  font: 600 var(--texto-cuerpo-grande) "Source Sans 3", system-ui, sans-serif;
+}
+.boton-cierre-texto {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--redondeo-pildora);
+  background: transparent;
+  color: var(--color-texto);
+  font: 600 var(--texto-cuerpo-grande) "Source Sans 3", system-ui, sans-serif;
+}
+/* «Prueba Sigo+ 7 días gratis»: gris, letra de 13, sin precio y sin insignia -opción B-. */
+.tarjeta-cierre-prueba {
+  display: block;
+  margin: 6px auto 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-apagado);
+  font-size: var(--texto-meta);
+}
+.tarjeta-cierre.quieta, .tarjeta-cierre.quieta .tarjeta-cierre-barra > span { animation: tarjetaCierreFundido 150ms linear both; }
+.tarjeta-cierre.quieta .tarjeta-cierre-barra > span { animation: none; }
+@keyframes tarjetaCierreFundido { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-cierre { animation: tarjetaCierreFundido 150ms linear both; }
+  .tarjeta-cierre-barra > span, .visto-cierre .visto-cierre-cuadro, .visto-cierre .visto-cierre-trazo { animation: none !important; }
+}
+/* La línea de las lecturas siguientes: en el lugar del aviso de fin, sobre el panel. */
+.linea-cierre {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(100vh / 3);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0 auto;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  border-radius: var(--redondeo-pildora);
+  background-color: var(--aviso-fondo);
+  color: var(--aviso-texto, #F3EFEC);
+  box-shadow: var(--sombra-elevacion-1);
+  font-size: var(--texto-cuerpo);
+}
+.linea-cierre-visto { color: var(--color-grabando-texto); font-weight: 700; }
+/* La franja de la primera grabación, sobre el video, y el dato debajo. */
+.franja-primera-toma {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--redondeo-pildora);
+  background: rgba(0, 0, 0, 0.62);
+  color: #F3EFEC;
+  font-size: var(--texto-cuerpo);
+  font-weight: 600;
+  pointer-events: none;
+}
+.franja-primera-toma-visto { color: #FF5A5A; }
+.siguio-primera-toma { margin: var(--aire-3) var(--aire-3) 0; color: var(--color-apagado); font-size: var(--texto-meta); }
+/* Guardar lleno en la primera grabación; el de compartir, de texto. */
+.acciones-toma .accion-toma.guardar-lleno { background: var(--color-acento); color: var(--color-texto-acento); }

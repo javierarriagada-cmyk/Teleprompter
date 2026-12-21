@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execSync } from 'node:child_process'
 import { describe, expect, test, vi } from 'vitest'
+import { marcarCierreVisto } from './lib/cierreToma'
 import { render, act, fireEvent, screen, waitFor } from '@testing-library/react'
 import 'fake-indexeddb/auto'
 import App from './App'
@@ -1724,6 +1725,10 @@ describe('Pruebas TAREA 16 (T81-T87)', () => {
 
   test('T86: Con "Mostrar tiempo" apagado, BarraDeTiempo no se renderiza; encendido, sí.', async () => {
     vi.useFakeTimers()
+    // -como-las-mejores, bloque 0, 21-12-2026- La prueba sale de la lectura y vuelve a Ajustes desde el panel: la
+    // tarjeta de la primera lectura lo taparía. Se dan por vistas las dos primeras -cierreToma.ts-.
+    marcarCierreVisto('lectura')
+    marcarCierreVisto('grabacion')
     try {
       const motor = new MotorFake()
       const repo = new RepositorioMemoria()

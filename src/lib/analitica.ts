@@ -40,11 +40,17 @@ export type ParametrosDe = {
   // vez que se toca ESE botón en la instalación. Antes: terminaba en cartel_prueba.
   leer_tocado: { lugar: LugarBoton; primera: SiNo }
   grabar_tocado: { lugar: LugarBoton; primera: SiNo }
+  // -como las mejores, bloque 0, 21-12-2026- El cierre de la primera toma: que se vio y qué se tocó. Antes: terminaba
+  // en grabar_tocado.
+  cierre_accion: { tipo: 'lectura' | 'grabacion'; accion: AccionCierre }
 }
 // -portada y editor, 16-12-2026- Dónde se tocó Leer o Grabar: la tarjeta de la portada o la barra del editor.
 export type LugarBoton = 'portada' | 'guion'
 // -G7, 10-12-2026- Las acciones del cartel de la prueba -CartelPrueba.tsx-.
 export type AccionCartel = 'visto' | 'probar' | 'cerrar'
+// -como las mejores, bloque 0, 21-12-2026- Las acciones del cierre de la primera toma -CierreToma.tsx y el visor-:
+// 'vista' al aparecer, y lo que se tocó. Lista cerrada, como las demás.
+export type AccionCierre = 'vista' | 'escribir' | 'grabar' | 'cerrar' | 'probar'
 export type EventoAnalitica = keyof ParametrosDe
 
 // Los lugares de la oferta, en tiempo de ejecución. Es una COPIA de LugarOferta -oferta.ts-: el Record obliga a
@@ -58,7 +64,11 @@ const LUGARES: Record<LugarOferta, true> = {
   antesDeGrabar: true,
   antesDeLeer: true,
   // -G7, 10-12-2026- El cartel de la prueba en la portada. Antes: terminaba en antesDeLeer.
-  cartelPortada: true
+  cartelPortada: true,
+  // -como las mejores, bloque 0, 21-12-2026- La tarjeta del cierre y el guardado con marca de agua. Antes: terminaba
+  // en cartelPortada.
+  cierre: true,
+  guardarMarca: true
 }
 const SI_NO: readonly string[] = ['si', 'no']
 const RESULTADOS: readonly ResultadoOferta[] = ['PURCHASED', 'CANCELLED', 'RESTORED', 'ERROR', 'NOT_PRESENTED']
@@ -66,6 +76,8 @@ const RESULTADOS: readonly ResultadoOferta[] = ['PURCHASED', 'CANCELLED', 'RESTO
 const ACCIONES_CARTEL: readonly AccionCartel[] = ['visto', 'probar', 'cerrar']
 // -portada y editor, 16-12-2026- Los lugares de Leer y Grabar, en tiempo de ejecución.
 const LUGARES_BOTON: readonly LugarBoton[] = ['portada', 'guion']
+// -como las mejores, bloque 0, 21-12-2026- Las acciones del cierre, en tiempo de ejecución.
+const ACCIONES_CIERRE: readonly AccionCierre[] = ['vista', 'escribir', 'grabar', 'cerrar', 'probar']
 // -G7, 10-12-2026- accion, para cartel_prueba. Antes: sin accion -resultado era el último-.
 const VALORES = {
   concedido: SI_NO,
@@ -88,7 +100,9 @@ export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[
   cartel_prueba: ['accion'],
   // -portada y editor, 16-12-2026- Antes: terminaba en cartel_prueba.
   leer_tocado: ['lugar', 'primera'],
-  grabar_tocado: ['lugar', 'primera']
+  grabar_tocado: ['lugar', 'primera'],
+  // -como las mejores, bloque 0, 21-12-2026- Antes: terminaba en grabar_tocado.
+  cierre_accion: ['tipo', 'accion']
 }
 
 // -portada y editor, 16-12-2026- UN PARÁMETRO CON OTRA LISTA EN UN EVENTO. «lugar» es el de la oferta en los eventos
@@ -96,7 +110,9 @@ export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[
 // lugar de la oferta no pasa en leer_tocado, ni 'portada' en oferta_vista. Antes: solo VALORES, una lista por nombre.
 const VALORES_DEL_EVENTO: { [E in EventoAnalitica]?: Partial<Record<keyof typeof VALORES, readonly string[]>> } = {
   leer_tocado: { lugar: LUGARES_BOTON },
-  grabar_tocado: { lugar: LUGARES_BOTON }
+  grabar_tocado: { lugar: LUGARES_BOTON },
+  // -como las mejores, bloque 0, 21-12-2026- accion es la del cierre, no la del cartel. Antes: terminaba en grabar_tocado.
+  cierre_accion: { accion: ACCIONES_CIERRE }
 }
 
 function avisar(...cosas: unknown[]) {

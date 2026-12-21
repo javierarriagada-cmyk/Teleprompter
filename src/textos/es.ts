@@ -498,6 +498,26 @@ export const es = {
   cartelPruebaTitulo: 'Prueba Sigo+ 7 días',
   cartelPruebaTexto: 'Lee y graba sin límite de tiempo.',
   cartelPruebaBoton: 'Probar',
+  // -como las mejores, bloque 0, 21-12-2026- EL CIERRE AL TERMINAR LA TOMA -CierreToma.tsx, App.tsx y el visor-.
+  // «Sigo te siguió» queda igual también con Velocidad fija: es la promesa de la marca -decisión de Javier-.
+  cierrePrimeraLectura: "Tu primera lectura",
+  cierrePalabras: "{n} palabras",
+  cierrePalabraUna: "1 palabra",
+  cierreTeSiguio: "Sigo te siguió, a tu ritmo.",
+  cierreLlegaste: "Llegaste hasta «{extracto}»",
+  cierreEscribirGuion: "Escribir mi guion",
+  cierreGrabarVideo: "Grabar un video",
+  cierreProbarSigoMas: "Prueba Sigo+ 7 días gratis",
+  cierreCerrar: "Cerrar",
+  cierreLineaLectura: "Leíste {duracion} · Sigo te siguió {n} palabras",
+  cierreLineaLecturaUna: "Leíste {duracion} · Sigo te siguió 1 palabra",
+  cierreLineaLecturaSinPalabras: "Leíste {duracion}",
+  cierrePrimeraToma: "Tu primera toma · {duracion}",
+  cierreTeSiguioPalabras: "Sigo te siguió {n} palabras",
+  cierreTeSiguioUnaPalabra: "Sigo te siguió 1 palabra",
+  cierreDatoToma: "{duracion} · Sigo te siguió {n} palabras",
+  cierreDatoTomaUna: "{duracion} · Sigo te siguió 1 palabra",
+  cierreGuardarEnGaleria: "Guardar en la galería",
 }
 
 export type ClaveTexto = keyof typeof es

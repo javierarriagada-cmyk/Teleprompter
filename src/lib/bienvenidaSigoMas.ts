@@ -113,7 +113,11 @@ const CUERPO: Record<LugarOferta, ClaveTexto> = {
   marca: 'bienvenidaSigoCuerpoMarca',
   inicial: 'bienvenidaSigoCuerpoGeneral',
   ajustes: 'bienvenidaSigoCuerpoGeneral',
-  cartelPortada: 'bienvenidaSigoCuerpoGeneral'
+  cartelPortada: 'bienvenidaSigoCuerpoGeneral',
+  // -como las mejores, bloque 0, 21-12-2026- La tarjeta del cierre, con el cuerpo general; el guardado con marca de
+  // agua, con el de la marca: viene de ella. Antes: terminaba en cartelPortada.
+  cierre: 'bienvenidaSigoCuerpoGeneral',
+  guardarMarca: 'bienvenidaSigoCuerpoMarca'
 }
 export function claveCuerpoBienvenida(lugar: LugarOferta): ClaveTexto {
   return CUERPO[lugar]

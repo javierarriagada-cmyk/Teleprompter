@@ -75,11 +75,19 @@ import { cargarLimites, limitesActuales, limiteDe, hayQueAvisar, llegoAlLimite, 
 import { discoMicrofonoVisible } from './lib/nivelVoz'
 // Antes: import { pausaUsaMotorFijo, tokenSeguidorAlVolverAVoz } from './lib/lecturaForzada'
 // 27-10-2026: vía forzada a fija retirada; al límite se pausa (accionAlLimiteLectura).
-import { abrirOferta, abrirOfertaInicialSiCorresponde, decidirOfertaAlLimite } from './lib/oferta'
+// -como las mejores, bloque 0, 21-12-2026- La oferta inicial ya no se abre al terminar una toma. Antes:
+// import { abrirOferta, abrirOfertaInicialSiCorresponde, decidirOfertaAlLimite } from './lib/oferta'
+import { abrirOferta, decidirOfertaAlLimite } from './lib/oferta'
 // -analytics-embudo, 30-11-2026- El embudo: permiso del micrófono y toma terminada -lib/analitica.ts-.
 // -portada y editor, 16-12-2026- decidirTomaTerminada: la misma regla del evento decide la marca de la primera toma.
 // Antes: import { registrarPermisoMicrofono, registrarTomaTerminada } from './lib/analitica'
-import { registrarPermisoMicrofono, registrarTomaTerminada, decidirTomaTerminada } from './lib/analitica'
+// -como las mejores, bloque 0, 21-12-2026- y registrar, para cierre_accion. Antes:
+// import { registrarPermisoMicrofono, registrarTomaTerminada, decidirTomaTerminada } from './lib/analitica'
+import { registrarPermisoMicrofono, registrarTomaTerminada, decidirTomaTerminada, registrar } from './lib/analitica'
+// -como las mejores, bloque 0, 21-12-2026- EL CIERRE AL TERMINAR LA TOMA -lib/cierreToma.ts, CierreToma.tsx-.
+import { decidirCierre, marcasDeCierre, marcarCierreVisto, datosDelCierre, type DatosCierre, type FormaCierre } from './lib/cierreToma'
+import { tokenizarGuion } from './lib/tokensGuion'
+import { TarjetaCierre, LineaCierre } from './components/CierreToma'
 import { decidirPrimeraVez, decidirEntradaLeer, huboTomaGuardada, marcarTomaHecha } from './lib/portadaPrimeraVez'
 import { aplicarConsentimiento, guardarRespuesta, suscribirAbrirAviso, accionDelAtras } from './lib/consentimiento'
 import { AvisoConsentimiento } from './components/AvisoConsentimiento'
@@ -656,6 +664,12 @@ export default function App({ motor, repoOverride }: AppProps) {
   const arranquesEnCursoRef = useRef(0)
   const [grabandoVideo, setGrabandoVideo] = useState<boolean>(false)
   const [grabacionAbierta, setGrabacionAbierta] = useState<ResumenGrabacion | null>(null)
+  // -como las mejores, bloque 0, 21-12-2026- EL CIERRE DE LA ÚLTIMA TOMA. En lectura, la tarjeta -la primera- o la
+  // línea -las siguientes-; en grabación, lo que el visor muestra de esa toma -franja o dato-. Ver lib/cierreToma.ts.
+  const [cierreLectura, setCierreLectura] = useState<{ forma: Exclude<FormaCierre, 'franja'>; duracionMs: number; datos: DatosCierre } | null>(null)
+  const [cierreGrabacion, setCierreGrabacion] = useState<{ id: string; forma: 'franja' | 'linea'; palabras: number } | null>(null)
+  // El aviso de fin de siempre -avisarFinDeToma- no sale cuando el cierre ya dijo lo mismo.
+  const cierreDijoFinRef = useRef(false)
   const grabandoVideoRef = useRef<boolean>(false)
 
   const { estado: estadoPrecarga, progreso: progresoPrecarga, error: errorPrecarga, reintentar: reintentarPrecarga } = usePrecargaModelo(engine)
@@ -2707,6 +2721,12 @@ export default function App({ motor, repoOverride }: AppProps) {
   // "Grabado" queda para una toma que no llego al reproductor. Era el mismo bloque copiado en
   // Salir y en Parar: ahora vive aca.
   function avisarFinDeToma(duracionMs: number | null) {
+    // -como las mejores, bloque 0, 21-12-2026- En lectura, la tarjeta o la línea del cierre toman el lugar de este
+    // aviso. Antes: el aviso salía siempre.
+    if (cierreDijoFinRef.current) {
+      cierreDijoFinRef.current = false
+      return
+    }
     // -tarea 88- Con cámara, la duración FINAL: sin lo pausado. Leer sigue como hoy.
     if (conCamara && duracionMs !== null) duracionMs = Math.max(0, duracionMs - msPausadoAhora())
     if (duracionMs !== null && duracionMs > 0) {
@@ -2718,6 +2738,36 @@ export default function App({ motor, repoOverride }: AppProps) {
       mostrarAviso(t(conCamara ? 'grabado' : 'lecturaTerminada'))
     }
   }
+
+  // -como las mejores, bloque 0, 21-12-2026- LAS ACCIONES DE LA TARJETA DEL CIERRE. Cada una registra cierre_accion y
+  // cierra la tarjeta: queda el panel de LISTO como siempre.
+  function cerrarCierre(accion: 'cerrar' | 'escribir' | 'grabar' | 'probar') {
+    if (cierreLectura?.forma === 'tarjeta') void registrar('cierre_accion', { tipo: 'lectura', accion })
+    setCierreLectura(null)
+  }
+  function alEscribirDesdeCierre() {
+    cerrarCierre('escribir')
+    // De LISTO a la portada y de ahí al guion nuevo, por los mismos caminos de siempre -apagan la cámara y la voz-.
+    handleVolverDesdeListo()
+    void handleCrearNuevoGuion()
+  }
+  function alGrabarDesdeCierre() {
+    cerrarCierre('grabar')
+    // El LISTO de Grabar con el mismo guion: el mismo camino de la portada.
+    void handleEntrarLectura(origenLecturaRef.current, undefined, true)
+  }
+  function alProbarDesdeCierre() {
+    cerrarCierre('probar')
+    void abrirOferta('cierre')
+  }
+  // El cierre de la grabación vive lo que vive su visor abierto.
+  useEffect(() => {
+    if (!grabacionAbierta) setCierreGrabacion(null)
+  }, [grabacionAbierta])
+  // La tarjeta y la línea se van cuando empieza otra toma o se sale de la lectura.
+  useEffect(() => {
+    if (vista !== 'lectura' || estadoToma !== 'listo' || cuentaRegresiva !== null) setCierreLectura(null)
+  }, [vista, estadoToma, cuentaRegresiva])
 
   // -parar-largo- undefined: el toque se ignoró porque la toma se está guardando -guardandoToma, la
   // guarda única de cortarTomaVideo-. Quien llama no avisa nada. Antes: Promise<ResumenGrabacion | null>.
@@ -2733,6 +2783,13 @@ export default function App({ motor, repoOverride }: AppProps) {
   }
 
   async function handleStopUnaVez(): Promise<ResumenGrabacion | null> {
+    // -como las mejores, bloque 0, 21-12-2026- Lo que el cierre necesita se lee ANTES de que algo cambie: la duración
+    // sin lo pausado -antes de volver a 'grabando'-, la posición del lector -antes de reiniciarEn(0)- y las señales
+    // de uso previo -antes de toma_terminada y de sigo_toma_hecha, que esta misma toma escribe-.
+    const duracionCierreMs = tInicioLecturaMs !== null ? Math.max(0, performance.now() - tInicioLecturaMs - msPausadoAhora()) : 0
+    const posicionCierre = motorAvance?.leerEstado().posicion ?? 0
+    const huboTomaAntes = huboTomaGuardada()
+    const grabacionesAntes = grabaciones.length
     // -analytics-embudo- Se lee antes de cortar y se baja: un segundo Parar no cuenta la misma toma dos veces.
     const tomaPartio = tomaPartioRef.current
     tomaPartioRef.current = false
@@ -2764,9 +2821,35 @@ export default function App({ motor, repoOverride }: AppProps) {
     registrarTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara })
     // -portada y editor, 16-12-2026- La marca propia de la primera toma -sigo_toma_hecha-, con la misma regla del
     // evento: desde aquí la portada deja de ser la de primera vez. Se escribe aunque Analytics esté apagado.
-    if (decidirTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara }) !== null) {
+    const tipoTerminada = decidirTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara })
+    // Antes: if (decidirTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara }) !== null) {
+    if (tipoTerminada !== null) {
       marcarTomaHecha()
       setTomaGuardada(true)
+    }
+    // -como las mejores, bloque 0, 21-12-2026- EL CIERRE. Con la misma regla de toma_terminada: una toma que no partió
+    // o una grabación de menos de 1 s que se borró no tiene cierre. La marca de la «primera» se escribe al decidir:
+    // sale una sola vez aunque se cierre sin tocar nada.
+    if (tipoTerminada !== null) {
+      const forma = decidirCierre({ tipo: tipoTerminada, ...marcasDeCierre(tipoTerminada), huboTomaAntes, grabacionesAntes })
+      let datos: DatosCierre = { palabras: 0, fraccion: 0, extracto: '' }
+      try {
+        const g = guionParaSeguidor
+        datos = datosDelCierre(tokenizarGuion(g, g.idioma), posicionCierre, (b) => g.bloques[b]?.texto || '')
+      } catch (e) {
+        console.warn('[cierre]', 'no se pudo contar lo leído; el cierre sale sin palabras:', e)
+      }
+      console.info('[cierre]', `tipo=${tipoTerminada} forma=${forma} palabras=${datos.palabras} ms=${Math.round(duracionCierreMs)}`)
+      if (forma !== 'linea') {
+        marcarCierreVisto(tipoTerminada)
+        void registrar('cierre_accion', { tipo: tipoTerminada, accion: 'vista' })
+      }
+      if (tipoTerminada === 'lectura') {
+        setCierreLectura({ forma: forma === 'tarjeta' ? 'tarjeta' : 'linea', duracionMs: duracionCierreMs, datos })
+        cierreDijoFinRef.current = true
+      } else if (resumen) {
+        setCierreGrabacion({ id: resumen.id, forma: forma === 'franja' ? 'franja' : 'linea', palabras: datos.palabras })
+      }
     }
     await stop()
     // El audio se corta DESPUES del motor, no antes: si se cortara primero, los ultimos
@@ -2787,7 +2870,11 @@ export default function App({ motor, repoOverride }: AppProps) {
     if (resumen) setGrabacionAbierta(resumen)
     // -orden 2, punto 5- Oferta inicial UNA vez, ya de vuelta en LISTO -nunca al abrir la app-.
     pendienteAvisosPortadaRef.current = true
-    void abrirOfertaInicialSiCorresponde()
+    // -como las mejores, bloque 0, 21-12-2026, decidido por Javier- LA OFERTA GRANDE NUNCA SE ABRE SOLA AL TERMINAR UNA
+    // TOMA, ni en la primera ni en la segunda. Sale en los cortes de grabación y de lectura -los límites de Remote
+    // Config, como hoy- y al guardar un video con marca de agua, una vez por sesión. La marca sigo_oferta_inicial_vista
+    // deja de escribirse para los nuevos; portadaPrimeraVez.ts la sigue leyendo para quien viene de la 1.5 o la 1.6.
+    // Antes: void abrirOfertaInicialSiCorresponde()
     return resumen
   }
 
@@ -2925,6 +3012,11 @@ export default function App({ motor, repoOverride }: AppProps) {
       }
       if (grabacionAbierta) {
         setGrabacionAbierta(null)
+        return
+      }
+      // -como las mejores, bloque 0, 21-12-2026- La tarjeta del cierre: el atrás la cierra y queda el panel de LISTO.
+      if (cierreLectura?.forma === 'tarjeta' && vista === 'lectura' && estadoToma === 'listo') {
+        cerrarCierre('cerrar')
         return
       }
       // Dos pisos. Nunca salta los dos.
@@ -3066,7 +3158,9 @@ export default function App({ motor, repoOverride }: AppProps) {
     estadoToma,
     isRecording,
     cuentaRegresiva,
-    cargarBiblioteca
+    cargarBiblioteca,
+    // -como las mejores, bloque 0, 21-12-2026- la tarjeta del cierre.
+    cierreLectura
   ])
 
   // EL GESTO DE ATRAS DE ANDROID.
@@ -3145,7 +3239,9 @@ export default function App({ motor, repoOverride }: AppProps) {
     // -consentimiento-ue, 01-12-2026- y el aviso de consentimiento: sin él, en la portada sin nada más abierto el
     // atrás saldría de la app sin dejar la respuesta. Antes: algoAbierto: avisoLimiteGratis !== null || mostrarDialogoMicrofono || …
     algoAbierto: avisoConsentimiento !== null || avisoLimiteGratis !== null || mostrarDialogoMicrofono || mostrarDialogoCamara || menuBibliotecaAbierto || seleccionEditorAbierta || ajustesAbiertos
-      || mostrarPanelCorpus || grabacionAbierta !== null,
+      || mostrarPanelCorpus || grabacionAbierta !== null
+      // -como las mejores, bloque 0, 21-12-2026- y la tarjeta del cierre.
+      || (cierreLectura?.forma === 'tarjeta' && vista === 'lectura' && estadoToma === 'listo'),
     tomaAndando: estadoToma === 'leyendo' || isRecording || cuentaRegresiva !== null,
     movimientoApagado: movimientoApagado()
   }
@@ -4515,6 +4611,18 @@ export default function App({ motor, repoOverride }: AppProps) {
               onLetraMas={handleLetraMas}
               onElegirLetra={handleElegirLetra}
               onAbrirAjustes={() => handleAbrirAjustes(conCamara ? 'grabar' : 'leer')}
+              // -como las mejores, bloque 0, 21-12-2026- La tarjeta del cierre de la primera lectura.
+              cierre={cierreLectura?.forma === 'tarjeta' && !conCamara ? (
+                <TarjetaCierre
+                  duracionMs={cierreLectura.duracionMs}
+                  datos={cierreLectura.datos}
+                  conPrueba={!tieneSuscripcion()}
+                  onEscribir={alEscribirDesdeCierre}
+                  onGrabar={alGrabarDesdeCierre}
+                  onProbar={alProbarDesdeCierre}
+                  onCerrar={() => cerrarCierre('cerrar')}
+                />
+              ) : null}
               setColumnaAngosta={setColumnaAngosta}
               setMarginPercent={setMarginPercent}
               colorFondo={colorFondo}
@@ -4831,6 +4939,8 @@ export default function App({ motor, repoOverride }: AppProps) {
         <ReproductorGrabacion
           grabacion={grabacionAbierta}
           guiones={guionesResumen}
+          // -como las mejores, bloque 0, 21-12-2026- El cierre de ESTA toma, si es la que se acaba de grabar.
+          cierre={cierreGrabacion && cierreGrabacion.id === grabacionAbierta.id ? cierreGrabacion : null}
           onCerrar={() => setGrabacionAbierta(null)}
           onRepetir={() => {
             setGrabacionAbierta(null)
@@ -5205,6 +5315,15 @@ export default function App({ motor, repoOverride }: AppProps) {
       {/* 29-09-2026, tarea 82: de lado el aviso va centrado en la columna, entre los rieles. Los
           anchos son las variables del riel -styles-horizontal.css-; el carril del recuadro se suma
           del lado donde está, igual que en TeleprompterView. */}
+      {/* -como las mejores, bloque 0, 21-12-2026- LA LÍNEA DE LAS LECTURAS SIGUIENTES, sobre el panel de LISTO, en el
+          lugar del aviso de fin de hoy. Se va con el primer toque. */}
+      {cierreLectura?.forma === 'linea' && vista === 'lectura' && estadoToma === 'listo' && (
+        <LineaCierre
+          duracionMs={cierreLectura.duracionMs}
+          palabras={cierreLectura.datos.palabras}
+          onIrse={() => setCierreLectura(null)}
+        />
+      )}
       <AvisoBreve
         avisoInfo={avisoInfo}
         enLectura={vista === 'lectura'}

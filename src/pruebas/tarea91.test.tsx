@@ -10,6 +10,7 @@
 // hoy y tienen que seguir pasando-: en LISTO y en el visor no se fija nada.
 import React from 'react'
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
+import { marcarCierreVisto } from '../lib/cierreToma'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react'
 import 'fake-indexeddb/auto'
 
@@ -106,6 +107,10 @@ describe('Tarea 91: la orientación queda fija mientras dura la toma', () => {
   beforeEach(() => {
     localStorage.clear()
     nativo.fijar.mockClear()
+    // -como-las-mejores, bloque 0, 21-12-2026- Estas pruebas son de la toma, no del cierre: la tarjeta de la primera
+    // lectura ocupa el lugar del panel y taparía Empezar. Se dan por vistas las dos primeras -cierreToma.ts-.
+    marcarCierreVisto('lectura')
+    marcarCierreVisto('grabacion')
     nativo.soltar.mockClear()
     wake.fallar = false
   })

@@ -13,6 +13,7 @@
 // seguir pasando-. Lo que cada una prueba está dicho en su comentario.
 import React from 'react'
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
+import { marcarCierreVisto } from '../lib/cierreToma'
 import { render, screen, fireEvent, act, renderHook, cleanup } from '@testing-library/react'
 import 'fake-indexeddb/auto'
 import App from '../App'
@@ -90,6 +91,10 @@ describe('Tarea 89, cuarta vuelta: Parar termina la toma; Pausa la deja seguir',
   beforeEach(() => {
     localStorage.clear()
     vi.clearAllMocks()
+    // -como-las-mejores, bloque 0, 21-12-2026- Estas pruebas son de la toma, no del cierre: la tarjeta de la primera
+    // lectura ocupa el lugar del panel y taparía Empezar. Se dan por vistas las dos primeras -cierreToma.ts-.
+    marcarCierreVisto('lectura')
+    marcarCierreVisto('grabacion')
   })
   afterEach(() => {
     activarDiagnostico(false)
