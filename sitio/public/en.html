@@ -45,10 +45,28 @@
       "name": "Sigo Teleprompter",
       "url": "https://sigoteleprompter.com",
       "logo": "https://sigoteleprompter.com/icono.png",
-      "email": "hola@sigoteleprompter.com",
+      "founder": {
+        "@id": "https://sigoteleprompter.com/#fundador"
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "CL"
+      },
       "sameAs": [
-        "https://play.google.com/store/apps/details?id=com.sigoteleprompter.app"
-      ]
+        "https://play.google.com/store/apps/details?id=com.sigoteleprompter.app",
+        "https://www.crunchbase.com/organization/sigo-8bcb"
+      ],
+      "email": "hola@sigoteleprompter.com"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://sigoteleprompter.com/#fundador",
+      "name": "Javier Arriagada",
+      "jobTitle": "Founder",
+      "worksFor": {
+        "@id": "https://sigoteleprompter.com/#organization"
+      },
+      "url": "https://sigoteleprompter.com/en/about"
     }
   ]
 }
@@ -1764,6 +1782,9 @@ footer.pie {
 .pie-copyright, .pie-marca { color: var(--apagado); font-size: .8rem; margin: 1rem 0 0; }
 .cierre-play { display: inline-block; padding: 14px; margin-top: 1.5rem; background: var(--negro, #0B0A09); }
 .cierre-play img { display: block; height: 56px; width: auto; max-width: 100%; }
+.pie-hecho { color: var(--apagado); font-size: .85rem; margin: .25rem 0 0; text-align: center; }
+.pie-hecho a { color: var(--apagado); }
+.pie-hecho a:hover { color: var(--crema); }
 </style>
 </head>
 <body class="portada">
@@ -2123,12 +2144,15 @@ footer.pie {
     <p class="cierre-frase" id="cierre-frase">The teleprompter that follows your&nbsp;voice.</p>
     <p class="bajada">Available on Android.</p>
     <a class="cierre-play" href="https://play.google.com/store/apps/details?id=com.sigoteleprompter.app&amp;referrer=utm_source%3Dweb%26utm_campaign%3Dinsignia"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_English.svg" alt="Get it on Google Play" width="189" height="56"></a>
+    
+    <p class="bajada"><a href="/en/about">Who makes Sigo</a></p>
   </section>
 </main>
 
 <footer class="pie">
   <ul class="pie-links"><li><a href="/en/help">Help</a></li><li><a href="/en/support">Support</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/en/terms">Terms</a></li><li><a href="/en/delete-account">Delete account</a></li></ul>
   <div class="pie-meta"><span><a href="mailto:hello@sigoteleprompter.com">hello@sigoteleprompter.com</a></span><nav class="idioma idioma-pie" aria-label="Language"><a href="/" lang="es" hreflang="es" data-idioma="es">ES</a><span aria-hidden="true">·</span><a href="/en" lang="en" hreflang="en" data-idioma="en" aria-current="page">EN</a><span aria-hidden="true">·</span><a href="/pt" lang="pt" hreflang="pt" data-idioma="pt">PT</a></nav></div>
+  <p class="pie-hecho">Made in Chile by Javier Arriagada · <a href="/en/about">About</a></p>
   <p class="pie-copyright">© Sigo</p>
   <p class="pie-marca">Google Play and the Google Play logo are trademarks of Google LLC.</p>
 </footer>

@@ -77,6 +77,8 @@ export default {
     "playAlt": "Get it on Google Play",
     "playBoton": "Get it on Google Play",
     "playAviso": "Google Play and the Google Play logo are trademarks of Google LLC.",
+    // -quienes-somos, 20-12-2026- El enlace discreto a Quiénes somos, en el cierre de la portada.
+    "quienesSomos": "Who makes Sigo",
     // -22-11-2026- La descripción breve coincide con la ficha de Play de este idioma.
     // Antes: "metaPublicada": "Sigo is the teleprompter that follows your voice: read aloud and the text moves with you. When you pause, it waits.",
     "metaPublicada": "You speak, Sigo follows. If you pause, the script waits for you.",
@@ -89,7 +91,9 @@ export default {
   locale: 'en_US',
   // -sitio-cuenta, 20-10-2026- Suma la página para borrar la cuenta. Antes:
   // rutas: { portada: '/en', privacidad: '/en/privacy', soporte: '/en/support', ayuda: '/en/help' },
-  rutas: { guia: '/en/record-video-while-reading-a-script', portada: '/en', privacidad: '/en/privacy', terminos: '/en/terms', soporte: '/en/support', ayuda: '/en/help', borrarCuenta: '/en/delete-account' },
+  // -quienes-somos, 20-12-2026- Suma la página About. Antes:
+  // rutas: { guia: '/en/record-video-while-reading-a-script', portada: '/en', privacidad: '/en/privacy', terminos: '/en/terms', soporte: '/en/support', ayuda: '/en/help', borrarCuenta: '/en/delete-account' },
+  rutas: { guia: '/en/record-video-while-reading-a-script', portada: '/en', privacidad: '/en/privacy', terminos: '/en/terms', soporte: '/en/support', ayuda: '/en/help', borrarCuenta: '/en/delete-account', quienesSomos: '/en/about' },
 
   guia: {
     "titulo": "How to record yourself on your phone while reading a script",
@@ -122,7 +126,10 @@ export default {
     ayudaTitulo: 'Help — Sigo',
     ayudaDescripcion: 'How to use Sigo: read, record, pause, captions and more.',
     borrarCuentaTitulo: 'Delete account — Sigo',
-    borrarCuentaDescripcion: 'How to delete your Sigo account and the backup of your scripts, from the app or without it.'
+    borrarCuentaDescripcion: 'How to delete your Sigo account and the backup of your scripts, from the app or without it.',
+    // -quienes-somos, 20-12-2026- La página nueva. Sin el nombre: el nombre vive solo en quienesSomos.fundador.
+    quienesSomosTitulo: 'About — Sigo',
+    quienesSomosDescripcion: 'Who makes Sigo, the teleprompter that follows your voice, why it exists and how to reach us.'
   },
 
   selector: { etiqueta: 'Language' },
@@ -171,7 +178,10 @@ export default {
 
   // -sitio-cuenta, 20-10-2026- Suma Borrar cuenta. Antes:
   // pie: { privacidad: 'Privacy', soporte: 'Support', ayuda: 'Help' },
-  pie: { privacidad: 'Privacy', terminos: 'Terms', soporte: 'Support', ayuda: 'Help', borrarCuenta: 'Delete account' },
+  // -quienes-somos, 20-12-2026- La línea «Hecho en Chile por …» del pie, con el enlace a Quiénes somos. {nombre}
+  // sale de quienesSomos.fundador: el nombre está una sola vez. Antes:
+  // pie: { privacidad: 'Privacy', terminos: 'Terms', soporte: 'Support', ayuda: 'Help', borrarCuenta: 'Delete account' },
+  pie: { privacidad: 'Privacy', terminos: 'Terms', soporte: 'Support', ayuda: 'Help', borrarCuenta: 'Delete account', hechoEn: 'Made in Chile by {nombre}', quienesSomos: 'About' },
 
   // EL CORREO DE CONTACTO en ingles -Javier, 07-10-2026-: hello@. Antes las paginas en ingles
   // decian hola@, el de espanol. Los dos reciben.
@@ -280,6 +290,24 @@ export default {
       { titulo: 'Your account and backup', parrafos: ['With your Google account, Sigo backs up your scripts and you have them on all your devices. It’s optional: without an account, Sigo works the same.', 'To sign in, open Settings from the home screen and tap Continue with Google. To sign out, tap your account at the top of Settings and choose Sign out. Your scripts stay on the phone.', 'To delete it, tap your account and choose Delete account. Your account and the cloud backup are deleted; the scripts on the phone aren’t affected.'], captura: '[CAPTURE: Settings from the home screen, with the account card at the top: signed out, Never lose a script and Continue with Google; signed in, the email and Backup complete]' },
     ]
   },
+  // -quienes-somos, 20-12-2026- LA PÁGINA ABOUT: lo mismo que es.js, quienesSomos.
+  quienesSomos: {
+    titulo: 'About',
+    queEsTitulo: 'What Sigo is',
+    quienTitulo: 'Who makes it',
+    fundador: 'Javier Arriagada',
+    rol: 'Founder and developer',
+    cargo: 'Founder',
+    independiente: 'Sigo is an independent project, made in Chile.',
+    porQueTitulo: 'Why it exists',
+    porQue: 'Javier records videos for his YouTube channel and needed a teleprompter that would follow him while speaking and wait for him while thinking. That is how Sigo started.',
+    contactoTitulo: 'Contact',
+    enlacesTitulo: 'Links',
+    play: 'Sigo on Google Play',
+    crunchbase: 'Sigo on Crunchbase',
+    fundadorFoto: ''
+  },
+
   soporte: {
     titulo: 'Support',
     queEs: 'Sigo is a teleprompter that follows your voice: you read out loud and the text keeps pace with you. Today it’s for Android phones.',

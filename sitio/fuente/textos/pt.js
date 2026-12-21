@@ -89,6 +89,8 @@ export default {
     "playAlt": "Disponível no Google Play",
     "playBoton": "Baixar no Google Play",
     "playAviso": "Google Play e o logotipo do Google Play são marcas da Google LLC.",
+    // -quienes-somos, 20-12-2026- El enlace discreto a Quiénes somos, en el cierre de la portada.
+    "quienesSomos": "Quem faz o Sigo",
     // -22-11-2026- La descripción breve coincide con la ficha de Play de este idioma.
     // Antes: "metaPublicada": "O Sigo é o teleprompter que acompanha sua voz: leia em voz alta e o texto avança com você. Quando você faz uma pausa, ele espera.",
     "metaPublicada": "Você fala, o Sigo segue você. Se você parar, o texto espera.",
@@ -101,7 +103,9 @@ export default {
   // og:locale. El hreflang es «pt», sin país: así lo encuentra también Portugal -armar.mjs-.
   locale: 'pt_BR',
   // Las mismas rutas que ya usa la app en portugués.
-  rutas: { guia: '/pt/gravar-video-lendo-um-roteiro', portada: '/pt', privacidad: '/pt/privacidade', terminos: '/pt/termos', soporte: '/pt/suporte', ayuda: '/pt/ajuda', borrarCuenta: '/pt/excluir-conta' },
+  // -quienes-somos, 20-12-2026- Suma la página Sobre nós. Antes:
+  // rutas: { guia: '/pt/gravar-video-lendo-um-roteiro', portada: '/pt', privacidad: '/pt/privacidade', terminos: '/pt/termos', soporte: '/pt/suporte', ayuda: '/pt/ajuda', borrarCuenta: '/pt/excluir-conta' },
+  rutas: { guia: '/pt/gravar-video-lendo-um-roteiro', portada: '/pt', privacidad: '/pt/privacidade', terminos: '/pt/termos', soporte: '/pt/suporte', ayuda: '/pt/ajuda', borrarCuenta: '/pt/excluir-conta', quienesSomos: '/pt/sobre' },
 
   guia: {
     "titulo": "Como se gravar no celular enquanto lê um roteiro",
@@ -135,7 +139,10 @@ export default {
     ayudaTitulo: 'Ajuda — Sigo',
     ayudaDescripcion: 'Como usar o Sigo: ler, gravar, pausar, legendas e mais.',
     borrarCuentaTitulo: 'Excluir conta — Sigo',
-    borrarCuentaDescripcion: 'Como excluir sua conta do Sigo e o backup dos seus roteiros, pelo app ou sem ele.'
+    borrarCuentaDescripcion: 'Como excluir sua conta do Sigo e o backup dos seus roteiros, pelo app ou sem ele.',
+    // -quienes-somos, 20-12-2026- La página nueva. Sin el nombre: el nombre vive solo en quienesSomos.fundador.
+    quienesSomosTitulo: 'Sobre nós — Sigo',
+    quienesSomosDescripcion: 'Quem faz o Sigo, o teleprompter que acompanha a sua voz, por que ele existe e como falar com a gente.'
   },
 
   selector: { etiqueta: 'Idioma' },
@@ -181,7 +188,10 @@ export default {
 
   cierre: { frase: 'O teleprompter que acompanha a sua&nbsp;voz.', disponible: 'Em breve no Google Play.' },
 
-  pie: { privacidad: 'Privacidade', terminos: 'Termos', soporte: 'Suporte', ayuda: 'Ajuda', borrarCuenta: 'Excluir conta' },
+  // -quienes-somos, 20-12-2026- La línea «Hecho en Chile por …» del pie, con el enlace a Quiénes somos. {nombre}
+  // sale de quienesSomos.fundador: el nombre está una sola vez. Antes:
+  // pie: { privacidad: 'Privacidade', terminos: 'Termos', soporte: 'Suporte', ayuda: 'Ajuda', borrarCuenta: 'Excluir conta' },
+  pie: { privacidad: 'Privacidade', terminos: 'Termos', soporte: 'Suporte', ayuda: 'Ajuda', borrarCuenta: 'Excluir conta', hechoEn: 'Feito no Chile por {nombre}', quienesSomos: 'Sobre nós' },
 
   // EL CORREO EN PORTUGUÉS es el del español -Javier, 22-10-2026, P4 de docs/portugues.txt-:
   // «Olá» y «hola» se parecen lo bastante, y no hace falta otro reenvío.
@@ -280,6 +290,24 @@ export default {
       { titulo: 'Sua conta e o backup', parrafos: ['Com sua conta do Google, o Sigo faz backup dos seus roteiros e você os tem em todos os seus dispositivos. É opcional: sem conta, o Sigo funciona igual.', 'Para entrar, abra Configurações pela tela inicial do Sigo e toque em Continuar com o Google. Para sair, toque na sua conta no alto de Configurações e escolha Sair da conta. Seus roteiros continuam no celular.', 'Para excluí-la, toque na sua conta e escolha Excluir conta. Sua conta e o backup na nuvem são excluídos; os roteiros do celular não são tocados.'], captura: '[CAPTURA: Configurações pela tela inicial do Sigo, com o cartão da conta no alto: sem conta, Nunca perca um roteiro e Continuar com o Google; com conta, o e-mail e Backup concluído]' }
     ]
   },
+  // -quienes-somos, 20-12-2026- LA PÁGINA SOBRE NÓS: lo mismo que es.js, quienesSomos.
+  quienesSomos: {
+    titulo: 'Sobre nós',
+    queEsTitulo: 'O que é o Sigo',
+    quienTitulo: 'Quem faz',
+    fundador: 'Javier Arriagada',
+    rol: 'Fundador e desenvolvedor',
+    cargo: 'Fundador',
+    independiente: 'O Sigo é um projeto independente, feito no Chile.',
+    porQueTitulo: 'Por que existe',
+    porQue: 'O Javier grava vídeos para o canal dele no YouTube e precisava de um teleprompter que o acompanhasse enquanto fala e o esperasse quando para para pensar. Foi assim que o Sigo nasceu.',
+    contactoTitulo: 'Contato',
+    enlacesTitulo: 'Links',
+    play: 'Sigo no Google Play',
+    crunchbase: 'Sigo no Crunchbase',
+    fundadorFoto: ''
+  },
+
   soporte: {
     titulo: 'Suporte',
     queEs: 'O Sigo é um teleprompter que acompanha a sua voz: você lê em voz alta e o texto anda junto. Hoje ele é para celulares Android.',

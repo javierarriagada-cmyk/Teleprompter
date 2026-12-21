@@ -55,6 +55,10 @@ const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.sigoteleprom
 // en la consola unos días después de publicar. El & va como &amp; porque el enlace queda dentro de un href.
 // Antes: los dos enlaces iban a PLAY_URL sin etiqueta.
 const playCon = (lugar) => `${PLAY_URL}&amp;referrer=${encodeURIComponent(`utm_source=web&utm_campaign=${lugar}`)}`
+// -quienes-somos, 20-12-2026- EL PERFIL DE SIGO EN CRUNCHBASE, con Javier como fundador: existe desde el
+// 20-12-2026 y es la verificación externa del equipo. Lo enlaza la página Quiénes somos y lo nombra el JSON-LD.
+// Sin LinkedIn, en ninguna parte del sitio: decisión de Javier, 20-12-2026.
+const CRUNCHBASE_URL = 'https://www.crunchbase.com/organization/sigo-8bcb'
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const FUENTE = path.join(RAIZ, 'sitio/fuente')
@@ -146,24 +150,85 @@ function datosEstructuradosPortada(t) {
         // -23-11-2026- Sin aggregateRating ni review. Revisar las pautas de Google cuando existan reseñas reales.
         publisher: { '@id': editorId }
       },
-      {
-        '@type': 'Organization',
-        '@id': editorId,
-        name: 'Sigo Teleprompter',
-        url: DOMINIO,
-        logo: `${DOMINIO}/icono.png`,
-        email: IDIOMAS.es.correo,
-        sameAs: [PLAY_URL]
-      }
+      // -quienes-somos, 20-12-2026- La Organization suma el fundador, el país y Crunchbase, y entra la Person.
+      // Antes:
+      // {
+      //   '@type': 'Organization',
+      //   '@id': editorId,
+      //   name: 'Sigo Teleprompter',
+      //   url: DOMINIO,
+      //   logo: `${DOMINIO}/icono.png`,
+      //   email: IDIOMAS.es.correo,
+      //   sameAs: [PLAY_URL]
+      // }
+      { ...organizacion(), email: IDIOMAS.es.correo },
+      fundador(t)
     ]
   }
-  // Un signo < en los textos se escapa para que el navegador no lo interprete como HTML.
+  return bloqueJsonLd(datos)
+}
+
+// -quienes-somos, 20-12-2026- QUIÉN HACE SIGO, PARA GOOGLE Y LAS IA. El JSON-LD dice solo lo que se lee: el nombre,
+// «Chile» y el enlace a Quiénes somos están en el pie de cada página; el cargo, la ficha de Play y Crunchbase, en
+// Quiénes somos, que es la url de la Person. Sin sameAs en la Person y sin LinkedIn -decisión de Javier, 20-12-.
+// El email queda solo en el grafo de la portada, como estaba: Quiénes somos en inglés muestra hello@, no hola@.
+const ORGANIZACION_ID = `${DOMINIO}/#organization`
+const FUNDADOR_ID = `${DOMINIO}/#fundador`
+function organizacion() {
+  return {
+    '@type': 'Organization',
+    '@id': ORGANIZACION_ID,
+    name: 'Sigo Teleprompter',
+    url: DOMINIO,
+    logo: `${DOMINIO}/icono.png`,
+    founder: { '@id': FUNDADOR_ID },
+    address: { '@type': 'PostalAddress', addressCountry: 'CL' },
+    sameAs: [PLAY_URL, CRUNCHBASE_URL]
+  }
+}
+function fundador(t) {
+  return {
+    '@type': 'Person',
+    '@id': FUNDADOR_ID,
+    name: t.quienesSomos.fundador,
+    jobTitle: t.quienesSomos.cargo,
+    worksFor: { '@id': ORGANIZACION_ID },
+    url: `${DOMINIO}${t.rutas.quienesSomos}`
+  }
+}
+// La página Quiénes somos: una AboutPage cuyo tema principal es la Organization, que nombra al fundador por @id.
+function datosEstructuradosQuienesSomos(t) {
+  const datos = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'AboutPage',
+        '@id': `${DOMINIO}${t.rutas.quienesSomos}#pagina`,
+        url: `${DOMINIO}${t.rutas.quienesSomos}`,
+        name: t.meta.quienesSomosTitulo,
+        inLanguage: t.idioma === 'pt' ? 'pt-BR' : t.idioma,
+        mainEntity: { '@id': ORGANIZACION_ID }
+      },
+      organizacion(),
+      fundador(t)
+    ]
+  }
+  return bloqueJsonLd(datos)
+}
+// Un signo < en los textos se escapa para que el navegador no lo interprete como HTML.
+// -quienes-somos, 20-12-2026- Pasa a una función: ahora la usan la portada y Quiénes somos. Antes, al final de
+// datosEstructuradosPortada:
+//   const json = JSON.stringify(datos, null, 2).replace(/</g, '\\u003c')
+//   return `<script type="application/ld+json">\n${json}\n</script>`
+function bloqueJsonLd(datos) {
   const json = JSON.stringify(datos, null, 2).replace(/</g, '\\u003c')
   return `<script type="application/ld+json">\n${json}\n</script>`
 }
 
 // -sitio-cuenta, 20-10-2026- Suma borrarCuenta. Antes: const PAGINAS = ['portada', 'privacidad', 'soporte', 'ayuda']
-const PAGINAS = ['portada', 'privacidad', 'terminos', 'soporte', 'ayuda', 'borrarCuenta', 'guia']
+// -quienes-somos, 20-12-2026- Suma quienesSomos: con eso entra al mapa del sitio y al hreflang de los tres idiomas.
+// Antes: const PAGINAS = ['portada', 'privacidad', 'terminos', 'soporte', 'ayuda', 'borrarCuenta', 'guia']
+const PAGINAS = ['portada', 'privacidad', 'terminos', 'soporte', 'ayuda', 'borrarCuenta', 'guia', 'quienesSomos']
 // La ruta publica -/en/privacy- al archivo que la sirve con cleanUrls -en/privacy.html-. La
 // portada en ingles es en.html y no en/index.html: asi /en se sirve sin redirigir a /en/.
 const archivoDe = (ruta) => (ruta === '/' ? 'index.html' : `${ruta.slice(1)}.html`)
@@ -266,11 +331,18 @@ function selector(t, pagina, lugar) {
 // </footer>`
 // }
 // El mismo pie editorial se usa en la portada y en las páginas que ya enlazan la app y Play.
+// -quienes-somos, 20-12-2026- Suma la línea «Hecho en Chile por Javier Arriagada · Quiénes somos», una sola vez y
+// en todas las páginas, porque todas usan este pie. El nombre sale de quienesSomos.fundador. split/join y no
+// replace: un nombre con «$» no se interpreta. Antes, la función era igual pero sin la línea pie-hecho:
+//   <div class="pie-meta">…</div>
+//   <p class="pie-copyright">${t.nuevaPortada.copyright}</p>
 function pie(t, pagina) {
   const enlaces = ['ayuda', 'soporte', 'privacidad', 'terminos', 'borrarCuenta']
+  const hecho = t.pie.hechoEn.split('{nombre}').join(t.quienesSomos.fundador)
   return `<footer class="pie">
   <ul class="pie-links">${enlaces.map(p => `<li><a href="${t.rutas[p]}">${t.pie[p]}</a></li>`).join('')}</ul>
   <div class="pie-meta"><span><a href="mailto:${t.correo}">${t.correo}</a></span>${selector(t, pagina, 'pie')}</div>
+  <p class="pie-hecho">${hecho} · <a href="${t.rutas.quienesSomos}">${t.pie.quienesSomos}</a></p>
   <p class="pie-copyright">${t.nuevaPortada.copyright}</p>
   ${PLAY_PUBLICADO ? `<p class="pie-marca">${t.nuevaPortada.playAviso}</p>` : ''}
 </footer>`
@@ -303,6 +375,28 @@ function accionPlay(t, lugar = 'insignia') {
   return `<a class="cierre-play" href="${playCon(lugar)}"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_${idioma}.svg" alt="${t.nuevaPortada.playAlt}" width="189" height="56"></a>`
 }
 
+// -quienes-somos, 20-12-2026- LA FOTO DEL FUNDADOR, solo si textos/<idioma>.js la trae -quienesSomos.fundadorFoto-.
+// Vacía no deja hueco: la página se arma igual. Tiene que ser un archivo del sitio -/activos/...-: una foto
+// enlazada desde otro servidor sería un pedido a otro servidor, y el sitio no hace ninguno -ver /privacidad-.
+function fotoFundador(t) {
+  const foto = t.quienesSomos.fundadorFoto
+  if (!foto) return ''
+  if (!foto.startsWith('/activos/') || foto.includes('..')) throw new Error(`textos/${t.idioma}.js: quienesSomos.fundadorFoto tiene que estar en /activos/ del propio sitio, no ${foto}.`)
+  return `<figure class="captura"><img src="${foto}" alt="${t.quienesSomos.fundador}" loading="lazy" decoding="async"></figure>`
+}
+
+// -quienes-somos, 20-12-2026- Los enlaces de Quiénes somos: Google Play -con su etiqueta utm, como los otros-, la
+// ayuda, los términos y el perfil de Crunchbase.
+function enlacesQuienesSomos(t) {
+  const enlaces = [
+    ...(PLAY_PUBLICADO ? [`<a href="${playCon('quienes-somos')}">${t.quienesSomos.play}</a>`] : []),
+    `<a href="${t.rutas.ayuda}">${t.pie.ayuda}</a>`,
+    `<a href="${t.rutas.terminos}">${t.pie.terminos}</a>`,
+    `<a href="${CRUNCHBASE_URL}">${t.quienesSomos.crunchbase}</a>`
+  ]
+  return `<ul class="lista">\n    ${enlaces.map((a) => `<li>${a}</li>`).join('\n    ')}\n  </ul>`
+}
+
 function capturaSeccion(s) {
   return s.imagen
     ? `\n  <figure class="captura"><img src="/capturas/${s.imagen}" alt="${s.alt}" width="${s.ancho ?? 540}" height="${s.alto ?? 1111}" loading="lazy" decoding="async"></figure>`
@@ -316,6 +410,9 @@ function textos(html, t, donde) {
     'privacidad.lista': t.privacidad.puntos.map((x) => `<li>${x}</li>`).join('\n    '),
     'terminos.secciones': t.terminos.secciones.map((s) => `<h2>${s.titulo}</h2>\n  ${s.parrafos.map((x) => `<p>${x}</p>`).join('\n  ')}`).join('\n  '),
     'soporte.lista': t.soporte.puntos.map((x) => `<li>${x}</li>`).join('\n    '),
+    // -quienes-somos, 20-12-2026-
+    'quienesSomos.foto': fotoFundador(t),
+    'quienesSomos.enlaces': enlacesQuienesSomos(t),
     // -18-10-2026- LAS FOTOS VAN DESPUÉS -Javier-: el manual sale primero solo con texto, para que Ayuda
     // de la app deje de abrir una página inexistente. s.captura dice qué foto va en cada sección: queda
     // en los textos como la lista de lo que falta, pero no se muestra. Antes:
@@ -461,6 +558,9 @@ for (const [idioma, t] of Object.entries(IDIOMAS)) {
   // -sitio-cuenta, 20-10-2026- La página para borrar la cuenta sin la app. Sin esta línea no sale -lo que pasó
   // con Ayuda, #134-.
   paginas[archivoDe(t.rutas.borrarCuenta)] = llenar(textos(leer('sitio/fuente/borrar-cuenta.html'), t, 'borrar-cuenta.html'), { ...comunes('borrarCuenta'), '<!--@marca-->': marcaInterior }, `borrar-cuenta.html (${idioma})`)
+  // -quienes-somos, 20-12-2026- Quiénes somos. Sin esta línea no sale, aunque esté en PAGINAS -lo que pasó con Ayuda, #134-.
+  // -quienes-somos, 20-12-2026, punto 3- Suma el JSON-LD AboutPage. Antes: { ...comunes('quienesSomos'), '<!--@marca-->': marcaInterior }
+  paginas[archivoDe(t.rutas.quienesSomos)] = llenar(textos(leer('sitio/fuente/quienes-somos.html'), t, 'quienes-somos.html'), { ...comunes('quienesSomos'), '<!--@marca-->': marcaInterior, '<!--@datos-estructurados-->': datosEstructuradosQuienesSomos(t) }, `quienes-somos.html (${idioma})`)
 }
 
 // Lo que arma este script, y nada mas: lo que quede de un armado anterior se borra.

@@ -1915,3 +1915,9 @@ footer.pie {
 /* La insignia oficial conserva proporción, fondo liso y espacio libre de un cuarto de su alto. */
 .cierre-play { display: inline-block; padding: 14px; margin-top: 1.5rem; background: var(--negro, #0B0A09); }
 .cierre-play img { display: block; height: 56px; width: auto; max-width: 100%; }
+
+/* -quienes-somos, 20-12-2026- La línea «Hecho en Chile por … · Quiénes somos» del pie: discreta, con la letra
+   de la línea del copyright y centrada como los enlaces de arriba. */
+.pie-hecho { color: var(--apagado); font-size: .85rem; margin: .25rem 0 0; text-align: center; }
+.pie-hecho a { color: var(--apagado); }
+.pie-hecho a:hover { color: var(--crema); }
