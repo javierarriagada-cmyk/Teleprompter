@@ -243,32 +243,61 @@ nivel". Punto I1 de docs/decisiones-de-diseno.txt.
   "What you see is what gets saved", "You don't have to memorize anything.",
   "whenever you want", etc.
 
+  -como-las-mejores, bloque 1, 21-12-2026- EL HOLA NUEVO. Javier aprobó el español nuevo
+  -HOLA-NUEVO-BORRADOR-21-dic.md-; este inglés lo escribió Claude con el mismo tono
+  y los mismos formatos, y espera revisión. Va letra por letra a src/app/bienvenida.ts.
+  Ya no lleva el correo ni los pasos de la grabación de prueba. Antes (desde 2026-10-29),
+  el texto que va después del nuevo, como registro.
+
 Hi. Read this out loud, at your own pace, as if you were telling someone a story.
 
-Watch the text: it moves at the pace you speak. You don't have to memorize anything or rush to keep up.
+Watch the text: it moves with you, at the pace of your voice. You don't have to memorize anything or chase the words.
 
-If you stop to think, the text waits for you. [Breathe and smile.] When you start speaking again, it follows along.
+Take a pause. [Breathe and smile.] The text waits for you. When you start speaking again, Sigo is right there with you.
 
-That's what Sigo is for: helping you focus on what you want to say, whether you're recording a video, teaching a class, rehearsing a presentation or preparing for an interview.
+That's the trick: you look at the camera, say what you came to say, and the script is always right where you need it.
 
-Your script can help you express yourself, too. Use bold to give an idea more weight, colors to mark a change in tone and the yellow highlight to remember something important. Notes in square brackets, like the one you just saw, are just for you: you don't need to read them out loud, and they won't appear in the captions.
+Your script speaks for you, too. Bold gives an idea more weight. Colors mark a change in tone. And the yellow highlight reminds you of what you can't forget. Anything in square brackets, like that pause earlier, is just for you: it isn't read out and it doesn't show up in the video.
 
-Aa changes the text size. In Settings, you can choose the typeface, text width and reading colors.
+Whenever you're ready, tap Record. Sigo puts the text near the lens so you look at whoever is watching. If you slip up, pause: that time stays out of the video. When you're done, choose captions, which come from your script in time with your voice, and a filter, then save it to your gallery.
 
-To record yourself, tap Record. You can use the front or rear camera, in portrait or landscape, and position the text near the lens to keep your eyes toward the camera.
+Classes, videos, presentations, interviews: whatever you have to say, say it looking straight ahead.
 
-If you need a break, tap the screen and then pause. That time stays out of the video. With the front camera, you can also turn on Gesture control: show your palm to pause or resume and, while paused, make a V sign to finish.
+With Sigo+, you read and record without a time limit, and your videos come out without a watermark.
 
-After recording, you can choose captions and a filter before saving. The captions come from your script, in time with your voice. Check how it looks, then save the video to your gallery or share it.
-
-If you prefer the text to move at a steady pace, choose Fixed speed and adjust it to suit you.
-
-You can use Sigo without signing in. If you'd like to back up your scripts and recover them on another phone, sign in with Google in Settings.
-
-You can start for free. With Sigo+, you can read with voice tracking and record without a time limit, and save your videos without a watermark.
-
-Whenever you're ready, tap + in your scripts to write your own, paste some text or open a file.
-
-And if you have an idea or something doesn't work as you expected, let us know at hello@sigoteleprompter.com.
+Now it's your turn: tap + and write your own script.
 
 You speak. Sigo follows.
+
+  Antes (desde 2026-10-29):
+
+  | Hi. Read this out loud, at your own pace, as if you were telling someone a story.
+  |
+  | Watch the text: it moves at the pace you speak. You don't have to memorize anything or rush to keep up.
+  |
+  | If you stop to think, the text waits for you. [Breathe and smile.] When you start speaking again, it follows along.
+  |
+  | That's what Sigo is for: helping you focus on what you want to say, whether you're recording a video, teaching a class, rehearsing a presentation or preparing for an interview.
+  |
+  | Your script can help you express yourself, too. Use bold to give an idea more weight, colors to mark a change in tone and the yellow highlight to remember something important. Notes in square brackets, like the one you just saw, are just for you: you don't need to read them out loud, and they won't appear in the captions.
+  |
+  | Aa changes the text size. In Settings, you can choose the typeface, text width and reading colors.
+  |
+  | To record yourself, tap Record. You can use the front or rear camera, in portrait or landscape, and position the text near the lens to keep your eyes toward the camera.
+  |
+  | If you need a break, tap the screen and then pause. That time stays out of the video. With the front camera, you can also turn on Gesture control: show your palm to pause or resume and, while paused, make a V sign to finish.
+  |
+  | After recording, you can choose captions and a filter before saving. The captions come from your script, in time with your voice. Check how it looks, then save the video to your gallery or share it.
+  |
+  | If you prefer the text to move at a steady pace, choose Fixed speed and adjust it to suit you.
+  |
+  | You can use Sigo without signing in. If you'd like to back up your scripts and recover them on another phone, sign in with Google in Settings.
+  |
+  | You can start for free. With Sigo+, you can read with voice tracking and record without a time limit, and save your videos without a watermark.
+  |
+  | Whenever you're ready, tap + in your scripts to write your own, paste some text or open a file.
+  |
+  | And if you have an idea or something doesn't work as you expected, let us know at hello@sigoteleprompter.com.
+  |
+  | You speak. Sigo follows.
+

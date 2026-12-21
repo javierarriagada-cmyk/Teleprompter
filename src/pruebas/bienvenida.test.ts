@@ -11,13 +11,16 @@ describe('Guion de bienvenida', () => {
   test('B1 Cada formato cae sobre su muestra, y estan los cinco.', () => {
     const b = bloqueDeBienvenida('es')
     const pintado = (b.tramos || []).map((t) => [b.texto.slice(t.desde, t.hasta), t.negrita ? 'negrita' : t.destacado ? 'destacado' : t.color])
+    // -como-las-mejores, bloque 1, 21-12-2026- El Hola nuevo. Antes: ['al ritmo en que hablas', 'ambar'], ['el texto te espera', 'celeste'].
     expect(pintado).toEqual(expect.arrayContaining([
       ['negrita', 'negrita'],
-      ['al ritmo en que hablas', 'ambar'],
-      ['el texto te espera', 'celeste'],
+      ['avanza contigo, al ritmo de tu voz', 'ambar'],
+      ['El texto te espera', 'celeste'],
       ['colores', 'salvia'],
       ['destacado amarillo', 'destacado']
     ]))
+    // Dice «al ritmo de tu voz» dos veces: la segunda, la de los subtítulos, va en celeste y no pisa a la primera.
+    expect(pintado).toEqual(expect.arrayContaining([['al ritmo de tu voz', 'celeste'], ['ese tiempo no queda en el video', 'negrita']]))
     expect(pintado.length).toBeGreaterThan(5)
   })
 
@@ -31,7 +34,10 @@ describe('Guion de bienvenida', () => {
     expect(tituloDeBienvenida('es')).toBe('Hola')
     expect(b.texto.startsWith('Hola. Lee esto en voz alta')).toBe(true)
     // Antes: 'Escríbenos a hola@sigoteleprompter.com'
-    expect(b.texto).toContain('cuéntanos en hola@sigoteleprompter.com')
+    // -como-las-mejores, bloque 1, 21-12-2026- El Hola nuevo ya no lleva el correo: termina invitando a escribir el propio guion. Antes:
+    // expect(b.texto).toContain('cuéntanos en hola@sigoteleprompter.com')
+    expect(b.texto).toContain('Ahora te toca: toca + y escribe tu propio guion.')
+    expect(b.texto).not.toContain('hola@')
     expect(b.texto).toContain('[Respira y sonríe.]')
     expect(b.texto).toContain('Tú hablas. Sigo te sigue.')
   })
@@ -44,11 +50,13 @@ describe('Guion de bienvenida en ingles', () => {
   const pintado = (b.tramos || []).map((t) => [b.texto.slice(t.desde, t.hasta), t.negrita ? 'negrita' : t.destacado ? 'destacado' : t.color])
 
   test('B1en Cada formato cae sobre su muestra, y estan los cinco.', () => {
+    // -como-las-mejores, bloque 1, 21-12-2026- El Hola nuevo. Antes: ['bold', 'negrita'], ['at the pace you speak', 'ambar'],
+    // ['the text waits for you', 'celeste'], ['colors', 'salvia'].
     expect(pintado).toEqual(expect.arrayContaining([
-      ['bold', 'negrita'],
-      ['at the pace you speak', 'ambar'],
-      ['the text waits for you', 'celeste'],
-      ['colors', 'salvia'],
+      ['Bold', 'negrita'],
+      ['it moves with you, at the pace of your voice', 'ambar'],
+      ['The text waits for you', 'celeste'],
+      ['Colors', 'salvia'],
       ['yellow highlight', 'destacado']
     ]))
   })
@@ -56,13 +64,13 @@ describe('Guion de bienvenida en ingles', () => {
   test('B4en Estan tambien los formatos de la grabacion de prueba que lista docs/ingles.txt.', () => {
     // -bienvenida-nueva, 2026-10-29- Antes: without you touching anything, so your eyes…,
     // stays out of the video, What you see…, memorize, whenever you want.
+    // -como-las-mejores, bloque 1, 21-12-2026- El Hola nuevo ya no explica el Control por gestos ni lleva el correo. Antes:
+    // ['Gesture control', 'ambar'], ['That time stays out of the video', 'negrita'], …, ['hello@sigoteleprompter.com', 'celeste'].
     expect(pintado).toEqual(expect.arrayContaining([
-      ['Gesture control', 'ambar'],
-      ['That time stays out of the video', 'negrita'],
+      ['that time stays out of the video', 'negrita'],
       ['in time with your voice', 'celeste'],
       ['without a time limit', 'salvia'],
       ['without a watermark', 'destacado'],
-      ['hello@sigoteleprompter.com', 'celeste'],
       ['Sigo follows', 'negrita']
     ]))
     expect(pintado.length).toBe((bloqueDeBienvenida('es').tramos || []).length)
@@ -77,7 +85,8 @@ describe('Guion de bienvenida en ingles', () => {
     expect(tituloDeBienvenida('en')).toBe('Hi')
     expect(b.texto.startsWith('Hi. Read this out loud')).toBe(true)
     // Antes: 'Write to hello@sigoteleprompter.com.'
-    expect(b.texto).toContain('let us know at hello@sigoteleprompter.com.')
+    // -como-las-mejores, bloque 1, 21-12-2026- El Hola nuevo ya no lleva el correo. Antes: expect(b.texto).toContain('let us know at hello@sigoteleprompter.com.')
+    expect(b.texto).toContain("Now it's your turn: tap + and write your own script.")
     expect(b.texto).toContain('[Breathe and smile.]')
     expect(b.texto).not.toContain('hola@')
   })

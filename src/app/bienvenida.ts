@@ -22,8 +22,18 @@ export function bloqueDeBienvenida(idioma: IdiomaApp): Bloque {
 }
 
 function tramosSobre(texto: string, marcas: Array<[string, Omit<TramoFormato, 'desde' | 'hasta'>]>): TramoFormato[] {
+  // -como-las-mejores, bloque 1, 21-12-2026- Las marcas se buscan EN ORDEN, cada una desde donde terminó la
+  // anterior: el Hola nuevo dice «al ritmo de tu voz» dos veces -una en ámbar, dentro de «avanza contigo…»; otra
+  // en celeste, en los subtítulos- y indexOf desde el comienzo pintaba la primera dos veces. Las listas ya iban en
+  // el orden del texto. Antes:
+  // const tramo = (frase: string, formato: Omit<TramoFormato, 'desde' | 'hasta'>): TramoFormato => {
+  //   const desde = texto.indexOf(frase)
+  //   return { desde, hasta: desde + frase.length, ...formato }
+  // }
+  let cursor = 0
   const tramo = (frase: string, formato: Omit<TramoFormato, 'desde' | 'hasta'>): TramoFormato => {
-    const desde = texto.indexOf(frase)
+    const desde = texto.indexOf(frase, cursor)
+    if (desde >= 0) cursor = desde + frase.length
     return { desde, hasta: desde + frase.length, ...formato }
   }
   // Si alguien retoca el texto y una de estas palabras deja de estar, su tramo se cae en vez
@@ -31,38 +41,40 @@ function tramosSobre(texto: string, marcas: Array<[string, Omit<TramoFormato, 'd
   return marcas.map(([frase, formato]) => tramo(frase, formato)).filter((t) => t.desde >= 0).sort((a, b) => a.desde - b.desde)
 }
 
+// -como-las-mejores, bloque 1, 21-12-2026- EL HOLA NUEVO. Javier aprobó el español -HOLA-NUEVO-BORRADOR-21-dic.md,
+// carpeta «Sigo - Duet»-; el inglés y el portugués de Brasil -«você»- se escribieron con el mismo tono y los mismos
+// formatos, y esperan su revisión. Más corto -222 palabras leídas en español- y cuenta Sigo leyéndolo. La primera
+// frase es la de siempre en los tres idiomas: la tira «Así te sigue» de la portada de primera vez sale de aquí.
+// Solo lo recibe quien instala desde ahora: el Hola se crea una vez -App.tsx, teleprompter_bienvenida_puesta- y
+// quien ya lo tiene conserva el suyo.
 function bienvenidaEspanol(): Bloque {
+  // -como-las-mejores, bloque 1, 21-12-2026- Antes (desde 2026-10-29, texto aprobado entonces por Javier):
+  // 'Hola. Lee esto en voz alta, con calma, como si se lo contaras a alguien.' / 'Fíjate en el texto: avanza al
+  // ritmo en que hablas.…' … 'Y si tienes una idea o algo no funciona como esperabas, cuéntanos en
+  // hola@sigoteleprompter.com.' / 'Tú hablas. Sigo te sigue.', con tramos sobre 'al ritmo en que hablas',
+  // 'el texto te espera', 'negrita', 'colores', 'destacado amarillo', 'Control por gestos', 'Ese tiempo queda fuera
+  // del video', 'al ritmo de tu voz', 'sin límite de tiempo', 'sin marca de agua', el correo y 'Sigo te sigue'.
   // -bienvenida-nueva, 2026-10-29- Texto aprobado por Javier. Antes (hasta 2026-10-29):
   // 'Hola. Lee esto en voz alta, con o sin apuro, como prefieras.' … '(correo) Que te vaya muy bien.'
   // con tramos sobre ámbar/celeste/verde nombrados y frases de grabación de prueba viejas.
   const texto = [
     'Hola. Lee esto en voz alta, con calma, como si se lo contaras a alguien.',
     '',
-    'Fíjate en el texto: avanza al ritmo en que hablas. No tienes que memorizar ni apurarte para alcanzarlo.',
+    'Mira el texto: avanza contigo, al ritmo de tu voz. No tienes que memorizar nada ni correr detrás de las palabras.',
     '',
-    'Si te detienes a pensar, el texto te espera. [Respira y sonríe.] Cuando vuelvas a hablar, seguirá contigo.',
+    'Haz una pausa. [Respira y sonríe.] El texto te espera. Cuando vuelvas a hablar, Sigo sigue contigo.',
     '',
-    'Eso es Sigo: ayudarte a concentrarte en lo que quieres decir, para grabar un video, dar una clase, ensayar una presentación o preparar una entrevista.',
+    'Ese es el truco: tú miras a la cámara, dices lo tuyo, y el guion está siempre donde lo necesitas.',
     '',
-    'Tu guion también puede ayudarte a expresarte. Usa negrita para dar fuerza a una idea, colores para distinguir cambios de tono y el destacado amarillo para recordar algo importante. Las notas entre corchetes, como la que acabas de ver, son solo para ti: no hace falta leerlas y no aparecen en los subtítulos.',
+    'Tu guion también habla por ti. La negrita le da fuerza a una idea. Los colores marcan un cambio de tono. Y el destacado amarillo te recuerda lo que no puedes olvidar. Lo que va entre corchetes, como esa pausa de antes, es solo para ti: no se lee y no sale en el video.',
     '',
-    'Con Aa cambias el tamaño de la letra. En Ajustes puedes elegir la tipografía, el ancho del texto y los colores de lectura.',
+    'Cuando quieras, toca Grabar. Sigo pone el texto cerca del lente para que mires a quien te ve. Si te equivocas, pausa: ese tiempo no queda en el video. Al terminar, elige subtítulos, que salen de tu guion al ritmo de tu voz, y un filtro, y guárdalo en tu galería.',
     '',
-    'Para grabarte, toca Grabar. Puedes usar la cámara frontal o trasera, en vertical o en horizontal, y colocar el texto cerca del lente para mantener la mirada hacia la cámara.',
+    'Clases, videos, presentaciones, entrevistas: lo que tengas que decir, dilo mirando de frente.',
     '',
-    'Si necesitas hacer una pausa, toca la pantalla y luego pausa. Ese tiempo queda fuera del video. Con la cámara frontal también puedes activar el Control por gestos: muestra la palma para pausar o continuar y, estando en pausa, haz la V para terminar.',
+    'Con Sigo+ lees y grabas sin límite de tiempo, y tus videos salen sin marca de agua.',
     '',
-    'Después puedes elegir subtítulos y un filtro antes de guardar. Los subtítulos salen de tu guion, al ritmo de tu voz. Revisa cómo queda y guarda el video en tu galería o compártelo.',
-    '',
-    'Si prefieres que el texto avance a un ritmo constante, elige Velocidad fija y ajusta la velocidad a tu comodidad.',
-    '',
-    'Puedes usar Sigo sin iniciar sesión. Si quieres respaldar tus guiones y recuperarlos en otro teléfono, entra con Google desde Ajustes.',
-    '',
-    'Puedes empezar gratis. Con Sigo+ lees con seguimiento de voz y grabas sin límite de tiempo, y guardas tus videos sin marca de agua.',
-    '',
-    'Cuando quieras, toca + en tus guiones para escribir el tuyo, pegar un texto o abrir un archivo.',
-    '',
-    'Y si tienes una idea o algo no funciona como esperabas, cuéntanos en hola@sigoteleprompter.com.',
+    'Ahora te toca: toca + y escribe tu propio guion.',
     '',
     'Tú hablas. Sigo te sigue.'
   ].join('\n')
@@ -77,18 +89,17 @@ function bienvenidaEspanol(): Bloque {
     // el correo en celeste. Antes: tramos sobre 'ámbar','celeste','verde','sin que toques nada',
     // 'para que tu mirada vaya a la cámara','no queda en el video','Lo que ves es lo que se guarda',
     // 'No tienes que memorizar.','en el momento que quieras', etc.
+    // -como-las-mejores, bloque 1, 21-12-2026- Los formatos del borrador aprobado. Antes: ver arriba.
     tramos: tramosSobre(texto, [
-      ['al ritmo en que hablas', { color: 'ambar' }],
-      ['el texto te espera', { color: 'celeste' }],
+      ['avanza contigo, al ritmo de tu voz', { color: 'ambar' }],
+      ['El texto te espera', { color: 'celeste' }],
       ['negrita', { negrita: true }],
       ['colores', { color: 'salvia' }],
       ['destacado amarillo', { destacado: true }],
-      ['Control por gestos', { color: 'ambar' }],
-      ['Ese tiempo queda fuera del video', { negrita: true }],
+      ['ese tiempo no queda en el video', { negrita: true }],
       ['al ritmo de tu voz', { color: 'celeste' }],
       ['sin límite de tiempo', { color: 'salvia' }],
       ['sin marca de agua', { destacado: true }],
-      ['hola@sigoteleprompter.com', { color: 'celeste' }],
       ['Sigo te sigue', { negrita: true }]
     ])
   }
@@ -98,36 +109,29 @@ function bienvenidaEspanol(): Bloque {
 // apostrofos rectos: son los que escribe el teclado del telefono-. Los formatos son los que
 // esa seccion lista, con el mismo mecanismo. El correo es el ingles -D6-.
 function bienvenidaIngles(): Bloque {
+  // -como-las-mejores, bloque 1, 21-12-2026- Antes (desde 2026-10-29): 'Hi. Read this out loud, at your own pace,
+  // as if you were telling someone a story.' / 'Watch the text: it moves at the pace you speak.…' … 'let us know at
+  // hello@sigoteleprompter.com.' / 'You speak. Sigo follows.', con los tramos paralelos al español de entonces.
   // -bienvenida-nueva, 2026-10-29- Propuesta EN para revisión lingüística. Antes (hasta 2026-10-29):
   // 'Hi. Read this out loud, as slowly or as quickly as you like.' … 'All the best.'
   const texto = [
     'Hi. Read this out loud, at your own pace, as if you were telling someone a story.',
     '',
-    "Watch the text: it moves at the pace you speak. You don't have to memorize anything or rush to keep up.",
+    "Watch the text: it moves with you, at the pace of your voice. You don't have to memorize anything or chase the words.",
     '',
-    'If you stop to think, the text waits for you. [Breathe and smile.] When you start speaking again, it follows along.',
+    'Take a pause. [Breathe and smile.] The text waits for you. When you start speaking again, Sigo is right there with you.',
     '',
-    "That's what Sigo is for: helping you focus on what you want to say, whether you're recording a video, teaching a class, rehearsing a presentation or preparing for an interview.",
+    "That's the trick: you look at the camera, say what you came to say, and the script is always right where you need it.",
     '',
-    "Your script can help you express yourself, too. Use bold to give an idea more weight, colors to mark a change in tone and the yellow highlight to remember something important. Notes in square brackets, like the one you just saw, are just for you: you don't need to read them out loud, and they won't appear in the captions.",
+    "Your script speaks for you, too. Bold gives an idea more weight. Colors mark a change in tone. And the yellow highlight reminds you of what you can't forget. Anything in square brackets, like that pause earlier, is just for you: it isn't read out and it doesn't show up in the video.",
     '',
-    'Aa changes the text size. In Settings, you can choose the typeface, text width and reading colors.',
+    "Whenever you're ready, tap Record. Sigo puts the text near the lens so you look at whoever is watching. If you slip up, pause: that time stays out of the video. When you're done, choose captions, which come from your script in time with your voice, and a filter, then save it to your gallery.",
     '',
-    'To record yourself, tap Record. You can use the front or rear camera, in portrait or landscape, and position the text near the lens to keep your eyes toward the camera.',
+    'Classes, videos, presentations, interviews: whatever you have to say, say it looking straight ahead.',
     '',
-    'If you need a break, tap the screen and then pause. That time stays out of the video. With the front camera, you can also turn on Gesture control: show your palm to pause or resume and, while paused, make a V sign to finish.',
+    'With Sigo+, you read and record without a time limit, and your videos come out without a watermark.',
     '',
-    'After recording, you can choose captions and a filter before saving. The captions come from your script, in time with your voice. Check how it looks, then save the video to your gallery or share it.',
-    '',
-    'If you prefer the text to move at a steady pace, choose Fixed speed and adjust it to suit you.',
-    '',
-    "You can use Sigo without signing in. If you'd like to back up your scripts and recover them on another phone, sign in with Google in Settings.",
-    '',
-    'You can start for free. With Sigo+, you can read with voice tracking and record without a time limit, and save your videos without a watermark.',
-    '',
-    "Whenever you're ready, tap + in your scripts to write your own, paste some text or open a file.",
-    '',
-    "And if you have an idea or something doesn't work as you expected, let us know at hello@sigoteleprompter.com.",
+    "Now it's your turn: tap + and write your own script.",
     '',
     'You speak. Sigo follows.'
   ].join('\n')
@@ -137,18 +141,19 @@ function bienvenidaIngles(): Bloque {
     texto,
     // -bienvenida-nueva, 2026-10-29- Misma lógica que el español: bold sobre la palabra; colores
     // y destacado sobre frases. Antes: amber/light blue/green nombrados y extras de grabación vieja.
+    // -como-las-mejores, bloque 1, 21-12-2026- Los mismos formatos que el español nuevo. Antes: 'at the pace you
+    // speak', 'the text waits for you', 'bold', 'colors', 'yellow highlight', 'Gesture control', 'That time stays out
+    // of the video', 'in time with your voice', 'without a time limit', 'without a watermark', el correo, 'Sigo follows'.
     tramos: tramosSobre(texto, [
-      ['at the pace you speak', { color: 'ambar' }],
-      ['the text waits for you', { color: 'celeste' }],
-      ['bold', { negrita: true }],
-      ['colors', { color: 'salvia' }],
+      ['it moves with you, at the pace of your voice', { color: 'ambar' }],
+      ['The text waits for you', { color: 'celeste' }],
+      ['Bold', { negrita: true }],
+      ['Colors', { color: 'salvia' }],
       ['yellow highlight', { destacado: true }],
-      ['Gesture control', { color: 'ambar' }],
-      ['That time stays out of the video', { negrita: true }],
+      ['that time stays out of the video', { negrita: true }],
       ['in time with your voice', { color: 'celeste' }],
       ['without a time limit', { color: 'salvia' }],
       ['without a watermark', { destacado: true }],
-      ['hello@sigoteleprompter.com', { color: 'celeste' }],
       ['Sigo follows', { negrita: true }]
     ])
   }
@@ -158,37 +163,33 @@ function bienvenidaIngles(): Bloque {
 // letra por letra: lo escribio Grok y lo revisa el papa de Javier; si se retoca, se retoca alla primero.
 // Mismos formatos que el espanol y el ingles, sobre las palabras que los nombran, y los mismos extra de la
 // grabacion de prueba. El correo es hola@ -P4 de docs/portugues.txt-.
+// -como-las-mejores, bloque 1, 21-12-2026- El texto nuevo lo escribió Claude, con «você», y espera la misma
+// revisión. Ya no lleva el correo ni la grabación de prueba de antes.
 function bienvenidaPortugues(): Bloque {
+  // -como-las-mejores, bloque 1, 21-12-2026- Antes (desde 2026-10-29): 'Olá. Leia isto em voz alta, com calma, como
+  // se estivesse contando algo para alguém.' / 'Repare no texto: ele avança no ritmo da sua fala.…' … 'conte para a
+  // gente em hola@sigoteleprompter.com.' / 'Você fala. O Sigo acompanha.', con los tramos paralelos al español de
+  // entonces.
   // -bienvenida-nueva, 2026-10-29- Propuesta pt-BR para revisión lingüística. Antes (hasta 2026-10-29):
   // 'Olá. Leia isto em voz alta, devagar ou depressa…' … 'Tudo de bom!'
   const texto = [
     'Olá. Leia isto em voz alta, com calma, como se estivesse contando algo para alguém.',
     '',
-    'Repare no texto: ele avança no ritmo da sua fala. Você não precisa decorar nada nem correr para acompanhá-lo.',
+    'Repare no texto: ele avança com você, no ritmo da sua voz. Você não precisa decorar nada nem correr atrás das palavras.',
     '',
-    'Se parar para pensar, o texto espera por você. [Respire e sorria.] Quando voltar a falar, ele continua junto.',
+    'Faça uma pausa. [Respire e sorria.] O texto espera por você. Quando voltar a falar, o Sigo continua com você.',
     '',
-    'É para isso que o Sigo existe: ajudar você a se concentrar no que quer dizer, seja para gravar um vídeo, dar uma aula, ensaiar uma apresentação ou se preparar para uma entrevista.',
+    'Esse é o truque: você olha para a câmera, diz o que tem para dizer, e o roteiro está sempre onde você precisa.',
     '',
-    'Seu roteiro também pode ajudar você a se expressar. Use negrito para dar força a uma ideia, cores para marcar mudanças de tom e o destaque amarelo para lembrar algo importante. As anotações entre colchetes, como a que você acabou de ver, são só para você: não precisa lê-las em voz alta, e elas não aparecem nas legendas.',
+    'Seu roteiro também fala por você. O negrito dá força a uma ideia. As cores marcam uma mudança de tom. E o destaque amarelo lembra você do que não pode esquecer. O que vai entre colchetes, como aquela pausa de antes, é só para você: não é lido e não aparece no vídeo.',
     '',
-    'Com Aa você muda o tamanho do texto. Em Configurações, pode escolher a fonte, a largura do texto e as cores de leitura.',
+    'Quando quiser, toque em Gravar. O Sigo coloca o texto perto da lente para você olhar para quem está assistindo. Se errar, pause: esse tempo não fica no vídeo. No final, escolha as legendas, que saem do seu roteiro no ritmo da sua voz, e um filtro, e salve na sua galeria.',
     '',
-    'Para se gravar, toque em Gravar. Você pode usar a câmera frontal ou traseira, na vertical ou na horizontal, e posicionar o texto perto da lente para manter o olhar voltado para a câmera.',
+    'Aulas, vídeos, apresentações, entrevistas: o que você tiver para dizer, diga olhando de frente.',
     '',
-    'Se precisar fazer uma pausa, toque na tela e depois em pausar. Esse tempo fica fora do vídeo. Com a câmera frontal, você também pode ativar o Controle por gestos: mostre a palma da mão para pausar ou continuar e, estando em pausa, faça o V para terminar.',
+    "Com o Sigo+, você lê e grava sem limite de tempo, e seus vídeos saem sem marca d'água.",
     '',
-    'Depois, você pode escolher legendas e um filtro antes de salvar. As legendas saem do seu roteiro, no ritmo da sua voz. Confira como ficou e salve o vídeo na galeria ou compartilhe.',
-    '',
-    'Se preferir que o texto avance em um ritmo constante, escolha Velocidade fixa e ajuste a velocidade como ficar mais confortável.',
-    '',
-    'Você pode usar o Sigo sem fazer login. Se quiser fazer uma cópia de segurança dos seus roteiros e recuperá-los em outro celular, entre com o Google em Configurações.',
-    '',
-    "Você pode começar de graça. Com o Sigo+, você lê com acompanhamento de voz e grava sem limite de tempo, e salva seus vídeos sem marca d'água.",
-    '',
-    'Quando quiser, toque em + nos seus roteiros para escrever o seu, colar um texto ou abrir um arquivo.',
-    '',
-    'E se tiver uma ideia ou algo não funcionar como você esperava, conte para a gente em hola@sigoteleprompter.com.',
+    'Agora é a sua vez: toque em + e escreva o seu próprio roteiro.',
     '',
     'Você fala. O Sigo acompanha.'
   ].join('\n')
@@ -198,18 +199,19 @@ function bienvenidaPortugues(): Bloque {
     texto,
     // -bienvenida-nueva, 2026-10-29- Misma lógica. Antes: âmbar/azul-claro/verde nombrados y
     // extras 'sem você tocar em nada', 'não fica no vídeo', 'O que você vê…', etc.
+    // -como-las-mejores, bloque 1, 21-12-2026- Los mismos formatos que el español nuevo. Antes: 'no ritmo da sua
+    // fala', 'o texto espera por você', 'negrito', 'cores', 'destaque amarelo', 'Controle por gestos', 'Esse tempo fica
+    // fora do vídeo', 'no ritmo da sua voz', 'sem limite de tempo', "sem marca d'água", el correo, 'O Sigo acompanha'.
     tramos: tramosSobre(texto, [
-      ['no ritmo da sua fala', { color: 'ambar' }],
-      ['o texto espera por você', { color: 'celeste' }],
+      ['ele avança com você, no ritmo da sua voz', { color: 'ambar' }],
+      ['O texto espera por você', { color: 'celeste' }],
       ['negrito', { negrita: true }],
       ['cores', { color: 'salvia' }],
       ['destaque amarelo', { destacado: true }],
-      ['Controle por gestos', { color: 'ambar' }],
-      ['Esse tempo fica fora do vídeo', { negrita: true }],
+      ['esse tempo não fica no vídeo', { negrita: true }],
       ['no ritmo da sua voz', { color: 'celeste' }],
       ['sem limite de tempo', { color: 'salvia' }],
       ["sem marca d'água", { destacado: true }],
-      ['hola@sigoteleprompter.com', { color: 'celeste' }],
       ['O Sigo acompanha', { negrita: true }]
     ])
   }

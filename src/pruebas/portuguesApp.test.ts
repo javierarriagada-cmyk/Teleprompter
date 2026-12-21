@@ -127,6 +127,23 @@ describe('portugues-app punto 4 - el Hola en portugues', () => {
     expect(b.texto.startsWith('Olá. Leia isto em voz alta')).toBe(true)
     expect(b.texto).toContain('[Respire e sorria.]')
     // -bienvenida-nueva, 2026-10-29- Antes: âmbar/azul-claro/verde nombrados y extras de grabación vieja.
+    // -como-las-mejores, bloque 1, 21-12-2026- El Hola nuevo. Antes: ['no ritmo da sua fala', 'ambar'], ['o texto espera por você', 'celeste'],
+    // ['negrito', 'negrita'], ['cores', 'salvia'], ['destaque amarelo', 'destacado'], ['Esse tempo fica fora do vídeo',
+    // 'negrita'], ['Controle por gestos', 'ambar'], ['no ritmo da sua voz', 'celeste'], ['sem limite de tempo', 'salvia'],
+    // ["sem marca d'água", 'destacado'], ['hola@sigoteleprompter.com', 'celeste'], ['O Sigo acompanha', 'negrita'].
+    expect(pintado).toEqual([
+      ['ele avança com você, no ritmo da sua voz', 'ambar'],
+      ['O texto espera por você', 'celeste'],
+      ['negrito', 'negrita'],
+      ['cores', 'salvia'],
+      ['destaque amarelo', 'destacado'],
+      ['esse tempo não fica no vídeo', 'negrita'],
+      ['no ritmo da sua voz', 'celeste'],
+      ['sem limite de tempo', 'salvia'],
+      ["sem marca d'água", 'destacado'],
+      ['O Sigo acompanha', 'negrita']
+    ])
+    /* lista de antes, como registro:
     expect(pintado).toEqual([
       ['no ritmo da sua fala', 'ambar'],
       ['o texto espera por você', 'celeste'],
@@ -141,6 +158,7 @@ describe('portugues-app punto 4 - el Hola en portugues', () => {
       ['hola@sigoteleprompter.com', 'celeste'],
       ['O Sigo acompanha', 'negrita']
     ])
+    */
     const t = b.tramos || []
     for (let i = 1; i < t.length; i++) expect(t[i].desde).toBeGreaterThanOrEqual(t[i - 1].hasta)
     expect(t.length).toBe((bloqueDeBienvenida('es').tramos || []).length)
