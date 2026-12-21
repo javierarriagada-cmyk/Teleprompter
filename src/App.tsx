@@ -2818,7 +2818,9 @@ export default function App({ motor, repoOverride }: AppProps) {
     }
     // -analytics-embudo, 30-11-2026- toma_terminada: solo si la toma partió -pasada la cuenta-, el corte por límite
     // gratis sí cuenta y la de menos de 1 s que se borró no. Sin await: no retrasa el cierre de la toma.
-    registrarTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara })
+    // -te-ayudo-a-empezar, 21-12-2026- Y si el guion salió de «¿Te ayudo a empezar?» -Guion.plantilla-. Antes:
+    // registrarTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara })
+    registrarTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara, deLaAyuda: !!guionActualRef.current?.plantilla })
     // -portada y editor, 16-12-2026- La marca propia de la primera toma -sigo_toma_hecha-, con la misma regla del
     // evento: desde aquí la portada deja de ser la de primera vez. Se escribe aunque Analytics esté apagado.
     const tipoTerminada = decidirTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara })

@@ -4574,3 +4574,232 @@ button.btn-deformable.miniatura-banda:not(:active) {
   background: var(--color-grabando);
   vertical-align: middle;
 }
+
+/* ============================================================================================
+   «¿TE AYUDO A EMPEZAR?» -te-ayudo-a-empezar, 21-12-2026-. AyudaEmpezar.tsx. Dibujos 30, 31 y 32 y
+   te-ayudo-completo.mp4, carpeta para-duet-te-ayudo-21-dic. WebView 81: sin :has(), linear() ni color-mix();
+   las máscaras llevan -webkit-mask.
+   ============================================================================================ */
+.ayuda-empezar { margin-top: var(--aire-5); }
+.ayuda-empezar-titulo {
+  margin: 0;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: var(--texto-titulo);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+.ayuda-empezar-bajada {
+  margin: var(--aire-1) 0 var(--aire-3);
+  font-size: var(--texto-meta);
+  color: var(--color-apagado);
+}
+/* Teléfono: dos por dos. Tablet: las cuatro en una fila. */
+.ayuda-tarjetas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--aire-2);
+}
+@media (min-width: 600px) {
+  .ayuda-tarjetas { grid-template-columns: repeat(4, 1fr); }
+}
+.ayuda-tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  min-width: 0;
+  padding: var(--aire-2);
+  border: none;
+  border-radius: 14px;
+  background: var(--bg-panel);
+  color: var(--color-texto);
+  cursor: pointer;
+  transition: transform var(--ms-dedo, 100ms) ease;
+}
+.ayuda-tarjeta:active { transform: scale(0.97); }
+/* La mini lectura: dos renglones sobre negro, como la hoja de Leer. */
+.ayuda-tarjeta-lectura {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--aire-2);
+  border-radius: 10px;
+  background: #000;
+  min-height: 52px;
+  overflow: hidden;
+}
+.ayuda-tarjeta-l1 { font-size: var(--texto-label-chico); color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+.ayuda-tarjeta-l2 { font-size: var(--texto-label-chico); color: rgba(255, 255, 255, 0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ayuda-tarjeta-nombre {
+  margin-top: var(--aire-3);
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: var(--texto-cuerpo);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ayuda-tarjeta-linea { margin-top: 2px; font-size: var(--texto-etiqueta); color: var(--color-apagado); overflow-wrap: anywhere; }
+
+/* La barra de arriba recogida: la flecha de volver y el título a su lado. */
+.ayuda-cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--aire-1);
+  min-height: 48px;
+  margin-bottom: var(--aire-3);
+}
+.ayuda-volver {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+  border: none;
+  background: transparent;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+.ayuda-cabecera-titulo { font-size: var(--texto-titulo) !important; font-weight: 600; color: var(--color-texto); }
+
+/* La hoja. Los bordes se desvanecen ~36 px -la máscara la pone AyudaEmpezar.tsx según lo que quede por ver-. */
+.ayuda-hoja {
+  position: relative;
+  border-radius: var(--redondeo-grande);
+  overflow: hidden;
+  will-change: transform;
+}
+.ayuda-hoja-scroll {
+  overflow-y: auto;
+  padding: var(--aire-4);
+  line-height: 1.45;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.ayuda-hoja-parrafo { margin: 0 0 0.6em; overflow-wrap: break-word; }
+.ayuda-hoja-parrafo:last-child { margin-bottom: 0; }
+/* El hueco: fondo suave; el que se llena, además, borde. Al confirmar pierde los dos y toma su formato. */
+.ayuda-hueco {
+  padding: 0 0.2em;
+  border-radius: 6px;
+  background: rgba(240, 192, 112, 0.14);
+  color: rgba(240, 192, 112, 0.75);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.ayuda-hueco-actual { box-shadow: inset 0 0 0 1.5px rgba(240, 160, 120, 0.85); }
+.ayuda-hueco-lleno { color: inherit; background: rgba(240, 160, 120, 0.12); }
+
+/* El destacado se pinta de izquierda a derecha en 0,6 s, con la letra oscura solo donde ya hay amarillo. El fondo crece
+   con background-size -en un tramo de varios renglones, de renglón en renglón, porque los pedazos de una caja en línea
+   se pintan uno tras otro-; la letra es un degradado recortado al texto que avanza igual. */
+.ayuda-destacado {
+  background-color: var(--destacado-fondo);
+  color: var(--destacado-letra);
+  padding: 0 0.08em;
+}
+.ayuda-destacado-entra {
+  background-color: transparent;
+  background-image: linear-gradient(var(--destacado-fondo), var(--destacado-fondo));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: ayudaDestacadoFondo 600ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@supports (-webkit-background-clip: text) {
+  .ayuda-destacado-entra .ayuda-destacado-letra {
+    color: transparent;
+    background-image: linear-gradient(to right, var(--destacado-letra) 50%, currentColor 50%);
+    background-size: 200% 100%;
+    background-position: 0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: ayudaDestacadoLetra 600ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+}
+@keyframes ayudaDestacadoFondo {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+@keyframes ayudaDestacadoLetra {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* La tarjeta de la pregunta, abajo, sobre el teclado. El bottom lo pone AyudaEmpezar.tsx con el alto del teclado. */
+.ayuda-pregunta {
+  position: fixed;
+  left: var(--aire-3);
+  right: var(--aire-3);
+  max-width: 560px;
+  margin: 0 auto;
+  z-index: 120;
+  padding: var(--aire-3) var(--aire-3) var(--aire-3);
+  border-radius: 20px;
+  background: var(--bg-superficie);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+.ayuda-pregunta-arriba { display: flex; align-items: center; gap: var(--aire-3); }
+.ayuda-barras { flex: 1; display: flex; gap: 6px; }
+.ayuda-barra { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
+.ayuda-barra-hecha, .ayuda-barra-actual { background: var(--color-texto); }
+.ayuda-saltar {
+  border: none;
+  background: transparent;
+  color: var(--color-apagado);
+  font-size: var(--texto-meta);
+  padding: var(--aire-2) 0 var(--aire-2) var(--aire-2);
+  cursor: pointer;
+}
+.ayuda-pregunta-texto {
+  display: block;
+  margin: var(--aire-1) 0 var(--aire-2);
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: var(--texto-titulo);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+.ayuda-pregunta-fila { display: flex; align-items: flex-end; gap: var(--aire-2); }
+.ayuda-campo {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  min-height: 50px;
+  max-height: 74px;
+  padding: 14px var(--aire-4);
+  border: none;
+  border-radius: 25px;
+  background: var(--bg-suelo);
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--texto-cuerpo);
+  line-height: 22px;
+  resize: none;
+  overflow-y: auto;
+  box-sizing: border-box;
+  outline: none;
+}
+.ayuda-campo::placeholder { color: var(--color-sugerencia); opacity: 0.8; }
+.ayuda-flecha {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-acento);
+  color: var(--color-texto-acento);
+  cursor: pointer;
+}
+.ayuda-listo { text-align: center; color: var(--color-texto); font-weight: 600; pointer-events: none; }
+/* Sobre su propio fondo: con letra grande, el guion pasa por detrás del mensaje y no se leía. */
+.ayuda-listo-pildora { display: inline-block; padding: var(--aire-1) var(--aire-3); border-radius: var(--redondeo-pildora); background: var(--bg-suelo); }
+@media (prefers-reduced-motion: reduce) {
+  .ayuda-destacado-entra, .ayuda-destacado-entra .ayuda-destacado-letra { animation: none; }
+  .ayuda-tarjeta { transition: none; }
+}
+/* Con la hoja vacía y las ideas debajo, la hoja mide lo justo para escribir -dibujos 30 y 31-; con texto vuelve a sus
+   60vh -.hoja-editor-. Antes, siempre 60vh: las tarjetas quedaban bajo el borde de la pantalla. */
+.hoja-con-ayuda .hoja-editor { min-height: 0; }
+.hoja-con-ayuda .editor-guion { min-height: 72px; }

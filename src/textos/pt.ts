@@ -184,7 +184,10 @@ export const pt: Textos = {
   // Antes: placeholderGuion: 'Comece a escrever…\n\nPor exemplo: Oi, hoje quero mostrar como usar o Sigo para gravar seus vídeos olhando para a câmera.',
   // 08-11-2026, tanda-08-nov: la invitación y el ejemplo van en dos claves, para pintarlos aparte.
   placeholderGuion: 'Comece a escrever…',
-  ejemploGuion: 'Por exemplo: Oi, hoje quero mostrar como usar o Sigo para gravar seus vídeos olhando para a câmera.',
+  // -te-ayudo-a-empezar, 21-12-2026- Debajo de la hoja vacía, el texto aprobado: el ejemplo largo competía con las
+  // tarjetas de «¿Te ayudo a empezar?», que ya muestran cómo empieza un guion. Antes:
+  // ejemploGuion: 'Por exemplo: Oi, hoje quero mostrar como usar o Sigo para gravar seus vídeos olhando para a câmera.',
+  ejemploGuion: 'Do jeito que você fala.',
   pegarTexto: 'Colar texto',
   abrirArchivo: 'Abrir arquivo',
   leyendoArchivo: 'Abrindo…',
@@ -447,4 +450,10 @@ export const pt: Textos = {
   cierreDatoToma: "{duracion} · O Sigo acompanhou {n} palavras",
   cierreDatoTomaUna: "{duracion} · O Sigo acompanhou 1 palavra",
   cierreGuardarEnGaleria: "Salvar na galeria",
+  // -te-ayudo-a-empezar, 21-12-2026- «¿Te ayudo a empezar?»: la pantalla. Las ideas están en textos/ayudaEmpezar.ts.
+  ayudaEncabezado: 'Quer ajuda para começar?',
+  ayudaBajada: 'Responda a quatro perguntas e seu roteiro fica pronto.',
+  ayudaSaltar: 'Pular',
+  ayudaSiguiente: 'Próxima',
+  ayudaListo: 'Seu roteiro está pronto',
 }

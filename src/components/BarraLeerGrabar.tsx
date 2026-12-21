@@ -24,6 +24,8 @@ interface BarraLeerGrabarProps {
   // -portada y editor, 16-12-2026- El color de la hoja del editor -colorFondo de EditorView-: con él se tapa el
   // texto que queda bajo la cápsula, hasta el borde de la pantalla. Sin él, la tapa no se dibuja.
   colorHoja?: string
+  // -te-ayudo-a-empezar, 21-12-2026- «Tu guion está listo · 12 s», sobre Leer y Grabar, al terminar «¿Te ayudo a empezar?».
+  mensaje?: string
 }
 
 export function BarraLeerGrabar({
@@ -36,7 +38,8 @@ export function BarraLeerGrabar({
   onEntrarGrabar,
   tomas = [],
   onAbrirToma,
-  colorHoja
+  colorHoja,
+  mensaje
 }: BarraLeerGrabarProps) {
   return (
     /* Botón de Leer en voz alta Fijo Abajo - Solo cuando hay palabras */
@@ -88,6 +91,12 @@ export function BarraLeerGrabar({
           : `transform ${MS_DEDO}ms ${CURVA_SALE}`
       }}
     >
+      {/* -te-ayudo-a-empezar, 21-12-2026- El mensaje del final, en su propia línea del flex, como la banda. */}
+      {mensaje && (
+        <div className="ayuda-listo texto-meta" data-testid="ayuda-listo" role="status" style={{ flex: '0 0 100%' }}>
+          <span className="ayuda-listo-pildora">{mensaje}</span>
+        </div>
+      )}
       {bandaVisible && onAbrirToma && (
         <div style={{ flex: '0 0 100%', maxWidth: `calc(${2 * ANCHO_BOTON_BARRA}px + var(--aire-2))` }}>
           <BandaTomas tomas={tomas} onAbrirToma={onAbrirToma} />

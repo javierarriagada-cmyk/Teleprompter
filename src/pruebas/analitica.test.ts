@@ -73,14 +73,15 @@ describe('analitica: cada evento con su nombre y solo sus parámetros', () => {
   it('los seis eventos salen tal cual, con sus parámetros y nada más', async () => {
     const a = await cargar()
     await a.registrar('microfono_permiso', { concedido: 'no' })
-    await a.registrar('toma_terminada', { tipo: 'grabacion', primera: 'si' })
+    // -te-ayudo-a-empezar, 21-12-2026- Con origen. Antes: { tipo: 'grabacion', primera: 'si' }
+    await a.registrar('toma_terminada', { tipo: 'grabacion', primera: 'si', origen: 'plantilla' })
     await a.registrar('oferta_vista', { lugar: 'limiteLectura' })
     await a.registrar('oferta_resultado', { lugar: 'limiteLectura', resultado: 'CANCELLED' })
     await a.registrar('prueba_iniciada', { lugar: 'antesDeGrabar' })
     await a.registrar('compra_hecha', { lugar: 'inicial' })
     expect(sim.logEvent.mock.calls.map((c) => c[0])).toEqual([
       { name: 'microfono_permiso', params: { concedido: 'no' } },
-      { name: 'toma_terminada', params: { tipo: 'grabacion', primera: 'si' } },
+      { name: 'toma_terminada', params: { tipo: 'grabacion', primera: 'si', origen: 'plantilla' } },
       { name: 'oferta_vista', params: { lugar: 'limiteLectura' } },
       { name: 'oferta_resultado', params: { lugar: 'limiteLectura', resultado: 'CANCELLED' } },
       { name: 'prueba_iniciada', params: { lugar: 'antesDeGrabar' } },
@@ -91,11 +92,12 @@ describe('analitica: cada evento con su nombre y solo sus parámetros', () => {
   it('nunca sale texto del guion: un parámetro de más se quita y un valor ajeno anula el evento', async () => {
     const a = await cargar()
     const texto = 'si me vieras por dentro sabrías que no duermo nunca'
-    await a.registrar('toma_terminada', { tipo: 'lectura', primera: 'no', guion: texto, oido: texto } as any)
+    // -te-ayudo-a-empezar, 21-12-2026- Con origen. Antes: { tipo: 'lectura', primera: 'no', guion: texto, oido: texto }
+    await a.registrar('toma_terminada', { tipo: 'lectura', primera: 'no', origen: 'otro', guion: texto, oido: texto } as any)
     await a.registrar('oferta_vista', { lugar: texto } as any)
     await a.registrar('oferta_resultado', { lugar: 'ajustes', resultado: undefined } as any)
     expect(sim.logEvent).toHaveBeenCalledTimes(1)
-    expect(sim.logEvent).toHaveBeenCalledWith({ name: 'toma_terminada', params: { tipo: 'lectura', primera: 'no' } })
+    expect(sim.logEvent).toHaveBeenCalledWith({ name: 'toma_terminada', params: { tipo: 'lectura', primera: 'no', origen: 'otro' } })
     const todo = JSON.stringify([sim.logEvent.mock.calls, (console.warn as any).mock.calls])
     expect(todo).not.toContain('vieras')
   })
@@ -115,10 +117,11 @@ describe('analitica: las marcas de primera vez', () => {
     a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: true })
     a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: false })
     await soltar()
+    // -te-ayudo-a-empezar, 21-12-2026- Con origen 'otro': ninguna dice que salió de la ayuda. Antes, sin origen.
     expect(sim.logEvent.mock.calls.map((c) => c[0].params)).toEqual([
-      { tipo: 'lectura', primera: 'si' },
-      { tipo: 'grabacion', primera: 'no' },
-      { tipo: 'lectura', primera: 'no' }
+      { tipo: 'lectura', primera: 'si', origen: 'otro' },
+      { tipo: 'grabacion', primera: 'no', origen: 'otro' },
+      { tipo: 'lectura', primera: 'no', origen: 'otro' }
     ])
     expect(localStorage.getItem(a.CLAVE_PRIMERA_TOMA)).toBe('1')
   })
@@ -147,5 +150,31 @@ describe('analitica: las marcas de primera vez', () => {
     await soltar()
     expect(sim.logEvent).toHaveBeenCalledTimes(1)
     expect(sim.logEvent).toHaveBeenCalledWith({ name: 'microfono_permiso', params: { concedido: 'no' } })
+  })
+})
+
+// -te-ayudo-a-empezar, 21-12-2026- «¿Te ayudo a empezar?»: los eventos aceptan solo sus valores.
+describe('analitica: te ayudo a empezar', () => {
+  it('ayuda_idea, ayuda_lista y el origen de toma_terminada aceptan solo sus valores', async () => {
+    const a = await cargar()
+    a.registrarAyudaIdea('producto')
+    a.registrarAyudaLista('producto', true)
+    a.registrarAyudaLista('historia', false)
+    a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: false, deLaAyuda: true })
+    await soltar()
+    expect(sim.logEvent.mock.calls.map((c) => c[0])).toEqual([
+      { name: 'ayuda_idea', params: { idea: 'producto' } },
+      { name: 'ayuda_lista', params: { idea: 'producto', completa: 'si' } },
+      { name: 'ayuda_lista', params: { idea: 'historia', completa: 'no' } },
+      { name: 'toma_terminada', params: { tipo: 'lectura', primera: 'si', origen: 'plantilla' } }
+    ])
+    sim.logEvent.mockClear()
+    // Un valor ajeno anula el evento, y nunca sale el texto de la persona.
+    await a.registrar('ayuda_idea', { idea: 'Hola, soy Camila' } as any)
+    await a.registrar('ayuda_lista', { idea: 'clase', completa: 'quizas' } as any)
+    await a.registrar('toma_terminada', { tipo: 'lectura', primera: 'no', origen: 'Camila' } as any)
+    await a.registrar('ayuda_idea', { idea: 'clase', respuesta: 'Camila' } as any)
+    expect(sim.logEvent.mock.calls.map((c) => c[0])).toEqual([{ name: 'ayuda_idea', params: { idea: 'clase' } }])
+    expect(JSON.stringify([sim.logEvent.mock.calls, (console.warn as any).mock.calls])).not.toContain('Camila')
   })
 })

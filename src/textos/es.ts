@@ -229,7 +229,10 @@ export const es = {
   // Antes: placeholderGuion: 'Escribe el texto…\n\nEj: Hola, hoy te quiero contar cómo usar Sigo para grabar tus videos mirando a la cámara.',
   // 08-11-2026, tanda-08-nov: la invitación y el ejemplo van en dos claves, para pintarlos aparte.
   placeholderGuion: 'Escribe el texto…',
-  ejemploGuion: 'Ej: Hola, hoy te quiero contar cómo usar Sigo para grabar tus videos mirando a la cámara.',
+  // -te-ayudo-a-empezar, 21-12-2026- Debajo de la hoja vacía, el texto aprobado: el ejemplo largo competía con las
+  // tarjetas de «¿Te ayudo a empezar?», que ya muestran cómo empieza un guion. Antes:
+  // ejemploGuion: 'Ej: Hola, hoy te quiero contar cómo usar Sigo para grabar tus videos mirando a la cámara.',
+  ejemploGuion: 'Tal como lo dirías hablando.',
   pegarTexto: 'Pegar texto',
   abrirArchivo: 'Abrir archivo',
   // -pulido-1- Puntos suspensivos de un carácter. Antes: leyendoArchivo: 'Leyendo...',
@@ -533,6 +536,12 @@ export const es = {
   cierreDatoToma: "{duracion} · Sigo te siguió {n} palabras",
   cierreDatoTomaUna: "{duracion} · Sigo te siguió 1 palabra",
   cierreGuardarEnGaleria: "Guardar en la galería",
+  // -te-ayudo-a-empezar, 21-12-2026- «¿Te ayudo a empezar?»: la pantalla. Las ideas están en textos/ayudaEmpezar.ts.
+  ayudaEncabezado: '¿Te ayudo a empezar?',
+  ayudaBajada: 'Respondes cuatro preguntas y tu guion queda escrito.',
+  ayudaSaltar: 'Saltar',
+  ayudaSiguiente: 'Siguiente',
+  ayudaListo: 'Tu guion está listo',
 }
 
 export type ClaveTexto = keyof typeof es

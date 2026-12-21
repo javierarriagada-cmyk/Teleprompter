@@ -7,9 +7,12 @@
 // «Plus» para quien paga. NUNCA DOS A LA VEZ EN LA MISMA PANTALLA: cada lugar se anota mientras está a la vista y
 // brilla solo el de más prioridad. Si coinciden, gana «Con la voz».
 
-export type LugarBrillo = 'voz' | 'sigoMas' | 'plus'
+// -te-ayudo-a-empezar, 21-12-2026- Y la tarjeta de la pregunta de «¿Te ayudo a empezar?», que vive sola en el editor. Antes:
+// export type LugarBrillo = 'voz' | 'sigoMas' | 'plus'
+export type LugarBrillo = 'voz' | 'sigoMas' | 'plus' | 'ayuda'
 
-export const PRIORIDAD_BRILLO: LugarBrillo[] = ['voz', 'sigoMas', 'plus']
+// Antes: export const PRIORIDAD_BRILLO: LugarBrillo[] = ['voz', 'sigoMas', 'plus']
+export const PRIORIDAD_BRILLO: LugarBrillo[] = ['voz', 'sigoMas', 'plus', 'ayuda']
 
 export function quienBrilla(anotados: Iterable<LugarBrillo>): LugarBrillo | null {
   const conjunto = new Set(anotados)
