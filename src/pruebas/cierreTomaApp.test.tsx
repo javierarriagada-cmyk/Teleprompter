@@ -6,10 +6,12 @@ import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react'
 import 'fake-indexeddb/auto'
 
-const espias = vi.hoisted(() => ({ oferta: vi.fn(async () => false), evento: vi.fn(async () => {}) }))
+// La oferta inicial también se espía: si alguien la vuelve a llamar al terminar una toma, la prueba lo ve aunque por
+// dentro llame al abrirOferta de verdad.
+const espias = vi.hoisted(() => ({ oferta: vi.fn(async () => false), inicial: vi.fn(async () => false), evento: vi.fn(async () => {}) }))
 vi.mock('../lib/oferta', async (importOriginal) => {
   const actual: any = await importOriginal()
-  return { ...actual, abrirOferta: espias.oferta }
+  return { ...actual, abrirOferta: espias.oferta, abrirOfertaInicialSiCorresponde: espias.inicial }
 })
 vi.mock('../lib/analitica', async (importOriginal) => {
   const actual: any = await importOriginal()
@@ -59,6 +61,7 @@ describe('el cierre de la toma a través de <App>', () => {
     cleanup()
     localStorage.clear()
     espias.oferta.mockClear()
+    espias.inicial.mockClear()
     espias.evento.mockClear()
     vi.spyOn(console, 'info').mockImplementation(() => {})
   })
@@ -73,6 +76,7 @@ describe('el cierre de la toma a través de <App>', () => {
     expect(screen.getByTestId('teleprompter-view-container').getAttribute('data-cierre')).toBe('si')
     // Ninguna oferta al terminar la toma, ni la inicial.
     expect(espias.oferta).not.toHaveBeenCalled()
+    expect(espias.inicial).not.toHaveBeenCalled()
     expect(espias.evento).toHaveBeenCalledWith('cierre_accion', { tipo: 'lectura', accion: 'vista' })
     // «Prueba Sigo+ 7 días gratis» abre la oferta solo al tocarlo, con su lugar.
     await act(async () => { fireEvent.click(screen.getByTestId('btn-cierre-probar')) })
@@ -91,6 +95,7 @@ describe('el cierre de la toma a través de <App>', () => {
     expect(screen.queryByTestId('tarjeta-cierre')).toBeNull()
     expect(screen.getByTestId('linea-cierre').textContent).toMatch(/Leíste \d+:\d\d/)
     expect(espias.oferta).not.toHaveBeenCalled()
+    expect(espias.inicial).not.toHaveBeenCalled()
   }, 40_000)
 
   test('quien ya usó Sigo -una toma guardada de antes- no ve «Tu primera lectura»', async () => {
@@ -100,5 +105,6 @@ describe('el cierre de la toma a través de <App>', () => {
     expect(screen.queryByTestId('tarjeta-cierre')).toBeNull()
     expect(screen.getByTestId('linea-cierre')).toBeTruthy()
     expect(espias.oferta).not.toHaveBeenCalled()
+    expect(espias.inicial).not.toHaveBeenCalled()
   }, 30_000)
 })
