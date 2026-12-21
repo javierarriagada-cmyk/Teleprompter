@@ -4326,6 +4326,17 @@ export default function App({ motor, repoOverride }: AppProps) {
                     right: bordeMarco.derecha,
                     visibility: gestoEnEditor ? 'visible' : 'hidden'
                   }
+                : {}),
+              // -botón al centro, 21-12-2026- EN LEER, LA BIBLIOTECA CONSERVA SU MARCO. Leer se dibuja sin el relleno del
+              // contenedor de abajo -paddingLeft y paddingRight en 0, para llegar al borde-, y la biblioteca que queda
+              // detrás, oscurecida, perdía con él sus 16 de cada lado: la luz de la marca -.portada-luz-marca, que sale
+              // 16 a los lados a propósito- y el engranaje pasaban el borde de la pantalla, la página medía 428 en un
+              // teléfono de 412 y la WebView centraba Leer en 428: el botón de empezar, el panel y las ventanitas de las
+              // fichas quedaban 8 px a la derecha. Medido en el navegador a 360 y 412, entrando desde la portada. En
+              // Grabar no pasaba porque con la cámara la biblioteca no se dibuja -display none, arriba-. Con este ancho
+              // la biblioteca queda donde estaba en la portada, y la página mide lo que mide la pantalla. Antes, sin esto.
+              ...(vista === 'lectura'
+                ? { width: `calc(100% - ${bordeMarco.izquierda} - ${bordeMarco.derecha})` }
                 : {})
             }}
           />
