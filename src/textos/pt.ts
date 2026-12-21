@@ -319,6 +319,12 @@ export const pt: Textos = {
   // -como-las-mejores, bloque D, 21-12-2026- Cuántas tomas tiene cada guion, en su fila de la portada.
   filaTomasUna: '1 take',
   filaTomas: '{n} takes',
+  // -como-las-mejores, bloque E, 21-12-2026- La tarjeta de Sigo+ apretada, arriba de Ajustes.
+  tarjetaSigoLema: 'Fale. O Sigo acompanha você, sem cortes.',
+  tarjetaSigoCortoVoz: 'Voz sem cortes',
+  tarjetaSigoCortoTomas: 'Takes completos',
+  tarjetaSigoCortoMarca: 'Sem marca d\'água',
+  tarjetaSigoCortoSinSenal: 'Sem sinal',
   rotuloGrupoTexto: 'Texto',
   rotuloGrupoCamara: 'Câmera',
   voltear: 'Virar',

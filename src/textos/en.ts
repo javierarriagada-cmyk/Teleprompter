@@ -360,6 +360,12 @@ export const en: Textos = {
   // -como-las-mejores, bloque D, 21-12-2026- Cuántas tomas tiene cada guion, en su fila de la portada.
   filaTomasUna: '1 take',
   filaTomas: '{n} takes',
+  // -como-las-mejores, bloque E, 21-12-2026- La tarjeta de Sigo+ apretada, arriba de Ajustes.
+  tarjetaSigoLema: 'Speak. Sigo follows you, with no cuts.',
+  tarjetaSigoCortoVoz: 'Uncut voice',
+  tarjetaSigoCortoTomas: 'Full takes',
+  tarjetaSigoCortoMarca: 'No watermark',
+  tarjetaSigoCortoSinSenal: 'No signal needed',
   // Ajustes de pantallas -10-10-2026-: el dock de LISTO en Grabar, de pie en el teléfono. Los rótulos
   // de los grupos de fichas, Voltear de la fila de abajo, la duración y el panel de Ajustes de la toma.
   rotuloGrupoTexto: 'Text',

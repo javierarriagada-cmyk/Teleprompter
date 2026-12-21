@@ -16,7 +16,7 @@ export function Brillo({ lugar, activo = true, grueso = false }: { lugar: LugarB
   }, [lugar, activo])
   if (!activo || actual !== lugar) return null
   return (
-    <span className={`brillo-borde${grueso ? ' brillo-borde-grueso' : ''}`} data-testid={`brillo-${lugar}`} aria-hidden="true">
+    <span className={`brillo-borde${grueso ? ' brillo-borde-grueso' : ''}`} data-brillo={lugar} aria-hidden="true">
       <span className="brillo-borde-giro" />
       <span className="brillo-borde-giro brillo-borde-giro-respira" />
     </span>

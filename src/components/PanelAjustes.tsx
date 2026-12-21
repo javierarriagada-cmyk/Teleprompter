@@ -17,8 +17,12 @@ import {
 } from './IconosApp'
 import {
   AjustesLectura, FilaAjuste, MenuAdjuntoAjustes, CheckMenu, MuestraLectura, FilasLectura, FilasPantalla,
-  MenuLectura, esMenuLectura, useAnclasLectura
+  MenuLectura, esMenuLectura, useAnclasLectura,
+  // -como-las-mejores, bloque E, 21-12-2026- El lugar de la opción en la pantalla propia.
+  ContextoSubpantallaAjustes
 } from './FilasAjustesLectura'
+// -como-las-mejores, bloque E, 21-12-2026- La transición de una pantalla de Ajustes a otra.
+import { ejeCompartido, MS_EJE_COMPARTIDO } from './ejeCompartido'
 import { hayCalidad } from './FichasListo'
 // -proxima-version, 2026-11-07- el nombre de cada calidad en el menú de Calidad.
 import { etiquetaCalidad } from '../lib/camara'
@@ -160,7 +164,8 @@ export function PanelAjustes({
   hostMenus,
   animar = true,
   // -orden 2, punto 6- Avisos de restaurar compras -restaurarListo / restaurarNada-.
-  mostrarAviso
+  mostrarAviso,
+  comoPantalla = false
 }: {
   origen: OrigenAjustes
   ajustesLectura: AjustesLectura
@@ -175,6 +180,9 @@ export function PanelAjustes({
   // El panel crece hacia arriba con una animación corta, salvo que el envoltorio ya anime.
   animar?: boolean
   mostrarAviso?: (msg: string, opciones?: { duracionMs?: number }) => void
+  // -como-las-mejores, bloque E, 21-12-2026- Ajustes como pantalla propia -portada y editor-: título grande que se achica al bajar, Sigo+
+  // arriba, sin vista previa, y cada opción en su propia pantalla con el eje compartido.
+  comoPantalla?: boolean
 }) {
   const idioma = useTextos()
   const secciones = seccionesDeAjustes(origen)
@@ -183,6 +191,50 @@ export function PanelAjustes({
   const tituloRef = useRef<HTMLHeadingElement | null>(null)
   const [menu, setMenu] = useState<MenuPanel>(null)
   const [acerca, setAcerca] = useState(false)
+  // -como-las-mejores, bloque E, 21-12-2026- La pantalla propia: cuánto se bajó -0 arriba, 1 desde 70 px- para achicar el título grande y
+  // mostrar el chico en la barra; las dos capas -la de Ajustes y la de la opción- para el eje compartido; y el lugar
+  // donde la opción dibuja sus elecciones -ContextoSubpantallaAjustes-.
+  const [bajada, setBajada] = useState(0)
+  const capaPrincipalRef = useRef<HTMLDivElement | null>(null)
+  const capaOpcionRef = useRef<HTMLDivElement | null>(null)
+  const [lugarOpcion, setLugarOpcion] = useState<HTMLDivElement | null>(null)
+  const menuAnteriorRef = useRef<MenuPanel>(null)
+  const acercaAnteriorRef = useRef(false)
+  useLayoutEffect(() => {
+    const antes = menuAnteriorRef.current
+    menuAnteriorRef.current = menu
+    if (!comoPantalla) return
+    if (antes === null && menu !== null) ejeCompartido(capaPrincipalRef.current, capaOpcionRef.current, false)
+  }, [menu, comoPantalla])
+  useLayoutEffect(() => {
+    const antes = acercaAnteriorRef.current
+    acercaAnteriorRef.current = acerca
+    if (!comoPantalla || antes === acerca) return
+    setBajada(0)
+    ejeCompartido(null, capaPrincipalRef.current, !acerca)
+  }, [acerca, comoPantalla])
+  // Cerrar la opción. En la pantalla propia, la opción se va hacia la derecha y Ajustes vuelve desde la izquierda:
+  // como sus elecciones se desmontan al cerrar, lo que se va es una copia de la capa.
+  function cerrarMenu() {
+    if (comoPantalla && menu !== null && capaOpcionRef.current && !movimientoApagado() && typeof capaOpcionRef.current.animate === 'function') {
+      const capa = capaOpcionRef.current
+      const copia = capa.cloneNode(true) as HTMLElement
+      // La copia es solo dibujo: sin testid, sin ids ni roles que la confundan con la de verdad.
+      copia.removeAttribute('data-testid')
+      copia.querySelectorAll('[data-testid], [id], [role]').forEach((el) => {
+        el.removeAttribute('data-testid')
+        el.removeAttribute('id')
+        el.removeAttribute('role')
+      })
+      copia.setAttribute('aria-hidden', 'true')
+      copia.style.pointerEvents = 'none'
+      capa.parentElement?.appendChild(copia)
+      ejeCompartido(copia, capaPrincipalRef.current, true)
+      setTimeout(() => copia.remove(), MS_EJE_COMPARTIDO + 20)
+    }
+    setMenu(null)
+  }
+
   const [licencias, setLicencias] = useState(false)
   const anclasLectura = useAnclasLectura()
   const anclaCalidad = useRef<HTMLDivElement>(null)
@@ -245,7 +297,8 @@ export function PanelAjustes({
     if (!onRegistrarCerrarDentro) return
     onRegistrarCerrarDentro(() => {
       if (menu !== null) {
-        setMenu(null)
+        // -como-las-mejores, bloque E, 21-12-2026- Antes: setMenu(null)
+        cerrarMenu()
         return true
       }
       if (licencias) {
@@ -267,7 +320,8 @@ export function PanelAjustes({
 
   function elegirYCerrar(fn: () => void) {
     fn()
-    setMenu(null)
+    // -como-las-mejores, bloque E, 21-12-2026- Antes: setMenu(null)
+    cerrarMenu()
   }
 
   // -portugues-app, punto 3, 2026-10-22- Del mapa por idioma -lib/enlacesSitio.ts-: con dos idiomas, el
@@ -297,11 +351,13 @@ export function PanelAjustes({
           ajustes={ajustesLectura}
           anclas={anclasLectura}
           dialogo={menu}
-          onCerrar={() => setMenu(null)}
+          // -como-las-mejores, bloque E, 21-12-2026- Antes: onCerrar={() => setMenu(null)}
+          onCerrar={cerrarMenu}
         />
       )}
       {anclaActiva && (
-        <MenuAdjuntoAjustes anclaRef={anclaActiva} onCerrar={() => setMenu(null)} testid={`dialogo-${menu}`}>
+        // -como-las-mejores, bloque E, 21-12-2026- Antes: onCerrar={() => setMenu(null)}
+        <MenuAdjuntoAjustes anclaRef={anclaActiva} onCerrar={cerrarMenu} testid={`dialogo-${menu}`}>
           {menu === 'calidad' && video && (
             <>
               <div className="lista-menu-adjunto">
@@ -412,7 +468,8 @@ export function PanelAjustes({
 
   // -mejoras-claridad, 21-10-2026- LA MUESTRA CON SU NOMBRE: «VISTA PREVIA» arriba del recuadro, en el estilo
   // de los títulos de sección -.dock-seccion-. Solo en este panel: el dock de LISTO no cambia.
-  const muestraConEtiqueta = con('lectura') && (
+  // -como-las-mejores, bloque E, 21-12-2026- En la pantalla propia no va la vista previa -decisión de Javier-. Antes: const muestraConEtiqueta = con('lectura') && (
+  const muestraConEtiqueta = con('lectura') && !comoPantalla && (
     <>
       {/* La letra de .dock-seccion -styles-ajustes.css comparte la regla- pero no la clase: no es una sección
           del panel, es el nombre de la muestra. */}
@@ -424,7 +481,8 @@ export function PanelAjustes({
   return (
     <>
       <div
-        className="dock-panel-ajustes"
+        // -como-las-mejores, bloque E, 21-12-2026- Antes: className="dock-panel-ajustes"
+        className={`dock-panel-ajustes${comoPantalla ? ' ajustes-pantalla' : ''}`}
         // Antes -hasta 2026-10-10, cuarta vuelta-: data-testid="panel-ajustes-toma" sin más, solo en el dock.
         // Es el mismo panel en todas las puertas: el mismo testid, y la puerta en data-origen.
         data-testid="panel-ajustes-toma"
@@ -447,10 +505,46 @@ export function PanelAjustes({
         // Crece hacia arriba con una animación corta; sin movimiento si el sistema lo pide.
         style={conMovimiento ? { animation: `dock-crece ${MS_CHICO}ms ${CURVA_RESORTE} both` } : undefined}
       >
+        {/* -como-las-mejores, bloque E, 21-12-2026- LA PANTALLA PROPIA. Una capa con la barra -volver y el título chico, que aparece al bajar- y la
+            lista que se desplaza, que empieza con el título grande. La opción que se abre va en otra capa encima,
+            con su barra y su título, y entra con el eje compartido -ejeCompartido.ts-. */}
+        {comoPantalla && (
+          <div className={`ajustes-barra${bajada >= 0.85 ? ' con-titulo' : ''}`} data-testid="barra-ajustes">
+            <button
+              type="button"
+              className="ajustes-atras"
+              data-testid={acerca ? 'btn-cerrar-acerca' : 'btn-cerrar-ajustes-toma'}
+              aria-label={t('volver')}
+              onClick={() => (acerca ? setAcerca(false) : onCerrar())}
+            >
+              <IconoAtras tamano={22} />
+            </button>
+            {/* El título chico solo existe cuando se ve: arriba, el título es el grande. */}
+            <span className="ajustes-barra-titulo" aria-hidden="true">{bajada >= 0.85 ? t(acerca ? 'acercaDeSigo' : tituloDeAjustes(origen)) : ''}</span>
+          </div>
+        )}
+        <EnvoltorioPantalla
+          comoPantalla={comoPantalla}
+          capaRef={capaPrincipalRef}
+          onBajar={setBajada}
+        >
+        {comoPantalla && (
+          <h2
+            ref={tituloRef}
+            tabIndex={-1}
+            className="ajustes-titulo-grande"
+            id={idTitulo}
+            style={{ transform: `scale(${1 - 0.3 * bajada})`, opacity: 1 - bajada }}
+          >
+            {t(acerca ? 'acercaDeSigo' : tituloDeAjustes(origen))}
+          </h2>
+        )}
         {acerca ? (
           // ACERCA DE SIGO, EN EL MISMO PANEL -cuarta vuelta-. Antes era una subpantalla que tapaba todo
           // -PantallaAjustes, boceto tarea 102-: Versión, Privacidad, Soporte y Licencias, las mismas filas.
           <>
+            {/* -como-las-mejores, bloque E, 21-12-2026- En la pantalla propia, la cabeza es la barra de arriba. */}
+            {!comoPantalla && (
             <div className="dock-panel-cabeza panel-cabeza-con-volver">
               <button
                 type="button"
@@ -472,6 +566,7 @@ export function PanelAjustes({
                 <IconoCerrar tamano={18} />
               </button>
             </div>
+            )}
             <div className="dock-panel-cuerpo" data-testid="pantalla-acerca-sigo">
               {/* Antes: las filas de Acerca de Sigo iban sueltas dentro de dock-panel-cuerpo */}
               <div className="tarjeta-seccion-ajustes">
@@ -531,6 +626,7 @@ export function PanelAjustes({
           </>
         ) : (
           <>
+            {!comoPantalla && (
             <div className="dock-panel-cabeza">
               {/* Antes -hasta 2026-10-10, cuarta vuelta-: {t('tituloAjustesToma')} en todas. */}
               <h2 ref={tituloRef} tabIndex={-1} className="dock-panel-titulo" id={idTitulo}>{t(tituloDeAjustes(origen))}</h2>
@@ -544,6 +640,7 @@ export function PanelAjustes({
                 <IconoCerrar tamano={18} />
               </button>
             </div>
+            )}
             {/* -tarea 106, lamina 1- Entre la cabecera y la muestra: Con la voz | Velocidad fija. En Grabar
                 el modo se elige en su ficha, arriba de las fichas. */}
             {/* -orden B, corrección del 20-10-2026, visto en el Redmi- La tarjeta de la cuenta va JUSTO debajo
@@ -558,7 +655,7 @@ export function PanelAjustes({
                 {origen !== 'grabar' && <SelectorModoLectura />}
                 {con('lectura') && <MuestraLectura ajustes={ajustesLectura} />} */}
             {/* -orden 2, punto 6- Sin TarjetaCuenta -Firebase no listo-: Sigo+ igual va arriba del selector. */}
-            {conSigo && !conCuenta && <BloqueSigo mostrarAviso={mostrarAviso} />}
+            {conSigo && !conCuenta && <BloqueSigo mostrarAviso={mostrarAviso} apretada={comoPantalla} />}
             {!conCuenta && origen !== 'grabar' && <SelectorModoLectura />}
             {/* -mejoras-claridad, 21-10-2026- La muestra lleva arriba la etiqueta VISTA PREVIA -muestraConEtiqueta-.
                 Antes: {!conCuenta && con('lectura') && <MuestraLectura ajustes={ajustesLectura} />} */}
@@ -567,7 +664,7 @@ export function PanelAjustes({
               {/* -orden 2, punto 6, 26-10-2026- Sigo+ arriba de todo. Sale aunque TarjetaCuenta no
                   se dibuje -configuracionLista()-. Si paga con sesión, la fila va dentro de TarjetaCuenta. */}
               {/* Con TarjetaCuenta: Sigo+ va dentro del cuerpo, encima de la cuenta. */}
-              {conSigo && conCuenta && <BloqueSigo mostrarAviso={mostrarAviso} />}
+              {conSigo && conCuenta && <BloqueSigo mostrarAviso={mostrarAviso} apretada={comoPantalla} />}
               {conCuenta && (
                 <>
                   <TarjetaCuenta hostMenus={hostMenus} />
@@ -762,15 +859,85 @@ export function PanelAjustes({
             </div>
           </>
         )}
+        </EnvoltorioPantalla>
+        {/* -como-las-mejores, bloque E, 21-12-2026- La capa de la opción: siempre montada en la pantalla propia -así su lugar existe antes de
+            abrir-, a la vista solo con una opción abierta. */}
+        {comoPantalla && (
+          <div
+            ref={capaOpcionRef}
+            className={`ajustes-capa ajustes-capa-opcion${menu !== null ? ' abierta' : ''}`}
+            data-testid="ajustes-opcion"
+            aria-hidden={menu === null ? true : undefined}
+          >
+            <div className="ajustes-barra con-titulo">
+              <button
+                type="button"
+                className="ajustes-atras"
+                data-testid="btn-volver-opcion"
+                aria-label={t('volver')}
+                onClick={cerrarMenu}
+              >
+                <IconoAtras tamano={22} />
+              </button>
+            </div>
+            <div className="ajustes-desplazable">
+              {menu !== null && <h3 className="ajustes-titulo-grande">{t(TITULO_OPCION[menu])}</h3>}
+              <div className="tarjeta-seccion-ajustes ajustes-elecciones" ref={setLugarOpcion} />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Los menús de las filas, afuera del vidrio -un fixed adentro de un ancestro que desenfoca se
           coloca contra él y no contra la pantalla-, en el lugar que pone el envoltorio. */}
-      {menus && (hostMenus ? createPortal(menus, hostMenus) : menus)}
+      {/* -como-las-mejores, bloque E, 21-12-2026- En la pantalla propia, las elecciones van a la capa de la opción. Antes:
+          {menus && (hostMenus ? createPortal(menus, hostMenus) : menus)} */}
+      <ContextoSubpantallaAjustes.Provider value={comoPantalla ? lugarOpcion : null}>
+        {menus && (hostMenus ? createPortal(menus, hostMenus) : menus)}
+      </ContextoSubpantallaAjustes.Provider>
 
       {/* Licencias sigue siendo su propia pantalla, encima de todo y con el tema de la app. */}
       {licencias && createPortal(<PantallaLicencias onCerrar={() => setLicencias(false)} />, document.body)}
     </>
+  )
+}
+
+// -como-las-mejores, bloque E, 21-12-2026- El título de cada opción en su pantalla: el mismo nombre de su fila.
+const TITULO_OPCION: Record<Exclude<MenuPanel, null>, ClaveTexto> = {
+  letra: 'tamanoLetra',
+  tipo: 'tipografia',
+  ancho: 'anchoTexto',
+  colores: 'coloresLectura',
+  calidad: 'calidad',
+  subtitulos: 'subtitulos',
+  tema: 'tema',
+  idioma: 'idiomaDeLaApp'
+}
+
+// -como-las-mejores, bloque E, 21-12-2026- En la pantalla propia, la capa de Ajustes con su lista que se desplaza; afuera, nada: el
+// contenido va como siempre.
+function EnvoltorioPantalla({
+  comoPantalla,
+  capaRef,
+  onBajar,
+  children
+}: {
+  comoPantalla: boolean
+  capaRef: React.MutableRefObject<HTMLDivElement | null>
+  onBajar: (k: number) => void
+  children: React.ReactNode
+}) {
+  if (!comoPantalla) return <>{children}</>
+  return (
+    <div className="ajustes-capa" ref={capaRef}>
+      <div
+        className="ajustes-desplazable"
+        data-testid="ajustes-desplazable"
+        onScroll={(e) => onBajar(Math.max(0, Math.min(1, (e.currentTarget as HTMLDivElement).scrollTop / 70)))}
+      >
+        {children}
+      </div>
+    </div>
   )
 }
 
@@ -793,8 +960,15 @@ export function PanelAjustesFlotante({
   //   de lado → 480 de ancho como máximo -styles-ajustes.css, .de-lado-, alineado con el borde de la ficha
   //             que lo abrió -Más en Leer, Ajustes de la segunda fila en Grabar-, del lado en que está.
   const [colocacion, setColocacion] = useState<React.CSSProperties>({})
+  // -como-las-mejores, bloque E, 21-12-2026- Desde la portada y el editor, Ajustes es una pantalla propia, de borde a borde y con el tema de
+  // la app: ni vidrio, ni colocación junto a la cabecera. La ficha Más de lado y en tableta siguen con el panel.
+  const comoPantalla = esDialogoDeAjustes(origen)
   useLayoutEffect(() => {
     const estilo: React.CSSProperties = {}
+    if (comoPantalla) {
+      setColocacion(estilo)
+      return
+    }
     if (origen === 'portada') {
       const cabeza = document.querySelector('.portada-cabeza')
       const abajo = cabeza ? cabeza.getBoundingClientRect().bottom : 0
@@ -818,7 +992,23 @@ export function PanelAjustesFlotante({
       }
     }
     setColocacion(estilo)
-  }, [origen, deLado])
+  }, [origen, deLado, comoPantalla])
+  if (comoPantalla) {
+    return (
+      <>
+        <div
+          className="panel-ajustes-flotante pantalla-ajustes"
+          data-testid="panel-ajustes-flotante"
+          data-origen={origen}
+          style={conMovimiento ? { animation: `ajustesEntra ${MS_EJE_COMPARTIDO}ms cubic-bezier(0.2, 0, 0, 1) backwards` } : undefined}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <PanelAjustes origen={origen} onCerrar={onCerrar} {...resto} hostMenus={hostMenus} animar={false} comoPantalla />
+        </div>
+        <div className="menus-dock" ref={setHostMenus} />
+      </>
+    )
+  }
   return (
     <>
       <button
@@ -985,13 +1175,16 @@ const TEXTO_FASE: Record<FaseRespaldo, ClaveTexto> = {
 // está pendiente; cerrada, no queda nada arriba -la administración sigue en la sección Sigo+ antes de Ayuda-.
 // Mientras este bloque está montado, Ajustes avisa que está abierto: la bienvenida sale solo aquí.
 // Antes: if (paga) return null
-function BloqueSigo({ mostrarAviso: _mostrarAviso }: { mostrarAviso?: (msg: string, opciones?: { duracionMs?: number }) => void }) {
+// -como-las-mejores, bloque E, 21-12-2026- apretada: la tarjeta de Sigo+ de la pantalla propia. Antes:
+// function BloqueSigo({ mostrarAviso: _mostrarAviso }: { mostrarAviso?: (msg: string, opciones?: { duracionMs?: number }) => void }) {
+function BloqueSigo({ mostrarAviso: _mostrarAviso, apretada = false }: { mostrarAviso?: (msg: string, opciones?: { duracionMs?: number }) => void; apretada?: boolean }) {
   void _mostrarAviso
   const estadoSub = useSyncExternalStore(suscribirSuscripcion, estadoSuscripcion, estadoSuscripcion)
   useEffect(() => registrarAjustesConBienvenida(), [])
   const paga = estadoSub.tipo === 'conSuscripcion'
   if (paga) return <BienvenidaSigoMas lugar="ajustes" />
-  return <TarjetaSigoMas />
+  // -como-las-mejores, bloque E, 21-12-2026- Antes: return <TarjetaSigoMas />
+  return <TarjetaSigoMas apretada={apretada} />
 }
 
 // -«Sigo+ se nota», 22-11-2026, lámina settings-1 «tarjeta C1»- El párrafo se cambia por los cuatro beneficios de
@@ -1005,7 +1198,10 @@ function BloqueSigo({ mostrarAviso: _mostrarAviso }: { mostrarAviso?: (msg: stri
 //   <p className="tarjeta-sigo-mas-texto">{texto}</p>
 //   y el botón con {t('tarjetaSigoBoton')} sin flecha.
 // Motivo: un párrafo no decía qué trae Sigo+; la tarjeta C1 muestra lo mismo que la oferta.
-function TarjetaSigoMas() {
+// -como-las-mejores, bloque E, 21-12-2026- LA TARJETA APRETADA, arriba de Ajustes como pantalla propia -dibujo aprobado
+// 21-ajustes-sigomas-arriba.jpg-: «Sigo+» con su lema al lado, los cuatro beneficios en dos columnas con su nombre
+// corto, el botón «Ver Sigo+» de 40 y el brillo en el canto. Antes: function TarjetaSigoMas() {
+function TarjetaSigoMas({ apretada = false }: { apretada?: boolean }) {
   const [conPrueba, setConPrueba] = useState<boolean | null>(null)
   useEffect(() => {
     let vivo = true
@@ -1016,7 +1212,8 @@ function TarjetaSigoMas() {
   const titulo = t('tarjetaSigoTitulo')
   const conMas = titulo.endsWith('+')
   return (
-    <div className="tarjeta-sigo-mas" data-testid="tarjeta-sigo-mas">
+    // -como-las-mejores, bloque E, 21-12-2026- Antes: <div className="tarjeta-sigo-mas" data-testid="tarjeta-sigo-mas">
+    <div className={`tarjeta-sigo-mas${apretada ? ' apretada' : ''}`} data-testid="tarjeta-sigo-mas">
       {/* -como-las-mejores, bloque C, 21-12-2026- Corrección de Javier: en Ajustes brilla la tarjeta entera, como el dibujo aprobado
           -ajustes-sigomas-brillo.mp4-, con el borde un pelo más grueso. Solo la ve quien no paga -BloqueSigo-. */}
       <Brillo lugar="sigoMas" grueso />
@@ -1025,10 +1222,20 @@ function TarjetaSigoMas() {
           <span aria-hidden="true">{conMas ? titulo.slice(0, -1) : titulo}</span>
           {conMas && <span className="tarjeta-sigo-mas-mas" aria-hidden="true">+</span>}
         </span>
-        {conPrueba === true && (
+        {apretada && <span className="tarjeta-sigo-mas-lema">{t('tarjetaSigoLema')}</span>}
+        {conPrueba === true && !apretada && (
           <span className="tarjeta-sigo-mas-etiqueta" data-testid="etiqueta-prueba-sigo-mas">{t('tarjetaSigoEtiquetaPrueba')}</span>
         )}
       </div>
+      {apretada && (
+        <ul className="tarjeta-sigo-mas-beneficios-cortos">
+          <li><span className="tarjeta-sigo-mas-icono" aria-hidden="true"><IconoMicrofono tamano={16} strokeWidth={1.65} /></span>{t('tarjetaSigoCortoVoz')}</li>
+          <li><span className="tarjeta-sigo-mas-icono" aria-hidden="true"><IconoCamaraVideo tamano={16} strokeWidth={1.65} /></span>{t('tarjetaSigoCortoTomas')}</li>
+          <li><span className="tarjeta-sigo-mas-icono" aria-hidden="true"><IconoDestello tamano={16} strokeWidth={1.65} /></span>{t('tarjetaSigoCortoMarca')}</li>
+          <li><span className="tarjeta-sigo-mas-icono" aria-hidden="true"><IconoSinSenal tamano={16} strokeWidth={1.65} /></span>{t('tarjetaSigoCortoSinSenal')}</li>
+        </ul>
+      )}
+      {!apretada && (
       <ul className="tarjeta-sigo-mas-beneficios">
         <li>
           <span className="tarjeta-sigo-mas-icono" aria-hidden="true"><IconoMicrofono tamano={22} strokeWidth={1.65} /></span>
@@ -1050,6 +1257,7 @@ function TarjetaSigoMas() {
           </span>
         </li>
       </ul>
+      )}
       <button
         type="button"
         className="tarjeta-sigo-mas-boton"

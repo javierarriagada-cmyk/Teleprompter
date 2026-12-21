@@ -161,7 +161,9 @@ describe('Tarea 102 PASO 2: menús adjuntos de Ajustes', () => {
     render(ajustesPortada({ fontSize: 24 }))
 
     fireEvent.click(screen.getByTestId('fila-tamano-letra'))
-    expect(screen.getByTestId('capa-dialogo-ajustes')).toBeTruthy()
+    // -como-las-mejores, bloque E, 21-12-2026- En Ajustes como pantalla propia, la opción es su pantalla. Antes:
+    // expect(screen.getByTestId('capa-dialogo-ajustes')).toBeTruthy()
+    expect(screen.getByTestId('dialogo-letra')).toBeTruthy()
     const activa = screen.getByTestId('opcion-letra-24')
     expect(activa.getAttribute('aria-checked')).toBe('true')
     expect(activa.getAttribute('role')).toBe('menuitemradio')
@@ -173,7 +175,8 @@ describe('Tarea 102 PASO 2: menús adjuntos de Ajustes', () => {
 
     fireEvent.click(screen.getByTestId('fila-tamano-letra'))
     expect(screen.getByTestId('dialogo-letra')).toBeTruthy()
-    fireEvent.click(screen.getByTestId('capa-dialogo-ajustes'))
+    // -como-las-mejores, bloque E, 21-12-2026- Sin afuera: la flecha de volver de la opción. Antes: fireEvent.click(screen.getByTestId('capa-dialogo-ajustes'))
+    fireEvent.click(screen.getByTestId('btn-volver-opcion'))
     expect(screen.queryByTestId('dialogo-letra')).toBeNull()
   })
 

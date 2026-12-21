@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   IconoChevron, IconoTamanoLetra, IconoTipografia, IconoAnchoTexto, IconoPaleta, IconoEspejo, IconoReloj
 } from './IconosApp'
@@ -137,6 +138,11 @@ export function FilaAjuste({
 // debajo (o arriba si no cabe) alineado a la derecha. Cierre: afuera, Escape
 // y el gesto de atras de Android (via onRegistrarCerrarDentro en App).
 // Antes: role="listbox" / aria-pressed; ahora role="menu" / menuitemradio.
+// -como-las-mejores, bloque E, 21-12-2026- AJUSTES COMO PANTALLA PROPIA. Desde la portada y el editor, Ajustes es una pantalla y cada opción
+// se abre en su propia pantalla -PanelAjustes, comoPantalla-. Ahí el menú no se cuelga de la fila: sus opciones se
+// dibujan en el lugar que da este contexto, dentro de la subpantalla. Sin contexto, el menú adjunto de siempre.
+export const ContextoSubpantallaAjustes = React.createContext<HTMLElement | null>(null)
+
 export function MenuAdjuntoAjustes({
   anclaRef,
   onCerrar,
@@ -151,8 +157,12 @@ export function MenuAdjuntoAjustes({
   const menuRef = useRef<HTMLDivElement>(null)
   const focoPrevioRef = useRef<HTMLElement | null>(null)
   const [coords, setCoords] = useState<{ top: number; left: number } | null>(null)
+  // -como-las-mejores, bloque E, 21-12-2026- El lugar de la subpantalla, si Ajustes es pantalla propia.
+  const lugarSubpantalla = useContext(ContextoSubpantallaAjustes)
 
   useLayoutEffect(() => {
+    // En la subpantalla no se coloca: va en su lugar.
+    if (lugarSubpantalla) return
     function colocar() {
       const ancla = anclaRef.current
       const menu = menuRef.current
@@ -216,6 +226,21 @@ export function MenuAdjuntoAjustes({
     document.addEventListener('keydown', alTeclear)
     return () => document.removeEventListener('keydown', alTeclear)
   }, [onCerrar])
+
+  if (lugarSubpantalla) {
+    return createPortal(
+      <div
+        ref={menuRef}
+        className="menu-subpantalla-ajustes"
+        data-testid={testid}
+        role="menu"
+        tabIndex={-1}
+      >
+        {children}
+      </div>,
+      lugarSubpantalla
+    )
+  }
 
   const animar = !movimientoApagado()
   const estiloMenu: React.CSSProperties = coords

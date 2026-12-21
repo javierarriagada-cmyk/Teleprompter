@@ -10,6 +10,9 @@ import { fechaCorta, fechaCortaDosDigitos, numeroLocal } from '../textos'
 // fuera de esta lista, un texto de pt.ts igual al de es.ts o en.ts es un texto copiado sin escribir.
 const IGUALES_PERMITIDOS: Record<string, string> = {
   toma: '«Take» es la palabra del glosario -docs/portugues.txt, (*1)-, igual que en ingles',
+  // -como-las-mejores, bloque D, 21-12-2026- «1 take» / «{n} takes» en la fila de cada guion: la misma palabra del glosario.
+  filaTomasUna: '«Take» es la palabra del glosario, igual que en ingles',
+  filaTomas: '«Takes» es la palabra del glosario, igual que en ingles',
   tomasConteo: 'el plural de «take», igual que en ingles',
   tomaDuracion: '«Take · duracion», igual que en ingles',
   tema: '«Tema» se escribe igual en portugues',

@@ -1853,3 +1853,169 @@
   line-height: 1.3;
   padding: 0 16px 10px 54px;
 }
+
+/* ============================================================================================
+   -como-las-mejores, bloque E, 21-12-2026- RESPONDE AL TOCAR, EN TODA LA APP. Mientras el dedo apoya, la fila o la
+   ficha se tiñe un poco -la capa de estado de Material 3, «pressed»: el color del texto al 10 %-; la opción elegida
+   ya tenía su fondo suave -.fila-menu-adjunto.elegida-. Los interruptores se deslizan con resorte y la perilla crece
+   al apretar -ya crecía: aquí se le da el resorte-. Con movimiento reducido, sin resorte.
+   ============================================================================================ */
+:root { --estado-apretado: rgba(237, 231, 227, 0.10); }
+[data-tema="claro"] { --estado-apretado: rgba(26, 24, 21, 0.08); }
+.fila-ajuste,
+.fila-menu-adjunto,
+.fila-guion-cara {
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms linear;
+}
+button.fila-ajuste:active,
+.fila-ajuste[role="button"]:active,
+.fila-menu-adjunto:active,
+.fila-guion-cara:active {
+  background-color: var(--estado-apretado);
+}
+.ficha-listo:active::before {
+  background-image: linear-gradient(var(--estado-apretado), var(--estado-apretado)), linear-gradient(var(--bg-panel), var(--bg-panel)), var(--sup-canto);
+}
+.interruptor-perilla {
+  transition:
+    transform var(--ms-resorte-rapido-espacial, 350ms) var(--resorte-rapido-espacial, cubic-bezier(0.42, 1.67, 0.21, 0.9)),
+    width var(--ms-chico) var(--curva-normal),
+    height var(--ms-chico) var(--curva-normal),
+    background var(--ms-chico) var(--curva-normal);
+}
+@media (prefers-reduced-motion: reduce) {
+  .interruptor-perilla { transition: none; }
+}
+
+/* ============================================================================================
+   -como-las-mejores, bloque E, 21-12-2026- AJUSTES COMO PANTALLA PROPIA -portada y editor-. De borde a borde, con el
+   tema de la app y sin vidrio. Una barra fija de 56 con volver y el título chico, que aparece al bajar; la lista que
+   se desplaza empieza con el título grande en Serif, que se achica y se va. Cada opción abre su pantalla encima
+   -.ajustes-capa-opcion- con el eje compartido -ejeCompartido.ts-. Como el video aprobado del 21-12.
+   ============================================================================================ */
+@keyframes ajustesEntra {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: none; }
+}
+.panel-ajustes-flotante.pantalla-ajustes {
+  position: fixed;
+  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  z-index: 240;
+  background: var(--bg-suelo);
+  overflow: hidden;
+}
+.panel-ajustes-flotante.pantalla-ajustes::before { display: none; }
+.pantalla-ajustes .dock-panel-ajustes.ajustes-pantalla {
+  position: absolute;
+  inset: 0;
+  display: block;
+  max-height: none;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+.ajustes-barra {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: calc(56px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 8px 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-suelo);
+  transition: box-shadow 200ms linear;
+}
+.ajustes-barra.con-titulo { box-shadow: 0 1px 0 var(--borde-tarjeta); }
+.ajustes-capa-opcion .ajustes-barra.con-titulo { box-shadow: none; }
+.ajustes-atras {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--color-texto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ajustes-atras:active { background-color: var(--estado-apretado); }
+.ajustes-barra-titulo {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-weight: 600;
+  font-size: var(--texto-grande);
+  color: var(--color-texto);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 200ms linear, transform 200ms var(--curva-normal);
+}
+.ajustes-barra.con-titulo .ajustes-barra-titulo { opacity: 1; transform: none; }
+.ajustes-capa {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-suelo);
+}
+.ajustes-capa-opcion { z-index: 6; visibility: hidden; }
+.ajustes-capa-opcion.abierta { visibility: visible; }
+.ajustes-desplazable {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(56px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ajustes-desplazable > .dock-panel-cuerpo { overflow: visible; max-height: none; padding: 0; flex: none; }
+.ajustes-titulo-grande {
+  margin: 20px 8px 10px;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-weight: 600;
+  font-size: var(--texto-ajustes-titulo);
+  line-height: 1.1;
+  color: var(--color-texto);
+  transform-origin: left bottom;
+  outline: none;
+}
+:root { --texto-ajustes-titulo: 40px; }
+.menu-subpantalla-ajustes { display: flex; flex-direction: column; outline: none; }
+.menu-subpantalla-ajustes .lista-menu-adjunto { display: flex; flex-direction: column; }
+.menu-subpantalla-ajustes .fila-menu-adjunto { min-height: 56px; padding: 0 16px; }
+
+/* LA TARJETA DE SIGO+ APRETADA -21-ajustes-sigomas-arriba.jpg-: «Sigo+» y su lema en una línea, los beneficios en dos
+   columnas, el botón de 40 y el brillo en el canto. */
+.tarjeta-sigo-mas.apretada { padding: 14px 16px; border-radius: 24px; margin: 0 0 4px; }
+.tarjeta-sigo-mas.apretada .tarjeta-sigo-mas-cab { align-items: baseline; justify-content: flex-start; gap: 12px; }
+.tarjeta-sigo-mas-lema { font-size: var(--texto-label); color: var(--sigo-mas-secundario); }
+.tarjeta-sigo-mas-beneficios-cortos {
+  list-style: none;
+  margin: 10px 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  font-size: var(--texto-label);
+}
+.tarjeta-sigo-mas-beneficios-cortos li { display: flex; align-items: center; gap: 8px; }
+.tarjeta-sigo-mas-beneficios-cortos .tarjeta-sigo-mas-icono { color: var(--color-grabando); display: flex; }
+.tarjeta-sigo-mas.apretada .tarjeta-sigo-mas-boton { min-height: 40px; height: 40px; padding: 0 16px; border-radius: 20px; }
