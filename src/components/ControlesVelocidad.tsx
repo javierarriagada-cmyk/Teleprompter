@@ -2,6 +2,8 @@
 // velocidad-fija/-. Armados con las piezas de siempre: FilaAjuste, MenuAdjuntoAjustes y CheckMenu de los
 // ajustes, la ficha-listo de LISTO y dock-rotulo-chico del dock. La logica vive en lib/velocidadFija.ts.
 import React, { useRef, useState } from 'react'
+// -como-las-mejores, bloque C, 21-12-2026- El brillo de «Con la voz».
+import { Brillo } from './Brillo'
 import { createPortal } from 'react-dom'
 import { IconoMicrofono, IconoVelocimetro, IconoMas } from './IconosApp'
 import { FilaAjuste, MenuAdjuntoAjustes, CheckMenu } from './FilasAjustesLectura'
@@ -141,6 +143,8 @@ export function FichaModoLectura({ variante, tam = '' }: { variante: 'abajo' | '
         {compacta
           ? (modo === 'voz' ? <span>{t('modoVozCorto')}</span> : <BarraNivel nivel={nivel} chica />)
           : <span>{t(modo === 'voz' ? 'modoConLaVoz' : 'modoVelocidadFija')}</span>}
+        {/* -como-las-mejores, bloque C, 21-12-2026- «Con la voz», cuando está elegida, brilla. */}
+        <Brillo lugar="voz" activo={modo === 'voz'} />
       </button>
       {rotulo}
       {menu && host && createPortal(menu, host)}

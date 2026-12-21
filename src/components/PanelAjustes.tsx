@@ -2,6 +2,7 @@
 // Antes -hasta 2026-10-20, cuenta-google-: import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 // useSyncExternalStore: el estado de la cuenta -src/lib/cuenta.ts-, como useTextos con el idioma.
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Brillo } from './Brillo'
 import { createPortal } from 'react-dom'
 import { App as CapacitorApp } from '@capacitor/app'
 import {
@@ -1016,6 +1017,9 @@ function TarjetaSigoMas() {
   const conMas = titulo.endsWith('+')
   return (
     <div className="tarjeta-sigo-mas" data-testid="tarjeta-sigo-mas">
+      {/* -como-las-mejores, bloque C, 21-12-2026- Corrección de Javier: en Ajustes brilla la tarjeta entera, como el dibujo aprobado
+          -ajustes-sigomas-brillo.mp4-, con el borde un pelo más grueso. Solo la ve quien no paga -BloqueSigo-. */}
+      <Brillo lugar="sigoMas" grueso />
       <div className="tarjeta-sigo-mas-cab">
         <span className="tarjeta-sigo-mas-titulo" aria-label={titulo}>
           <span aria-hidden="true">{conMas ? titulo.slice(0, -1) : titulo}</span>

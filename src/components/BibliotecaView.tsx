@@ -27,6 +27,8 @@ import { bordesSeguros, colocarMenu } from '../lib/bordesSeguros'
 import { guionDeLaTarjeta } from '../lib/portada'
 // -como-las-mejores, bloque A, 21-12-2026- Las pistas de la portada: deslizar las filas y mantener apretado -marcasGuia.ts-.
 import { MarcaGuia } from './MarcaGuia'
+// -como-las-mejores, bloque C, 21-12-2026-
+import { Brillo } from './Brillo'
 import { abrirMarcaSiCorresponde, liberarMarcaEnSesion, marcarComoVista, siguientePistaPortada, IdMarcaGuia } from '../lib/marcasGuia'
 import { huboTomaGuardada } from '../lib/portadaPrimeraVez'
 
@@ -1018,7 +1020,9 @@ export default function BibliotecaView({
           aria-label={conPlus ? t('marcaSigoPlus') : undefined}
         >
           <MarcaSigo alto={28} data-marca-portada="" conAnimacionEspecular aria-hidden={conPlus ? true : undefined} />
-          {conPlus && <span className="placa-plus" data-testid="placa-plus" aria-hidden="true">{t('placaPlus')}</span>}
+          {/* -como-las-mejores, bloque C, 21-12-2026- La placa «Plus» brilla para quien paga. Antes:
+              {conPlus && <span className="placa-plus" data-testid="placa-plus" aria-hidden="true">{t('placaPlus')}</span>} */}
+          {conPlus && <span className="placa-plus" data-testid="placa-plus" aria-hidden="true">{t('placaPlus')}<Brillo lugar="plus" /></span>}
         </div>
         <button
           type="button"
