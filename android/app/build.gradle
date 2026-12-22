@@ -98,7 +98,9 @@ android {
         // de la toma guardada con efecto -G7-. Antes: versionName "1.5"
         // -18-12-2026- 1.7: la banda es el motor -20 atras, 60 adelante, el salto solo a lo que se ve; PR #200- y el
         // resguardo de la camara al cambiar la proporcion -el cierre de la 858 en CameraXView.java:4943-. Antes: versionName "1.6"
-        versionName "1.7"
+        // -22-12-2026- 1.8: la apertura mas rapida -#208-, «¿Te ayudo a empezar?», el cierre de la toma y Ajustes -#206-, la
+        // cuenta 3, 2, 1 en su circulo -#207- y los avisos de guardado nuevos -#209-. Antes: versionName "1.7"
+        versionName "1.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // SOLO LOS PROCESADORES DE LOS TELEFONOS -24-09-2026-. Las bibliotecas nativas -Vosk,
         // la camara- venian para seis arquitecturas, y las x86 son solo de emuladores: 21 MB

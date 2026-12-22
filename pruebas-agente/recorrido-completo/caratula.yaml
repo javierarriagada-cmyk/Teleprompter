@@ -1,3 +1,5 @@
+# -22-12-2026, 1.8- El aviso dice «Video guardado» -antes «Tu video quedó guardado.»-, el boton de la primera toma dice
+# «Guardar en la galería», y al guardar con marca de agua la oferta de Sigo+ se abre sola encima del aviso.
 # -18-12-2026- SIN TIEMPOS PARA EL ROBOT: el agente de Test Lab no mide segundos. En el Galaxy A10 (1.7, 872) grabo 1:24
 # cuando se le pedian 8 s y se enredo con las pausas: el recorrido pedia algo que el robot no puede cumplir y la prueba
 # salia roja en cada version sin que Sigo fallara. Ahora cada paso es una accion que se ve, y el largo de la toma da igual.
@@ -38,14 +40,15 @@ tests:
         finalScreenAssertion: The "Filtro" control shows the value "Vivo".
       - goal: Save the take to the gallery and wait until it finishes.
         hint: >-
-          Tap the button "Guardar". It shows "Guardando" and a percentage while it works; wait up to
+          Tap the button "Guardar en la galería" (on later takes it says only "Guardar"). It shows "Guardando" and a percentage while it works; wait up to
           90 seconds until that ends. Do not tap anything else meanwhile.
         finalScreenAssertion: >-
-          The message "Tu video quedó guardado." was shown or the "Guardar" button is gone, and no
+          The message "Video guardado" was shown or the "Guardar" button is gone, and no
           crash dialog is visible.
       - goal: Close the video player and find the saved take with its cover image.
         hint: >-
-          Tap the X at the top right of the video player. Then look for the recorded takes: they are
+          If the Sigo+ offer is open, close it first with its round X, without buying. Then tap the X at the
+          top right of the video player. Then look for the recorded takes: they are
           shown with a small cover image, on the main screen or on the recording screen of the script.
           Press back if needed to return to the main screen.
         finalScreenAssertion: The Sigo app is still on screen, with no crash dialog and not on the Android home screen.

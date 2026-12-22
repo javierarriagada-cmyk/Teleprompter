@@ -1,3 +1,5 @@
+# -22-12-2026, 1.8- El aviso dice «Video guardado» -antes «Tu video quedó guardado.»-, el boton de la primera toma dice
+# «Guardar en la galería», y al guardar con marca de agua la oferta de Sigo+ se abre sola encima del aviso.
 # -18-12-2026- SIN TIEMPOS PARA EL ROBOT: el agente de Test Lab no mide segundos. En el Galaxy A10 (1.7, 872) grabo 1:24
 # cuando se le pedian 8 s y se enredo con las pausas: el recorrido pedia algo que el robot no puede cumplir y la prueba
 # salia roja en cada version sin que Sigo fallara. Ahora cada paso es una accion que se ve, y el largo de la toma da igual.
@@ -87,12 +89,12 @@ tests:
         finalScreenAssertion: The "Filtro" control shows the value "Cálido".
       - goal: Save the take to the gallery and wait until it finishes.
         hint: >-
-          Tap the button "Guardar" (its full name is "Guardar en galería"). It shows "Guardando"
+          Tap the button "Guardar en la galería" (on later takes it says only "Guardar"). It shows "Guardando"
           and a percentage while it works; wait up to 90 seconds until that ends. Do not tap
           anything else meanwhile.
         finalScreenAssertion: >-
-          The app is still open, the message "Tu video quedó guardado." was shown or the
-          "Guardar" button is gone, and no message "No se pudo guardar en la galería", no
+          The app is still open, the message "Video guardado" was shown, or the
+          "Guardar" button is gone, or the Sigo+ offer opened over the saved take, and no message "No se pudo guardar en la galería", no
           crash dialog and no Android home screen is visible.
 
   - id: dos-toques-en-mas

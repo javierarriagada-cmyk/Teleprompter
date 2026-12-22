@@ -1,0 +1,75 @@
+# -22-12-2026, 1.8- Lo que la 1.8 cambia y ningun recorrido miraba: la lectura con su cierre -la tarjeta «Tu primera lectura»-,
+# «¿Te ayudo a empezar?» en Nuevo guion, y compartir la toma ya guardada. La APK universal no trae las voces: velocidad fija.
+# El robot no mide segundos: no se le pide alcanzar un aviso que dura 4 o 10 s, ni cerrar el visor a mitad del guardado.
+tests:
+  - id: leer-y-ayuda
+    displayName: Leer un guion y abrir la ayuda para empezar
+    steps:
+      - goal: Open the app and wait until the main screen is shown.
+        hint: >-
+          The main screen shows the brand "Sigo" at the top and a large card with a welcome
+          script titled "Hola". If a welcome or offer screen appears first, close it.
+        finalScreenAssertion: The main screen shows the word "Sigo" and a script titled "Hola".
+      - goal: Open the welcome script in reading mode with fixed speed.
+        hint: >-
+          On the large card at the top, tap "Leer". If Android asks for permission to use the
+          microphone, allow it. On the reading screen there is a small pill that says "Con la voz";
+          tap it and choose "Velocidad fija". If a message about downloading the voice appears, close it.
+        finalScreenAssertion: >-
+          A reading screen with the script in large letters and a round start button near the bottom.
+      - goal: Start the reading, and stop it once the text has moved.
+        hint: >-
+          Tap the round "Empezar" button. A 3, 2, 1 countdown appears and then the text starts
+          scrolling up. As soon as you see the text move, press the system back button once: that
+          stops the reading. The length of the reading does not matter.
+        finalScreenAssertion: >-
+          The reading stopped and the app is still open: a card "Tu primera lectura", or the script
+          ready to start again. No crash dialog is visible.
+      - goal: Go back to the main screen.
+        hint: >-
+          If the card "Tu primera lectura" is shown, close it with its button "Cerrar". Then press
+          the system back button. If an offer screen with "Sigo+" appears, close it with the round
+          X at the top right, without buying.
+        finalScreenAssertion: The main screen shows the word "Sigo" and a script titled "Hola".
+      - goal: Open a new script and look at the help to get started.
+        hint: Tap the button "Nuevo guion", at the right of the title "Guiones". Do not type anything.
+        finalScreenAssertion: >-
+          An empty script editor is shown with the section "¿Te ayudo a empezar?" and no crash dialog.
+
+  - id: guardar-y-compartir
+    displayName: Guardar la toma y compartirla
+    steps:
+      - goal: Open the app and wait until the main screen is shown.
+        hint: >-
+          The main screen shows the brand "Sigo" at the top and a large card with a welcome
+          script titled "Hola". If a welcome or offer screen appears first, close it.
+        finalScreenAssertion: The main screen shows the word "Sigo" and a script titled "Hola".
+      - goal: Open the welcome script in recording mode with fixed speed.
+        hint: >-
+          On the large card at the top, tap "Grabar". If Android asks for permission to use the
+          camera or the microphone, allow it. On the recording screen there is a small pill that
+          says "Con la voz" above the other small buttons; tap it and choose "Velocidad fija".
+          If a message about downloading the voice appears, close it.
+        finalScreenAssertion: A recording screen with a round start button near the bottom.
+      - goal: Start the recording, and stop it once the text has started moving.
+        hint: >-
+          Tap the round "Empezar" button. A 3, 2, 1 countdown appears and then the text starts
+          scrolling up. As soon as you see the text move, press the system back button once:
+          that stops the recording. The length of the take does not matter.
+          If an offer screen with "Sigo+" appears, close it with the round X at the top right,
+          without buying.
+        finalScreenAssertion: A video player shows the recorded take, with a button to save it.
+      - goal: Save the take to the gallery and wait until it finishes.
+        hint: >-
+          Tap the button "Guardar en la galería" (on later takes it says only "Guardar"). It shows
+          "Guardando" and a percentage while it works; wait up to 90 seconds until that ends. If the
+          Sigo+ offer opens afterwards, close it with its round X, without buying.
+        finalScreenAssertion: >-
+          The video player shows the saved take with the button "Compartir", and there is no message
+          "No se pudo guardar en la galería" and no crash dialog.
+      - goal: Open the Android share menu for the saved take.
+        hint: Tap the button "Compartir". Do not choose any app and do not send anything.
+        finalScreenAssertion: The Android share menu is shown over the app, with no crash dialog.
+      - goal: Close the share menu and go back to the take.
+        hint: Press the system back button once.
+        finalScreenAssertion: The video player of Sigo is shown again, with no crash dialog and no Android home screen.
