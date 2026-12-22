@@ -4255,7 +4255,10 @@ export default function App({ motor, repoOverride }: AppProps) {
           montado.
           Antes: {(vista === 'biblioteca' || (vista === 'lectura' && origenLecturaRef.current === 'biblioteca')) && ( */}
       {(vista === 'biblioteca' || vista === 'editor' || (vista === 'lectura' && origenLecturaRef.current === 'biblioteca')) && (
-        <Pantalla direccion={direccion}>
+        // -cuenta-321, 0, 22-12-2026- Detrás de Leer y Grabar la portada no repite su entrada: solo se oscurece, como
+        // hasta hoy -ver sinEntrada en movimiento.tsx-. Al volver a ella y al ir al editor, la entrada sigue igual.
+        // Antes: <Pantalla direccion={direccion}>
+        <Pantalla direccion={direccion} sinEntrada={vista === 'lectura'}>
           <BibliotecaView
             primeraVez={primeraVez}
             guiones={guionesResumen.filter((g) => !idsPendientesBorrado.includes(g.id))}
