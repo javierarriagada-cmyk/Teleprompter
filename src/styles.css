@@ -4498,6 +4498,18 @@ button.btn-deformable.miniatura-banda:not(:active) {
   --brillo-coral: #E8705E;
   --brillo-gris: rgba(150, 132, 130, 0.55);
   --brillo-grosor: 1px;
+  /* -cuadro pequeño, 0.3, 22-12-2026- LA FICHA DE LA CÁMARA, en dorado y marfil: el mismo dibujo con sus colores, en el
+     orden del rojo, el ámbar, el rosado y el coral del otro. */
+  --brillo-camara-dorado: #F4C56A;
+  --brillo-camara-marfil: #FFF3DC;
+  --brillo-camara-champana: #D9AE6C;
+  --brillo-camara-crema: #FFE3AE;
+  --brillo-camara-gris: rgba(150, 140, 124, 0.42);
+  /* Sobre fichas blancas -tema claro, en el riel de lado y en la tableta- el marfil no se ve: tonos más hondos. */
+  --brillo-camara-claro-1: #B07A1E;
+  --brillo-camara-claro-2: #8C6A34;
+  --brillo-camara-claro-3: #C9973F;
+  --brillo-camara-claro-4: #A9782B;
 }
 .brillo-borde {
   position: absolute;
@@ -4522,16 +4534,21 @@ button.btn-deformable.miniatura-banda:not(:active) {
   padding-bottom: 150%;
   margin-left: -75%;
   margin-top: -75%;
+  /* -cuadro pequeño, 0.3, 22-12-2026- Los cuatro colores y el gris pasan por --brillo-c1..c4 y --brillo-g, para que la
+     ficha de la cámara use el mismo dibujo con los suyos. Sin cambios para los demás. Antes:
+       var(--brillo-gris) 0deg, var(--color-grabando) 40deg, var(--brillo-gris) 90deg, var(--brillo-ambar) 130deg,
+       var(--brillo-gris) 180deg, var(--brillo-rosado) 220deg, var(--brillo-gris) 270deg, var(--brillo-coral) 310deg,
+       var(--brillo-gris) 360deg */
   background: conic-gradient(
-    var(--brillo-gris) 0deg,
-    var(--color-grabando) 40deg,
-    var(--brillo-gris) 90deg,
-    var(--brillo-ambar) 130deg,
-    var(--brillo-gris) 180deg,
-    var(--brillo-rosado) 220deg,
-    var(--brillo-gris) 270deg,
-    var(--brillo-coral) 310deg,
-    var(--brillo-gris) 360deg
+    var(--brillo-g, var(--brillo-gris)) 0deg,
+    var(--brillo-c1, var(--color-grabando)) 40deg,
+    var(--brillo-g, var(--brillo-gris)) 90deg,
+    var(--brillo-c2, var(--brillo-ambar)) 130deg,
+    var(--brillo-g, var(--brillo-gris)) 180deg,
+    var(--brillo-c3, var(--brillo-rosado)) 220deg,
+    var(--brillo-g, var(--brillo-gris)) 270deg,
+    var(--brillo-c4, var(--brillo-coral)) 310deg,
+    var(--brillo-g, var(--brillo-gris)) 360deg
   );
   animation: brilloGira 8s linear infinite;
   will-change: transform;
@@ -4548,6 +4565,33 @@ button.btn-deformable.miniatura-banda:not(:active) {
 @keyframes brilloRespira {
   0%, 100% { opacity: 0; }
   50% { opacity: 0.55; }
+}
+/* -cuadro pequeño, 0.3, 22-12-2026- LA FICHA DE LA CÁMARA. Sus colores, y media vuelta desfasada de «Con la voz»: el giro
+   4 s -media vuelta de 8- y la respiración 2 s -media de 4-. Las dos entran juntas a Grabar, así que el desfase queda. */
+.brillo-borde-camara {
+  --brillo-c1: var(--brillo-camara-dorado);
+  --brillo-c2: var(--brillo-camara-marfil);
+  --brillo-c3: var(--brillo-camara-champana);
+  --brillo-c4: var(--brillo-camara-crema);
+  --brillo-g: var(--brillo-camara-gris);
+}
+.brillo-borde-camara > .brillo-borde-giro { animation-delay: -4s; }
+.brillo-borde-camara > .brillo-borde-giro-respira { animation-delay: -4.6s, -2s; }
+/* Fichas blancas: tema claro en el riel del teléfono de lado y en la tableta. El dock de pie es siempre oscuro. */
+[data-tema="claro"] .layout-tel-h .riel-izquierdo .brillo-borde-camara,
+[data-tema="claro"] .layout-tab-v .brillo-borde-camara,
+[data-tema="claro"] .layout-tab-h .brillo-borde-camara {
+  --brillo-c1: var(--brillo-camara-claro-1);
+  --brillo-c2: var(--brillo-camara-claro-2);
+  --brillo-c3: var(--brillo-camara-claro-3);
+  --brillo-c4: var(--brillo-camara-claro-4);
+}
+[data-tema="claro"] .layout-tab-v .dock-listo .brillo-borde-camara,
+[data-tema="claro"] .layout-tab-h .dock-listo .brillo-borde-camara {
+  --brillo-c1: var(--brillo-camara-dorado);
+  --brillo-c2: var(--brillo-camara-marfil);
+  --brillo-c3: var(--brillo-camara-champana);
+  --brillo-c4: var(--brillo-camara-crema);
 }
 @media (prefers-reduced-motion: reduce) {
   .brillo-borde-giro, .brillo-borde-giro-respira { animation: none !important; }
