@@ -17,11 +17,14 @@
     android:height="432dp"
     android:viewportWidth="432"
     android:viewportHeight="432">
+    <!-- -apertura, 22-12-2026- La línea parte encendida: es el mismo círculo quieto que mostró la pantalla de Android
+         -marca_arranque_circulo.xml-, y la animación parte encima de él. Antes: strokeAlpha 0, y marca_linea lo encendía
+         en los primeros 150 ms. -->
     <path
         android:name="linea"
         android:strokeColor="@color/marca_trazo_apagado"
         android:strokeWidth="3"
-        android:strokeAlpha="0"
+        android:strokeAlpha="1"
         android:strokeLineCap="round"
         android:trimPathStart="0"
         android:pathData="M216,104 A112,112 0 1,1 216,328 A112,112 0 1,1 216,104" />

@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- -apertura, 22-12-2026- Los tiempos de hoy por 0,72 -el encargo de la apertura-: el dibujo, la curva y el recorrido no
+     cambian. Antes: startOffset 900, duration 350. -->
 <objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
     android:propertyName="fillAlpha"
     android:valueFrom="0"
     android:valueTo="1"
-    android:startOffset="900"
-    android:duration="350"
+    android:startOffset="648"
+    android:duration="252"
     android:valueType="floatType"
     android:interpolator="@android:interpolator/decelerate_quad" />

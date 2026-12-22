@@ -2087,21 +2087,32 @@ button.btn-deformable.btn-empezar-heroe.sin-movimiento:active,
    La transicion es de ida y vuelta a "none", no a translateY(0): un transform
    que se queda puesto convierte la caja en el contenedor de los position:
    fixed que haya adentro. */
-.portada-cuerpo {
-  /* -15-10-2026, revision de ritmo-y-esquinas- LOS 500 MS VAN CON LA ENTRADA, NO CON LA ESCALA. La portada
-     sube mientras el fondo de la entrada se apaga: MS_FONDO_SE_APAGA = 500, ease-out, en Entrada.tsx. Con
-     --ms-pantalla -400- la portada terminaba antes que el fondo. Se queda en 500 ease-out, igual que alla.
-     Probado y descartado el mismo dia: transition: opacity var(--ms-pantalla) var(--curva-entra), transform var(--ms-pantalla) var(--curva-entra); */
-  transition: opacity 500ms ease-out, transform 500ms ease-out;
-}
+/* -apertura, 22-12-2026- .PORTADA-CUERPO YA NO SE ANIMA ENTERA: cada sección -cada hijo- aparece cuando el logo
+   pasa, con su propia animación -animarSecciones, Entrada.tsx-, y si el cuerpo también subiera, se sumarían. Mientras
+   la marca está quieta el cuerpo sigue transparente; al empezar el viaje la opacidad vuelve al tiro, sin transición,
+   en el mismo cuadro en que cada sección queda esperando su momento.
+   Antes:
+   .portada-cuerpo {
+     transition: opacity 500ms ease-out, transform 500ms ease-out;
+   }
+   .entrada-en-curso .portada-cuerpo {
+     opacity: 0;
+     transform: translateY(10px);
+   }
+   con este comentario en .portada-cuerpo: «-15-10-2026, revision de ritmo-y-esquinas- LOS 500 MS VAN CON LA ENTRADA,
+   NO CON LA ESCALA. La portada sube mientras el fondo de la entrada se apaga: MS_FONDO_SE_APAGA = 500, ease-out, en
+   Entrada.tsx. Con --ms-pantalla -400- la portada terminaba antes que el fondo. Se queda en 500 ease-out, igual que
+   alla. Probado y descartado el mismo dia: transition: opacity var(--ms-pantalla) var(--curva-entra), transform
+   var(--ms-pantalla) var(--curva-entra);» */
 .entrada-en-curso .portada-cuerpo {
   opacity: 0;
-  transform: translateY(10px);
 }
 .boton-portada {
   /* -15-10-2026- 500 ms ease-out, con el fondo de la entrada -MS_FONDO_SE_APAGA, Entrada.tsx-, igual que
      .portada-cuerpo. Probado y descartado el mismo dia: transition: opacity var(--ms-pantalla) var(--curva-entra); */
-  transition: opacity 500ms ease-out;
+  /* -apertura, 22-12-2026- 450, porque MS_FONDO_SE_APAGA bajó a 450: el engranaje aparece con el fondo que se apaga.
+     Ya no «igual que .portada-cuerpo»: el cuerpo dejó de animarse entero. Antes: transition: opacity 500ms ease-out; */
+  transition: opacity 450ms ease-out;
 }
 .entrada-en-curso .boton-portada {
   opacity: 0;

@@ -84,6 +84,10 @@ interface BibliotecaViewProps {
   // ocultaPorAjustes a propósito: detrás de Leer y Grabar la portada sigue montada y sin aria-hidden, y ponérselo
   // cambiaría lo que lee TalkBack. Solo lo usan las pistas.
   tapada?: boolean
+  // -apertura, 22-12-2026- Sigo abre sin esperar la revisión de las tomas. Mientras App no sabe si hay guiones o
+  // tomas, la portada no dice que no hay -TarjetaLectura y TiraGrabaciones-. Sin las props, como antes.
+  guionesSabidos?: boolean
+  tomasSabidas?: boolean
   style?: React.CSSProperties
   onAnimationEnd?: (e: React.AnimationEvent) => void
 }
@@ -690,6 +694,9 @@ export default function BibliotecaView({
   'aria-hidden': ariaHidden,
   ocultaPorAjustes,
   tapada = false,
+  // -apertura, 22-12-2026-
+  guionesSabidos = true,
+  tomasSabidas = true,
   style,
   onAnimationEnd,
   primeraVez = false
@@ -1147,6 +1154,8 @@ export default function BibliotecaView({
         <TarjetaLectura
           guionResumen={guionMasReciente}
           primeraVez={primeraVez}
+          // -apertura, 22-12-2026-
+          sabido={guionesSabidos}
           onAbrir={() => {
             if (guionMasReciente) onAbrir(guionMasReciente.id)
           }}
@@ -1400,6 +1409,8 @@ export default function BibliotecaView({
       {onAbrirGrabacion && onBorrarGrabacion && (
         <TiraGrabaciones
           grabaciones={grabaciones}
+          // -apertura, 22-12-2026-
+          sabidas={tomasSabidas}
           onAbrir={onAbrirGrabacion}
           onBorrar={onBorrarGrabacion}
           guiones={guiones}

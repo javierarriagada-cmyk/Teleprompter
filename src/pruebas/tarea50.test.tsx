@@ -10,7 +10,8 @@ import App from '../App'
 import BibliotecaView, { resetearPrimerMontajeBiblioteca } from '../components/BibliotecaView'
 import { RepositorioMemoria } from '../datos/RepositorioMemoria'
 import { Guion } from '../datos/modelo'
-import { CENTRO, RADIO_VISIBLE, leerMarca, leerAnimaciones, finDeLaAnimacion, puntosDelTrazo } from './marcaArranque'
+// -apertura, 22-12-2026- Antes: CENTRO, RADIO_VISIBLE, leerMarca, leerAnimaciones, finDeLaAnimacion, puntosDelTrazo.
+import { CENTRO, RADIO_VISIBLE, leerMarca, leerAnimaciones, finDeLaAnimacion, puntosDelTrazo, sinComentariosJava, sinComentariosXml, RUTA_CAPA_ARRANQUE, RUTA_REGLA_ARRANQUE } from './marcaArranque'
 
 describe('Pruebas TAREA 50 - Un Solo Mundo (T240-T252)', () => {
   const rootDir = process.cwd()
@@ -104,13 +105,22 @@ describe('Pruebas TAREA 50 - Un Solo Mundo (T240-T252)', () => {
     }
   })
 
-  test('T247 - LA ANIMACION Y EL ATRIBUTO NO SE CONTRADICEN. La duracion declarada sigue en 1000, y MainActivity sostiene la marca hasta que la animacion termina.', () => {
-    const stylesXml = fs.readFileSync(pathStylesXml, 'utf8')
-    expect(stylesXml).toContain('name="windowSplashScreenAnimationDuration">1000')
-    const java = fs.readFileSync(pathMainActivity, 'utf8')
-    const m = /DURACION_MARCA_MS = (\d+) \+ (\d+);/.exec(java)
-    expect(m, 'DURACION_MARCA_MS no es fin + sostenido').not.toBeNull()
-    expect(Number(m![1]), 'MainActivity suelta antes de que termine la animacion').toBe(finDeLaAnimacion())
+  // -apertura, 22-12-2026- LA PANTALLA DE ANDROID NO ANIMA, Y EL FIN DE LA ANIMACIÓN SE SABE POR SU AVISO. La pantalla
+  // de Android muestra el círculo quieto, sin duración declarada; la animación la corre CapaDeArranque y su fin llega
+  // por onAnimationEnd, no por un reloj -el teléfono puede tener las animaciones a 0,5 o a 2-. Sigue cuidando que la
+  // capa no se vaya antes de que la animación termine. Antes:
+  // test('T247 - ...La duracion declarada sigue en 1000, y MainActivity sostiene la marca hasta que la animacion termina.'
+  //   expect(stylesXml).toContain('name="windowSplashScreenAnimationDuration">1000')
+  //   DURACION_MARCA_MS = fin + sostenido, con fin === finDeLaAnimacion()
+  test('T247 - LA ANIMACION Y EL ATRIBUTO NO SE CONTRADICEN. La pantalla de Android no anima ni declara duración, y la capa espera el aviso de fin de la animación.', () => {
+    const stylesXml = sinComentariosXml(fs.readFileSync(pathStylesXml, 'utf8'))
+    expect(stylesXml).not.toContain('windowSplashScreenAnimationDuration')
+    expect(stylesXml).toContain('name="windowSplashScreenAnimatedIcon">@drawable/marca_arranque_circulo')
+    const capa = sinComentariosJava(fs.readFileSync(RUTA_CAPA_ARRANQUE, 'utf8'))
+    expect(capa).toContain('registerAnimationCallback')
+    expect(capa).toMatch(/onAnimationEnd[\s\S]*?regla\.alTerminarLaAnimacion\(\)/)
+    expect(capa).toContain('ValueAnimator.areAnimatorsEnabled()')
+    expect(finDeLaAnimacion()).toBe(900)
   })
 
   test('T248 - LA BOLA TERMINA ENCENDIDA.', () => {
@@ -118,12 +128,22 @@ describe('Pruebas TAREA 50 - Un Solo Mundo (T240-T252)', () => {
     expect(alfas[alfas.length - 1].valorFinal).toBe('1')
   })
 
-  test('T249 - LA RETENCION ESPERA LAS DOS COSAS.', () => {
-    const javaCode = fs.readFileSync(pathMainActivity, 'utf-8')
-    expect(javaCode).toContain('setKeepOnScreenCondition')
-    expect(javaCode).toContain('listoParaMostrar')
-    expect(javaCode).toContain('DURACION_MARCA_MS')
-    expect(javaCode).toMatch(/postDelayed\([\s\S]*?2500\)/)
+  // -apertura, 22-12-2026- LA CAPA ESPERA LAS TRES COSAS: la animación terminada, el aviso de la web -listo()- y la
+  // página pintada -postVisualStateCallback-, con su tope. Era «la retención espera las dos cosas» con
+  // setKeepOnScreenCondition, listoParaMostrar, DURACION_MARCA_MS y el postDelayed de 2500. Antes:
+  // expect(javaCode).toContain('setKeepOnScreenCondition')
+  // expect(javaCode).toContain('listoParaMostrar')
+  // expect(javaCode).toContain('DURACION_MARCA_MS')
+  // expect(javaCode).toMatch(/postDelayed\([\s\S]*?2500\)/)
+  test('T249 - LA CAPA ESPERA LAS TRES COSAS.', () => {
+    const javaCode = sinComentariosJava(fs.readFileSync(pathMainActivity, 'utf-8'))
+    expect(javaCode).toMatch(/capa\.alAvisarLaWeb\(\)/)
+    const regla = sinComentariosJava(fs.readFileSync(RUTA_REGLA_ARRANQUE, 'utf-8'))
+    expect(regla).toMatch(/if \(terminada && webLista && !pedida && !quitada\)/)
+    expect(regla).toMatch(/alPintarseLaPagina\(long numero\)[\s\S]*?if \(terminada && webLista\)/)
+    const capa = sinComentariosJava(fs.readFileSync(RUTA_CAPA_ARRANQUE, 'utf-8'))
+    expect(capa).toContain('postVisualStateCallback')
+    expect(capa).toMatch(/static final long MS_TOPE|regla\.msHastaElTope/)
   })
 
   test('T250 - DURANTE LA CUENTA NO HAY CARTEL DE ESTADO.', async () => {

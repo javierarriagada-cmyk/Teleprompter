@@ -41,10 +41,22 @@
 // linea de esa funcion: sin previewContainer, fuera -ver RESGUARDOS_VISTA-. Subir el plugin no sirve: la 8.15.8 y la
 // 9.0.1 traen el mismo codigo -revisado el 17-12-2026-.
 //
+// LA PÁGINA NO SE VUELVE A PONER DETRÁS SI YA ESTÁ -apertura, 22-12-2026, encargo de la apertura, 5b-. Visto en un
+// Galaxy A26 -versión 816-: al volver a Sigo estando en Grabar, 281 ms en negro, y no está probado por qué se va
+// también el texto. Es una hipótesis, en un commit que se puede sacar solo -el 5a, la ventana sólida, va aparte-. Al
+// volver, el plugin crea otra CameraXView y applyToBackVisualState vuelve a cambiarle la capa a la página
+// -setLayerType-, su fondo y su transparencia, aunque ya estén así: cambiar la capa obliga a redibujar la página
+// entera. El resguardo de RESGUARDOS_CAPA, en CameraPreview.java, sale de esa función si la página ya está como
+// quedaría. Se decide por el ESTADO REAL de la WebView y de su padre -la capa, la transparencia y el color de fondo
+// del padre-, no por toBackVisualStateActive: con la CameraXView nueva ese campo ya no dice nada de la página.
+// Si el ancla no está exactamente una vez, FALLA y para el armado, como los otros.
+//
 // LICENCIA: el plugin es MPL-2.0. Un archivo suyo modificado que viaja dentro del APK obliga a ofrecer el
 // código fuente de ese archivo. Los archivos modificados son CameraXView.java y CameraPreview.java, y el cambio
-// entero es la LINEA de abajo y la línea de RESGUARDOS_VISTA -CameraXView.java- y las tres líneas de RESGUARDOS
-// -CameraPreview.java-.
+// entero es la LINEA de abajo y la línea de RESGUARDOS_VISTA -CameraXView.java-, y las tres líneas de RESGUARDOS y
+// la de RESGUARDOS_CAPA -CameraPreview.java-.
+// Antes -hasta el 22-12-2026-: «entero es la LINEA de abajo y la línea de RESGUARDOS_VISTA -CameraXView.java- y las
+// tres líneas de RESGUARDOS -CameraPreview.java-.» Razón: el resguardo de la capa de la página, en CameraPreview.java.
 // Antes -hasta el 17-12-2026-: «entero es la LINEA de abajo -CameraXView.java- y las tres líneas de RESGUARDOS
 // -CameraPreview.java-.» Razón: el resguardo del cambio de proporción, en CameraXView.java.
 // Antes -hasta el 21-11-2026-: «código fuente de ese archivo. El cambio entero es la LINEA de abajo.»
@@ -118,6 +130,23 @@ export const RESGUARDOS_VISTA = [
   }
 ]
 
+// -apertura, 22-12-2026- El resguardo de la capa de la página, en CameraPreview.java -ver la cabecera-. Va como primera
+// cosa dentro del try de applyToBackVisualState, justo antes de que ponga el fondo del padre: si la capa, la
+// transparencia y el fondo del padre ya son los que pondría, sale sin tocar nada. Va aparte de RESGUARDOS para que
+// este commit se pueda sacar solo.
+export const RESGUARDOS_CAPA = [
+  {
+    ancla: 'if (ToBackCompositorHelper.shouldTransparentizeWebViewParent() && webViewParent != null) {',
+    lugar: 'antes',
+    linea: 'if (webView.getLayerType() == ToBackCompositorHelper.resolveWebViewLayerType() ' +
+      '&& webView.getAlpha() == ToBackCompositorHelper.resolveWebViewAlpha(originalWebViewAlpha != null ? originalWebViewAlpha : 1f) ' +
+      '&& (webViewParent == null || !ToBackCompositorHelper.shouldTransparentizeWebViewParent() ' +
+      '|| (webViewParent.getBackground() instanceof android.graphics.drawable.ColorDrawable ' +
+      '&& ((android.graphics.drawable.ColorDrawable) webViewParent.getBackground()).getColor() == ToBackCompositorHelper.resolveWebViewBackgroundColor()))) ' +
+      `return; ${MARCA}`
+  }
+]
+
 // Pura, igual que parchar(): devuelve CameraPreview.java con los tres resguardos puestos, o tal cual si ya estaban.
 // Trabaja por líneas y conserva el fin de línea del archivo: con CRLF, la línea nueva también lleva su \r.
 // -17-12-2026- con resguardos y nombre: también pone RESGUARDOS_VISTA en CameraXView.java. Antes:
@@ -184,7 +213,11 @@ export function parcharCamara() {
   const texto = vista.texto
   const cambio = bitrate.cambio || vista.cambio
   const originalPreview = fs.readFileSync(ARCHIVO_PREVIEW, 'utf8')
-  const preview = parcharPreview(originalPreview)
+  // -apertura, 22-12-2026- Los tres resguardos y después el de la capa de la página, en el mismo archivo. Antes:
+  // const preview = parcharPreview(originalPreview)
+  const tres = parcharPreview(originalPreview)
+  const capa = parcharPreview(tres.texto, RESGUARDOS_CAPA, 'CameraPreview.java')
+  const preview = { texto: capa.texto, cambio: tres.cambio || capa.cambio }
   if (cambio) fs.writeFileSync(ARCHIVO, texto)
   if (preview.cambio) fs.writeFileSync(ARCHIVO_PREVIEW, preview.texto)
   // -17-12-2026- el aviso del bitrate mira solo el bitrate. Antes: console.log(cambio
@@ -194,9 +227,13 @@ export function parcharCamara() {
   console.log(vista.cambio
     ? 'Cámara: CameraXView.java queda con el resguardo del cambio de proporción -parchado-'
     : 'Cámara: CameraXView.java ya tiene el resguardo del cambio de proporción')
-  console.log(preview.cambio
+  // -apertura, 22-12-2026- Antes: console.log(preview.cambio
+  console.log(tres.cambio
     ? 'Cámara: CameraPreview.java queda con los tres resguardos de cámara apagada -parchado-'
     : 'Cámara: CameraPreview.java ya tiene los tres resguardos')
+  console.log(capa.cambio
+    ? 'Cámara: CameraPreview.java ya no vuelve a poner detrás la página si ya está -parchado-'
+    : 'Cámara: CameraPreview.java ya tiene el resguardo de la capa de la página')
 }
 
 // Suelto también: node scripts/parcharCamara.mjs

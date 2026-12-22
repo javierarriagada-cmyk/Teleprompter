@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- -apertura, 22-12-2026- EL CÍRCULO YA ESTÁ ENCENDIDO DESDE EL PRIMER CUADRO. La pantalla de Android muestra ahora
+     solo el círculo fino, quieto -marca_arranque_circulo.xml-, y la capa de MainActivity -CapaDeArranque- parte la
+     animación encima de ese mismo círculo: si se encendiera de 0 a 1, pestañearía en el relevo. Por eso se fue el
+     animador que encendía el trazo -strokeAlpha de 0 a 1 en los primeros 150 ms- y la línea parte con strokeAlpha 1
+     en marca_arranque.xml. Y los tiempos van por 0,72: el borrado de la línea va de 150-966 a 108-696.
+     Antes -en palabras, para que la prueba que lee los animadores no tome el comentario por uno de verdad-: un set con
+     dos animadores, strokeAlpha de 0 a 1 en 150 ms desde el 0, y trimPathStart de 0 a 1 desde el 150 durante 816. -->
 <set xmlns:android="http://schemas.android.com/apk/res/android">
-    <objectAnimator
-        android:propertyName="strokeAlpha"
-        android:valueFrom="0"
-        android:valueTo="1"
-        android:duration="150"
-        android:valueType="floatType"
-        android:interpolator="@android:anim/linear_interpolator" />
     <objectAnimator
         android:propertyName="trimPathStart"
         android:valueFrom="0"
         android:valueTo="1"
-        android:startOffset="150"
-        android:duration="816"
+        android:startOffset="108"
+        android:duration="588"
         android:valueType="floatType"
         android:interpolator="@android:anim/linear_interpolator" />
 </set>

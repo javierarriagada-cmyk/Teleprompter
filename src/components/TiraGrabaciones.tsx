@@ -61,6 +61,10 @@ interface Props {
   seleccion?: string[] | null
   onEntrarSeleccion?: (id: string) => void
   onAlternarSeleccion?: (id: string) => void
+  // -apertura, 22-12-2026- false mientras App todavía no leyó la lista guardada de tomas: Sigo abre sin esperar la
+  // revisión. Sin saber, no se dice que no hay: la caja queda en su lugar, vacía, sin texto ni ruedita. Sin la prop,
+  // como antes.
+  sabidas?: boolean
 }
 
 // BORRAR UNA TOMA -tarea 94, 05-10-2026-. Mantener apretada entra al modo
@@ -154,7 +158,8 @@ function TarjetaToma({
   )
 }
 
-export default function TiraGrabaciones({ grabaciones, onAbrir, onBorrar: _onBorrar, guiones, seleccion = null, onEntrarSeleccion, onAlternarSeleccion }: Props) {
+// -apertura, 22-12-2026- Antes: ({ grabaciones, onAbrir, onBorrar: _onBorrar, guiones, seleccion = null, onEntrarSeleccion, onAlternarSeleccion }: Props)
+export default function TiraGrabaciones({ grabaciones, onAbrir, onBorrar: _onBorrar, guiones, seleccion = null, onEntrarSeleccion, onAlternarSeleccion, sabidas = true }: Props) {
   useTextos()
   const enSeleccion = seleccion !== null
   return (
@@ -188,7 +193,12 @@ export default function TiraGrabaciones({ grabaciones, onAbrir, onBorrar: _onBor
             <div className="videos-vacio-titulo">{t('videosVacioTitulo')}</div>
             <div className="videos-vacio-linea">{t('videosVacioLinea')}</div>
           </div> */}
-      {(!grabaciones || grabaciones.length === 0) ? (
+      {(!grabaciones || grabaciones.length === 0) && !sabidas ? (
+        // -apertura, 22-12-2026- Todavía no se sabe si hay tomas: la misma caja, en calma, sin decir nada.
+        <div data-testid="videos-en-espera" className="videos-vacio-una-linea" aria-hidden="true">
+          <span>{'\u00a0'}</span>
+        </div>
+      ) : (!grabaciones || grabaciones.length === 0) ? (
         <div data-testid="videos-vacio" className="videos-vacio-una-linea">
           <IconoCamaraVideo tamano={18} />
           <span>{t('videosVacioUnaLinea')}</span>

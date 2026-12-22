@@ -30,17 +30,44 @@
 
              windowLight*Bar en false pide iconos CLAROS de sistema, que es lo que
              se lee sobre nuestro negro. -->
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:windowIsTranslucent">true</item>
+        <!-- -apertura, 22-12-2026, encargo de la apertura, 5a- FONDO SÓLIDO Y VENTANA OPACA. Visto en un Galaxy A26
+             -versión 816-: al volver a Sigo estando en Grabar, 281 ms en negro. ES UNA HIPÓTESIS: no está probado por
+             qué se va también el texto, y si en el teléfono no baja el negro, este commit se saca solo -5b, el del
+             plugin, va aparte-. La ventana translúcida venía de la tarea 61, para ver la cámara detrás de la página
+             -docs/archivo/tarea61-correccion.txt-; por el código ya no hace falta: la vista previa de la cámara es
+             una TextureView -PreviewView en modo COMPATIBLE, CameraXView del plugin- dentro de la misma ventana,
+             delante de este fondo. A mirar en el teléfono: la cámara detrás y en recuadro, las franjas de las barras,
+             y el gesto de volver al inicio del teléfono.
+             Antes:
+             windowBackground @android:color/transparent y windowIsTranslucent true. -->
+        <item name="android:windowBackground">@color/fondo_arranque</item>
+        <item name="android:windowIsTranslucent">false</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
 
 
+    <!-- -apertura, 22-12-2026, encargo de la apertura, punto 6- EL TEMA DE LA OFERTA DE SIGO+ -PaywallActivity de
+         RevenueCat, AndroidManifest.xml-. Sin él, la oferta heredaba AppTheme, claro, y al cerrarla se veían unos
+         250 ms de blanco en un Galaxy A10. Oscuro, con el fondo de Sigo e íconos claros en las barras. Va solo en
+         values/: Sigo es oscuro siempre y nada en values-night/ lo pisa. -->
+    <style name="AppTheme.Oferta" parent="Theme.AppCompat.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/fondo_arranque</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!-- -apertura, 22-12-2026, encargo de la apertura, punto 3- LA PANTALLA DE ANDROID MUESTRA SOLO EL CÍRCULO FINO,
+         QUIETO -marca_arranque_circulo.xml-. La animación de la marca la dibuja Sigo, en una capa propia encima de la
+         página -CapaDeArranque, MainActivity-: el destello de hoy aparecía cuando Android le entregaba a la app su
+         pantalla con la animación a medias. Sin animación propia, la duración declarada sobra.
+         Antes:
+         windowSplashScreenAnimatedIcon era @drawable/marca_arranque_animada, y windowSplashScreenAnimationDuration 1000. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/fondo_arranque</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/marca_arranque_animada</item>
-        <item name="windowSplashScreenAnimationDuration">1000</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/marca_arranque_circulo</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

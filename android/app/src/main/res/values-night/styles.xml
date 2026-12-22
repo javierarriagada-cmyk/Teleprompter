@@ -8,8 +8,18 @@
              -borde-a-borde, 03-11-2026-: statusBarColor/navigationBarColor se ignoran
              solo en Android 15+; en 10-14 pintaban las franjas. Desde esta tarea
              esas versiones también van de borde a borde -ver values/styles.xml-. -->
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:windowIsTranslucent">true</item>
+        <!-- -apertura, 22-12-2026, encargo de la apertura, 5a- FONDO SÓLIDO Y VENTANA OPACA. Visto en un Galaxy A26
+             -versión 816-: al volver a Sigo estando en Grabar, 281 ms en negro. ES UNA HIPÓTESIS: no está probado por
+             qué se va también el texto, y si en el teléfono no baja el negro, este commit se saca solo -5b, el del
+             plugin, va aparte-. La ventana translúcida venía de la tarea 61, para ver la cámara detrás de la página
+             -docs/archivo/tarea61-correccion.txt-; por el código ya no hace falta: la vista previa de la cámara es
+             una TextureView -PreviewView en modo COMPATIBLE, CameraXView del plugin- dentro de la misma ventana,
+             delante de este fondo. A mirar en el teléfono: la cámara detrás y en recuadro, las franjas de las barras,
+             y el gesto de volver al inicio del teléfono.
+             Antes:
+             windowBackground @android:color/transparent y windowIsTranslucent true. -->
+        <item name="android:windowBackground">@color/fondo_arranque</item>
+        <item name="android:windowIsTranslucent">false</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>

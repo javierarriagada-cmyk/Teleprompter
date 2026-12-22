@@ -27,17 +27,41 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends BridgeActivity {
-    private static boolean listoParaMostrar = false;
-    private static long inicioActivityMs = 0;
-    // 1540 es cuando el punto termina de encenderse. Los 250 de mas son el SOSTENIDO:
-    // el punto se queda quieto y prendido un cuarto de segundo antes de soltar. Sin eso
-    // la marca se completa y desaparece en el mismo instante, y no se alcanza a leer.
-    // 24-09-2026: la marca nueva -la bola recorre el circulo y aparece "Sig"- termina a
-    // los 1250 ms -marca_arranque_animada.xml-. Mismo sostenido de 250 despues.
-    private static final long DURACION_MARCA_MS = 1250 + 250;
+    // -apertura, 22-12-2026, encargo de la apertura, punto 3- LA APERTURA LA DIBUJA SIGO, EN SU CAPA. La pantalla de
+    // Android muestra solo el círculo quieto y ya no se retiene: setKeepOnScreenCondition se fue, y con él
+    // listoParaMostrar, inicioActivityMs, DURACION_MARCA_MS y el postDelayed de 2500. La regla de cuándo parte la
+    // animación y cuándo se va la capa es ReglaDeArranque; la capa, CapaDeArranque. Esta es la capa de la actividad
+    // vigente, para el aviso de la web -ArranquePlugin.listo-, y es estática como ArranquePlugin: onDestroy la suelta
+    // y cancela sus esperas, para que un tope viejo no suelte la apertura siguiente.
+    // Antes:
+    // private static boolean listoParaMostrar = false;
+    // private static long inicioActivityMs = 0;
+    // // 1540 es cuando el punto termina de encenderse. Los 250 de mas son el SOSTENIDO:
+    // // el punto se queda quieto y prendido un cuarto de segundo antes de soltar. Sin eso
+    // // la marca se completa y desaparece en el mismo instante, y no se alcanza a leer.
+    // // 24-09-2026: la marca nueva -la bola recorre el circulo y aparece "Sig"- termina a
+    // // los 1250 ms -marca_arranque_animada.xml-. Mismo sostenido de 250 despues.
+    // private static final long DURACION_MARCA_MS = 1250 + 250;
+    //
+    // public static void notificarListo() {
+    //     listoParaMostrar = true;
+    // }
+    private static CapaDeArranque capaVigente = null;
+    // La capa que puso esta actividad: onDestroy cancela esta y suelta la vigente solo si es la misma.
+    private CapaDeArranque miCapa = null;
 
+    // La web llamó a Arranque.listo(): la portada ya está dibujada. Los métodos de los plugins corren fuera del hilo
+    // de la pantalla, y la capa es una vista: el aviso se pasa al hilo principal.
     public static void notificarListo() {
-        listoParaMostrar = true;
+        new Handler(Looper.getMainLooper()).post(() -> {
+            CapaDeArranque capa = capaVigente;
+            if (capa != null) {
+                capa.alAvisarLaWeb();
+            } else {
+                // Sin capa -la actividad ya no está, o la capa no se pudo poner-: nada que esperar.
+                ArranquePlugin.resolverListo();
+            }
+        });
     }
 
     // EL ÚNICO RECEPTOR DEL GESTO DE ATRÁS -atrás predictivo, 11-10-2026-.
@@ -300,6 +324,18 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    // -apertura, 22-12-2026- Al destruirse la actividad se cancelan el tope, las esperas y los avisos de su capa:
+    // ArranquePlugin y capaVigente son estáticos, y un tope viejo soltaría la apertura siguiente.
+    @Override
+    public void onDestroy() {
+        if (miCapa != null) {
+            miCapa.cancelar();
+            if (capaVigente == miCapa) capaVigente = null;
+            miCapa = null;
+        }
+        super.onDestroy();
+    }
+
     @Override
     protected void onNewIntent(android.content.Intent intent) {
         super.onNewIntent(intent);
@@ -338,20 +374,27 @@ public class MainActivity extends BridgeActivity {
         // Antes:
         // listoParaMostrar = false;
         ArranquePlugin.reiniciarEstado();
-        listoParaMostrar = false;
-        inicioActivityMs = System.currentTimeMillis();
-
+        // -apertura, 22-12-2026- Antes:
+        // listoParaMostrar = false;
+        // inicioActivityMs = System.currentTimeMillis();
+        //
+        // SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+        // splashScreen.setKeepOnScreenCondition(() -> {
+        //     long transcurrido = System.currentTimeMillis() - inicioActivityMs;
+        //     boolean animacionTerminada = transcurrido >= DURACION_MARCA_MS;
+        //     return !(listoParaMostrar && animacionTerminada);
+        // });
+        //
+        // new Handler(Looper.getMainLooper()).postDelayed(() -> {
+        //     listoParaMostrar = true;
+        //     ArranquePlugin.resolverListo();
+        // }, 2500);
+        // Una capa vieja -la actividad se volvió a crear- no sigue esperando nada.
+        if (capaVigente != null) {
+            capaVigente.cancelar();
+            capaVigente = null;
+        }
         SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
-        splashScreen.setKeepOnScreenCondition(() -> {
-            long transcurrido = System.currentTimeMillis() - inicioActivityMs;
-            boolean animacionTerminada = transcurrido >= DURACION_MARCA_MS;
-            return !(listoParaMostrar && animacionTerminada);
-        });
-
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            listoParaMostrar = true;
-            ArranquePlugin.resolverListo();
-        }, 2500);
 
         // EL ESPEJO TIENE QUE ESTAR PUESTO ANTES DE QUE ESTA PANTALLA SE VAYA.
         //
@@ -369,15 +412,30 @@ public class MainActivity extends BridgeActivity {
         // pantalla todavia esta encima, y los 250 ms de desvanecido descubren el espejo,
         // no la biblioteca. Como los dos dibujan la misma marca en el mismo sitio, el
         // relevo no se ve.
-        splashScreen.setOnExitAnimationListener(splashScreenViewProvider -> {
-            ArranquePlugin.resolverListo();
-            View view = splashScreenViewProvider.getView();
-            view.animate()
-                .alpha(0f)
-                .setDuration(250)
-                .setInterpolator(new DecelerateInterpolator())
-                .withEndAction(splashScreenViewProvider::remove)
-                .start();
+        // -apertura, 22-12-2026- AHORA LA PANTALLA DE ANDROID SE QUITA AL INSTANTE, SIN DESVANECIDO, Y EN ESE MOMENTO
+        // PARTE LA ANIMACIÓN DE LA CAPA -CapaDeArranque-, que ya está debajo con el mismo círculo encendido. Lo de
+        // arriba es la historia del relevo con la web; listo() ya no se resuelve aquí sino cuando la capa se va. El
+        // lugar del ícono se mide antes de quitarla. Antes:
+        // splashScreen.setOnExitAnimationListener(splashScreenViewProvider -> {
+        //     ArranquePlugin.resolverListo();
+        //     View view = splashScreenViewProvider.getView();
+        //     view.animate()
+        //         .alpha(0f)
+        //         .setDuration(250)
+        //         .setInterpolator(new DecelerateInterpolator())
+        //         .withEndAction(splashScreenViewProvider::remove)
+        //         .start();
+        // });
+        splashScreen.setOnExitAnimationListener(proveedor -> {
+            View icono = null;
+            try {
+                icono = proveedor.getIconView();
+            } catch (RuntimeException e) {
+                Log.w("SigoApertura", "la pantalla de Android no entregó su ícono; la marca parte al centro", e);
+            }
+            CapaDeArranque capa = capaVigente;
+            if (capa != null) capa.alSalirLaPantallaDeAndroid(icono);
+            proveedor.remove();
         });
 
         // BORDE A BORDE EN ANDROID 10 A 14 -03-11-2026-.
@@ -420,6 +478,12 @@ public class MainActivity extends BridgeActivity {
         // Prototipo del 08-11-2026: solo la web de herramientas lo llama.
         registerPlugin(VentanaDePruebaPlugin.class);
         super.onCreate(savedInstanceState);
+        // -apertura, 22-12-2026- La capa de la apertura, encima de la página: la pone aquí porque recién ahora está la
+        // página -super.onCreate arma el puente-. Con la actividad recreada en plena apertura, la marca sale formada:
+        // ni dos capas ni la animación repetida.
+        miCapa = new CapaDeArranque(this, getBridge() != null ? getBridge().getWebView() : null, savedInstanceState != null);
+        capaVigente = miCapa;
+        miCapa.montar();
         // Antes: -tomas-largas, 15-10-2026- El cliente de Capacitor con los rangos de video bien contestados: el
         // visor abre tomas de cualquier tamaño -ClienteWebDeTomas, RangoHttp-. Lo demás pasa igual.
         // Antes: getBridge().setWebViewClient(new ClienteWebDeTomas(getBridge()));

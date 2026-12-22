@@ -2,11 +2,13 @@
 <!-- -mejoras-claridad, 21-10-2026- Sube 3 y no 8: TELEPROMPTER es un 10 % más grande y con 8 de bajada
      el círculo del splash le cortaba las puntas al arrancar -ver marca_arranque.xml-. Mismo tiempo y curva.
      Antes: android:valueFrom="8" -->
+<!-- -apertura, 22-12-2026- Los tiempos de hoy por 0,72 -el encargo de la apertura-: el dibujo, la curva y el recorrido no
+     cambian. Antes: startOffset 650, duration 500. -->
 <objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
     android:propertyName="translateY"
     android:valueFrom="3"
     android:valueTo="0"
-    android:startOffset="650"
-    android:duration="500"
+    android:startOffset="468"
+    android:duration="360"
     android:valueType="floatType"
     android:interpolator="@android:interpolator/decelerate_quad" />

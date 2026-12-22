@@ -72,8 +72,11 @@ describe('Pruebas TAREA 54: La Marca de la Entrada (T272-T275)', () => {
     }
   })
 
-  test('T274 - LOS TIEMPOS SE LEEN. La marca se sostiene al menos 350 ms antes de viajar, y el tope de seguridad es mayor que la quietud mas el viaje.', () => {
-    expect(MS_MARCA_QUIETA).toBeGreaterThanOrEqual(350)
+  // -apertura, 22-12-2026- EL PISO BAJA DE 350 A 200: el logo ya se vio formarse en la capa nativa -CapaDeArranque,
+  // la animación entera- antes de esta quietud; aquí solo tiene que poder leerse quieto. El tope sigue cuidando que
+  // la entrada termine. Antes: «...al menos 350 ms...» y toBeGreaterThanOrEqual(350).
+  test('T274 - LOS TIEMPOS SE LEEN. La marca se sostiene al menos 200 ms antes de viajar, y el tope de seguridad es mayor que la quietud mas el viaje.', () => {
+    expect(MS_MARCA_QUIETA).toBeGreaterThanOrEqual(200)
     expect(MS_TOPE_ENTRADA).toBeGreaterThan(MS_MARCA_QUIETA + MS_VIAJE_MARCA)
   })
 
