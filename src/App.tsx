@@ -1502,6 +1502,9 @@ export default function App({ motor, repoOverride }: AppProps) {
   }
   // Al llegar a cero, por el camino de siempre -handleStart y empezarCuentaDePausa-. Con movimiento reducido no hay
   // salida: el círculo se va con la cuenta.
+  // -revisión del PR 207, 22-12-2026- Aquí la pastilla solo se encuentra si ya estaba montada -con los controles a la
+  // vista-: casi siempre se monta en el mismo cambio que deja la cuenta en null, así que esta búsqueda la perdía y el
+  // círculo se achicaba siempre. La que vale es la del efecto de diseño de más abajo, con la pastilla ya montada.
   const empezarSalidaCuenta = () => {
     quitarSalidaCuenta()
     if (movimientoApagado()) return
@@ -1533,6 +1536,18 @@ export default function App({ motor, repoOverride }: AppProps) {
       cancelarCuentaRegresiva()
     }
   }, [cancelarCuentaRegresiva])
+
+  // -revisión del PR 207, 22-12-2026- AL LLEGAR A CERO, EL CÍRCULO SE CONVIERTE EN LA PASTILLA DEL TIEMPO. La pastilla se
+  // monta en el mismo cambio que deja la cuenta en null, después de empezarSalidaCuenta: se busca aquí, ya montada y
+  // antes de pintar, para que el primer cuadro de la salida ya vaya hacia ella. Sin pastilla, 'apagar' se queda: se
+  // achica y se apaga, como antes. Medido por la sesión de diseño a 412x915: el círculo terminaba en [158,740,254,836]
+  // con la pastilla en [131,727,281,767]; con esto termina en [132,726,280,772]. Antes, sin este efecto.
+  useLayoutEffect(() => {
+    if (salidaCuenta !== 'apagar') return
+    const pastilla = document.querySelector('.pastilla-tiempo') as HTMLElement | null
+    const r = pastilla ? pastilla.getBoundingClientRect() : null
+    if (r && r.width > 0) setSalidaCuenta({ left: r.left, top: r.top, width: r.width, height: r.height })
+  }, [salidaCuenta])
 
   // -cuenta-321, 22-12-2026- DÓNDE VA EL CÍRCULO. Se mide al empezar la cuenta, cuando aparecen o se van los
   // controles -tocar la pantalla durante la cuenta-, al girar y al cambiar el tamaño. Durante la salida queda donde

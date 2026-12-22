@@ -143,6 +143,8 @@ function Circulo({ valor, saliente, animar, circulo }: { valor: number | null; s
       data-forma="circulo"
       data-aro={circulo.aro}
       data-fondo={circulo.fondo}
+      // -revisión del PR 207- Hacia dónde se va al llegar a cero: la pastilla del tiempo o apagarse. Antes, sin esto.
+      data-salida={!saliendo ? undefined : saliendo === 'apagar' ? 'apagar' : 'pastilla'}
       data-animada={animar ? 'si' : 'no'}
       aria-hidden={valor === null ? 'true' : undefined}
     >
