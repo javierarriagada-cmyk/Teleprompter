@@ -393,6 +393,21 @@ body {
   color: var(--color-texto);
 }
 
+/* -cuenta-321, salvaguarda, 22-12-2026- LA PÁGINA NUNCA QUEDA MÁS ANCHA QUE LA PANTALLA, aunque mañana otra pieza se salga
+   de lado. El 22-12 la portada de atrás de Leer y Grabar repetía su entrada desde translateX(24px) y la página llegaba
+   a 436 en 412 y a 824 en 800; en tablet de pie, una vez se quedó así -arreglado aparte, en movimiento.tsx-. Probado
+   en el navegador por la sesión de diseño, con esa animación todavía puesta: solo en html no sirve -llega a 824 y 436
+   y en la tablet quedó pegada-; minimum-scale=1 en el viewport, a medias -la pantalla mide bien, pero la página se
+   corre de lado-; en html, body y #root, sí: innerWidth y scrollWidth quedan en el ancho de la pantalla.
+   Ojo, overflow-x: hidden vuelve a body y a #root contenedores de desplazamiento: algo con position: sticky dentro
+   se pegaría a ellos y no a la pantalla. El 22-12 no hay ningún sticky en src/. overflow-x: clip no lo haría, pero
+   la WebView 81 no lo conoce. Antes, sin esta regla. */
+html,
+body,
+#root {
+  overflow-x: hidden;
+}
+
 /* EL DESTELLO AZUL DE ANDROID NO ES NUESTRO Y NO LO QUEREMOS.
    El WebView pinta un rectangulo azul translucido sobre cualquier cosa que
    toques. Es el aviso por omision del sistema para paginas web que no tienen
