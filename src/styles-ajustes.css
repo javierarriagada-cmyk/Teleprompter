@@ -2019,3 +2019,227 @@ button.fila-ajuste:active,
 .tarjeta-sigo-mas-beneficios-cortos li { display: flex; align-items: center; gap: 8px; }
 .tarjeta-sigo-mas-beneficios-cortos .tarjeta-sigo-mas-icono { color: var(--color-grabando); display: flex; }
 .tarjeta-sigo-mas.apretada .tarjeta-sigo-mas-boton { min-height: 40px; height: 40px; padding: 0 16px; border-radius: 20px; }
+
+/* ============================================================================================
+   -cuadro pequeño, 22-12-2026- EL CUADRO PEQUEÑO. El bloque E abrió cada opción en su propia pantalla; con dos a cinco
+   opciones quedaba casi vacía. Vuelve el cuadro, con mejor forma y movimiento -37-cuadro-pequeno.mp4,
+   39-fichas-vivas.mp4-, en todas las piezas que lo comparten: Ajustes, el modo de lectura, el idioma del guion y la cuenta.
+   Esquinas de 26, relleno de 6, fondo --bg-menu con el canto y la sombra de hoy, de 196 a 280 de ancho. Cada opción de 48
+   con 2 entre ellas, su fondo suave y esquinas de 6 -20 arriba de la primera y abajo de la última-. La elegida va en una
+   pastilla de 24 con el color del texto, y su letra y su ✓ en --bg-menu, a 600. La pastilla es un solo elemento que se
+   mueve detrás -.pastilla-menu, MenuAdjuntoAjustes-.
+   Antes -las reglas de arriba, sin cambios-: min-width 220, border-radius var(--forma-grande), padding 6px 0, opciones
+   sin fondo y la elegida con su ::before de --menu-elegida-fondo.
+   ============================================================================================ */
+.menu-adjunto-ajustes {
+  min-width: 196px;
+  max-width: 280px;
+  border-radius: 26px;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.contenido-menu-adjunto { position: relative; z-index: 1; }
+.pastilla-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 24px;
+  background: var(--color-texto);
+  pointer-events: none;
+  will-change: transform;
+}
+.menu-adjunto-ajustes .lista-menu-adjunto { gap: 2px; }
+.menu-adjunto-ajustes .fila-menu-adjunto {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background-color: var(--menu-opcion-fondo);
+}
+.menu-adjunto-ajustes .lista-menu-adjunto > .fila-menu-adjunto:first-child { border-top-left-radius: 20px; border-top-right-radius: 20px; }
+.menu-adjunto-ajustes .lista-menu-adjunto > .fila-menu-adjunto:last-child { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+.menu-adjunto-ajustes .fila-menu-adjunto.elegida {
+  background-color: transparent;
+  color: var(--bg-menu);
+  font-weight: 600;
+}
+.menu-adjunto-ajustes .fila-menu-adjunto.elegida .check-menu-adjunto { color: var(--bg-menu); }
+.menu-adjunto-ajustes .fila-menu-adjunto.elegida::before { display: none; }
+.menu-adjunto-ajustes .fila-menu-adjunto.elegida:active { background-color: transparent; }
+.check-menu-adjunto { display: inline-flex; align-items: center; justify-content: center; width: 20px; }
+.check-menu-adjunto svg { display: block; }
+/* La fila -o la ficha- tocada, resaltada mientras su cuadro está abierto. La ficha conserva sus esquinas, y la de colores
+   no cambia de color. */
+.envoltorio-fila-con-menu.cuadro-abierto > .fila-ajuste { background-color: var(--estado-apretado); border-radius: 16px; }
+.envoltorio-ficha-ajuste.cuadro-abierto > .ficha-ajuste:not(.ficha-colores) { filter: brightness(1.22); }
+[data-tema="claro"] .envoltorio-ficha-ajuste.cuadro-abierto > .ficha-ajuste:not(.ficha-colores) { filter: brightness(0.96); }
+
+/* ============================================================================================
+   -cuadro pequeño, 22-12-2026- LAS FICHAS VIVAS -solo en la pantalla propia, FichasAjustes.tsx-. Lectura en cuatro fichas
+   de 112, de a dos; Pantalla y Apariencia en fichas bajas de 68. Esquinas de 24, 8 entre fichas. Fondo
+   --bg-ficha-ajustes, con un canto muy suave en claro. Si un texto no cabe, el nombre salta a dos renglones y la
+   ficha crece: nada se corta ni se achica.
+   ============================================================================================ */
+.fichas-ajustes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+.envoltorio-ficha-ajuste { position: relative; min-width: 0; }
+.ficha-ajuste {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 24px;
+  background: var(--bg-ficha-ajustes);
+  color: var(--color-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms var(--curva-normal, ease), filter 120ms linear;
+}
+.ficha-ajuste:active { transform: scale(0.97); }
+[data-tema="claro"] .ficha-ajuste { box-shadow: 0 0 0 1px rgba(60, 40, 30, 0.07); }
+.ficha-ajuste-nombre {
+  display: block;
+  font-size: var(--texto-cuerpo);
+  font-weight: 600;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.ficha-ajuste-valor {
+  display: block;
+  font-size: var(--texto-meta);
+  line-height: 17px;
+  opacity: 0.72;
+}
+.ficha-lectura {
+  min-height: 112px;
+  padding: 14px 16px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.ficha-ajuste-muestra {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  margin-bottom: auto;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ficha-aa-tamano {
+  display: inline-block;
+  line-height: 1;
+  transform-origin: left center;
+  transition: transform var(--ms-resorte-rapido-espacial, 350ms) var(--resorte-rapido-espacial, cubic-bezier(0.42, 1.67, 0.21, 0.9));
+}
+.ficha-ag {
+  font-size: var(--texto-ficha-muestra);
+  font-weight: 600;
+  line-height: 1;
+  transition: opacity 200ms linear;
+}
+.ficha-ag + .ficha-ag { margin-left: 14px; }
+.ficha-renglones {
+  display: grid;
+  gap: 7px;
+  transition: width var(--ms-resorte-rapido-espacial, 350ms) var(--resorte-rapido-espacial, cubic-bezier(0.42, 1.67, 0.21, 0.9));
+}
+.ficha-renglones i { display: block; height: 5px; border-radius: 3px; background: currentColor; }
+.ficha-renglones i:nth-child(2) { width: 92%; opacity: 0.6; }
+.ficha-renglones i:nth-child(3) { width: 70%; opacity: 0.35; }
+.ficha-aa-colores { font-size: var(--texto-ficha-muestra); font-weight: 600; line-height: 1; }
+/* La de colores lleva siempre un canto de 1 px: el negro no se pierde en oscuro ni el blanco en claro. */
+.ficha-colores,
+[data-tema="claro"] .ficha-colores { box-shadow: inset 0 0 0 1px rgba(128, 120, 116, 0.35); }
+.ficha-colores-derrame {
+  position: absolute;
+  inset: 0;
+  padding: 14px 16px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ficha-baja {
+  min-height: 68px;
+  padding: 12px 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: transform 120ms var(--curva-normal, ease), background-color 200ms linear, color 200ms linear, border-radius 200ms var(--curva-normal, ease), filter 120ms linear;
+}
+.ficha-baja-icono { display: flex; flex: none; width: 22px; height: 22px; align-items: center; justify-content: center; }
+.ficha-baja-icono svg { width: 22px; height: 22px; }
+.ficha-baja-textos { display: flex; flex-direction: column; min-width: 0; }
+/* Espejo y Mostrar tiempo encendidos: el fondo del texto con la letra inversa, y esquinas de 34. */
+.ficha-interruptor.encendida {
+  background: var(--color-texto);
+  color: var(--bg-suelo);
+  border-radius: 34px;
+}
+/* LO DEMÁS SIGUE EN LISTA, EN SEGMENTOS: 66 de alto, 3 entre filas, esquinas de 7 -24 en los extremos-, el ícono en un
+   círculo de 40. */
+.ajustes-pantalla .segmentos-ajustes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.ajustes-pantalla .segmentos-ajustes > .fila-ajuste,
+.ajustes-pantalla .segmentos-ajustes > .envoltorio-fila-con-menu > .fila-ajuste {
+  min-height: 66px;
+  padding: 0 16px 0 14px;
+  gap: 14px;
+  border-bottom: 0;
+  border-radius: 7px;
+  background-color: var(--bg-ficha-ajustes);
+}
+.ajustes-pantalla .segmentos-ajustes > :first-child,
+.ajustes-pantalla .segmentos-ajustes > :first-child > .fila-ajuste { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+.ajustes-pantalla .segmentos-ajustes > :last-child,
+.ajustes-pantalla .segmentos-ajustes > :last-child > .fila-ajuste { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+[data-tema="claro"] .ajustes-pantalla .segmentos-ajustes > .fila-ajuste { box-shadow: 0 0 0 1px rgba(60, 40, 30, 0.07); }
+.ajustes-pantalla .segmentos-ajustes .fila-ajuste-icono {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: rgba(128, 120, 116, 0.18);
+  color: var(--color-texto);
+}
+/* Los títulos de sección, en esta pantalla: 15, a 600, en minúsculas normales y sin espaciado. Antes, los de siempre:
+   11 en mayúsculas espaciadas -.dock-seccion-. */
+.ajustes-pantalla .dock-seccion {
+  margin: 20px 8px 8px;
+  font-size: var(--texto-cuerpo);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-texto);
+  opacity: 0.8;
+}
+/* TABLETA: desde 600 de ancho, el contenido mide 760 como máximo, centrado y con 24 de margen mínimo. Lectura pasa a
+   cuatro fichas en una fila. */
+@media (min-width: 600px) {
+  .ajustes-pantalla .ajustes-desplazable > * {
+    width: min(760px, calc(100% - 16px));
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+  }
+  .ajustes-pantalla .ajustes-desplazable { padding-left: 24px; padding-right: 24px; }
+  .ajustes-pantalla .fichas-lectura { grid-template-columns: repeat(4, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ficha-ajuste, .ficha-baja, .ficha-aa-tamano, .ficha-ag, .ficha-renglones { transition: none; }
+  .ficha-ajuste:active { transform: none; }
+}

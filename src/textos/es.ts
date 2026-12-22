@@ -25,7 +25,11 @@ export const es = {
   tema: 'Tema',
   temaClaro: 'Claro',
   temaOscuro: 'Oscuro',
-  idiomaDeLaApp: 'Idioma de la app',
+  // -cuadro pequeño, 22-12-2026- En la ficha de Ajustes, corto. Antes: idiomaDeLaApp: 'Idioma de la app',
+  idiomaDeLaApp: 'Idioma',
+  // -cuadro pequeño, 22-12-2026- El valor de las fichas Espejo y Mostrar tiempo de Ajustes.
+  ajusteSi: 'Sí',
+  ajusteNo: 'No',
   buscar: 'Buscar',
   guiones: 'Guiones',
   archivados: 'Archivados',

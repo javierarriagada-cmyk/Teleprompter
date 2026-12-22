@@ -21,6 +21,9 @@ export const pt: Textos = {
   temaClaro: 'Claro',
   temaOscuro: 'Escuro',
   idiomaDeLaApp: 'Idioma do app',
+  // -cuadro pequeño, 22-12-2026- El valor de las fichas Espejo y Mostrar tiempo de Ajustes.
+  ajusteSi: 'Sim',
+  ajusteNo: 'Não',
   buscar: 'Pesquisar',
   guiones: 'Roteiros',
   archivados: 'Arquivados',
