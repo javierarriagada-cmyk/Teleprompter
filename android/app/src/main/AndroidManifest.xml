@@ -77,6 +77,17 @@
 
         </activity>
 
+        <!-- LA OFERTA DE SIGO+, CON TEMA OSCURO -apertura, 22-12-2026, encargo de la apertura, punto 6-. Visto en un
+             Galaxy A10: un blanco de unos 250 ms al cerrar la oferta. La pantalla de la oferta es de RevenueCat
+             -PaywallActivity, purchases-ui 10.29.0-, que se declara sin tema y hereda el de la aplicación, AppTheme,
+             que es claro: ese blanco es el fondo de su ventana. Aquí solo se le pone un tema oscuro propio
+             -AppTheme.Oferta, values/styles.xml-: fondo @color/fondo_arranque e íconos claros en las barras. Nada de
+             la oferta cambia: la dibuja RevenueCat encima. exported en false, como la declara la librería. -->
+        <activity
+            android:name="com.revenuecat.purchases.ui.revenuecatui.activity.PaywallActivity"
+            android:theme="@style/AppTheme.Oferta"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

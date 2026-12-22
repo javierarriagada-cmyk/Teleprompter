@@ -47,6 +47,18 @@
     </style>
 
 
+    <!-- -apertura, 22-12-2026, encargo de la apertura, punto 6- EL TEMA DE LA OFERTA DE SIGO+ -PaywallActivity de
+         RevenueCat, AndroidManifest.xml-. Sin él, la oferta heredaba AppTheme, claro, y al cerrarla se veían unos
+         250 ms de blanco en un Galaxy A10. Oscuro, con el fondo de Sigo e íconos claros en las barras. Va solo en
+         values/: Sigo es oscuro siempre y nada en values-night/ lo pisa. -->
+    <style name="AppTheme.Oferta" parent="Theme.AppCompat.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/fondo_arranque</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
     <!-- -apertura, 22-12-2026, encargo de la apertura, punto 3- LA PANTALLA DE ANDROID MUESTRA SOLO EL CÍRCULO FINO,
          QUIETO -marca_arranque_circulo.xml-. La animación de la marca la dibuja Sigo, en una capa propia encima de la
          página -CapaDeArranque, MainActivity-: el destello de hoy aparecía cuando Android le entregaba a la app su
