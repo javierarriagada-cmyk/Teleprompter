@@ -878,8 +878,11 @@ describe('Pruebas TAREA 40: Los Ajustes, Agrupados y Completos (T183-T187)', () 
     // -como-las-mejores, bloque E, 21-12-2026- La tipografía se abre en su propia pantalla y se vuelve con la flecha. Antes: la capa del menú adjunto,
     // capa-dialogo-ajustes, sin «Listo», y tocarla lo cerraba.
     expect(screen.getByTestId('dialogo-tipo')).toBeTruthy()
-    expect(screen.getByTestId('ajustes-opcion').textContent).not.toContain('Listo')
-    fireEvent.click(screen.getByTestId('btn-volver-opcion'))
+    // -cuadro pequeño, 22-12-2026- Vuelve el cuadro: sin «Listo», y tocar afuera lo cierra. Antes:
+    // expect(screen.getByTestId('ajustes-opcion').textContent).not.toContain('Listo')
+    // fireEvent.click(screen.getByTestId('btn-volver-opcion'))
+    expect(screen.getByTestId('dialogo-tipo').textContent).not.toContain('Listo')
+    fireEvent.click(screen.getByTestId('capa-dialogo-ajustes'))
     expect(screen.queryByTestId('dialogo-tipo')).toBeNull()
     fireEvent.click(screen.getByTestId('btn-cerrar-ajustes-toma'))
     expect(cerrar).toHaveBeenCalledTimes(1)

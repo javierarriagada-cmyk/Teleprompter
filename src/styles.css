@@ -34,6 +34,10 @@
   --bg-superficie: #221F1D;
   --bg-panel: #2D2927;
   --bg-menu: #383432;
+  /* -cuadro pequeño, 22-12-2026- El fondo de las fichas vivas y de los segmentos de Ajustes -FichasAjustes.tsx-. */
+  --bg-ficha-ajustes: #262321;
+  /* El fondo suave de cada opción del cuadro pequeño. */
+  --menu-opcion-fondo: rgba(255, 255, 255, 0.055);
   --color-separador: #4B4643;
   --color-borde: #968F8B;
   --color-apagado: #CAC5C2;
@@ -85,6 +89,8 @@
   --texto-titular: 36px;
   /* -como-las-mejores, bloque 0, 21-12-2026- La duración grande de la tarjeta del cierre. */
   --texto-cierre-duracion: 44px;
+  /* -cuadro pequeño, 22-12-2026- La «Ag» y la «Aa» de colores de las fichas vivas de Ajustes. */
+  --texto-ficha-muestra: 34px;
 
   --aire-1: 4px;
   --aire-2: 8px;
@@ -198,6 +204,10 @@
   --bg-superficie: #FFFFFF;
   --bg-panel: #FFFFFF;
   --bg-menu: #FFFFFF;
+  /* -cuadro pequeño, 22-12-2026- El fondo de las fichas vivas y de los segmentos de Ajustes -FichasAjustes.tsx-. */
+  --bg-ficha-ajustes: #FFFFFF;
+  /* El fondo suave de cada opción del cuadro pequeño. */
+  --menu-opcion-fondo: rgba(60, 40, 30, 0.055);
   --color-separador: #E4E0D9;
   --color-texto: #1A1815;
   /* EL CONTRASTE DEL GRIS SECUNDARIO -28-09-2026-. #78706A sobre #F3F1ED daba 4,3 a 1;
@@ -287,6 +297,10 @@
   --bg-superficie: #221F1D;
   --bg-panel: #2D2927;
   --bg-menu: #383432;
+  /* -cuadro pequeño, 22-12-2026- El fondo de las fichas vivas y de los segmentos de Ajustes -FichasAjustes.tsx-. */
+  --bg-ficha-ajustes: #262321;
+  /* El fondo suave de cada opción del cuadro pequeño. */
+  --menu-opcion-fondo: rgba(255, 255, 255, 0.055);
   --color-separador: #4B4643;
   --color-borde: #968F8B;
   --color-sugerencia: #968F8B;

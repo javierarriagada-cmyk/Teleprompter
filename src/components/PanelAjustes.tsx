@@ -19,10 +19,11 @@ import {
   AjustesLectura, FilaAjuste, MenuAdjuntoAjustes, CheckMenu, MuestraLectura, FilasLectura, FilasPantalla,
   MenuLectura, esMenuLectura, useAnclasLectura,
   // -como-las-mejores, bloque E, 21-12-2026- El lugar de la opción en la pantalla propia.
-  ContextoSubpantallaAjustes
+  // -cuadro pequeño, 22-12-2026- Sin ContextoSubpantallaAjustes: el cuadro va pegado a su fila en todas las puertas.
 } from './FilasAjustesLectura'
 // -como-las-mejores, bloque E, 21-12-2026- La transición de una pantalla de Ajustes a otra.
 import { ejeCompartido, MS_EJE_COMPARTIDO } from './ejeCompartido'
+import { FichasLectura, FichasPantalla, FichaBaja } from './FichasAjustes'
 import { hayCalidad } from './FichasListo'
 // -proxima-version, 2026-11-07- el nombre de cada calidad en el menú de Calidad.
 import { etiquetaCalidad } from '../lib/camara'
@@ -196,16 +197,19 @@ export function PanelAjustes({
   // donde la opción dibuja sus elecciones -ContextoSubpantallaAjustes-.
   const [bajada, setBajada] = useState(0)
   const capaPrincipalRef = useRef<HTMLDivElement | null>(null)
-  const capaOpcionRef = useRef<HTMLDivElement | null>(null)
-  const [lugarOpcion, setLugarOpcion] = useState<HTMLDivElement | null>(null)
-  const menuAnteriorRef = useRef<MenuPanel>(null)
+  // -cuadro pequeño, 22-12-2026- Sin la capa de la opción. Antes:
+  // const capaOpcionRef = useRef<HTMLDivElement | null>(null)
+  // const [lugarOpcion, setLugarOpcion] = useState<HTMLDivElement | null>(null)
+  // const menuAnteriorRef = useRef<MenuPanel>(null)
   const acercaAnteriorRef = useRef(false)
-  useLayoutEffect(() => {
-    const antes = menuAnteriorRef.current
-    menuAnteriorRef.current = menu
-    if (!comoPantalla) return
-    if (antes === null && menu !== null) ejeCompartido(capaPrincipalRef.current, capaOpcionRef.current, false)
-  }, [menu, comoPantalla])
+  // -cuadro pequeño, 22-12-2026- Las opciones vuelven al cuadro: ya no hay capa de la opción que entre con el eje
+  // compartido. «Acerca de Sigo» sí lo sigue usando -el efecto de abajo-. Antes:
+  // useLayoutEffect(() => {
+  //   const antes = menuAnteriorRef.current
+  //   menuAnteriorRef.current = menu
+  //   if (!comoPantalla) return
+  //   if (antes === null && menu !== null) ejeCompartido(capaPrincipalRef.current, capaOpcionRef.current, false)
+  // }, [menu, comoPantalla])
   useLayoutEffect(() => {
     const antes = acercaAnteriorRef.current
     acercaAnteriorRef.current = acerca
@@ -213,27 +217,52 @@ export function PanelAjustes({
     setBajada(0)
     ejeCompartido(null, capaPrincipalRef.current, !acerca)
   }, [acerca, comoPantalla])
+  // -cuadro pequeño, 22-12-2026- AL ENTRAR A AJUSTES, los bloques suben 46 px y aparecen uno tras otro, 55 ms entre ellos y
+  // unos 400 cada uno. Una sola vez por entrada -no se repite al volver de «Acerca de Sigo», que vuelve a dibujar la
+  // lista-. Son animaciones, no estados: se puede tocar y desplazar desde el primer instante.
+  useLayoutEffect(() => {
+    if (!comoPantalla || movimientoApagado()) return
+    const lista = capaPrincipalRef.current?.querySelector('.ajustes-desplazable')
+    if (!lista) return
+    const bloques: HTMLElement[] = []
+    Array.from(lista.children).forEach((hijo) => {
+      if (hijo.classList.contains('dock-panel-cuerpo')) bloques.push(...(Array.from(hijo.children) as HTMLElement[]))
+      else bloques.push(hijo as HTMLElement)
+    })
+    bloques.forEach((b, i) => {
+      if (typeof b.animate !== 'function') return
+      b.animate(
+        [{ opacity: 0, transform: 'translateY(46px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 400, delay: i * 55, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' }
+      )
+    })
+  }, [])
   // Cerrar la opción. En la pantalla propia, la opción se va hacia la derecha y Ajustes vuelve desde la izquierda:
   // como sus elecciones se desmontan al cerrar, lo que se va es una copia de la capa.
+  // -cuadro pequeño, 22-12-2026- Cerrar el cuadro ya no usa el eje compartido: el cuadro vuelve a su fila con su propia
+  // copia de dibujo -movimientoCuadro.ts, MenuAdjuntoAjustes-. Antes, todo el cuerpo de abajo.
   function cerrarMenu() {
-    if (comoPantalla && menu !== null && capaOpcionRef.current && !movimientoApagado() && typeof capaOpcionRef.current.animate === 'function') {
-      const capa = capaOpcionRef.current
-      const copia = capa.cloneNode(true) as HTMLElement
-      // La copia es solo dibujo: sin testid, sin ids ni roles que la confundan con la de verdad.
-      copia.removeAttribute('data-testid')
-      copia.querySelectorAll('[data-testid], [id], [role]').forEach((el) => {
-        el.removeAttribute('data-testid')
-        el.removeAttribute('id')
-        el.removeAttribute('role')
-      })
-      copia.setAttribute('aria-hidden', 'true')
-      copia.style.pointerEvents = 'none'
-      capa.parentElement?.appendChild(copia)
-      ejeCompartido(copia, capaPrincipalRef.current, true)
-      setTimeout(() => copia.remove(), MS_EJE_COMPARTIDO + 20)
-    }
     setMenu(null)
   }
+  // function cerrarMenu() {
+  //   if (comoPantalla && menu !== null && capaOpcionRef.current && !movimientoApagado() && typeof capaOpcionRef.current.animate === 'function') {
+  //     const capa = capaOpcionRef.current
+  //     const copia = capa.cloneNode(true) as HTMLElement
+  //     // La copia es solo dibujo: sin testid, sin ids ni roles que la confundan con la de verdad.
+  //     copia.removeAttribute('data-testid')
+  //     copia.querySelectorAll('[data-testid], [id], [role]').forEach((el) => {
+  //       el.removeAttribute('data-testid')
+  //       el.removeAttribute('id')
+  //       el.removeAttribute('role')
+  //     })
+  //     copia.setAttribute('aria-hidden', 'true')
+  //     copia.style.pointerEvents = 'none'
+  //     capa.parentElement?.appendChild(copia)
+  //     ejeCompartido(copia, capaPrincipalRef.current, true)
+  //     setTimeout(() => copia.remove(), MS_EJE_COMPARTIDO + 20)
+  //   }
+  //   setMenu(null)
+  // }
 
   const [licencias, setLicencias] = useState(false)
   const anclasLectura = useAnclasLectura()
@@ -681,6 +710,10 @@ export function PanelAjustes({
                 <>
                   <h3 className="dock-seccion">{t('seccionLectura')}</h3>
                   {/* Antes: FilasLectura iba suelto bajo h3.dock-seccion */}
+                  {/* -cuadro pequeño, 22-12-2026- En la pantalla propia, las fichas vivas; en el panel de Leer y Grabar, las filas. */}
+                  {comoPantalla ? (
+                    <FichasLectura ajustes={ajustesLectura} anclas={anclasLectura} dialogo={menu} setDialogo={setMenu} />
+                  ) : (
                   <div className="tarjeta-seccion-ajustes">
                     <FilasLectura
                       ajustes={ajustesLectura}
@@ -689,13 +722,15 @@ export function PanelAjustes({
                       setDialogo={setMenu}
                     />
                   </div>
+                  )}
                 </>
               )}
               {con('video') && video && (
                 <>
                   <h3 className="dock-seccion">{t('seccionVideo')}</h3>
                   {/* Antes: las filas de la sección video iban sueltas bajo h3.dock-seccion */}
-                  <div className="tarjeta-seccion-ajustes">
+                  {/* -cuadro pequeño, 22-12-2026- En la pantalla propia va en segmentos, como Ayuda. Antes: <div className="tarjeta-seccion-ajustes"> */}
+                  <div className={`tarjeta-seccion-ajustes${comoPantalla ? ' segmentos-ajustes' : ''}`}>
                     {/* Calidad, con la misma condición de hoy -hayCalidad-. Sin ícono: Calidad no tiene uno en
                         Sigo, y no se dibuja ninguno nuevo; el hueco del ícono queda para que alinee. */}
                     {mostrarCalidad && (
@@ -742,15 +777,41 @@ export function PanelAjustes({
                 <>
                   <h3 className="dock-seccion">{t('seccionPantalla')}</h3>
                   {/* Antes: FilasPantalla iba suelto bajo h3.dock-seccion */}
+                  {/* -cuadro pequeño, 22-12-2026- En la pantalla propia, Espejo y Mostrar tiempo son fichas que son el interruptor. */}
+                  {comoPantalla ? (
+                    <FichasPantalla ajustes={ajustesLectura} />
+                  ) : (
                   <div className="tarjeta-seccion-ajustes">
                     <FilasPantalla ajustes={ajustesLectura} />
                   </div>
+                  )}
                 </>
               )}
               {con('apariencia') && (
                 <>
                   <h3 className="dock-seccion">{t('seccionApariencia')}</h3>
                   {/* Antes: las filas de apariencia iban sueltas bajo h3.dock-seccion */}
+                  {/* -cuadro pequeño, 22-12-2026- En la pantalla propia, Tema e Idioma son fichas bajas que abren su cuadro. */}
+                  {comoPantalla ? (
+                    <div className="fichas-ajustes fichas-bajas" data-testid="fichas-apariencia">
+                      <FichaBaja
+                        testid="fila-tema"
+                        anclaRef={anclaTema}
+                        icono={<IconoTema tamano={22} />}
+                        nombre={t('tema')}
+                        valor={tema === 'claro' ? t('temaClaro') : t('temaOscuro')}
+                        onClick={() => alternarMenu('tema')}
+                      />
+                      <FichaBaja
+                        testid="fila-idioma"
+                        anclaRef={anclaIdioma}
+                        icono={<IconoIdioma tamano={22} />}
+                        nombre={t('idiomaDeLaApp')}
+                        valor={ENDONIMO_IDIOMA[idioma]}
+                        onClick={() => alternarMenu('idioma')}
+                      />
+                    </div>
+                  ) : (
                   <div className="tarjeta-seccion-ajustes">
                     <div className="envoltorio-fila-con-menu" ref={anclaTema}>
                       <FilaAjuste
@@ -772,6 +833,7 @@ export function PanelAjustes({
                       />
                     </div>
                   </div>
+                  )}
                 </>
               )}
               {/* -cuenta-google, orden A, 20-10-2026- Cuenta, entre Apariencia y Ayuda. Sale en las mismas
@@ -786,7 +848,8 @@ export function PanelAjustes({
               {conAcerca && conSuscripcion && (
                 <>
                   <h3 className="dock-seccion">{t('seccionSigo')}</h3>
-                  <div className="tarjeta-seccion-ajustes" data-testid="seccion-sigo-mas">
+                  {/* -cuadro pequeño, 22-12-2026- En segmentos en la pantalla propia. Antes: <div className="tarjeta-seccion-ajustes" data-testid="seccion-sigo-mas"> */}
+                  <div className={`tarjeta-seccion-ajustes${comoPantalla ? ' segmentos-ajustes' : ''}`} data-testid="seccion-sigo-mas">
                     <FilaAjuste
                       testid="fila-administrar-suscripcion"
                       icono={<IconoEstrella tamano={22} />}
@@ -806,7 +869,8 @@ export function PanelAjustes({
               {conAcerca && (
                 <>
                   <h3 className="dock-seccion">{t('seccionAyuda')}</h3>
-                  <div className="tarjeta-seccion-ajustes">
+                  {/* -cuadro pequeño, 22-12-2026- En segmentos en la pantalla propia. Antes: <div className="tarjeta-seccion-ajustes"> */}
+                  <div className={`tarjeta-seccion-ajustes${comoPantalla ? ' segmentos-ajustes' : ''}`}>
                     <FilaAjuste
                       testid="fila-ayuda"
                       icono={<IconoAyuda tamano={22} />}
@@ -843,7 +907,8 @@ export function PanelAjustes({
                 <>
                   <h3 className="dock-seccion">{t('seccionAcerca')}</h3>
                   {/* Antes: FilaAjuste acerca-de-sigo iba suelta bajo h3.dock-seccion */}
-                  <div className="tarjeta-seccion-ajustes">
+                  {/* -cuadro pequeño, 22-12-2026- En segmentos en la pantalla propia. Antes: <div className="tarjeta-seccion-ajustes"> */}
+                  <div className={`tarjeta-seccion-ajustes${comoPantalla ? ' segmentos-ajustes' : ''}`}>
                     <FilaAjuste
                       testid="fila-acerca-de-sigo"
                       icono={<IconoInfo tamano={22} />}
@@ -862,6 +927,7 @@ export function PanelAjustes({
         </EnvoltorioPantalla>
         {/* -como-las-mejores, bloque E, 21-12-2026- La capa de la opción: siempre montada en la pantalla propia -así su lugar existe antes de
             abrir-, a la vista solo con una opción abierta. */}
+        {/* -cuadro pequeño, 22-12-2026- Sin la capa de la opción: las opciones vuelven al cuadro pegado a su fila. Antes:
         {comoPantalla && (
           <div
             ref={capaOpcionRef}
@@ -886,15 +952,18 @@ export function PanelAjustes({
             </div>
           </div>
         )}
+        */}
       </div>
 
       {/* Los menús de las filas, afuera del vidrio -un fixed adentro de un ancestro que desenfoca se
           coloca contra él y no contra la pantalla-, en el lugar que pone el envoltorio. */}
       {/* -como-las-mejores, bloque E, 21-12-2026- En la pantalla propia, las elecciones van a la capa de la opción. Antes:
           {menus && (hostMenus ? createPortal(menus, hostMenus) : menus)} */}
+      {/* -cuadro pequeño, 22-12-2026- Sin el contexto de la subpantalla: el cuadro va pegado a su fila en todas las puertas. Antes:
       <ContextoSubpantallaAjustes.Provider value={comoPantalla ? lugarOpcion : null}>
         {menus && (hostMenus ? createPortal(menus, hostMenus) : menus)}
-      </ContextoSubpantallaAjustes.Provider>
+      </ContextoSubpantallaAjustes.Provider> */}
+      {menus && (hostMenus ? createPortal(menus, hostMenus) : menus)}
 
       {/* Licencias sigue siendo su propia pantalla, encima de todo y con el tema de la app. */}
       {licencias && createPortal(<PantallaLicencias onCerrar={() => setLicencias(false)} />, document.body)}
@@ -903,6 +972,7 @@ export function PanelAjustes({
 }
 
 // -como-las-mejores, bloque E, 21-12-2026- El título de cada opción en su pantalla: el mismo nombre de su fila.
+// -cuadro pequeño, 22-12-2026- Sin uso: las opciones volvieron al cuadro. Se queda por si se vuelve a la pantalla de la opción.
 const TITULO_OPCION: Record<Exclude<MenuPanel, null>, ClaveTexto> = {
   letra: 'tamanoLetra',
   tipo: 'tipografia',
