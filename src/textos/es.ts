@@ -181,7 +181,9 @@ export const es = {
   avisoMudo: 'No se oye audio en este archivo',
   // -aviso-video-guardado, 01-11-2026- Javier: basta decir que quedó guardado. Además «Películas» no era
   // exacto: el video queda en Movies/Sigo. Antes: galeriaGuardada: 'Quedó en la galería del teléfono, en Películas.',
-  galeriaGuardada: 'Tu video quedó guardado.',
+  // -avisos de guardado, B, 22-12-2026- El aviso nuevo, con su visto: corto y sin punto final. Antes:
+  // galeriaGuardada: 'Tu video quedó guardado.',
+  galeriaGuardada: 'Video guardado',
   galeriaNoSeGuardo: 'No se pudo guardar en la galería',
   galeriaNoSeGuardoPorque: 'No se pudo guardar en la galería: {detalle}',
   // C10, 01-12-2026: el {detalle} cuando el plugin rechaza con el código «exportacion».

@@ -2989,30 +2989,261 @@ button.btn-deformable.miniatura-banda:not(:active) {
    flota en las fichas -.panel-ficha: canto y sombra-, que se lee sobre cualquier imagen de la cámara, la
    letra de los títulos -18 px- y el indicador de carga de «Preparando la voz» -DockListo-. No oscurece
    la pantalla, porque es un aviso de un momento y no un diálogo, y la capa no recibe toques. */
+/* -avisos de guardado, A, 22-12-2026- «GUARDANDO LA TOMA…», LA PÍLDORA OSCURA -encargo-duet-avisos-de-guardado-22-dic,
+   referencia-guardando.css-. La sesión de diseño: al centro tapaba la cara, y el cuadrado blanco se veía anticuado.
+   Ahora va abajo, centrada, sin tapar nunca Parar, y es de la misma familia que «Video guardado» -.aviso-video-guardado-:
+   la misma píldora oscura en tema claro y oscuro. La capa no recibe toques. Sin gap en flexbox ni inset: el WebView 81
+   no los conoce -el encargo pide que ande ahí-; el aire va con margin. Antes:
+   .capa-guardando-toma {
+     position: fixed;
+     inset: 0;
+     z-index: 998;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     padding: var(--aire-4);
+     pointer-events: none;
+   }
+   .aviso-guardando-toma {
+     display: flex;
+     align-items: center;
+     min-height: 56px;
+     padding: 16px 24px;
+     border-radius: var(--forma-grande);
+     background-image: linear-gradient(var(--bg-superficie), var(--bg-superficie)), var(--sup-canto);
+     background-origin: border-box;
+     background-clip: padding-box, border-box;
+     border: 1px solid transparent;
+     box-shadow: var(--prot-sombra);
+     color: var(--color-texto);
+     font-size: var(--texto-titulo);
+     font-weight: 600;
+   }
+   */
 .capa-guardando-toma {
   position: fixed;
-  inset: 0;
+  left: 0;
+  right: 0;
   z-index: 998;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: var(--aire-4);
+  padding: 0 var(--aire-3);
+  box-sizing: border-box;
   pointer-events: none;
 }
-.aviso-guardando-toma {
+/* A2. De pie: 48 encima del círculo de Parar -72 de alto, a --circulo-desde-abajo-. */
+.capa-guardando-toma.lugar-de-pie {
+  bottom: calc(var(--circulo-desde-abajo) + 72px + 48px + env(safe-area-inset-bottom, 0px));
+}
+/* En la tableta de pie: 28 más arriba que el aviso de siempre encima del dock -styles-tableta.css-. */
+.capa-guardando-toma.lugar-tableta-vertical {
+  bottom: calc(var(--aviso-tab-v-abajo) + 28px + env(safe-area-inset-bottom, 0px));
+}
+/* De lado: a 24 del borde de abajo; izquierda y derecha las pone App -la columna del texto-. */
+.capa-guardando-toma.lugar-de-lado {
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+/* LA PÍLDORA OSCURA DE LOS DOS AVISOS DE GUARDADO. Los colores no son del tema: la misma en claro y en oscuro. */
+.aviso-guardando-toma,
+.aviso-video-guardado {
+  --aviso-oscuro-arriba: #332E2B;
+  --aviso-oscuro-abajo: #2A2623;
+  --aviso-oscuro-texto: #F3EFEC;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  min-height: 56px;
-  padding: 16px 24px;
-  border-radius: var(--forma-grande);
-  background-image: linear-gradient(var(--bg-superficie), var(--bg-superficie)), var(--sup-canto);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
+  min-height: 58px;
+  max-width: 100%;
   border: 1px solid transparent;
-  box-shadow: var(--prot-sombra);
-  color: var(--color-texto);
-  font-size: var(--texto-titulo);
+  /* Un canto claro muy fino: el borde transparente deja ver el segundo fondo, que es el canto. */
+  background: linear-gradient(var(--aviso-oscuro-arriba), var(--aviso-oscuro-abajo)) padding-box,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05)) border-box;
+  color: var(--aviso-oscuro-texto);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  font-size: var(--texto-cuerpo-grande); /* 16, de la escala -escalaLetra.test- */
   font-weight: 600;
+  /* Sube 28 px con fundido, con el resorte espacial -RESORTE_ESPACIAL, 500 ms-. */
+  animation: avisoOscuroEntra var(--ms-resorte-espacial) var(--resorte-espacial) both;
+}
+.aviso-guardando-toma {
+  padding: 12px 24px 12px 12px;
+  border-radius: 29px;
+}
+@keyframes avisoOscuroEntra {
+  from { opacity: 0; transform: translateY(28px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+/* A4. Al terminar se apaga en 150 ms -MS_SALE_GUARDANDO-. Es una animación y no una transición: la de entrada deja
+   su último cuadro puesto -both- y le ganaría a una transición de opacity. */
+.aviso-guardando-toma.saliendo {
+  animation: avisoGuardandoSale 150ms var(--curva-sale) forwards;
+}
+@keyframes avisoGuardandoSale {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+/* A1. EL ANILLO: 34, la pista gris -blanco al 16 %, trazo 3- y lo que gira encima -la bolita y su cola-. */
+.anillo-guardando {
+  position: relative;
+  flex-shrink: 0;
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin-right: 12px;
+  line-height: 0;
+}
+.anillo-guardando svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+.anillo-guardando-pista circle {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 3;
+}
+.anillo-guardando-cola {
+  fill: none;
+  stroke: var(--color-grabando);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.anillo-guardando-bola {
+  fill: #FF3B4B;
+}
+/* Una vuelta cada 1,1 s, sin pausa entre vueltas -la curva de la referencia: acelera y frena dentro de la vuelta,
+   pero empieza la siguiente sin quedarse quieta-. */
+.anillo-guardando-giro {
+  transform-origin: 50% 50%;
+  animation: anilloGuardandoGira 1100ms cubic-bezier(0.45, 0.15, 0.55, 0.85) infinite;
+}
+@keyframes anilloGuardandoGira {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+/* A5. Con las animaciones apagadas: completo, con la bolita quieta arriba. .quieto lo pone el componente con
+   movimientoApagado(); la consulta de abajo es la misma preferencia, para que la hoja no dependa del JS. */
+.aviso-guardando-toma.quieto,
+.aviso-guardando-toma.quieto .anillo-guardando-giro {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-guardando-toma,
+  .aviso-guardando-toma .anillo-guardando-giro {
+    animation: none;
+  }
+}
+/* A3. EL RELOJ Y EL MICRÓFONO DE ABAJO SE APAGAN mientras está el aviso -App pone data-guardando en la lectura-.
+   Solo la opacidad: nada se mueve de su lugar. */
+[data-guardando="si"] .pastilla-tiempo-lugar {
+  opacity: 0;
+  transition: opacity 150ms var(--curva-normal);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-guardando="si"] .pastilla-tiempo-lugar {
+    transition: none;
+  }
+}
+
+/* -avisos de guardado, B, 22-12-2026- «VIDEO GUARDADO» -referencia-video-guardado.css-. La misma píldora oscura de
+   «Guardando la toma…» -arriba, .aviso-video-guardado comparte sus colores, canto, sombra, letra y entrada-, sin
+   miniatura: el círculo rojo con su visto a la izquierda. La capa no recibe toques -se puede tocar el video a través
+   de ella-; solo la píldora con Compartir los recibe. Dónde va lo pone AvisoVideoGuardado en la capa. Sin gap en
+   flexbox: el aire va con margin -WebView 81-. Antes, este aviso era el aviso breve de siempre -.aviso-breve-. */
+.capa-video-guardado {
+  position: fixed;
+  z-index: 999;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.aviso-video-guardado {
+  padding: 12px 24px 12px 12px;
+  border-radius: 28px;
+  pointer-events: none;
+}
+/* B4. Con Compartir: el botón a la derecha, de 48 de alto, y la píldora sí recibe toques. */
+.aviso-video-guardado.con-accion {
+  padding: 4px 4px 4px 12px;
+  pointer-events: auto;
+}
+.aviso-video-guardado .texto-video-guardado {
+  min-width: 0;
+}
+.aviso-video-guardado.con-accion .texto-video-guardado {
+  margin-right: 16px;
+}
+.btn-compartir-aviso-guardado {
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 24px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--aviso-oscuro-texto);
+  font: inherit;
+  cursor: pointer;
+}
+/* B1. El círculo de 32 en --color-grabando, con el visto blanco. */
+.visto-guardado {
+  flex-shrink: 0;
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin-right: 12px;
+  line-height: 0;
+  /* B2. Aparece a los 220 ms, en 350 ms, con el resorte rápido espacial -RESORTE_RAPIDO_ESPACIAL-. */
+  animation: vistoGuardadoAparece var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial) 220ms both;
+}
+.visto-guardado svg {
+  display: block;
+}
+.visto-guardado circle {
+  fill: var(--color-grabando);
+}
+.visto-guardado-trazo {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  /* B2. El visto se dibuja a los 400 ms, en 260 ms, con la curva normal -CURVA_NORMAL-. */
+  animation: vistoGuardadoTrazo 260ms var(--curva-normal) 400ms both;
+}
+@keyframes vistoGuardadoAparece {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vistoGuardadoTrazo {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+/* B2. Al irse baja 12 px y se apaga en 200 ms -CURVA_SALE, MS_SALE_VIDEO_GUARDADO-. */
+.aviso-video-guardado.saliendo {
+  animation: videoGuardadoSale 200ms var(--curva-sale) forwards;
+}
+@keyframes videoGuardadoSale {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(12px); }
+}
+/* Con las animaciones apagadas aparece completo y se va sin moverse -useAviso lo borra de golpe-. */
+.aviso-video-guardado.quieto,
+.aviso-video-guardado.quieto .visto-guardado,
+.aviso-video-guardado.quieto .visto-guardado-trazo {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-video-guardado,
+  .aviso-video-guardado .visto-guardado,
+  .aviso-video-guardado .visto-guardado-trazo {
+    animation: none;
+  }
 }
 
 /* SELECCIÓN DE TOMAS -tarea 94, 05-10-2026-. La barra reemplaza la de la portada.

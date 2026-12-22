@@ -3,6 +3,7 @@
 // cerrarAviso hace lo que hacia el boton de accion antes de ejecutarla: limpia el
 // temporizador y quita el aviso.
 import { useCallback, useRef, useState } from 'react'
+import { movimientoApagado } from '../lib/movimientoApagado'
 
 export interface AvisoInfo {
   texto: string
@@ -29,7 +30,22 @@ export interface AvisoInfo {
   // -cobro-visible avisos, 2026-10-28- Segunda línea (peso 400). Lectura del minuto 2;
   // grabación no la pasa. Antes: el aviso de lectura iba en una sola cadena.
   textoSecundario?: string
+  // -avisos de guardado, B, 22-12-2026- «VIDEO GUARDADO»: la toma -idToma- y la copia recién guardada en la galería -uri-.
+  // Con esto el aviso sabe si el visor está abierto en ESA toma -va sobre el video- y qué comparte su botón. compartible
+  // se decide al aparecer: con el visor cerrado y en la portada lleva Compartir -AvisoBreve, AvisoVideoGuardado-.
+  guardado?: { idToma: string | null; uri: string | null; compartible: boolean }
+  // Los 200 ms en que «Video guardado» se va -baja 12 y se apaga-. Los demás avisos se van de golpe, como siempre.
+  saliendo?: boolean
+  // Cuál aviso es: cambia con cada mostrarAviso. AvisoBreve lo usa de key para que un aviso nuevo empiece su entrada.
+  serie?: number
 }
+
+// -avisos de guardado, B2- Lo que dura la salida de «Video guardado». El mismo número que .aviso-video-guardado.saliendo.
+export const MS_SALE_VIDEO_GUARDADO = 200
+// -avisos de guardado, B3 y B4- Lo que dura «Video guardado»: 4 s el corto, 10 s el que lleva Compartir. Son los de los
+// avisos del propio Android -SnackbarHost de Material 3: SnackbarDuration.Short y Long-.
+export const MS_AVISO_CORTO = 4000
+export const MS_AVISO_LARGO = 10000
 
 // El color de la acción del aviso, solo con variables que ya existen: --color-texto es el del texto del
 // aviso -AvisoBreve-, --aviso-accion el rojo de borrar.
@@ -44,7 +60,11 @@ export function colorAccionAviso(info: AvisoInfo): string {
 
 export function useAviso() {
   const [avisoInfo, setAvisoInfo] = useState<AvisoInfo | null>(null)
+  // UN SOLO TEMPORIZADOR, también durante la salida de «Video guardado» -avisos de guardado, B6-: el que borra el aviso
+  // y el que termina su salida van aquí, así que un aviso nuevo -mostrarAviso- o cerrarAviso los cancelan a los dos y
+  // un temporizador viejo nunca borra un aviso nuevo.
   const timerAvisoRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const serieRef = useRef<number>(0)
 
   const mostrarAviso = useCallback((
     msg: string,
@@ -53,9 +73,11 @@ export function useAviso() {
     // -orden 2, punto 3- Suma tocable y alTocar. Antes: opciones?: { ...; idioma?: string }
     // -pasada teléfono PR 157- Suma colocacion y contrasteGrabacion.
     // -cobro-visible avisos, 2026-10-28- Suma textoSecundario.
-    opciones?: { accionTexto?: string; alEjecutarAccion?: () => void; duracionMs?: number; accionNeutra?: boolean; idioma?: string; tocable?: boolean; alTocar?: () => void; colocacion?: 'limite' | 'mitad'; contrasteGrabacion?: boolean; textoSecundario?: string }
+    // -avisos de guardado, B, 22-12-2026- Suma guardado. Antes: opciones?: { ...; textoSecundario?: string }
+    opciones?: { accionTexto?: string; alEjecutarAccion?: () => void; duracionMs?: number; accionNeutra?: boolean; idioma?: string; tocable?: boolean; alTocar?: () => void; colocacion?: 'limite' | 'mitad'; contrasteGrabacion?: boolean; textoSecundario?: string; guardado?: AvisoInfo['guardado'] }
   ) => {
     if (timerAvisoRef.current) clearTimeout(timerAvisoRef.current)
+    serieRef.current += 1
     setAvisoInfo({
       texto: msg,
       accionTexto: opciones?.accionTexto,
@@ -66,12 +88,30 @@ export function useAviso() {
       alTocar: opciones?.alTocar,
       colocacion: opciones?.colocacion,
       contrasteGrabacion: opciones?.contrasteGrabacion,
-      textoSecundario: opciones?.textoSecundario
+      textoSecundario: opciones?.textoSecundario,
+      guardado: opciones?.guardado,
+      serie: serieRef.current
     })
     const dur = opciones?.duracionMs ?? 2000
+    // Antes, para todos los avisos:
+    // timerAvisoRef.current = setTimeout(() => {
+    //   setAvisoInfo(null)
+    //   timerAvisoRef.current = null
+    // }, dur)
+    // -avisos de guardado, B2- «Video guardado» se va bajando 12 px en 200 ms: primero se marca saliendo y recién al
+    // terminar se borra, con el mismo temporizador -B6-. Con las animaciones apagadas, o cualquier otro aviso, de golpe.
+    const conSalida = !!opciones?.guardado && !movimientoApagado()
     timerAvisoRef.current = setTimeout(() => {
-      setAvisoInfo(null)
-      timerAvisoRef.current = null
+      if (!conSalida) {
+        setAvisoInfo(null)
+        timerAvisoRef.current = null
+        return
+      }
+      setAvisoInfo((a) => (a ? { ...a, saliendo: true } : a))
+      timerAvisoRef.current = setTimeout(() => {
+        setAvisoInfo(null)
+        timerAvisoRef.current = null
+      }, MS_SALE_VIDEO_GUARDADO)
     }, dur)
   }, [])
 

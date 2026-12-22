@@ -43,7 +43,12 @@ describe('Pruebas TAREA 46 (T209-T212)', () => {
       // -ajustes de pantallas, cuarta vuelta, 10-10-2026-: el panel único de Ajustes es un componente nuevo y
       // entra. Antes: 'src/components/FilasAjustesLectura.tsx' cerraba la lista.
       'src/components/FilasAjustesLectura.tsx',
-      'src/components/PanelAjustes.tsx'
+      'src/components/PanelAjustes.tsx',
+      // -avisos de guardado, A, 22-12-2026-: «Guardando la toma…» es un componente nuevo y entra. Antes:
+      // 'src/components/PanelAjustes.tsx' cerraba la lista.
+      'src/components/AvisoGuardandoToma.tsx',
+      // -avisos de guardado, B, 22-12-2026-: «Video guardado» también. Antes: 'src/components/AvisoGuardandoToma.tsx' cerraba la lista.
+      'src/components/AvisoVideoGuardado.tsx'
     ]
 
     const regexHexColor = /#(?:[0-9a-fA-F]{3,4}){1,2}\b/g
