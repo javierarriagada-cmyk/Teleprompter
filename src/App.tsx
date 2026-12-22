@@ -4284,6 +4284,10 @@ export default function App({ motor, repoOverride }: AppProps) {
             // escondida para TalkBack y el agente: el panel es un diálogo modal -PanelAjustes, esDialogoDeAjustes-.
             // Solo el atributo: el panel, sus menús, sus diálogos y los avisos viven fuera de la portada.
             ocultaPorAjustes={ajustesAbiertos && origenAjustes === 'portada'}
+            // -cuadro pequeño, 0.1, 22-12-2026- Tapada por la lectura, Grabar, el editor, el visor de la toma o Ajustes: las
+            // pistas de la portada se cierran y no abren. Detrás de Leer y Grabar la portada no tiene aria-hidden, y no se le
+            // pone: cambiaría lo que lee TalkBack.
+            tapada={vista !== 'biblioteca' || grabacionAbierta !== null || ajustesAbiertos}
             grabaciones={grabaciones}
             onAbrirGrabacion={(g) => setGrabacionAbierta(g)}
             onBorrarGrabacion={async (id) => {
