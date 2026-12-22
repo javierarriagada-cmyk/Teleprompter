@@ -79,6 +79,11 @@ interface BibliotecaViewProps {
   // aria-hidden a propósito: aria-hidden además corta la entrada de las filas -animarDespliegue, más abajo- y
   // abrir Ajustes no puede cambiar nada de lo que se ve. Solo pone el atributo.
   ocultaPorAjustes?: boolean
+  // -cuadro pequeño, 0.1, 22-12-2026- La portada está tapada por otra vista: la lectura, Grabar, el editor, el visor de la
+  // toma o Ajustes. Tapada, cierra la pista a la vista, la libera y no abre ninguna. Va aparte de aria-hidden y de
+  // ocultaPorAjustes a propósito: detrás de Leer y Grabar la portada sigue montada y sin aria-hidden, y ponérselo
+  // cambiaría lo que lee TalkBack. Solo lo usan las pistas.
+  tapada?: boolean
   style?: React.CSSProperties
   onAnimationEnd?: (e: React.AnimationEvent) => void
 }
@@ -644,6 +649,7 @@ export default function BibliotecaView({
   'data-pantalla-direccion': dataPantallaDireccion,
   'aria-hidden': ariaHidden,
   ocultaPorAjustes,
+  tapada = false,
   style,
   onAnimationEnd,
   primeraVez = false
@@ -797,7 +803,11 @@ export default function BibliotecaView({
   // -como-las-mejores, bloque D, 21-12-2026- Las tomas de cada guion, contadas una vez por dibujo con lo que ya está en memoria.
   const tomasPorGuion = contarTomasPorGuion(grabaciones)
   const filasParaPista = Math.min(guionesVisibles.length, GUIONES_A_LA_VISTA)
-  const hayAlgoEncimaPista = menuId !== null || seleccionTomas !== null || mostrarArchivados || hayBusqueda || !!ariaHidden || !!ocultaPorAjustes
+  // -cuadro pequeño, 0.1, 22-12-2026- portadaTapada: además de aria-hidden y Ajustes, la lectura, Grabar y el visor -tapada-. Sin
+  // esto, el reloj de 900 ms seguía corriendo detrás de Leer y la pista podía nacer -y gastarse- sobre la lectura.
+  // Antes: const hayAlgoEncimaPista = menuId !== null || seleccionTomas !== null || mostrarArchivados || hayBusqueda || !!ariaHidden || !!ocultaPorAjustes
+  const portadaTapada = tapada || !!ariaHidden || !!ocultaPorAjustes
+  const hayAlgoEncimaPista = menuId !== null || seleccionTomas !== null || mostrarArchivados || hayBusqueda || portadaTapada
   useEffect(() => {
     if (pistaDecididaRef.current || hayAlgoEncimaPista) return
     const reloj = setTimeout(() => {
@@ -831,17 +841,25 @@ export default function BibliotecaView({
     return () => clearTimeout(reloj)
   }, [hayAlgoEncimaPista, filasParaPista, (grabaciones || []).length, primeraVez])
   // Una visita termina cuando otra pantalla tapa la portada: al volver, puede tocar la siguiente pista.
+  // -cuadro pequeño, 0.1, 22-12-2026- Con la portada tapada por cualquier vista. Antes:
+  // useEffect(() => {
+  //   if (ariaHidden || ocultaPorAjustes) pistaDecididaRef.current = false
+  // }, [ariaHidden, ocultaPorAjustes])
   useEffect(() => {
-    if (ariaHidden || ocultaPorAjustes) pistaDecididaRef.current = false
-  }, [ariaHidden, ocultaPorAjustes])
+    if (portadaTapada) pistaDecididaRef.current = false
+  }, [portadaTapada])
   // Abrir el menú de un guion con la pista de mantener apretado a la vista es usarla: queda vista. Y si la portada
   // queda tapada, la pista se cierra sin gastarse.
   // -pistas una vez, 21-12-2026- Ya no «sin gastarse»: se gastó al abrirse. La portada tapada solo la cierra.
+  // -cuadro pequeño, 0.1, 22-12-2026- Tapada por la lectura, Grabar o el visor también: antes el globo de «Mantén apretado Leer»
+  // se quedaba encima de la lectura. Antes:
+  // else if (pistaPortada && pistaPortada !== 'deslizarGuiones' && (ariaHidden || ocultaPorAjustes)) cerrarPistaPortada(false)
+  // }, [menuId, seleccionTomas, ariaHidden, ocultaPorAjustes, pistaPortada])
   useEffect(() => {
     if (pistaPortada === 'mantenerGuion' && menuId !== null) cerrarPistaPortada(true)
     else if (pistaPortada === 'mantenerToma' && seleccionTomas !== null) cerrarPistaPortada(true)
-    else if (pistaPortada && pistaPortada !== 'deslizarGuiones' && (ariaHidden || ocultaPorAjustes)) cerrarPistaPortada(false)
-  }, [menuId, seleccionTomas, ariaHidden, ocultaPorAjustes, pistaPortada])
+    else if (pistaPortada && pistaPortada !== 'deslizarGuiones' && portadaTapada) cerrarPistaPortada(false)
+  }, [menuId, seleccionTomas, portadaTapada, pistaPortada])
 
   function alternarLista() {
     hapticaToqueSuave()
@@ -1326,7 +1344,9 @@ export default function BibliotecaView({
 
       {/* -como-las-mejores, bloque A, 21-12-2026- El globo de las pistas de mantener apretado. Tocarlo lo deja visto; tocar afuera lo cierra. */}
       {/* -pistas una vez, 21-12-2026- Quedó vista al abrirse: tocarlo, tocar afuera o salir solo lo cierran, y no vuelve. */}
-      {pistaPortada && pistaPortada !== 'deslizarGuiones' && anclaPista && (
+      {/* -cuadro pequeño, 0.1, 22-12-2026- Con la portada tapada no se dibuja ni un cuadro: el efecto que la cierra llega
+          después de pintar. Antes: {pistaPortada && pistaPortada !== 'deslizarGuiones' && anclaPista && ( */}
+      {pistaPortada && pistaPortada !== 'deslizarGuiones' && anclaPista && !portadaTapada && (
         <MarcaGuia
           anclaEl={anclaPista}
           texto={t(pistaPortada === 'mantenerGuion' ? 'marcaGuiaMantenerGuion' : pistaPortada === 'mantenerLeer' ? 'marcaGuiaMantenerLeer' : 'marcaGuiaMantenerToma')}

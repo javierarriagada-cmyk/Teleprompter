@@ -4561,7 +4561,14 @@ button.btn-deformable.miniatura-banda:not(:active) {
 .ficha-listo > .brillo-borde { position: absolute; z-index: 3; }
 /* La pastilla visible de la ficha es su ::before -8 px adentro arriba y abajo, redonda-: el brillo va sobre ella y
    no sobre la caja de toque de 48. */
-.ficha-listo > .brillo-borde { top: 8px; bottom: 8px; border-radius: 999px; }
+/* -cuadro pequeño, 0.2, 22-12-2026- El brillo toma el radio y la posición del ::before visible de SU ficha, en cada pantalla:
+   --forma-chica en el riel del teléfono, 10 en la tableta -.grande- y píldora en el dock. Con 999 fijo, de lado y en
+   la tableta se cruzaban las dos formas: la ficha rectangular de esquinas chicas y el brillo en píldora.
+   Antes: .ficha-listo > .brillo-borde { top: 8px; bottom: 8px; border-radius: 999px; } */
+.ficha-listo > .brillo-borde { top: 8px; bottom: 8px; border-radius: var(--forma-chica); }
+.dock-listo .ficha-listo > .brillo-borde { border-radius: 999px; }
+.layout-tab-v .ficha-listo.grande > .brillo-borde,
+.layout-tab-h .ficha-listo.grande > .brillo-borde { top: 8px; bottom: 8px; border-radius: 10px; }
 
 /* -como-las-mejores, bloque D, 21-12-2026- «· ● 2 tomas» en la fila de cada guion: el punto es el rojo de grabar. */
 .fila-tomas { white-space: nowrap; }

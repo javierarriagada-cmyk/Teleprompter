@@ -94,15 +94,19 @@ export function MarcaGuia({
   // cuenta como cierre con vista -lo marca quien cablea al usar el control-.
   // -pistas una vez, 21-12-2026- Ya no «sin gastar»: la pista se gastó al abrirse. Tocar afuera solo la cierra.
   // Antes: onCerrar() sin motivo; el padre marcaba vista también al tocar afuera.
+  // -cuadro pequeño, 0.1, 22-12-2026- Tocar el ancla también cierra el globo: tocar Leer con «Mantén apretado Leer…» a
+  // la vista abría la lectura y el globo se quedaba encima -prueba 886-. El toque sigue su camino al control como
+  // antes -aquí solo se escucha, no se detiene nada-: un toque lee, mantener apretado graba. Cuenta como 'afuera': la
+  // pista ya se gastó al abrirse. Vale para todas las pistas con globo.
+  // Antes: if (anclaEl && anclaEl.contains(t)) return
   useEffect(() => {
     function fuera(e: Event) {
       const t = e.target as Node | null
       if (!t) return
       if (refBurbuja.current && refBurbuja.current.contains(t)) return
-      if (anclaEl && anclaEl.contains(t)) return
       onCerrarRef.current('afuera')
     }
-    // pointerdown: llega antes que el click del control; el ancla se excluye arriba.
+    // pointerdown: llega antes que el click del control. Antes: «el ancla se excluye arriba».
     document.addEventListener('pointerdown', fuera, true)
     return () => document.removeEventListener('pointerdown', fuera, true)
   }, [anclaEl])
