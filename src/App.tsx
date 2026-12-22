@@ -1025,6 +1025,37 @@ export default function App({ motor, repoOverride }: AppProps) {
   //       disparoEntradaRef.current = true
   //       setMostrarEntrada(true)
   // (las tres veces, sin mirar si la vista seguía siendo la portada)
+  // -apertura, 22-12-2026- EL AVISO DE «LISTA» SALE SIEMPRE, UNA SOLA VEZ. Comprobado en el emulador -Android 16,
+  // 2 de 2-: con las animaciones del teléfono apagadas la web nunca mandaba Arranque.listo() y el logo nativo se
+  // quedaba hasta el tope de 2.500 ms. La causa eran los dos return de abajo, que salían ANTES de llamar a listo():
+  // el del movimiento apagado y el de disparoEntradaRef -la persona salió de la portada antes de cargar-. El aviso
+  // dice que Sigo ya está dibujada, no que haya viaje: va aparte, cuando cargado pasa a true y tras dos cuadros, con
+  // movimiento o sin él, en cualquier pantalla y también si falló la carga de guiones. Lo que hace la web cuando
+  // vuelve la promesa lo decide soltarEntradaRef: con movimiento reducido no hay viaje -del logo quieto a la
+  // portada, como hoy- y fuera de la portada la entrada ya se canceló.
+  const listoMandadoRef = useRef<boolean>(false)
+  const soltarEntradaRef = useRef<() => void>(() => {})
+  useEffect(() => {
+    if (!cargado || listoMandadoRef.current) return
+    if (!Capacitor.isNativePlatform()) return
+    listoMandadoRef.current = true
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const alVolver = () => soltarEntradaRef.current()
+        let promesa: Promise<unknown>
+        try {
+          promesa = Promise.resolve(registerPlugin<any>('Arranque').listo())
+        } catch (e) {
+          promesa = Promise.reject(e)
+        }
+        promesa.then(alVolver, (e) => {
+          console.warn('[App] Arranque.listo() falló; la entrada sigue igual:', e)
+          alVolver()
+        })
+      })
+    })
+  }, [cargado])
+
   useEffect(() => {
     if (movimientoApagado()) {
       setMostrarEntrada(false)
@@ -1065,23 +1096,30 @@ export default function App({ motor, repoOverride }: AppProps) {
 
     const timerTope = setTimeout(soltar, 3000)
 
-    if (cargado) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          registerPlugin<any>('Arranque')
-            .listo()
-            .then(soltar)
-            .catch(soltar)
-            .finally(() => {
-              clearTimeout(timerTope)
-            })
-        })
-      })
+    // -apertura, 22-12-2026- La llamada a listo() se fue al efecto de arriba: sale siempre. Aquí queda lo que
+    // pasa cuando vuelve. Antes:
+    // if (cargado) {
+    //   requestAnimationFrame(() => {
+    //     requestAnimationFrame(() => {
+    //       registerPlugin<any>('Arranque')
+    //         .listo()
+    //         .then(soltar)
+    //         .catch(soltar)
+    //         .finally(() => {
+    //           clearTimeout(timerTope)
+    //         })
+    //     })
+    //   })
+    // }
+    soltarEntradaRef.current = () => {
+      clearTimeout(timerTope)
+      soltar()
     }
 
     return () => {
       cancelado = true
       clearTimeout(timerTope)
+      soltarEntradaRef.current = () => {}
     }
   }, [cargado])
 
