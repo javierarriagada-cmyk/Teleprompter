@@ -30,17 +30,30 @@ export const MS_RESORTE_EFECTOS = 200
 
 interface PantallaProps {
   direccion: 'adentro' | 'atras' | 'inicial'
+  // -cuenta-321, 0, 22-12-2026- SIN ENTRADA: la pantalla queda quieta aunque cambie la dirección. La pide App para la
+  // portada que queda DETRÁS de Leer y Grabar: al cambiar a 'adentro' repetía su propia entrada -pantallaEntraAdentro,
+  // desde translateX(24px)- y la página quedaba 24 px más ancha que la pantalla mientras duraba; en tablet de pie, una
+  // vez se quedó así y todo salió corrido 12 px -medido cuadro a cuadro en 2042a13 por la sesión de diseño-. Sin
+  // animación no hay onAnimationEnd que esperar: animando pasa a falso aquí mismo, y al volver a la portada la entrada
+  // de 'atras' corre como siempre. Antes, sin esta prop.
+  sinEntrada?: boolean
   children: React.ReactNode
 }
 
-export function Pantalla({ direccion, children }: PantallaProps) {
-  const [animando, setAnimando] = React.useState(() => !movimientoApagado())
+// Antes: export function Pantalla({ direccion, children }: PantallaProps) {
+export function Pantalla({ direccion, sinEntrada = false, children }: PantallaProps) {
+  // Antes: const [animando, setAnimando] = React.useState(() => !movimientoApagado())
+  const [animando, setAnimando] = React.useState(() => !movimientoApagado() && !sinEntrada)
 
   React.useEffect(() => {
-    setAnimando(!movimientoApagado())
+    // Antes: setAnimando(!movimientoApagado())
+    setAnimando(!movimientoApagado() && !sinEntrada)
+    // sinEntrada no va en las dependencias a propósito: la entrada se decide cuando cambia la dirección, como antes.
+    // Si entrara, quitar sinEntrada -al volver a la portada- haría correr una entrada aunque la dirección no cambie.
   }, [direccion])
 
-  if (movimientoApagado() || !animando) {
+  // Antes: if (movimientoApagado() || !animando) {
+  if (movimientoApagado() || sinEntrada || !animando) {
     return <>{children}</>
   }
 

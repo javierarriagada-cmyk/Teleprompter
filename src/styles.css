@@ -83,6 +83,12 @@
   --texto-grande: 20px;
   /* -momento heroe, 18-12-2026- El numero de la cuenta atras -.cuenta-numero-. Antes: 120 en linea en CuentaRegresiva. */
   --texto-cuenta: 120px;
+  /* -cuenta-321, 22-12-2026- El numero dentro del circulo de la cuenta -.cuenta-circulo-. Los colores del circulo, abajo. */
+  --texto-cuenta-circulo: 76px;
+  --cuenta-circulo-aro-leer: #EDE6E1;
+  --cuenta-circulo-fondo-camara: rgba(28, 6, 8, .82);
+  --cuenta-circulo-fondo-lleno: #1C0608;
+  --cuenta-circulo-fondo-leer: #181614;
   --texto-oferta-titulo: 23px;
   --texto-titular-chico: 24px;
   --texto-oferta-cerrar: 26px;
@@ -391,6 +397,21 @@ body {
   font-family: "Source Sans 3", system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   background-color: var(--bg-suelo);
   color: var(--color-texto);
+}
+
+/* -cuenta-321, salvaguarda, 22-12-2026- LA PÁGINA NUNCA QUEDA MÁS ANCHA QUE LA PANTALLA, aunque mañana otra pieza se salga
+   de lado. El 22-12 la portada de atrás de Leer y Grabar repetía su entrada desde translateX(24px) y la página llegaba
+   a 436 en 412 y a 824 en 800; en tablet de pie, una vez se quedó así -arreglado aparte, en movimiento.tsx-. Probado
+   en el navegador por la sesión de diseño, con esa animación todavía puesta: solo en html no sirve -llega a 824 y 436
+   y en la tablet quedó pegada-; minimum-scale=1 en el viewport, a medias -la pantalla mide bien, pero la página se
+   corre de lado-; en html, body y #root, sí: innerWidth y scrollWidth quedan en el ancho de la pantalla.
+   Ojo, overflow-x: hidden vuelve a body y a #root contenedores de desplazamiento: algo con position: sticky dentro
+   se pegaría a ellos y no a la pantalla. El 22-12 no hay ningún sticky en src/. overflow-x: clip no lo haría, pero
+   la WebView 81 no lo conoce. Antes, sin esta regla. */
+html,
+body,
+#root {
+  overflow-x: hidden;
 }
 
 /* EL DESTELLO AZUL DE ANDROID NO ES NUESTRO Y NO LO QUEREMOS.
@@ -750,6 +771,138 @@ button.btn-deformable:active,
 @keyframes cuentaNumeroSale {
   from { opacity: 1; }
   to { opacity: 0; }
+}
+
+/* -cuenta-321, 22-12-2026- LA CUENTA EN UN CÍRCULO, SIN PANTALLA NEGRA. Al tocar Empezar la pantalla se iba al color de
+   fondo 3 s: la persona dejaba de verse y perdía su primera frase justo antes de hablar. El velo -App.tsx- se puso en
+   la tarea 50 para que el número no cruzara el guion; esa razón se respeta: ahora el número va en un círculo de 128,
+   lejos del texto. Nace del botón Empezar -de su tamaño, 72, a 128- con el resorte rápido espacial; el número va a 76,
+   siempre blanco, con las animaciones de .cuenta-numero. El aro, de 4 px, se vacía parejo en los 3 s sobre una pista
+   blanca al 16 %. Solo transform y opacity: en este momento arranca el reconocedor. El lugar lo calcula
+   lib/lugarCuenta.ts y llega en el transform de .cuenta-circulo; los colores, por data-aro y data-fondo. */
+.cuenta-regresiva.cuenta-circulo {
+  right: auto;
+  bottom: auto;
+  width: 128px;
+  height: 128px;
+  display: block;
+  transition: transform var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial);
+}
+.cuenta-circulo-cuerpo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--cuenta-fondo);
+  display: grid;
+  place-items: center;
+}
+.cuenta-circulo-cuerpo.naciendo {
+  animation: cuentaCirculoNace var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial) both;
+}
+.cuenta-circulo-cuerpo.saliendo {
+  animation: cuentaCirculoSale 200ms var(--resorte-efectos) forwards;
+}
+@keyframes cuentaCirculoNace {
+  from { transform: var(--cuenta-desde); }
+  to { transform: none; }
+}
+@keyframes cuentaCirculoSale {
+  from { transform: none; opacity: 1; }
+  to { transform: var(--cuenta-salida); opacity: 0; }
+}
+.cuenta-circulo .cuenta-numero {
+  font-size: var(--texto-cuenta-circulo);
+}
+/* El aro y el fondo: Grabar pide el rojo de grabar; Leer, el claro. Con la cámara detrás el fondo deja ver la imagen;
+   en recuadro u oculta, lleno. Las variables viven en :root, con las de la cuenta. */
+.cuenta-circulo[data-aro="grabar"] { --cuenta-aro: var(--color-grabando); }
+.cuenta-circulo[data-aro="leer"] { --cuenta-aro: var(--cuenta-circulo-aro-leer); }
+.cuenta-circulo[data-fondo="camara"] { --cuenta-fondo: var(--cuenta-circulo-fondo-camara); }
+.cuenta-circulo[data-fondo="lleno"] { --cuenta-fondo: var(--cuenta-circulo-fondo-lleno); }
+.cuenta-circulo[data-fondo="leer"] { --cuenta-fondo: var(--cuenta-circulo-fondo-leer); }
+.cuenta-aro-pista {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.16);
+}
+/* Cada mitad recorta un medio aro; el medio aro gira sobre el centro del círculo y, al pasar los 180°, sale de su
+   mitad. La izquierda gira de 0 a 1,5 s y la derecha de 1,5 a 3 s. */
+.cuenta-aro-mitad {
+  position: absolute;
+  top: 0;
+  width: 64px;
+  height: 128px;
+  overflow: hidden;
+}
+.cuenta-aro-mitad.izquierda { left: 0; }
+.cuenta-aro-mitad.derecha { left: 64px; }
+.cuenta-aro-giro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 128px;
+  overflow: hidden;
+}
+.izquierda > .cuenta-aro-giro { transform-origin: 100% 50%; }
+.derecha > .cuenta-aro-giro { transform-origin: 0 50%; }
+.cuenta-aro-anillo {
+  position: absolute;
+  top: 0;
+  width: 128px;
+  height: 128px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 4px solid var(--cuenta-aro);
+}
+.izquierda .cuenta-aro-anillo { left: 0; }
+.derecha .cuenta-aro-anillo { left: -64px; }
+.izquierda > .cuenta-aro-giro.animada {
+  animation: cuentaAroGira 1500ms linear both;
+}
+.derecha > .cuenta-aro-giro.animada {
+  animation: cuentaAroGira 1500ms linear 1500ms both;
+}
+@keyframes cuentaAroGira {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-180deg); }
+}
+
+/* Lo que queda a la vista durante la cuenta -App.tsx pone data-cuenta en la lectura-. La pastilla del tiempo no se ve
+   mientras corre, salvo que los controles estén a la vista: al terminar, el círculo se convierte en ella y ella
+   aparece en esos 200 ms. De pie en el teléfono, el texto se desvanece detrás del círculo: una máscara sobre
+   contenedor-lectura -TeleprompterView no se modifica-, transparente hasta 8 px sobre el círculo y completa 80 px
+   más arriba. Las medidas llegan en --cuenta-mascara-a y --cuenta-mascara-b. Al terminar, la máscara baja en los
+   mismos 200 ms: se mueve su posición, no su forma. La cámara no se oscurece: la máscara es solo del texto. */
+[data-cuenta="contando"]:not([data-cuenta-controles="si"]) .pastilla-tiempo-lugar {
+  opacity: 0;
+}
+[data-cuenta="saliendo"] .pastilla-tiempo-lugar {
+  animation: cuentaNumeroAparece 200ms var(--resorte-efectos) both;
+}
+[data-cuenta-mascara] [data-testid="contenedor-lectura"] {
+  -webkit-mask-image: linear-gradient(to top, transparent 0, transparent var(--cuenta-mascara-a), #000 var(--cuenta-mascara-b), #000 100%);
+  mask-image: linear-gradient(to top, transparent 0, transparent var(--cuenta-mascara-a), #000 var(--cuenta-mascara-b), #000 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% calc(100% + var(--cuenta-mascara-b));
+  mask-size: 100% calc(100% + var(--cuenta-mascara-b));
+  -webkit-mask-position: 0 calc(-1 * var(--cuenta-mascara-b));
+  mask-position: 0 calc(-1 * var(--cuenta-mascara-b));
+}
+[data-cuenta-mascara="saliendo"] [data-testid="contenedor-lectura"] {
+  animation: cuentaMascaraBaja 200ms var(--resorte-efectos) forwards;
+}
+@keyframes cuentaMascaraBaja {
+  from {
+    -webkit-mask-position: 0 calc(-1 * var(--cuenta-mascara-b));
+    mask-position: 0 calc(-1 * var(--cuenta-mascara-b));
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
 }
 
 @keyframes panelControlesEntra {
@@ -1764,7 +1917,12 @@ button.btn-deformable.btn-empezar-heroe.sin-movimiento:active,
   button.btn-deformable.btn-empezar-heroe,
   button.btn-deformable.btn-empezar-heroe:active,
   .cuenta-numero.animada,
-  .cuenta-numero.saliendo {
+  .cuenta-numero.saliendo,
+  /* -cuenta-321- Antes, sin las cuatro de abajo. */
+  .cuenta-regresiva.cuenta-circulo,
+  .cuenta-circulo-cuerpo.naciendo,
+  .cuenta-circulo-cuerpo.saliendo,
+  .cuenta-aro-giro.animada {
     transition: none;
     animation: none;
   }

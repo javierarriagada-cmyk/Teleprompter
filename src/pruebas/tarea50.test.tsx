@@ -175,18 +175,26 @@ describe('Pruebas TAREA 50 - Un Solo Mundo (T240-T252)', () => {
       // es lo que se comprueba: que existe mientras corre la cuenta, que es opaco, y
       // que su zIndex cae entre el del cartel -5- y el de la cuenta -10-, que es la
       // unica franja que tapa el cartel sin tapar el numero.
-      const velo = container!.querySelector('[data-testid="velo-cuenta-regresiva"]') as HTMLElement
-      expect(velo, 'no hay velo tapando el guion durante la cuenta').not.toBeNull()
-      expect(velo.style.backgroundColor).not.toBe('')
-      const capa = parseInt(velo.style.zIndex, 10)
-      expect(capa).toBeGreaterThan(5)
-      expect(capa).toBeLessThan(10)
+      // -cuenta-321, 22-12-2026- EL VELO SALIÓ: la cuenta va en un círculo, lejos del texto, y el guion queda a la
+      // vista. El cartel de estado del motor ya no existe -TeleprompterView no lo dibuja desde el 24-09-2026-: se
+      // comprueba que no aparece durante la cuenta. Antes:
+      // const velo = container!.querySelector('[data-testid="velo-cuenta-regresiva"]') as HTMLElement
+      // expect(velo, 'no hay velo tapando el guion durante la cuenta').not.toBeNull()
+      // expect(velo.style.backgroundColor).not.toBe('')
+      // const capa = parseInt(velo.style.zIndex, 10)
+      // expect(capa).toBeGreaterThan(5)
+      // expect(capa).toBeLessThan(10)
+      expect(container!.querySelector('[data-testid="velo-cuenta-regresiva"]')).toBeNull()
+      expect(container!.querySelector('[data-testid="indicador-estado-lector"]')).toBeNull()
+      expect(container!.querySelector('[data-testid="cuenta-regresiva"]')!.getAttribute('data-forma')).toBe('circulo')
 
-      // Y cuando la cuenta termina, el velo se va: no puede quedar tapando la lectura.
+      // Y cuando la cuenta termina, el círculo se va: no puede quedar encima de la lectura.
+      // Antes: «Y cuando la cuenta termina, el velo se va: no puede quedar tapando la lectura.»
       await act(async () => {
         await vi.advanceTimersByTimeAsync(4000)
       })
-      expect(container!.querySelector('[data-testid="velo-cuenta-regresiva"]')).toBeNull()
+      // Antes: expect(container!.querySelector('[data-testid="velo-cuenta-regresiva"]')).toBeNull()
+      expect(container!.querySelector('[data-testid="cuenta-regresiva"]')).toBeNull()
     } finally {
       vi.useRealTimers()
     }

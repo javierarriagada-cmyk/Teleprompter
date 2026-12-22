@@ -1492,7 +1492,10 @@
 /* Antes: .tramo-nivel { width: 8px; height: 16px; border-radius: 2px; background: rgba(255, 255, 255, 0.10); } */
 .tramo-nivel { width: 8px; height: 16px; border-radius: 2px; background: color-mix(in srgb, currentColor 10%, transparent); }
 .barra-nivel.vertical .tramo-nivel { width: 16px; height: 8px; }
-.tramo-nivel.lleno { background: var(--color-acento); }
+/* -cuenta-321, 0.1, 22-12-2026- Con tema claro y el teléfono de lado, --color-acento sale casi igual al fondo del menú y
+   de la ficha -rgb(231, 225, 222)-: las barritas llenas no se leían. El color del texto se lee en los dos temas.
+   Antes: .tramo-nivel.lleno { background: var(--color-acento); } */
+.tramo-nivel.lleno { background: var(--color-texto); }
 .barra-nivel.chica { gap: 2px; }
 .barra-nivel.chica .tramo-nivel { width: 4px; height: 8px; border-radius: 1px; }
 .rotulo-barra-nivel { display: inline-flex; height: 14px; align-items: center; }

@@ -265,6 +265,12 @@ export function MenuAdjuntoAjustes({
   // Al abrir: el foco a la opción ELEGIDA -o a la primera si no hay-. Al cerrar: devolver el foco a la fila.
   // -cuadro pequeño, 22-12-2026- Antes: el foco iba siempre a la primera:
   // const primera = menu?.querySelector('[role="menuitemradio"]') as HTMLElement | null
+  // -cuenta-321, 22-12-2026- El comentario de antes, que 2042a13 -548030f en te-ayudo-a-empezar- borró sin su «Antes:»:
+  // Antes: «Al abrir: foco al primer menuitemradio. Al cerrar: devolver el foco a la fila.»
+  // ¿Sigue siendo cierto? La primera mitad, ya no: el foco va a la opción elegida -aria-checked- y solo va a la
+  // primera cuando ninguna está elegida, como en el menú de la cuenta; sin opciones, al menú. La segunda, sí: al
+  // cerrar vuelve al elemento que tenía el foco al abrir, que es la fila tocada; si no había ninguno, al botón de
+  // la fila o a la fila misma.
   useEffect(() => {
     const activo = document.activeElement
     focoPrevioRef.current =
