@@ -3,7 +3,8 @@ import { describe, expect, test, vi, beforeEach, afterEach } from 'vitest'
 import { render, act, screen, fireEvent } from '@testing-library/react'
 import 'fake-indexeddb/auto'
 
-import App from '../App'
+import App, { MS_TOPE_RELEVO } from '../App'
+import { CLASE_MARCA_VIAJANDO } from '../components/Entrada'
 import { RepositorioMemoria } from '../datos/RepositorioMemoria'
 
 // -apertura, 22-12-2026, encargo de la apertura, punto 1- EL AVISO DE «LISTA» SALE SIEMPRE, UNA SOLA VEZ.
@@ -134,6 +135,33 @@ describe('La apertura: el aviso de «lista» sale una vez, siempre', () => {
       expect(llamadasListo).toBe(1)
     } finally {
       devolver()
+    }
+  })
+
+  // -apertura, 22-12-2026, punto 3- EL TOPE DE LA ENTRADA ES DE 9 S Y SE CUENTA UNA SOLA VEZ, DESDE QUE SE MONTA App.
+  // Antes era de 3 s y se reiniciaba cuando cargado cambiaba: con la carga a los 2 s, se soltaba a los 5.
+  test('sin respuesta de listo(), la entrada se suelta a los 9 s desde el montaje, aunque cargado cambie en medio', async () => {
+    expect(MS_TOPE_RELEVO).toBe(9000)
+    const devolver = fingirMovimientoReducido(false)
+    const repo = new RepositorioMemoria()
+    const listarOriginal = repo.listar.bind(repo)
+    let primera = true
+    repo.listar = async () => {
+      if (primera) { primera = false; await new Promise((r) => setTimeout(r, 2000)) }
+      return listarOriginal()
+    }
+    try {
+      render(<App repoOverride={repo} />)
+      await dejarCorrer(2500)
+      expect(llamadasListo).toBe(1)
+      await dejarCorrer(6300)
+      expect(document.documentElement.classList.contains(CLASE_MARCA_VIAJANDO), 'se soltó antes de los 9 s').toBe(false)
+      expect(screen.queryByTestId('capa-entrada-espejo')).not.toBeNull()
+      await dejarCorrer(300)
+      expect(document.documentElement.classList.contains(CLASE_MARCA_VIAJANDO), 'no se soltó a los 9 s').toBe(true)
+    } finally {
+      devolver()
+      document.documentElement.classList.remove(CLASE_MARCA_VIAJANDO, 'entrada-en-curso')
     }
   })
 })

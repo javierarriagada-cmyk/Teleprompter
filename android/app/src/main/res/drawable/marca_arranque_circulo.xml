@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- -apertura, 22-12-2026, encargo de la apertura, punto 3- LO ÚNICO QUE MUESTRA LA PANTALLA DE ANDROID: EL CÍRCULO
+     FINO, QUIETO. Es la línea de marca_arranque.xml tal como parte la animación -mismo trazo, color, ancho, radio y
+     lugar en el mismo lienzo de 432-, sin animación propia. La animación la dibuja la capa de Sigo -CapaDeArranque,
+     en MainActivity- encima de este mismo círculo, desde el instante en que Android entrega su pantalla.
+     Por qué: el destello de hoy -logo, un cuadro vacío, logo o portada; en un Galaxy S25, 5 de 6 aperturas- aparece
+     cuando Android le entrega su pantalla de logo animada a la app. Con un círculo quieto no hay animación que
+     entregar a medias. En el emulador, de cinco variantes, fue la única sin cuadros vacíos -2 de 2, Android 16-.
+     Si se cambia la línea de marca_arranque.xml, se cambia esta: hay una prueba que las compara. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="432dp"
+    android:height="432dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+    <path
+        android:name="linea"
+        android:strokeColor="@color/marca_trazo_apagado"
+        android:strokeWidth="3"
+        android:strokeAlpha="1"
+        android:strokeLineCap="round"
+        android:trimPathStart="0"
+        android:pathData="M216,104 A112,112 0 1,1 216,328 A112,112 0 1,1 216,104" />
+</vector>

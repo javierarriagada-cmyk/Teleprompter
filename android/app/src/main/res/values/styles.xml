@@ -37,10 +37,15 @@
     </style>
 
 
+    <!-- -apertura, 22-12-2026, encargo de la apertura, punto 3- LA PANTALLA DE ANDROID MUESTRA SOLO EL CÍRCULO FINO,
+         QUIETO -marca_arranque_circulo.xml-. La animación de la marca la dibuja Sigo, en una capa propia encima de la
+         página -CapaDeArranque, MainActivity-: el destello de hoy aparecía cuando Android le entregaba a la app su
+         pantalla con la animación a medias. Sin animación propia, la duración declarada sobra.
+         Antes:
+         windowSplashScreenAnimatedIcon era @drawable/marca_arranque_animada, y windowSplashScreenAnimationDuration 1000. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/fondo_arranque</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/marca_arranque_animada</item>
-        <item name="windowSplashScreenAnimationDuration">1000</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/marca_arranque_circulo</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

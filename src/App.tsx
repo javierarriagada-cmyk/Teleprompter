@@ -215,6 +215,9 @@ function leerEsquina(clave: string): EsquinaRecuadroH {
 // Deshacer dura 6 s -antes 5- y el guion se borra de verdad recién al terminar. Javier: «a veces uno se
 // demora más en encontrarlo que en apretarlo».
 const MS_DESHACER_GUION = 6000
+// -apertura, 22-12-2026- El tope de la entrada en el teléfono: pase lo que pase con Arranque.listo(), a los 9 s
+// desde que se monta App la entrada se suelta. Antes era de 3.000 y se reiniciaba cuando cambiaba cargado.
+export const MS_TOPE_RELEVO = 9000
 
 export default function App({ motor, repoOverride }: AppProps) {
   // El idioma de la app: al cambiarlo en el cajon de la portada, App y todo lo que cuelga de
@@ -1131,6 +1134,8 @@ export default function App({ motor, repoOverride }: AppProps) {
   // vuelve la promesa lo decide soltarEntradaRef: con movimiento reducido no hay viaje -del logo quieto a la
   // portada, como hoy- y fuera de la portada la entrada ya se canceló.
   const listoMandadoRef = useRef<boolean>(false)
+  // -apertura, 22-12-2026- Cuándo se montó App: el tope de la entrada se cuenta una sola vez desde aquí.
+  const montadaEnMsRef = useRef<number>(Date.now())
   const soltarEntradaRef = useRef<() => void>(() => {})
   useEffect(() => {
     if (!cargado || listoMandadoRef.current) return
@@ -1191,7 +1196,12 @@ export default function App({ motor, repoOverride }: AppProps) {
       }
     }
 
-    const timerTope = setTimeout(soltar, 3000)
+    // -apertura, 22-12-2026- EL TOPE SUBE DE 3.000 A 9.000 MS Y SE CUENTA UNA SOLA VEZ, DESDE QUE SE MONTA App. Hoy
+    // se reiniciaba cada vez que el efecto volvía a correr -cuando cambia cargado-. El tope de la capa nativa subió
+    // de 2.500 a 8.000 -ReglaDeArranque.MS_TOPE-: con la marca formada esperando quieta a una Sigo lenta, este va un
+    // segundo detrás, para no soltar la entrada mientras la capa nativa todavía la tapa. Antes:
+    // const timerTope = setTimeout(soltar, 3000)
+    const timerTope = setTimeout(soltar, Math.max(0, MS_TOPE_RELEVO - (Date.now() - montadaEnMsRef.current)))
 
     // -apertura, 22-12-2026- La llamada a listo() se fue al efecto de arriba: sale siempre. Aquí queda lo que
     // pasa cuando vuelve. Antes:

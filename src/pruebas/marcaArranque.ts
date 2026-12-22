@@ -15,6 +15,22 @@ export const RUTA_MARCA = path.join(raiz, 'android/app/src/main/res/drawable/mar
 export const RUTA_MARCA_ANIMADA = path.join(raiz, 'android/app/src/main/res/drawable/marca_arranque_animada.xml')
 export const RUTA_ANIMADORES = path.join(raiz, 'android/app/src/main/res/animator')
 export const RUTA_MAIN_ACTIVITY = path.join(raiz, 'android/app/src/main/java/com/sigoteleprompter/app/MainActivity.java')
+// -apertura, 22-12-2026- La capa de la apertura y su regla -CapaDeArranque, ReglaDeArranque-, y los dos dibujos
+// quietos: el círculo de la pantalla de Android y la marca ya formada.
+export const RUTA_REGLA_ARRANQUE = path.join(raiz, 'android/app/src/main/java/com/sigoteleprompter/app/ReglaDeArranque.java')
+export const RUTA_CAPA_ARRANQUE = path.join(raiz, 'android/app/src/main/java/com/sigoteleprompter/app/CapaDeArranque.java')
+export const RUTA_MARCA_CIRCULO = path.join(raiz, 'android/app/src/main/res/drawable/marca_arranque_circulo.xml')
+export const RUTA_MARCA_FORMADA = path.join(raiz, 'android/app/src/main/res/drawable/marca_arranque_formada.xml')
+
+// El código Java sin comentarios: lo que está en un «Antes:» es historia, no lo que hace la app.
+export function sinComentariosJava(java: string): string {
+  return java.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+}
+
+// Un XML sin comentarios, por lo mismo.
+export function sinComentariosXml(xml: string): string {
+  return xml.replace(/<!--[\s\S]*?-->/g, '')
+}
 
 // El splash deja ver un circulo de 288 dp en un lienzo de 432: radio 144.
 export const CENTRO = 216
