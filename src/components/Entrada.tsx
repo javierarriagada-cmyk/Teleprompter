@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { movimientoApagado } from './movimiento'
 import { MarcaSigo } from './MarcaSigo'
 import { MARCA_CAJA, MARCA_LEMA_TRAZO, MARCA_LEMA_CAJA } from './trazoMarca'
+// -apertura, 22-12-2026- La portada aparece detrás del logo, sección por sección.
+import { retardosDeSecciones, MS_SECCION_APARECE, PX_SECCION_SUBE } from './entradaSecciones'
 
 // LA ENTRADA: LA MARCA VIAJA A SU LUGAR. 24-09-2026.
 //
@@ -41,9 +43,15 @@ export const FACTOR_ESPEJO = 288 / 432
 export const ALTO_MARCA_ENTRADA = MARCA_CAJA.alto * FACTOR_ESPEJO
 
 // Tiempos, en ms
-export const MS_MARCA_QUIETA = 400   // la marca se sostiene: tiene que poder leerse
-export const MS_VIAJE_MARCA = 750    // de la mitad de la pantalla a la barra
-export const MS_FONDO_SE_APAGA = 500 // el fondo se va mientras la marca viaja
+// -apertura, 22-12-2026- Más cortos: el logo ya se vio formarse en la capa nativa -CapaDeArranque-, así que 200 de
+// quietud alcanzan para leerlo; el viaje, 650, y el fondo, 450. Las curvas no cambian. Antes: 400, 750 y 500.
+// export const MS_MARCA_QUIETA = 400   // la marca se sostiene: tiene que poder leerse
+// export const MS_VIAJE_MARCA = 750    // de la mitad de la pantalla a la barra
+// export const MS_FONDO_SE_APAGA = 500 // el fondo se va mientras la marca viaja
+export const MS_MARCA_QUIETA = 200   // la marca se sostiene: tiene que poder leerse
+export const MS_VIAJE_MARCA = 650    // de la mitad de la pantalla a la barra
+// .boton-portada -styles.css- lleva este mismo número escrito: si cambia uno, cambia el otro.
+export const MS_FONDO_SE_APAGA = 450 // el fondo se va mientras la marca viaja
 export const MS_LEMA_SE_APAGA = 250  // TELEPROMPTER se apaga en su sitio al empezar el viaje
 export const MS_TOPE_ENTRADA = 2400  // pase lo que pase, a los 2.4 s no queda nada encima
 
@@ -65,6 +73,46 @@ interface EntradaProps {
 }
 
 type Viaje = { dx: number; dy: number; escala: number; color: string } | null
+
+// -apertura, 22-12-2026, encargo de la apertura, punto 4- CADA SECCIÓN DE LA PORTADA APARECE CUANDO EL LOGO PASA.
+// Hoy el logo cruzaba por encima del título del guion. Cada hijo de .portada-cuerpo aparece cuando el borde de abajo
+// del logo, que va subiendo, llega a 34 px por debajo de su borde de arriba -entradaSecciones.ts-: de abajo hacia
+// arriba, la tarjeta principal al final. Cada una, 220 ms ease-out, de transparente a visible subiendo 12 px. El
+// momento de cada una se calcula una vez, aquí, al empezar el viaje, con las medidas reales.
+//
+// CON element.animate Y fill «backwards», NO CON CLASES NI ESTILOS EN LÍNEA. Algunas secciones ya tienen su propia
+// entrada -pantallaEntraInicial, de opacidad- y su transform: en el primer dibujo del encargo la tarjeta no obedeció
+// porque se pisaban. Una animación de script va por encima de las de CSS mientras dura y reemplaza sus valores, no
+// se suma; antes de su momento sostiene el primer cuadro -transparente, 12 px abajo- y al terminar no deja nada
+// puesto: ni transform, ni opacidad, ni clase. Sin element.animate -no debería pasar en la WebView de Sigo-, la
+// sección queda visible.
+function animarSecciones(origen: DOMRect, destino: DOMRect): Animation[] {
+  const cuerpo = document.querySelector('.portada-cuerpo')
+  if (!cuerpo) return []
+  const secciones = Array.from(cuerpo.children).filter((el) => el.getBoundingClientRect().height > 0) as HTMLElement[]
+  const retardos = retardosDeSecciones({
+    abajoDesde: origen.bottom,
+    abajoHasta: destino.bottom,
+    arribaDeSecciones: secciones.map((el) => el.getBoundingClientRect().top),
+    msViaje: MS_VIAJE_MARCA
+  })
+  const animaciones: Animation[] = []
+  secciones.forEach((el, i) => {
+    if (typeof el.animate !== 'function') return
+    try {
+      animaciones.push(el.animate(
+        [
+          { opacity: 0, transform: `translateY(${PX_SECCION_SUBE}px)` },
+          { opacity: 1, transform: 'none' }
+        ],
+        { duration: MS_SECCION_APARECE, delay: retardos[i], easing: 'ease-out', fill: 'backwards' }
+      ))
+    } catch (e) {
+      console.warn('[Entrada] una sección de la portada no se pudo animar; queda visible:', e)
+    }
+  })
+  return animaciones
+}
 
 export function Entrada({ onFinish, desdeSplashNativo = false, puedeAnimar = true }: EntradaProps) {
   const [desmontado, setDesmontado] = useState<boolean>(false)
@@ -105,6 +153,10 @@ export function Entrada({ onFinish, desdeSplashNativo = false, puedeAnimar = tru
       raiz.classList.remove(CLASE_MARCA_VIAJANDO)
     }
     let terminado = false
+    // -apertura, 22-12-2026- Las animaciones de cada sección de la portada -ver animarSecciones-. Al terminar la
+    // entrada se dejan correr: la última termina sola y no deja nada puesto. Si la entrada se desmonta a medio
+    // camino, se cancelan y la portada queda visible.
+    let animacionesSecciones: Animation[] = []
     const terminar = () => {
       if (terminado) return
       terminado = true
@@ -133,6 +185,9 @@ export function Entrada({ onFinish, desdeSplashNativo = false, puedeAnimar = tru
         // Tambien el color: en el tema claro la marca de la barra es oscura, y la
         // que viaja llega oscura en vez de cambiar de golpe al relevo.
         setViaje({ dx: rd.left - ro.left, dy: rd.top - ro.top, escala: rd.height / ro.height, color: getComputedStyle(destino!).color })
+        // -apertura, 22-12-2026- Antes de soltar entrada-en-curso -que tiene la portada transparente-, cada sección
+        // queda esperando su momento: en el mismo cuadro, así nada se alcanza a ver antes de tiempo.
+        animacionesSecciones = animarSecciones(ro, rd)
       }
       // Sin barra a donde llegar -otra pantalla abierta, o jsdom que no mide-
       // la marca se apaga en su sitio junto con el fondo.
@@ -148,6 +203,12 @@ export function Entrada({ onFinish, desdeSplashNativo = false, puedeAnimar = tru
       clearTimeout(timerTope)
       if (timerFin) clearTimeout(timerFin)
       quitarClases()
+      // -apertura, 22-12-2026- Desmontada a medio camino: nada queda escondido.
+      if (!terminado) {
+        for (const a of animacionesSecciones) {
+          try { a.cancel() } catch {}
+        }
+      }
     }
     // Sin dependencias: la entrada corre una sola vez, no una por redibujo de App.
     // Antes: }, [])
