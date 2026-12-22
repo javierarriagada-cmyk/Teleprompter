@@ -139,7 +139,9 @@ describe('Tarea 91: la orientación queda fija mientras dura la toma', () => {
     await abrir('leer')
     fireEvent.click(screen.getByTestId('btn-empezar-toma'))
     await esperar(200)
-    expect(screen.queryByTestId('velo-cuenta-regresiva')).not.toBeNull()
+    // -cuenta-321, 22-12-2026- El velo salió: la cuenta se busca por su propio testid.
+    // Antes: expect(screen.queryByTestId('velo-cuenta-regresiva')).not.toBeNull()
+    expect(screen.queryByTestId('cuenta-regresiva')).not.toBeNull()
     expect(nativo.fijar).toHaveBeenCalledTimes(1)
   }, 20000)
 
@@ -175,7 +177,8 @@ describe('Tarea 91: la orientación queda fija mientras dura la toma', () => {
     expect(nativo.fijar).toHaveBeenCalledTimes(1)
     expect(nativo.soltar).toHaveBeenCalledTimes(1)
     expect(screen.getByTestId('btn-empezar-toma')).toBeTruthy()
-    expect(screen.queryByTestId('velo-cuenta-regresiva')).toBeNull()
+    // -cuenta-321- Antes: expect(screen.queryByTestId('velo-cuenta-regresiva')).toBeNull()
+    expect(screen.queryByTestId('cuenta-regresiva')).toBeNull()
   }, 20000)
 
   test('si la app se desmonta con la toma andando, la orientación se suelta', async () => {

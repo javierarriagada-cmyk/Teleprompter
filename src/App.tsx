@@ -3,6 +3,7 @@
 // -portada y editor, 16-12-2026- useSyncExternalStore: la suscripción entra en la señal de primera vez.
 // Antes: import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 // -cuenta-321, 22-12-2026- useLayoutEffect: la página del editor parte arriba antes de pintar el primer cuadro.
+// Lo usa también el círculo de la cuenta: su lugar se mide antes de pintar.
 // Antes: import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Capacitor, registerPlugin } from '@capacitor/core'
@@ -39,6 +40,10 @@ import { iniciarGrabacion, detenerGrabacion } from './lib/grabadorCorpus'
 import BibliotecaView from './components/BibliotecaView'
 import EditorView from './components/EditorView'
 import CuentaRegresiva from './components/CuentaRegresiva'
+// -cuenta-321, 22-12-2026- El lugar del círculo de la cuenta y la máscara del texto.
+import { lugarCuenta, mascaraCuenta } from './lib/lugarCuenta'
+import type { LugarCuenta, Caja } from './lib/lugarCuenta'
+import { bordesSeguros } from './lib/bordesSeguros'
 import { Entrada } from './components/Entrada'
 import { IndicadorCargaExpressive } from './components/DockListo'
 // -atrás predictivo, 11-10-2026- Suma CURVA_SALE: la pantalla que se va al confirmar el gesto. Antes:
@@ -1480,12 +1485,47 @@ export default function App({ motor, repoOverride }: AppProps) {
   const timerCuentaRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const prompterContainerRef = useRef<HTMLDivElement | null>(null)
 
+  // -cuenta-321, 22-12-2026- EL CÍRCULO DE LA CUENTA. El botón Empezar se mide al tocarlo: el círculo nace de él.
+  // Al volver de la pausa no hay botón -null-. salidaCuenta dura los 200 ms del final: 'apagar' se achica y se
+  // apaga, una caja es la pastilla del tiempo en la que se convierte. Cancelar la quita al instante.
+  const botonEmpezarRef = useRef<Caja | null>(null)
+  const [salidaCuenta, setSalidaCuenta] = useState<null | 'apagar' | Caja>(null)
+  const timerSalidaCuentaRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [lugarDeCuenta, setLugarDeCuenta] = useState<LugarCuenta | null>(null)
+  const [mascaraDeCuenta, setMascaraDeCuenta] = useState<{ transparenteHasta: number; completoDesde: number } | null>(null)
+  const quitarSalidaCuenta = () => {
+    if (timerSalidaCuentaRef.current !== null) {
+      clearTimeout(timerSalidaCuentaRef.current)
+      timerSalidaCuentaRef.current = null
+    }
+    setSalidaCuenta(null)
+  }
+  // Al llegar a cero, por el camino de siempre -handleStart y empezarCuentaDePausa-. Con movimiento reducido no hay
+  // salida: el círculo se va con la cuenta.
+  const empezarSalidaCuenta = () => {
+    quitarSalidaCuenta()
+    if (movimientoApagado()) return
+    const pastilla = document.querySelector('.pastilla-tiempo') as HTMLElement | null
+    const r = pastilla ? pastilla.getBoundingClientRect() : null
+    setSalidaCuenta(r && r.width > 0 ? { left: r.left, top: r.top, width: r.width, height: r.height } : 'apagar')
+    timerSalidaCuentaRef.current = setTimeout(() => {
+      timerSalidaCuentaRef.current = null
+      setSalidaCuenta(null)
+    }, 200)
+  }
+
   const cancelarCuentaRegresiva = useCallback(() => {
     if (timerCuentaRef.current !== null) {
       clearInterval(timerCuentaRef.current)
       timerCuentaRef.current = null
     }
     setCuentaRegresiva(null)
+    // -cuenta-321- Si se cancela la cuenta, el círculo y la máscara se van al instante. Antes, sin esto.
+    if (timerSalidaCuentaRef.current !== null) {
+      clearTimeout(timerSalidaCuentaRef.current)
+      timerSalidaCuentaRef.current = null
+    }
+    setSalidaCuenta(null)
   }, [])
 
   useEffect(() => {
@@ -1493,6 +1533,48 @@ export default function App({ motor, repoOverride }: AppProps) {
       cancelarCuentaRegresiva()
     }
   }, [cancelarCuentaRegresiva])
+
+  // -cuenta-321, 22-12-2026- DÓNDE VA EL CÍRCULO. Se mide al empezar la cuenta, cuando aparecen o se van los
+  // controles -tocar la pantalla durante la cuenta-, al girar y al cambiar el tamaño. Durante la salida queda donde
+  // estaba. Los controles a la vista: la pastilla del tiempo y Parar, como en el dibujo -referencia-cuenta.mjs-.
+  // De pie en el teléfono también se mide la máscara del texto, desde el borde de abajo de contenedor-lectura.
+  const cuentaEnPantalla = cuentaRegresiva !== null
+  const controlesALaVistaEnCuenta = faseControles !== null && faseControles !== 'saliendo'
+  useLayoutEffect(() => {
+    if (!cuentaEnPantalla) return
+    const medir = () => {
+      const parar = document.querySelector('[data-testid="btn-parar-lectura"]') as HTMLElement | null
+      const pastilla = document.querySelector('.pastilla-tiempo') as HTMLElement | null
+      let controles: { arriba: number; centroX: number } | null = null
+      if (controlesALaVistaEnCuenta && parar) {
+        const rp = parar.getBoundingClientRect()
+        const rt = pastilla ? pastilla.getBoundingClientRect() : null
+        controles = { arriba: rt && rt.width > 0 ? Math.min(rt.top, rp.top) : rp.top, centroX: rp.left + rp.width / 2 }
+      }
+      const lugar = lugarCuenta({
+        ancho: window.innerWidth,
+        alto: window.innerHeight,
+        dePie: window.innerHeight > window.innerWidth,
+        bordes: bordesSeguros(),
+        boton: botonEmpezarRef.current,
+        controles
+      })
+      setLugarDeCuenta(lugar)
+      // Solo de pie en el teléfono: de lado y en tablet el círculo no toca el texto.
+      const contenedor = layout === 'tel-v' ? document.querySelector('[data-testid="contenedor-lectura"]') : null
+      setMascaraDeCuenta(contenedor ? mascaraCuenta(lugar, contenedor.getBoundingClientRect().bottom) : null)
+    }
+    medir()
+    window.addEventListener('resize', medir)
+    return () => window.removeEventListener('resize', medir)
+  }, [cuentaEnPantalla, controlesALaVistaEnCuenta, layout])
+  // Sin cuenta ni salida, el lugar se olvida: la próxima cuenta nace de su botón y no viaja desde la anterior.
+  useEffect(() => {
+    if (cuentaRegresiva === null && salidaCuenta === null) {
+      setLugarDeCuenta(null)
+      setMascaraDeCuenta(null)
+    }
+  }, [cuentaRegresiva, salidaCuenta])
 
   useEffect(() => {
     const enLienzo = vista === 'lectura'
@@ -1849,6 +1931,11 @@ export default function App({ motor, repoOverride }: AppProps) {
 
   async function handleStart() {
     if (cuentaRegresiva !== null || isRecording) return
+    // -cuenta-321- El botón, antes de que el panel se vaya: de ahí nace el círculo de la cuenta.
+    const botonEmpezar = document.querySelector('[data-testid="btn-empezar-toma"]') as HTMLElement | null
+    const rb = botonEmpezar ? botonEmpezar.getBoundingClientRect() : null
+    botonEmpezarRef.current = rb && rb.width > 0 ? { left: rb.left, top: rb.top, width: rb.width, height: rb.height } : null
+    quitarSalidaCuenta()
     // -tarea 88- Antes: setEnPausa(false).
     volverAGrabando()
     await solicitarWakeLock()
@@ -1927,6 +2014,8 @@ export default function App({ motor, repoOverride }: AppProps) {
           cuentaFlotanteInicioRef.current = null
         }
         cuentaFlotanteCompletaRef.current = true
+        // -cuenta-321- El círculo se convierte en la pastilla o se apaga en 200 ms. Antes, sin esto.
+        empezarSalidaCuenta()
         setCuentaRegresiva(null)
         setTInicioLecturaMs(performance.now())
         // -orden 2- Cada toma empieza de cero: límites y forzados se reinician.
@@ -3655,6 +3744,9 @@ export default function App({ motor, repoOverride }: AppProps) {
   // finCuenta: recién ahí vuelve la voz.
   function empezarCuentaDePausa() {
     if (timerCuentaRef.current !== null) clearInterval(timerCuentaRef.current)
+    // -cuenta-321- Al volver de la pausa no hay botón Empezar: el círculo va sobre los controles, o en su lugar.
+    botonEmpezarRef.current = null
+    quitarSalidaCuenta()
     setCuentaRegresiva(3)
     if (sesionFlotanteRef.current !== null) cuentaFlotanteInicioRef.current = performance.now()
     let c = 3
@@ -3674,6 +3766,8 @@ export default function App({ motor, repoOverride }: AppProps) {
         if (dur > 3500) console.info('SigoFlotante', `cuenta de 3 superó 3,5 s: ${Math.round(dur)} ms`)
         cuentaFlotanteInicioRef.current = null
       }
+      // -cuenta-321- Antes, sin esto.
+      empezarSalidaCuenta()
       setCuentaRegresiva(null)
       void despacharRef.current({ tipo: 'finCuenta', tMs: Date.now() })
     }, 1000)
@@ -4480,6 +4574,16 @@ export default function App({ motor, repoOverride }: AppProps) {
           // 30-09-2026, tarea 83: en tableta, .layout-tab-v o .layout-tab-h -styles-tableta.css-, por
           // el mismo camino.
           {...((layout !== 'tel-v' ? { className: `alto-pantalla layout-${layout}` } : {}) as { className?: string })}
+          // -cuenta-321, 22-12-2026- Lo que la cuenta cambia en la lectura, por CSS -styles.css-: la pastilla del tiempo
+          // espera al círculo y, de pie en el teléfono, el texto se desvanece detrás de él. TeleprompterView no se toca.
+          // Antes, sin estos atributos.
+          data-cuenta={cuentaRegresiva !== null ? 'contando' : salidaCuenta !== null ? 'saliendo' : undefined}
+          data-cuenta-controles={cuentaRegresiva !== null && controlesALaVistaEnCuenta ? 'si' : undefined}
+          data-cuenta-mascara={
+            mascaraDeCuenta && lugarDeCuenta
+              ? (cuentaRegresiva !== null ? 'si' : salidaCuenta !== null ? 'saliendo' : undefined)
+              : undefined
+          }
           style={{
             position: 'fixed',
             top: 0,
@@ -4499,6 +4603,9 @@ export default function App({ motor, repoOverride }: AppProps) {
             '--tarjeta-derecha': huecoEntrada ? `${huecoEntrada.derecha}px` : '0px',
             '--tarjeta-abajo': huecoEntrada ? `${huecoEntrada.abajo}px` : '0px',
             '--tarjeta-izquierda': huecoEntrada ? `${huecoEntrada.izquierda}px` : '0px',
+            // -cuenta-321- La máscara del texto durante la cuenta, medida desde abajo de contenedor-lectura.
+            '--cuenta-mascara-a': mascaraDeCuenta ? `${mascaraDeCuenta.transparenteHasta}px` : '0px',
+            '--cuenta-mascara-b': mascaraDeCuenta ? `${mascaraDeCuenta.completoDesde}px` : '0px',
             // -atrás predictivo, 11-10-2026- Mientras el dedo desliza el atrás desde LISTO, la lectura se
             // achica: ya es fija y del tamaño de la pantalla, así que lo fijo de adentro no se mueve.
             // Detrás, la biblioteca si se llegó desde ella; si no, el fondo de la app.
@@ -4803,6 +4910,14 @@ export default function App({ motor, repoOverride }: AppProps) {
                 El zIndex 6 no es decorativo: el cartel de estado esta en 5 y la
                 cuenta en 10. Seis es el unico hueco que tapa el cartel sin tapar el
                 numero. */}
+            {/* -cuenta-321, 22-12-2026- EL VELO SALE. Al tocar Empezar la pantalla se iba al color de fondo 3 s: la persona
+                dejaba de verse y perdía su primera frase justo antes de hablar. La razón del velo -que el número no
+                cruzara el guion- se respeta de otra forma: el número va en un círculo, lejos del texto, y de pie en el
+                teléfono el texto se desvanece detrás de él -data-cuenta-mascara, styles.css-. Se ven la cámara, el
+                guion y la primera línea marcada. La ventana flotante sigue con la forma de siempre -PaginaFlotante-.
+                El cartel de estado del motor que el velo tapaba -el comentario de arriba- ya no existe: TeleprompterView
+                no lo dibuja desde el 24-09-2026, así que no hay nada que ocultar durante la cuenta.
+                Antes:
             {cuentaRegresiva !== null && (
               <div
                 data-testid="velo-cuenta-regresiva"
@@ -4816,10 +4931,24 @@ export default function App({ motor, repoOverride }: AppProps) {
                 }}
               />
             )}
-            {/* -momento heroe, 18-12-2026- El numero va en el color de la letra de la pareja: con la pareja blanca el
-                velo de arriba es blanco y el numero, que era blanco fijo, no se veia. Vale tambien para la cuenta al
-                volver de la pausa -empezarCuentaDePausa-. Antes: <CuentaRegresiva valor={cuentaRegresiva} /> */}
-            <CuentaRegresiva valor={cuentaRegresiva} colorLetra={colorLetra} />
+            -momento heroe, 18-12-2026- El numero va en el color de la letra de la pareja: con la pareja blanca el
+            velo de arriba es blanco y el numero, que era blanco fijo, no se veia. Vale tambien para la cuenta al
+            volver de la pausa -empezarCuentaDePausa-. Antes: <CuentaRegresiva valor={cuentaRegresiva} />
+            <CuentaRegresiva valor={cuentaRegresiva} colorLetra={colorLetra} /> */}
+            {lugarDeCuenta && (cuentaRegresiva !== null || salidaCuenta !== null) && (
+              <CuentaRegresiva
+                valor={cuentaRegresiva}
+                colorLetra={colorLetra}
+                forma="circulo"
+                circulo={{
+                  lugar: lugarDeCuenta,
+                  aro: conCamara ? 'grabar' : 'leer',
+                  // Grabar con la cámara detrás deja ver la imagen; en recuadro u oculta, fondo lleno. Leer, el suyo.
+                  fondo: conCamara ? (fondoToma === 'detras' ? 'camara' : 'lleno') : 'leer',
+                  saliendo: cuentaRegresiva === null ? salidaCuenta : null
+                }}
+              />
+            )}
             {/* -tarea 88, punto 16- EL SÍMBOLO GRANDE DE PAUSA: solo cuando pausa un gesto. Ver
                 .simbolo-pausa-grande en styles.css. */}
             {simboloPausa && (

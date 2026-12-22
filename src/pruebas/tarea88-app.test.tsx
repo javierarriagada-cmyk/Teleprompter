@@ -187,10 +187,13 @@ describe('Tarea 88: la pausa con cortes y los gestos, a través de <App>', () =>
     gestos.fake.etiqueta = 'Open_Palm'
     await esperar(1800)
     // La cuenta corre y la voz sigue apagada.
-    expect(screen.getByTestId('velo-cuenta-regresiva')).toBeTruthy()
+    // -cuenta-321, 22-12-2026- El velo salió: la cuenta se busca por su propio testid.
+    // Antes: expect(screen.getByTestId('velo-cuenta-regresiva')).toBeTruthy()
+    expect(screen.getByTestId('cuenta-regresiva')).toBeTruthy()
     expect(motor.iniciados).toBe(iniciadosEnPausa)
     await esperar(3300)
-    expect(screen.queryByTestId('velo-cuenta-regresiva')).toBeNull()
+    // -cuenta-321- Antes: expect(screen.queryByTestId('velo-cuenta-regresiva')).toBeNull()
+    expect(screen.queryByTestId('cuenta-regresiva')).toBeNull()
     expect(motor.iniciados).toBe(iniciadosEnPausa + 1)
     const [p] = sidecar().pausas
     expect(p.hastaMs).not.toBeNull()
