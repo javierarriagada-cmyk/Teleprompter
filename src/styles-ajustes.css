@@ -2064,6 +2064,10 @@ button.fila-ajuste:active,
   font-weight: 600;
 }
 .menu-adjunto-ajustes .fila-menu-adjunto.elegida .check-menu-adjunto { color: var(--bg-menu); }
+/* -22-12-2026, cierre de Ajustes- En el cuadro «Con la voz / Velocidad fija» -dialogo-modo-lectura- el ícono de la
+   opción elegida conservaba el --color-apagado de .icono-menu-modo y casi no se veía sobre la pastilla, en los dos
+   temas. Toma el color de su texto, como el ✓; el de la otra opción sigue apagado. */
+.menu-adjunto-ajustes .fila-menu-adjunto.elegida .icono-menu-modo { color: inherit; }
 .menu-adjunto-ajustes .fila-menu-adjunto.elegida::before { display: none; }
 .menu-adjunto-ajustes .fila-menu-adjunto.elegida:active { background-color: transparent; }
 .check-menu-adjunto { display: inline-flex; align-items: center; justify-content: center; width: 20px; }
