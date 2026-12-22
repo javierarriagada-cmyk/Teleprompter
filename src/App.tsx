@@ -112,6 +112,11 @@ import {
   cortarTomaVideo,
   recuperarTomasPendientes,
   quitarTomasSinVideo,
+  // -apertura, 22-12-2026- La revisión de tomas va después de abrir -ver revisarTomasAlAbrir-.
+  tomaDeEstaSesion,
+  esperarSinTomaAndando,
+  enFilaDeRevision,
+  PARTIDA_APP_MS,
   tomaEnCurso,
   guardandoToma,
   anotarFraseOida,
@@ -316,6 +321,12 @@ export default function App({ motor, repoOverride }: AppProps) {
   const [guionesResumen, setGuionesResumen] = useState<ResumenGuion[]>([])
   const [guionActual, setGuionActual] = useState<Guion | null>(null)
   const [cargado, setCargado] = useState<boolean>(false)
+  // -apertura, 22-12-2026- Mientras no se sepa si hay guiones o tomas, la portada no dice que no hay: deja ese lugar
+  // en calma. Pasan a true al leer los guiones y la lista guardada de tomas, aunque la lectura falle.
+  const [guionesSabidos, setGuionesSabidos] = useState<boolean>(false)
+  const [tomasSabidas, setTomasSabidas] = useState<boolean>(false)
+  // -apertura, 22-12-2026- El aviso de tomas recuperadas, guardado hasta que la persona esté en la portada.
+  const [avisoRecuperadas, setAvisoRecuperadas] = useState<{ n: number; masReciente: ResumenGrabacion } | null>(null)
 
   // Ajustes persistentes
   // -recuadro-arrastre, 15-10-2026- El recuadro guardado en 0,0 por el error de la 0.9.1 vuelve una sola
@@ -964,41 +975,127 @@ export default function App({ motor, repoOverride }: AppProps) {
 
       await cargarBiblioteca()
       if (!montadoRef.current) return
+      // -apertura, 22-12-2026, encargo de la apertura, punto 2- SIGO ESTÁ LISTA APENAS ESTÁN LOS GUIONES Y LA LISTA
+      // GUARDADA DE TOMAS. Hasta hoy setCargado(true) esperaba también a recuperarTomasPendientes y a
+      // quitarTomasSinVideo: mientras más videos, más tardaba en abrir. La revisión sigue después, en
+      // revisarTomasAlAbrir, sin tocar ninguna toma de esta sesión. Antes, desde aquí hasta el final de inicializar:
+      // try {
+      //   const idsAntes = new Set((await repoGrabacionesRef.current.listar()).map((g) => g.id))
+      //   const recuperadas = await recuperarTomasPendientes(repoGrabacionesRef.current)
+      //   const conVideo = await quitarTomasSinVideo(repoGrabacionesRef.current)
+      //   if (!montadoRef.current) return
+      //   setGrabaciones(conVideo)
+      //   const nuevas = recuperadas.filter((g) => !idsAntes.has(g.id))
+      //   if (nuevas.length > 0) {
+      //     const masReciente = [...nuevas].sort((a, b) => b.creado - a.creado)[0]
+      //     const una = nuevas.length === 1
+      //     mostrarAviso(
+      //       una
+      //         ? t('avisoTomaRecuperada')
+      //         : t('avisoTomasRecuperadas', { n: nuevas.length }),
+      //       {
+      //         accionTexto: t('verla'),
+      //         alEjecutarAccion: () => setGrabacionAbierta(masReciente),
+      //         duracionMs: 5000
+      //       }
+      //     )
+      //   }
+      // } catch (e) {
+      //   console.warn('[App] no se pudieron recuperar grabaciones:', e)
+      //   try {
+      //     const todas = await repoGrabacionesRef.current.listar()
+      //     if (!montadoRef.current) return
+      //     setGrabaciones(todas)
+      //   } catch {}
+      // }
+      // if (!montadoRef.current) return
+      // setCargado(true)
+      setGuionesSabidos(true)
       try {
-        const idsAntes = new Set((await repoGrabacionesRef.current.listar()).map((g) => g.id))
-        const recuperadas = await recuperarTomasPendientes(repoGrabacionesRef.current)
-        const conVideo = await quitarTomasSinVideo(repoGrabacionesRef.current)
+        const guardadas = await repoGrabacionesRef.current.listar()
         if (!montadoRef.current) return
-        setGrabaciones(conVideo)
-        const nuevas = recuperadas.filter((g) => !idsAntes.has(g.id))
-        if (nuevas.length > 0) {
-          const masReciente = [...nuevas].sort((a, b) => b.creado - a.creado)[0]
-          const una = nuevas.length === 1
-          mostrarAviso(
-            una
-              ? t('avisoTomaRecuperada')
-              : t('avisoTomasRecuperadas', { n: nuevas.length }),
-            {
-              accionTexto: t('verla'),
-              alEjecutarAccion: () => setGrabacionAbierta(masReciente),
-              duracionMs: 5000
-            }
-          )
-        }
+        setGrabaciones(guardadas)
       } catch (e) {
-        console.warn('[App] no se pudieron recuperar grabaciones:', e)
-        try {
-          const todas = await repoGrabacionesRef.current.listar()
-          if (!montadoRef.current) return
-          setGrabaciones(todas)
-        } catch {}
+        console.warn('[App] no se pudo leer la lista de tomas al abrir; queda vacía hasta la revisión:', e)
       }
       if (!montadoRef.current) return
+      setTomasSabidas(true)
       setCargado(true)
+      void enFilaDeRevision('al abrir', revisarTomasAlAbrir)
     }
 
-    inicializar()
+    // -apertura, 22-12-2026- Si algo de la carga revienta, Sigo abre igual: la portada no puede quedar esperando, y
+    // el aviso de «lista» -que sale cuando cargado pasa a true- tampoco. Antes: inicializar()
+    inicializar().catch((e) => {
+      console.warn('[App] la carga inicial falló; Sigo abre igual con lo que haya:', e)
+      if (!montadoRef.current) return
+      setGuionesSabidos(true)
+      setTomasSabidas(true)
+      setCargado(true)
+    })
   }, [cargarBiblioteca, repoOverride])
+
+  // -apertura, 22-12-2026- LA REVISIÓN DE TOMAS, DESPUÉS DE ABRIR. Lo mismo que antes hacía inicializar antes de dar
+  // la portada por cargada, con cuatro cuidados: no toca ninguna toma de esta sesión -tomaDeEstaSesion-, ningún
+  // video nacido desde que partió la app es candidato -PARTIDA_APP_MS-, con una toma andando espera a que termine, y
+  // una toma que la persona borró -o que espera el «Deshacer»- no vuelve a la lista. Va en la misma fila que la
+  // revisión de volver al frente: nunca dos a la vez.
+  const tomaVisibleEnLista = (id: string) => !pendientesTomasRef.current.has(id)
+  const opcionesRevision = {
+    esDeEstaSesion: tomaDeEstaSesion,
+    videosDesdeMs: PARTIDA_APP_MS,
+    esperarSinToma: esperarSinTomaAndando,
+    sigueEnLaLista: tomaVisibleEnLista
+  }
+  const listaParaMostrar = async () =>
+    (await repoGrabacionesRef.current.listar()).filter((g) => tomaVisibleEnLista(g.id))
+
+  async function revisarTomasAlAbrir(): Promise<void> {
+    try {
+      const idsAntes = new Set((await repoGrabacionesRef.current.listar()).map((g) => g.id))
+      await esperarSinTomaAndando()
+      const recuperadas = await recuperarTomasPendientes(repoGrabacionesRef.current, opcionesRevision)
+      await esperarSinTomaAndando()
+      await quitarTomasSinVideo(repoGrabacionesRef.current, opcionesRevision)
+      if (!montadoRef.current) return
+      // La lista se vuelve a leer al final: lo que se guardó mientras tanto -una toma recién parada- también está.
+      const quedan = await listaParaMostrar()
+      if (!montadoRef.current) return
+      setGrabaciones(quedan)
+      setGrabacionAbierta((abierta) => (abierta && !quedan.some((g) => g.id === abierta.id) && !tomaDeEstaSesion(abierta.id) ? null : abierta))
+      const nuevas = recuperadas.filter((g) => !idsAntes.has(g.id) && quedan.some((q) => q.id === g.id))
+      if (nuevas.length > 0) {
+        const masReciente = [...nuevas].sort((a, b) => b.creado - a.creado)[0]
+        // El aviso es el de siempre; si la persona está leyendo o grabando, espera a que vuelva a la portada.
+        setAvisoRecuperadas({ n: nuevas.length, masReciente })
+      }
+    } catch (e) {
+      console.warn('[App] no se pudieron recuperar grabaciones:', e)
+      try {
+        const todas = await listaParaMostrar()
+        if (!montadoRef.current) return
+        setGrabaciones(todas)
+      } catch {}
+    }
+  }
+
+  // -apertura, 22-12-2026- El aviso «toma recuperada» es el de siempre -mismo texto, «Verla», 5 s-. Como la
+  // revisión ahora termina con Sigo abierta, puede llegar con la persona leyendo o grabando: espera a la portada.
+  useEffect(() => {
+    if (!avisoRecuperadas || vista !== 'biblioteca') return
+    const { n, masReciente } = avisoRecuperadas
+    setAvisoRecuperadas(null)
+    mostrarAviso(
+      n === 1
+        ? t('avisoTomaRecuperada')
+        : t('avisoTomasRecuperadas', { n }),
+      {
+        accionTexto: t('verla'),
+        alEjecutarAccion: () => setGrabacionAbierta(masReciente),
+        duracionMs: 5000
+      }
+    )
+  }, [avisoRecuperadas, vista, mostrarAviso])
 
   const disparoEntradaRef = useRef<boolean>(false)
   const vistaRef = useRef<Vista>(vista)
@@ -3078,13 +3175,25 @@ export default function App({ motor, repoOverride }: AppProps) {
       // -> Idioma mientras la app estaba atras -IdiomaAppPlugin, 27-09-2026-. Leerlo no cambia
       // nada si sigue igual.
       if (isActive) leerIdiomaDelTelefono()
+      // -apertura, 22-12-2026- En la misma fila que la revisión del arranque: nunca dos revisiones a la vez. Y la
+      // lista se lee al terminar, sin las que esperan el «Deshacer», para no devolverlas ni perder una recién
+      // guardada. Antes:
+      // if (isActive && !tomaEnCurso()) {
+      //   quitarTomasSinVideo(repoGrabacionesRef.current)
+      //     .then((quedan) => {
+      //       setGrabaciones(quedan)
+      //       setGrabacionAbierta((abierta) => (abierta && !quedan.some((g) => g.id === abierta.id) ? null : abierta))
+      //     })
+      //     .catch(() => {})
+      // }
       if (isActive && !tomaEnCurso()) {
-        quitarTomasSinVideo(repoGrabacionesRef.current)
-          .then((quedan) => {
-            setGrabaciones(quedan)
-            setGrabacionAbierta((abierta) => (abierta && !quedan.some((g) => g.id === abierta.id) ? null : abierta))
-          })
-          .catch(() => {})
+        void enFilaDeRevision('al volver al frente', async () => {
+          if (tomaEnCurso()) return
+          await quitarTomasSinVideo(repoGrabacionesRef.current)
+          const quedan = (await repoGrabacionesRef.current.listar()).filter((g) => !pendientesTomasRef.current.has(g.id))
+          setGrabaciones(quedan)
+          setGrabacionAbierta((abierta) => (abierta && !quedan.some((g) => g.id === abierta.id) ? null : abierta))
+        })
       }
     })
     return () => {
@@ -4448,6 +4557,9 @@ export default function App({ motor, repoOverride }: AppProps) {
         <Pantalla direccion={direccion} sinEntrada={vista === 'lectura'}>
           <BibliotecaView
             primeraVez={primeraVez}
+            // -apertura, 22-12-2026- Mientras no se sepa, la portada no dice que no hay guiones ni tomas.
+            guionesSabidos={guionesSabidos}
+            tomasSabidas={tomasSabidas}
             guiones={guionesResumen.filter((g) => !idsPendientesBorrado.includes(g.id))}
             onAbrir={handleAbrirGuion}
             onLeerDirecto={handleLeerDirecto}

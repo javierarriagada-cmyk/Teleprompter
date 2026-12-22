@@ -17,6 +17,10 @@ interface TarjetaLecturaProps {
   // -portada y editor, 16-12-2026- La portada de primera vez: sin ninguna toma terminada y con «Hola» en la tarjeta
   // -lib/portadaPrimeraVez.ts, decidirPrimeraVez-. La decide App; aquí solo se dibuja. Sin ella, todo como antes.
   primeraVez?: boolean
+  // -apertura, 22-12-2026- false mientras App todavía no sabe si hay guiones: Sigo abre antes, sin esperar la revisión
+  // de las tomas. Sin guion y sin saber, la tarjeta no dice «Sin guiones» ni ofrece crear uno: deja ese lugar en calma,
+  // con el renglón del título guardado para que nada salte cuando llegan. Sin la prop, como antes.
+  sabido?: boolean
 }
 
 export default function TarjetaLectura({
@@ -25,7 +29,8 @@ export default function TarjetaLectura({
   onLeer,
   onGrabar,
   onCrearNuevo,
-  primeraVez = false
+  primeraVez = false,
+  sabido = true
 }: TarjetaLecturaProps) {
   useTextos()
   const cardRef = React.useRef<HTMLDivElement>(null)
@@ -39,6 +44,8 @@ export default function TarjetaLectura({
   const hayGuion = Boolean(guionResumen)
   // -16-12-2026- Solo con guion: sin guion no hay Hola que mostrar.
   const esPrimeraVez = primeraVez && hayGuion
+  // -apertura, 22-12-2026- Sin guion y todavía sin saber si hay.
+  const enEspera = !hayGuion && !sabido
 
   // DOS PUERTAS VISIBLES, igual que al pie del editor. Mantener apretado
   // sobre ▶ Leer sigue siendo el atajo a grabar, no la unica forma de llegar.
@@ -61,12 +68,15 @@ export default function TarjetaLectura({
     // "Sin guiones todavía" no entra a 44 px y se cortaba en "Sin guiones to...".
     // El titulo de la portada es de una sola linea a proposito; entonces el texto se
     // ajusta al sitio que hay, no al reves. En ingles, "No scripts", por lo mismo.
-    : t('sinGuiones')
+    // -apertura, 22-12-2026- Mientras no se sepa, un espacio duro: el renglón queda, el texto falso no. Antes:
+    // : t('sinGuiones')
+    : enEspera ? '\u00a0' : t('sinGuiones')
 
   return (
     <div
       ref={cardRef}
       data-testid="tarjeta-lectura-portada"
+      data-en-espera={enEspera ? 'si' : undefined}
       role={hayGuion ? 'button' : undefined}
       tabIndex={hayGuion ? 0 : undefined}
       aria-label={hayGuion ? t('abrirEnEditor') : undefined}
@@ -234,7 +244,8 @@ export default function TarjetaLectura({
             color: hayGuion ? parejaColor.letra : 'var(--color-apagado)',
             userSelect: 'none'
           }}
-          title={tituloText}
+          // -apertura, 22-12-2026- Antes: title={tituloText}
+          title={enEspera ? undefined : tituloText}
         >
           {tituloText}
         </h2>
@@ -384,6 +395,9 @@ export default function TarjetaLectura({
               <span>{t('grabar')}</span>
             </button>
           </div>
+        ) : enEspera ? (
+          // -apertura, 22-12-2026- Todavía no se sabe si hay guiones: nada que ofrecer.
+          null
         ) : (
           <button
             onClick={onCrearNuevo}

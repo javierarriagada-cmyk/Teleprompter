@@ -32,7 +32,9 @@ import {
   parsearSidecar,
   marcarLista,
   marcarIncompleta,
-  emparejarMp4PorTiempo
+  emparejarMp4PorTiempo,
+  // -apertura, 22-12-2026- Para dejar fuera de la revisión los videos que nacieron después de abrir Sigo.
+  marcaTiempoDeNombreMp4
 } from './sidecar'
 import { veredictoMudo } from './detectorMudo'
 import { tramosACortar, tramosQueQuedan, type PausaToma } from './tramos'
@@ -83,6 +85,55 @@ export function tomaEnCurso(): boolean {
 
 export function idTomaEnCurso(): string | null {
   return sesion ? sesion.sidecar.id : null
+}
+
+// -apertura, 22-12-2026, encargo de la apertura, punto 2- SIGO ABRE SIN ESPERAR LA REVISIÓN DE LAS TOMAS, Y LA
+// REVISIÓN NO TOCA NINGUNA TOMA DE ESTA SESIÓN. Hasta hoy App esperaba a recuperarTomasPendientes y a
+// quitarTomasSinVideo antes de dar la portada por cargada: mientras más videos, más tardaba en abrir, y nadie
+// alcanzaba a grabar antes de que la revisión terminara. Ahora la revisión corre después, con Sigo ya abierta, y
+// alguien puede empezar a grabar en medio. Por eso tres cosas de aquí:
+//
+// 1. LOS IDS DE TODAS LAS TOMAS EMPEZADAS EN ESTA SESIÓN, no solo idTomaEnCurso(). Al parar, el sidecar queda
+//    «lista» y la sesión pasa a null ANTES de que App guarde la toma en el índice -persistirResumenToma-. En ese
+//    hueco la revisión vería un sidecar «lista» que no está en el índice y lo daría por recuperado: un «toma
+//    recuperada» falso, y una toma guardada dos veces.
+// 2. LA HORA EN QUE PARTIÓ LA APP. emparejarMp4PorTiempo acepta 20 s de más o de menos: si Sigo murió grabando y
+//    la persona reabre y graba al tiro, la toma vieja podía adoptar el video nuevo. Todo video_<epoch> con marca
+//    igual o posterior a esta hora queda fuera de los candidatos de la revisión.
+// 3. ESPERAR A QUE NO HAYA TOMA ANDANDO. La revisión analiza videos y saca miniaturas: con la cámara grabando,
+//    compite con ella. Espera a que la toma termine.
+const idsDeEstaSesion = new Set<string>()
+export const PARTIDA_APP_MS = Date.now()
+
+export function tomaDeEstaSesion(id: string): boolean {
+  return idsDeEstaSesion.has(id)
+}
+
+let esperandoSinToma: Array<() => void> = []
+
+function avisarSiNoHayToma(): void {
+  if (sesion !== null || corteEnCurso) return
+  const esperando = esperandoSinToma
+  esperandoSinToma = []
+  for (const r of esperando) r()
+}
+
+// Vuelve en el acto si no hay toma andando ni un corte a medias; si no, cuando la toma termina.
+export function esperarSinTomaAndando(): Promise<void> {
+  if (sesion === null && !corteEnCurso) return Promise.resolve()
+  return new Promise<void>((resolve) => { esperandoSinToma.push(resolve) })
+}
+
+// NUNCA DOS REVISIONES A LA VEZ. La del arranque y la de volver al frente -appStateChange, quitarTomasSinVideo-
+// van en esta misma fila: la segunda empieza cuando termina la primera. Una que falla no corta la fila; su error se
+// dice en la consola.
+let filaDeRevision: Promise<void> = Promise.resolve()
+export function enFilaDeRevision(nombre: string, revisar: () => Promise<void>): Promise<void> {
+  const esta = filaDeRevision.then(revisar).catch((e) => {
+    console.warn(`[tomaVideo] la revisión «${nombre}» falló:`, e)
+  })
+  filaDeRevision = esta
+  return esta
 }
 
 export function anotarFraseOida(): void {
@@ -208,6 +259,8 @@ export async function iniciarTomaVideo(opts: {
     inicioVideoEpochMs: 0
   }
   sesion = s
+  // -apertura, 22-12-2026- Desde que existe, la toma es de esta sesión, aunque el arranque del video falle.
+  idsDeEstaSesion.add(opts.id)
   await persistirSidecar(s)
 
   try {
@@ -217,6 +270,8 @@ export async function iniciarTomaVideo(opts: {
     s.sidecar = marcarIncompleta(s.sidecar)
     await persistirSidecar(s)
     sesion = null
+    // -apertura, 22-12-2026- La revisión que esperaba a esta toma puede seguir.
+    avisarSiNoHayToma()
     return false
   }
 
@@ -249,6 +304,8 @@ export async function cortarTomaVideo(opts?: {
     return await cortarTomaVideoUnaVez(sesion, opts)
   } finally {
     corteEnCurso = false
+    // -apertura, 22-12-2026- Terminó el corte: la revisión que esperaba a la toma puede seguir.
+    avisarSiNoHayToma()
   }
 }
 
@@ -454,9 +511,25 @@ async function sidecarDeNombre(dir: string, nombre: string): Promise<SidecarToma
   }
 }
 
+// -apertura, 22-12-2026- Lo que la revisión del arranque respeta -ver idsDeEstaSesion, arriba-. Sin opciones, la
+// revisión queda como antes: así la llaman las pruebas de siempre.
+export type OpcionesRevision = {
+  // Una toma de esta sesión no se toca: ni se recupera, ni se guarda, ni se quita.
+  esDeEstaSesion?: (id: string) => boolean
+  // Los video_<epoch> con marca igual o posterior a esta hora no son candidatos para ninguna toma vieja.
+  videosDesdeMs?: number
+  // Antes de analizar un video o sacar una miniatura: con una toma andando, espera a que termine.
+  esperarSinToma?: () => Promise<void>
+  // Justo antes de guardar: false si la persona la borró -o la tiene esperando el «Deshacer»-.
+  sigueEnLaLista?: (id: string) => boolean
+}
+
 export async function recuperarTomasPendientes(
-  repo: RepositorioGrabaciones
+  repo: RepositorioGrabaciones,
+  // -apertura, 22-12-2026- Antes: solo repo.
+  opciones: OpcionesRevision = {}
 ): Promise<ResumenGrabacion[]> {
+  const esDeEstaSesion = opciones.esDeEstaSesion || (() => false)
   const existentes = await repo.listar()
   if (!Capacitor.isNativePlatform()) return existentes
 
@@ -489,13 +562,22 @@ export async function recuperarTomasPendientes(
     if (s) sidecars.push(s)
   }
 
-  const recientes = await buscarMp4Recientes()
+  // -apertura, 22-12-2026- Fuera los videos nacidos desde que partió la app: son de esta sesión. Antes:
+  // const recientes = await buscarMp4Recientes()
+  const desde = opciones.videosDesdeMs
+  const recientes = (await buscarMp4Recientes()).filter((r) => {
+    if (desde === undefined) return true
+    const marca = marcaTiempoDeNombreMp4(r)
+    return marca === null || marca < desde
+  })
   const ocupadas = new Set<string>()
   for (const g of existentes) {
     if (g.ruta && g.bytes > 0) ocupadas.add(g.ruta)
   }
 
   for (const s of sidecars) {
+    // -apertura, 22-12-2026- Una toma de esta sesión es de quien la está grabando o guardando, no de la revisión.
+    if (esDeEstaSesion(s.id)) continue
     if (s.estado === 'lista' && porId.has(s.id)) {
       const ya = porId.get(s.id)!
       const acusacionDudosa =
@@ -503,6 +585,10 @@ export async function recuperarTomasPendientes(
         (ya.bytes === 0 || (ya.ruta || '').startsWith('file:'))
       if (!acusacionDudosa) continue
     }
+    // -apertura, 22-12-2026- Con una toma andando, no se analiza ni se sacan miniaturas: se espera a que termine.
+    if (opciones.esperarSinToma) await opciones.esperarSinToma()
+    if (esDeEstaSesion(s.id)) continue
+    const estabaEnElIndice = porId.has(s.id)
 
     const enCarpetaPropia =
       nombres.includes(`${s.id}.mp4`) || nombres.includes(`${s.id}.mp4.part`)
@@ -611,6 +697,23 @@ export async function recuperarTomasPendientes(
       orientacion,
       pausas
     })
+    // -apertura, 22-12-2026- UNA TOMA BORRADA DURANTE LA REVISIÓN NO REVIVE. Guardar en el índice y reescribir el
+    // .json la traerían de vuelta. Se vuelve a mirar justo antes: que no sea de esta sesión, que la persona no la
+    // tenga esperando el «Deshacer», que su .json siga en la carpeta y, si estaba en el índice, que siga ahí.
+    if (esDeEstaSesion(s.id)) continue
+    if (opciones.sigueEnLaLista && !opciones.sigueEnLaLista(s.id)) {
+      console.info('[tomaVideo] la revisión no guarda la toma', s.id, ': la persona la está borrando')
+      continue
+    }
+    if (!(await sidecarDeNombre(dir, `${s.id}.json`))) {
+      console.info('[tomaVideo] la revisión no guarda la toma', s.id, ': su .json ya no está')
+      continue
+    }
+    if (estabaEnElIndice && !(await repo.listar()).some((g) => g.id === s.id)) {
+      console.info('[tomaVideo] la revisión no guarda la toma', s.id, ': salió del índice mientras se revisaba')
+      porId.delete(s.id)
+      continue
+    }
     await repo.guardar(resumen)
     porId.set(resumen.id, resumen)
     if (ruta && resumen.bytes > 0) ocupadas.add(ruta)
@@ -636,11 +739,14 @@ export async function recuperarTomasPendientes(
 // y se limpia lo que quedaba de ellas en la carpeta de Sigo -miniatura, sidecar,
 // registro-. Si no se puede preguntar -version web, o falla la consulta-, la toma
 // se queda: nunca se borra algo por no haber podido mirar.
-export async function quitarTomasSinVideo(repo: RepositorioGrabaciones): Promise<ResumenGrabacion[]> {
+// -apertura, 22-12-2026- Con las mismas opciones de la revisión: una toma de esta sesión no se quita. Antes:
+// export async function quitarTomasSinVideo(repo: RepositorioGrabaciones): Promise<ResumenGrabacion[]> {
+export async function quitarTomasSinVideo(repo: RepositorioGrabaciones, opciones: OpcionesRevision = {}): Promise<ResumenGrabacion[]> {
   const todas = await repo.listar()
   if (!Capacitor.isNativePlatform()) return todas
   const quedan: ResumenGrabacion[] = []
   for (const g of todas) {
+    if (opciones.esDeEstaSesion && opciones.esDeEstaSesion(g.id)) { quedan.push(g); continue }
     // TAMBIÉN LAS QUE NUNCA SE GUARDARON EN LA GALERÍA -tarea 85, 29-09-2026-. Antes una toma
     // sin galeriaUri se quedaba siempre. Tras restaurar un respaldo -tarea 84: la base IndexedDB
     // vuelve, files/grabaciones no- esas tomas volvían a la lista sin su video, y tocarlas no
