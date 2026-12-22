@@ -108,3 +108,49 @@ test('CameraXView.java: falla si falta el ancla o si la línea siguiente ya no a
   const otra = vista().replace('                previewContainer.post(() -> {\n                    Log', '                otraCosa();\n                    Log')
   assert.throws(() => parcharPreview(otra, RESGUARDOS_VISTA, 'CameraXView.java'), /después de «\/\/ Update grid overlay bounds after aspect ratio change» esperaba/)
 })
+
+// -apertura, 22-12-2026, 5b- CameraPreview.java: el resguardo de la capa de la página, justo antes de que
+// applyToBackVisualState ponga el fondo del padre. El texto copia el ancla de la 8.11.4 con su sangría.
+import { RESGUARDOS_CAPA } from '../parcharCamara.mjs'
+const capa = (fin = '\n') => [
+  '        Runnable apply = () -> {',
+  '            try {',
+  '                if (!toBackVisualStateActive || visualStateOwner == null || cameraXView != visualStateOwner) {',
+  '                    return;',
+  '                }',
+  '                if (ToBackCompositorHelper.shouldTransparentizeWebViewParent() && webViewParent != null) {',
+  '                    webViewParent.setBackgroundColor(ToBackCompositorHelper.resolveWebViewBackgroundColor());',
+  '                }',
+  '                webView.setLayerType(ToBackCompositorHelper.resolveWebViewLayerType(), null);',
+  ''
+].join(fin)
+
+test('CameraPreview.java: el resguardo de la capa va justo antes del fondo del padre, decide por el estado real y no por toBackVisualStateActive', () => {
+  const { texto, cambio } = parcharPreview(capa(), RESGUARDOS_CAPA, 'CameraPreview.java')
+  assert.equal(cambio, true)
+  const l = texto.split('\n')
+  assert.equal(l[5], `                ${RESGUARDOS_CAPA[0].linea}`)
+  assert.equal(l[6], '                if (ToBackCompositorHelper.shouldTransparentizeWebViewParent() && webViewParent != null) {')
+  const linea = RESGUARDOS_CAPA[0].linea
+  assert.match(linea, /webView\.getLayerType\(\) == ToBackCompositorHelper\.resolveWebViewLayerType\(\)/)
+  assert.match(linea, /webViewParent\.getBackground\(\)/)
+  assert.doesNotMatch(linea, /toBackVisualStateActive/)
+  assert.ok(linea.endsWith(`return; ${MARCA}`))
+  assert.deepEqual(parcharPreview(texto, RESGUARDOS_CAPA, 'CameraPreview.java'), { texto, cambio: false })
+  assert.equal(parcharPreview(capa('\r\n'), RESGUARDOS_CAPA, 'CameraPreview.java').texto.replace(/\r\n/g, '\n'), texto)
+})
+
+test('CameraPreview.java: el resguardo de la capa falla si su ancla falta o está repetida', () => {
+  const ancla = RESGUARDOS_CAPA[0].ancla
+  const sin = capa().split('\n').filter((l) => l.trim() !== ancla).join('\n')
+  assert.throws(() => parcharPreview(sin, RESGUARDOS_CAPA, 'CameraPreview.java'), /esperaba una vez .* y está 0/)
+  const doble = capa().split('\n').flatMap((l) => l.trim() === ancla ? [l, l] : [l]).join('\n')
+  assert.throws(() => parcharPreview(doble, RESGUARDOS_CAPA, 'CameraPreview.java'), /y está 2/)
+})
+
+test('la cabecera de licencia nombra el resguardo de la capa entre los cambios al plugin MPL-2.0', async () => {
+  const fs = await import('node:fs')
+  const cabecera = fs.readFileSync(new URL('../parcharCamara.mjs', import.meta.url), 'utf8').split('import fs')[0]
+  const licencia = cabecera.slice(cabecera.indexOf('LICENCIA: el plugin es MPL-2.0'))
+  assert.match(licencia.split('// Antes')[0], /la de RESGUARDOS_CAPA -CameraPreview\.java-/)
+})
