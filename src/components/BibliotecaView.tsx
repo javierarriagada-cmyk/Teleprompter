@@ -171,8 +171,30 @@ interface FilaGuionProps {
 // -como-las-mejores, bloque A, 21-12-2026- LA PISTA DE DESLIZAR. La primera fila se corre PISTA_DESLIZAR_PX a la izquierda -asoma el tacho
 // de Borrar-, vuelve con resorte, se corre a la derecha -asoma Archivar- y vuelve. Los pasos, en ms desde que empieza.
 export const PISTA_DESLIZAR_PX = 56
-export const PASOS_PISTA_DESLIZAR: Array<[number, number]> = [[0, -PISTA_DESLIZAR_PX], [650, 0], [1150, PISTA_DESLIZAR_PX], [1800, 0]]
-export const MS_PISTA_DESLIZAR = 2400
+// -cuadro pequeño, 0.4, 22-12-2026, velocidad aprobada por Javier con el video 41- Un poco más lenta: tras la prueba 887,
+// «excelente salió eso, quizás debería ser un poquito más lento». Cada movimiento, ida o vuelta, dura
+// MS_MOVIMIENTO_PISTA_DESLIZAR con el mismo resorte -solo en la pista: el token --ms-resorte-rapido-espacial lo usan
+// otras piezas, y el deslizar con el dedo no cambia-. Antes:
+// export const PASOS_PISTA_DESLIZAR: Array<[number, number]> = [[0, -PISTA_DESLIZAR_PX], [650, 0], [1150, PISTA_DESLIZAR_PX], [1800, 0]]
+// export const MS_PISTA_DESLIZAR = 2400
+// y cada movimiento con var(--ms-resorte-rapido-espacial, 350ms).
+export const PASOS_PISTA_DESLIZAR: Array<[number, number]> = [[0, -PISTA_DESLIZAR_PX], [850, 0], [1500, PISTA_DESLIZAR_PX], [2350, 0]]
+export const MS_PISTA_DESLIZAR = 3100
+export const MS_MOVIMIENTO_PISTA_DESLIZAR = 460
+
+// -cuadro pequeño, 0.4, 22-12-2026- Qué fondo asoma durante la pista: el del último lado se queda hasta que la vuelta
+// termina. Con el fondo atado a dragX, al empezar la vuelta dragX ya valía 0 y el fondo de Borrar o Archivar se quitaba
+// de golpe con la fila todavía corrida; más lento se notaría más. En ms desde que empieza la pista.
+export function fondoPistaDeslizar(ms: number): 'borrar' | 'archivar' | null {
+  let lado: 'borrar' | 'archivar' | null = null
+  for (const [inicio, x] of PASOS_PISTA_DESLIZAR) {
+    if (inicio > ms) break
+    if (x < 0) lado = 'borrar'
+    else if (x > 0) lado = 'archivar'
+    if (x === 0 && ms >= inicio + MS_MOVIMIENTO_PISTA_DESLIZAR) lado = null
+  }
+  return ms >= MS_PISTA_DESLIZAR ? null : lado
+}
 
 function FilaGuion({
   g,
@@ -190,6 +212,8 @@ function FilaGuion({
   const [dragX, setDragX] = useState(0)
   // -como-las-mejores, bloque A, 21-12-2026- Mientras corre la pista de deslizar, las acciones de atrás asoman aunque no lleguen a 88.
   const [enPista, setEnPista] = useState(false)
+  // -cuadro pequeño, 0.4, 22-12-2026- El fondo que asoma durante la pista -fondoPistaDeslizar-.
+  const [fondoPista, setFondoPista] = useState<'borrar' | 'archivar' | null>(null)
   const terminoPistaRef = useRef(onPistaDeslizarTermino)
   terminoPistaRef.current = onPistaDeslizarTermino
   const relojesPistaRef = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -197,6 +221,7 @@ function FilaGuion({
     relojesPistaRef.current.forEach((r) => clearTimeout(r))
     relojesPistaRef.current = []
     setEnPista(false)
+    setFondoPista(null)
   }
   useEffect(() => {
     if (!pistaDeslizar) return
@@ -205,9 +230,18 @@ function FilaGuion({
       return
     }
     setEnPista(true)
-    relojesPistaRef.current = PASOS_PISTA_DESLIZAR.map(([ms, x]) => setTimeout(() => setDragX(x), ms))
+    relojesPistaRef.current = PASOS_PISTA_DESLIZAR.map(([ms, x]) => setTimeout(() => {
+      setDragX(x)
+      // -cuadro pequeño, 0.4, 22-12-2026- El fondo sigue a la fila: aparece con la ida y se va cuando la vuelta termina.
+      setFondoPista(fondoPistaDeslizar(ms))
+    }, ms))
+    // Al terminar cada vuelta, el fondo se va. Antes no había: el fondo se iba con dragX en 0.
+    PASOS_PISTA_DESLIZAR.filter(([, x]) => x === 0).forEach(([ms]) => {
+      relojesPistaRef.current.push(setTimeout(() => setFondoPista(fondoPistaDeslizar(ms + MS_MOVIMIENTO_PISTA_DESLIZAR)), ms + MS_MOVIMIENTO_PISTA_DESLIZAR))
+    })
     relojesPistaRef.current.push(setTimeout(() => {
       setEnPista(false)
+      setFondoPista(null)
       terminoPistaRef.current?.()
     }, MS_PISTA_DESLIZAR))
     return () => {
@@ -417,7 +451,9 @@ function FilaGuion({
     >
       {/* Fondo revelado según la dirección del deslizamiento al superar el umbral */}
       {/* -como-las-mejores, bloque A, 21-12-2026- También asoma durante la pista de deslizar. Antes: {dragX <= -88 && ( */}
-      {(dragX <= -88 || (enPista && dragX < 0)) && (
+      {/* -cuadro pequeño, 0.4, 22-12-2026- En la pista, hasta que la vuelta termina -fondoPista-. Antes:
+          {(dragX <= -88 || (enPista && dragX < 0)) && ( */}
+      {(dragX <= -88 || (enPista && (dragX < 0 || fondoPista === 'borrar'))) && (
         <div
           data-testid={`accion-revelada-borrar-${g.id}`}
           style={{
@@ -440,7 +476,9 @@ function FilaGuion({
         </div>
       )}
       {/* -como-las-mejores, bloque A, 21-12-2026- También asoma durante la pista. Antes: {dragX >= 88 && ( */}
-      {(dragX >= 88 || (enPista && dragX > 0)) && (
+      {/* -cuadro pequeño, 0.4, 22-12-2026- En la pista, hasta que la vuelta termina -fondoPista-. Antes:
+          {(dragX >= 88 || (enPista && dragX > 0)) && ( */}
+      {(dragX >= 88 || (enPista && (dragX > 0 || fondoPista === 'archivar'))) && (
         <div
           data-testid={`accion-revelada-archivar-${g.id}`}
           style={{
@@ -532,7 +570,9 @@ function FilaGuion({
             : movimientoApagado()
             ? 'none'
             : enPista
-            ? 'transform var(--ms-resorte-rapido-espacial, 350ms) var(--resorte-rapido-espacial, cubic-bezier(0.42, 1.67, 0.21, 0.9))'
+            // -cuadro pequeño, 0.4, 22-12-2026- 460 ms solo en la pista. Antes:
+            // ? 'transform var(--ms-resorte-rapido-espacial, 350ms) var(--resorte-rapido-espacial, cubic-bezier(0.42, 1.67, 0.21, 0.9))'
+            ? `transform ${MS_MOVIMIENTO_PISTA_DESLIZAR}ms var(--resorte-rapido-espacial, cubic-bezier(0.42, 1.67, 0.21, 0.9))`
             : `transform ${MS_CHICO}ms ${CURVA_RESORTE}`
         }}
       >
