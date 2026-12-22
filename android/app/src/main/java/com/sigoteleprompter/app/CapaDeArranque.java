@@ -123,6 +123,7 @@ final class CapaDeArranque {
             // El primer cuadro de la animación, quieta: el círculo encendido, igual que la pantalla de Android.
             animacion = animacionNueva();
             marca.setImageDrawable(animacion);
+            dibujarLaPagina(false);
         }
         capa.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override
@@ -199,6 +200,7 @@ final class CapaDeArranque {
             @Override
             public void onAnimationEnd(Drawable drawable) {
                 if (cancelada || esta != animacion) return;
+                dibujarLaPagina(true);
                 hacer(regla.alTerminarLaAnimacion());
             }
         });
@@ -229,6 +231,7 @@ final class CapaDeArranque {
     private void mostrarFormada() {
         if (marca == null) return;
         soltarAnimacion();
+        dibujarLaPagina(true);
         marca.setImageResource(R.drawable.marca_arranque_formada);
         formada = true;
         // Al centro de la página, que es donde la espera la de la web. Recién en el primer cuadro se sabe dónde; si
@@ -265,6 +268,7 @@ final class CapaDeArranque {
     }
 
     private void quitar() {
+        dibujarLaPagina(true);
         handler.removeCallbacksAndMessages(null);
         soltarAnimacion();
         if (deslizamiento != null) deslizamiento.cancel();
@@ -275,6 +279,14 @@ final class CapaDeArranque {
         marca = null;
         Log.i(ETIQUETA, "capa fuera: la web empieza el viaje");
         ArranquePlugin.resolverListo();
+    }
+
+    // -22-12-2026, medido en el moto g86- MIENTRAS LA MARCA SE FORMA, LA PÁGINA NO SE DIBUJA. El primer dibujo del
+    // WebView -WebViewFunctor::drawGl- corre en el mismo hilo que dibuja la animación: 121 ms en frío, y recién instalada
+    // la bolita quedó quieta 467 ms y saltó. La página está tapada: con alfa 0 Android se la salta y la web sigue
+    // cargando igual. Vuelve a 1 con la marca ya formada y quieta, donde esa espera no se ve.
+    private void dibujarLaPagina(boolean si) {
+        if (pagina != null) pagina.setAlpha(si ? 1f : 0f);
     }
 
     private AnimatedVectorDrawable animacionNueva() {
