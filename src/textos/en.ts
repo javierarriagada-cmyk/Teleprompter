@@ -165,7 +165,8 @@ export const en: Textos = {
   avisoErrorMudo: 'Your voice was heard, but the file has no sound',
   avisoMudo: 'No sound can be heard in this file',
   // -aviso-video-guardado, 01-11-2026- Ver textos/es.ts. Antes: galeriaGuardada: 'Saved to your phone’s gallery, in Movies.',
-  galeriaGuardada: 'Your video is saved.',
+  // -avisos de guardado, B, 22-12-2026- Ver textos/es.ts. Antes: galeriaGuardada: 'Your video is saved.',
+  galeriaGuardada: 'Video saved',
   galeriaNoSeGuardo: 'Couldn’t save to your gallery',
   galeriaNoSeGuardoPorque: 'Couldn’t save to your gallery: {detalle}',
   // C10, 01-12-2026: ver textos/es.ts.

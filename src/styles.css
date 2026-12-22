@@ -3147,6 +3147,105 @@ button.btn-deformable.miniatura-banda:not(:active) {
   }
 }
 
+/* -avisos de guardado, B, 22-12-2026- «VIDEO GUARDADO» -referencia-video-guardado.css-. La misma píldora oscura de
+   «Guardando la toma…» -arriba, .aviso-video-guardado comparte sus colores, canto, sombra, letra y entrada-, sin
+   miniatura: el círculo rojo con su visto a la izquierda. La capa no recibe toques -se puede tocar el video a través
+   de ella-; solo la píldora con Compartir los recibe. Dónde va lo pone AvisoVideoGuardado en la capa. Sin gap en
+   flexbox: el aire va con margin -WebView 81-. Antes, este aviso era el aviso breve de siempre -.aviso-breve-. */
+.capa-video-guardado {
+  position: fixed;
+  z-index: 999;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.aviso-video-guardado {
+  padding: 12px 24px 12px 12px;
+  border-radius: 28px;
+  pointer-events: none;
+}
+/* B4. Con Compartir: el botón a la derecha, de 48 de alto, y la píldora sí recibe toques. */
+.aviso-video-guardado.con-accion {
+  padding: 4px 4px 4px 12px;
+  pointer-events: auto;
+}
+.aviso-video-guardado .texto-video-guardado {
+  min-width: 0;
+}
+.aviso-video-guardado.con-accion .texto-video-guardado {
+  margin-right: 16px;
+}
+.btn-compartir-aviso-guardado {
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 24px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--aviso-oscuro-texto);
+  font: inherit;
+  cursor: pointer;
+}
+/* B1. El círculo de 32 en --color-grabando, con el visto blanco. */
+.visto-guardado {
+  flex-shrink: 0;
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin-right: 12px;
+  line-height: 0;
+  /* B2. Aparece a los 220 ms, en 350 ms, con el resorte rápido espacial -RESORTE_RAPIDO_ESPACIAL-. */
+  animation: vistoGuardadoAparece var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial) 220ms both;
+}
+.visto-guardado svg {
+  display: block;
+}
+.visto-guardado circle {
+  fill: var(--color-grabando);
+}
+.visto-guardado-trazo {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  /* B2. El visto se dibuja a los 400 ms, en 260 ms, con la curva normal -CURVA_NORMAL-. */
+  animation: vistoGuardadoTrazo 260ms var(--curva-normal) 400ms both;
+}
+@keyframes vistoGuardadoAparece {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vistoGuardadoTrazo {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+/* B2. Al irse baja 12 px y se apaga en 200 ms -CURVA_SALE, MS_SALE_VIDEO_GUARDADO-. */
+.aviso-video-guardado.saliendo {
+  animation: videoGuardadoSale 200ms var(--curva-sale) forwards;
+}
+@keyframes videoGuardadoSale {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(12px); }
+}
+/* Con las animaciones apagadas aparece completo y se va sin moverse -useAviso lo borra de golpe-. */
+.aviso-video-guardado.quieto,
+.aviso-video-guardado.quieto .visto-guardado,
+.aviso-video-guardado.quieto .visto-guardado-trazo {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-video-guardado,
+  .aviso-video-guardado .visto-guardado,
+  .aviso-video-guardado .visto-guardado-trazo {
+    animation: none;
+  }
+}
+
 /* SELECCIÓN DE TOMAS -tarea 94, 05-10-2026-. La barra reemplaza la de la portada.
    El círculo con ✓ va en la esquina de la miniatura. Colores de la vara. */
 .barra-seleccion-tomas {

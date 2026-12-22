@@ -6,6 +6,9 @@ import { colorAccionAviso } from '../hooks/useAviso'
 import type { AvisoInfo } from '../hooks/useAviso'
 import { IconoChevron } from './IconosApp'
 import { partirResalteSigo } from '../lib/partirResalteSigo'
+// -avisos de guardado, B, 22-12-2026- «Video guardado» tiene su propia forma, dentro de esta misma región.
+import { AvisoVideoGuardado } from './AvisoVideoGuardado'
+import type { FormaVideoGuardado } from './AvisoVideoGuardado'
 
 interface AvisoBreveProps {
   avisoInfo: AvisoInfo | null
@@ -18,9 +21,16 @@ interface AvisoBreveProps {
   // TABLETA VERTICAL -tarea 83, 30-09-2026-: el aviso va encima del dock, a 16 de su borde, para
   // no taparlo; la altura la pone la hoja -styles-tableta.css, --aviso-tab-v-abajo-.
   sobreDock?: boolean
+  // -avisos de guardado, B, 22-12-2026- DÓNDE VA «VIDEO GUARDADO» -lo decide App con lo que hay en pantalla-: sobre el
+  // video si el visor está abierto en esa toma, con Compartir en la portada, o donde van los avisos. Y qué hace su
+  // Compartir: recibe la toma y la copia guardada del aviso, que ya se cerró. Los demás avisos no lo usan.
+  formaGuardado?: FormaVideoGuardado
+  textoCompartirGuardado?: string
+  alCompartirGuardado?: (guardado: NonNullable<AvisoInfo['guardado']>) => void
 }
 
-export function AvisoBreve({ avisoInfo, enLectura, cerrarAviso, columnaHorizontal = null, sobreDock = false }: AvisoBreveProps) {
+// Antes: export function AvisoBreve({ avisoInfo, enLectura, cerrarAviso, columnaHorizontal = null, sobreDock = false }: AvisoBreveProps) {
+export function AvisoBreve({ avisoInfo, enLectura, cerrarAviso, columnaHorizontal = null, sobreDock = false, formaGuardado = 'comun', textoCompartirGuardado = '', alCompartirGuardado }: AvisoBreveProps) {
   const enRieles = enLectura && !!columnaHorizontal
   // -mejoras-claridad, 21-10-2026- EL AVISO CON ACCIÓN -«Guion borrado · Deshacer»- EN EL TELÉFONO DE PIE, FUERA DE LA LECTURA:
   // más arriba -encima de los botones y barras de abajo, como pone Material 3 sus avisos, y no pegado al
@@ -38,8 +48,37 @@ export function AvisoBreve({ avisoInfo, enLectura, cerrarAviso, columnaHorizonta
        CAMBIOS de una región que ya existía-. No ocupa lugar: el aviso de adentro es fixed. La
        duración del aviso no cambia -useAviso-. */
     <div role="status" aria-live="polite" data-testid="region-aviso">
+      {/* -avisos de guardado, B7, 22-12-2026- «Video guardado» se anuncia aquí, una sola vez, como cualquier aviso: no
+          tiene región propia. key: un aviso nuevo empieza su entrada aunque el anterior también fuera «Video guardado». */}
+      {avisoInfo && avisoInfo.guardado && (
+        <AvisoVideoGuardado
+          key={avisoInfo.serie}
+          texto={avisoInfo.texto}
+          forma={formaGuardado}
+          saliendo={!!avisoInfo.saliendo}
+          textoCompartir={textoCompartirGuardado}
+          // Donde AvisoBreve pone hoy un aviso sin acción -abajo de todo-: las mismas reglas de más abajo.
+          lugarComun={{
+            bottom: sobreDock
+              ? 'calc(var(--aviso-tab-v-abajo) + env(safe-area-inset-bottom, 0px))'
+              : enRieles
+              ? 'calc(16px + env(safe-area-inset-bottom, 0px))'
+              : enLectura
+              ? 'calc(var(--circulo-desde-abajo) + 72px + var(--aire-3) + env(safe-area-inset-bottom, 0px))'
+              : 'calc(var(--aire-5) + env(safe-area-inset-bottom, 0px))',
+            left: enRieles && columnaHorizontal ? columnaHorizontal.izquierda : 0,
+            right: enRieles && columnaHorizontal ? columnaHorizontal.derecha : 0
+          }}
+          onCompartir={() => {
+            const guardado = avisoInfo.guardado!
+            cerrarAviso()
+            if (alCompartirGuardado) alCompartirGuardado(guardado)
+          }}
+        />
+      )}
       {/* Toast / Aviso Breve */}
-      {avisoInfo && (
+      {/* -avisos de guardado, B- Todos los demás avisos, como siempre. Antes: {avisoInfo && ( */}
+      {avisoInfo && !avisoInfo.guardado && (
         <div
           data-testid="aviso-flotante"
           /* -cobro-visible avisos, 2026-10-28- 'limite' y 'mitad': caja M3 medium + elev 1. Antes: cápsula. */

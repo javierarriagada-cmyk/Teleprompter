@@ -56,7 +56,9 @@ import { pluginAtras, hayAdondeVolver as hayAdondeVolverAtras, conAnimacionAtras
 // Motivo: la ventana desde Grabar dice por qué no se cerró la cámara -errorDelUltimoApagado-.
 import { encenderCamara, apagarCamara, camaraEncendida, ladoActual, LadoCamara, obtenerCalidadesSoportadas, fijarCalidadVideo, alNegarseLaCamara, estabilizacionSoportada, errorDelUltimoApagado } from './lib/camara'
 import { ladosCarrilAviso } from './lib/recuadroAbajoTelH'
-import { obtenerEspacioLibre, escucharMediciones } from './lib/archivosNativos'
+// -avisos de guardado, B, 22-12-2026- Suma compartirDeGaleria: el Compartir de «Video guardado» en la portada. Antes:
+// import { obtenerEspacioLibre, escucharMediciones } from './lib/archivosNativos'
+import { obtenerEspacioLibre, escucharMediciones, compartirDeGaleria } from './lib/archivosNativos'
 import { calcularMinutosDisponibles } from './lib/espacio'
 import { hapticaToqueMedio, hapticaToqueSuave, hapticaSeleccion } from './haptica'
 import { IdMotor, MotorDeVoz, ResultadoVoz } from './motor/MotorDeVoz'
@@ -157,7 +159,8 @@ import { tituloDeBienvenida, bloqueDeBienvenida } from './app/bienvenida'
 import type { FondoToma } from './lib/fondoToma'
 // -recuadro-arrastre- Antes: import { GUION_VACIO, sanitizarColores, sanitizarEngine, cargarAjustesGuardados, ajustarFuenteValida } from './app/ajustesIniciales'
 import { GUION_VACIO, sanitizarColores, sanitizarEngine, cargarAjustesGuardados, ajustarFuenteValida, corregirRecuadroEnCero } from './app/ajustesIniciales'
-import { useAviso } from './hooks/useAviso'
+// -avisos de guardado, B, 22-12-2026- Suma lo que dura «Video guardado». Antes: import { useAviso } from './hooks/useAviso'
+import { useAviso, MS_AVISO_CORTO, MS_AVISO_LARGO } from './hooks/useAviso'
 import { pasoRachaGuardado } from './lib/rachaGuardado'
 import { AvisoBreve } from './components/AvisoBreve'
 // -avisos de guardado, A, 22-12-2026- «Guardando la toma…», ahora en su propio componente.
@@ -717,6 +720,13 @@ export default function App({ motor, repoOverride }: AppProps) {
   const arranquesEnCursoRef = useRef(0)
   const [grabandoVideo, setGrabandoVideo] = useState<boolean>(false)
   const [grabacionAbierta, setGrabacionAbierta] = useState<ResumenGrabacion | null>(null)
+  // -avisos de guardado, B, 22-12-2026- Para «Video guardado»: el guardado sigue aunque se cierre el visor -tarea 87-, y
+  // su aviso llega por la flecha que App le pasó al visor al empezar, con el estado de ese momento. Lo de ahora va en
+  // referencias: qué toma está abierta, y la última copia que el visor anotó en la galería -onCambio con galeriaUri, que
+  // el visor llama siempre justo antes de avisar que guardó-.
+  const grabacionAbiertaRef = useRef<ResumenGrabacion | null>(grabacionAbierta)
+  grabacionAbiertaRef.current = grabacionAbierta
+  const ultimaCopiaGuardadaRef = useRef<{ id: string; uri: string } | null>(null)
   // -como las mejores, bloque 0, 21-12-2026- EL CIERRE DE LA ÚLTIMA TOMA. En lectura, la tarjeta -la primera- o la
   // línea -las siguientes-; en grabación, lo que el visor muestra de esa toma -franja o dato-. Ver lib/cierreToma.ts.
   const [cierreLectura, setCierreLectura] = useState<{ forma: Exclude<FormaCierre, 'franja'>; duracionMs: number; datos: DatosCierre } | null>(null)
@@ -3005,6 +3015,59 @@ export default function App({ motor, repoOverride }: AppProps) {
       }
     }
     mostrarAviso(t('tomaDescartada'))
+  }
+
+  // -avisos de guardado, B, 22-12-2026- «VIDEO GUARDADO». Lo que dura se decide al aparecer -fuente: los avisos de
+  // Android, 4 s el corto y 10 s el largo, SnackbarHost de Material 3-: con el visor abierto en esa toma, 4 s y sin
+  // botón -Compartir ya está abajo-; con el visor cerrado y en la portada, 10 s y con Compartir; en cualquier otra
+  // pantalla, o con otra toma abierta, 4 s sin botón. Todo se lee de referencias: llega desde el visor, que puede estar
+  // cerrado y tener la flecha de un render viejo. Si llega otro aviso, lo reemplaza como siempre -useAviso-.
+  function avisarVideoGuardado() {
+    const copia = ultimaCopiaGuardadaRef.current
+    const abierta = grabacionAbiertaRef.current
+    const enEsaToma = !!copia && !!abierta && abierta.id === copia.id
+    const enPortada = !abierta && vistaRef.current === 'biblioteca' && !ajustesAbiertosRef.current
+    const compartible = !enEsaToma && enPortada && !!copia
+    mostrarAviso(t('galeriaGuardada'), {
+      duracionMs: compartible ? MS_AVISO_LARGO : MS_AVISO_CORTO,
+      guardado: { idToma: copia ? copia.id : null, uri: copia ? copia.uri : null, compartible }
+    })
+  }
+  // Dónde va mientras está: se mira en cada render.
+  function formaVideoGuardado(): 'visor' | 'portada' | 'comun' {
+    const g = avisoInfo?.guardado
+    if (!g) return 'comun'
+    if (g.idToma && grabacionAbierta && grabacionAbierta.id === g.idToma) return 'visor'
+    if (g.compartible && !grabacionAbierta && vista === 'biblioteca' && !ajustesAbiertos) return 'portada'
+    return 'comun'
+  }
+  // EL COMPARTIR DEL AVISO -B4-: el menú de compartir de Android con la copia recién guardada -la de la galería, no el
+  // archivo de la grabación, que el guardado ya borró-. Si falla, lo mismo que el Compartir del visor -handleCompartir
+  // en ReproductorGrabacion-: si la copia ya no existe, la toma se quita sin aviso; si no, «No se pudo compartir».
+  async function compartirCopiaGuardada(g: { idToma: string | null; uri: string | null }) {
+    if (!g.uri) {
+      console.warn('[aviso guardado]', 'Compartir sin copia guardada: no hay qué compartir')
+      mostrarAviso(t('noSeCompartio'))
+      return
+    }
+    try {
+      await compartirDeGaleria(g.uri)
+    } catch (e: any) {
+      if (String(e?.message || e).includes('no existe') && g.idToma) await quitarToma(g.idToma)
+      else mostrarAviso(t('noSeCompartio'))
+    }
+  }
+  // Quitar una toma de la lista y del disco -lo que hacía el onBorrar del visor, que ahora lo usa también el aviso-.
+  async function quitarToma(id: string) {
+    const actual = grabaciones.find((g) => g.id === id) || grabacionAbierta
+    try {
+      if (actual) await borrarGrabacionEnDisco(actual)
+      await repoGrabacionesRef.current.borrar(id)
+      setGrabaciones(await repoGrabacionesRef.current.listar())
+    } catch (e) {
+      console.warn('[App] no se pudo borrar la toma:', e)
+    }
+    setGrabacionAbierta(null)
   }
 
   // EL AVISO AL PARAR SIN VIDEO -28-09-2026-. Decia "Grabado: 1:29" tambien al parar una
@@ -5321,12 +5384,20 @@ export default function App({ motor, repoOverride }: AppProps) {
               hapticaToqueMedio()
               // -orden 2- detalle '' = guardó con marca: el aviso tocable lo pone el visor.
               // Antes: mostrarAviso(detalle || t('galeriaGuardada'))
-              if (detalle !== '') mostrarAviso(detalle || t('galeriaGuardada'))
+              // -avisos de guardado, B, 22-12-2026- «Video guardado» con su forma nueva -avisarVideoGuardado-. Antes:
+              // if (detalle !== '') mostrarAviso(detalle || t('galeriaGuardada'))
+              if (detalle !== '') {
+                const texto = detalle || t('galeriaGuardada')
+                if (texto === t('galeriaGuardada')) avisarVideoGuardado()
+                else mostrarAviso(texto)
+              }
             } else {
               mostrarAviso(detalle || t('galeriaNoSeGuardo'))
             }
           }}
           onCambio={async (g) => {
+            // -avisos de guardado, B- La copia en la galería que acaba de quedar: la que comparte el aviso.
+            if (g.galeriaUri) ultimaCopiaGuardadaRef.current = { id: g.id, uri: g.galeriaUri }
             // Guardada en la galeria -o su copia ya no esta-: se anota en el
             // indice, y el visor abierto cambia de botones al tiro.
             // -tarea 87, 04-10-2026- Solo si el visor sigue abierto en ESA toma: la X mientras se
@@ -5340,17 +5411,20 @@ export default function App({ motor, repoOverride }: AppProps) {
               console.warn('[App] no se pudo anotar la toma:', e)
             }
           }}
-          onBorrar={async (id) => {
-            const actual = grabaciones.find((g) => g.id === id) || grabacionAbierta
-            try {
-              if (actual) await borrarGrabacionEnDisco(actual)
-              await repoGrabacionesRef.current.borrar(id)
-              setGrabaciones(await repoGrabacionesRef.current.listar())
-            } catch (e) {
-              console.warn('[App] no se pudo borrar la toma:', e)
-            }
-            setGrabacionAbierta(null)
-          }}
+          // -avisos de guardado, B, 22-12-2026- El cuerpo pasó a quitarToma: lo usa también el Compartir de «Video guardado»
+          // cuando la copia ya no está, como el Compartir del visor. Antes:
+          // onBorrar={async (id) => {
+          //   const actual = grabaciones.find((g) => g.id === id) || grabacionAbierta
+          //   try {
+          //     if (actual) await borrarGrabacionEnDisco(actual)
+          //     await repoGrabacionesRef.current.borrar(id)
+          //     setGrabaciones(await repoGrabacionesRef.current.listar())
+          //   } catch (e) {
+          //     console.warn('[App] no se pudo borrar la toma:', e)
+          //   }
+          //   setGrabacionAbierta(null)
+          // }}
+          onBorrar={quitarToma}
         />
       )}
 
@@ -5708,6 +5782,11 @@ export default function App({ motor, repoOverride }: AppProps) {
         columnaHorizontal={horizontal ? columnaDelAviso() : null}
         // 30-09-2026, tarea 83: en la tableta vertical, encima del dock.
         sobreDock={vista === 'lectura' && tabletaVertical}
+        // -avisos de guardado, B, 22-12-2026- La forma de «Video guardado», con lo que hay en pantalla AHORA: si se vuelve
+        // a abrir esa toma con el aviso puesto, pasa a ir sobre el video -B4-.
+        formaGuardado={formaVideoGuardado()}
+        textoCompartirGuardado={t('compartir')}
+        alCompartirGuardado={(g) => { void compartirCopiaGuardada(g) }}
       />
     </div>
   )

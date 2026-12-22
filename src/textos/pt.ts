@@ -144,7 +144,8 @@ export const pt: Textos = {
   avisoErrorMudo: 'Sua voz foi ouvida, mas o arquivo está sem som',
   avisoMudo: 'Não dá para ouvir som neste arquivo',
   // -aviso-video-guardado, 01-11-2026- Ver textos/es.ts. Antes: galeriaGuardada: 'Ficou na galeria do celular, em Filmes.',
-  galeriaGuardada: 'Seu vídeo foi salvo.',
+  // -avisos de guardado, B, 22-12-2026- Ver textos/es.ts. Antes: galeriaGuardada: 'Seu vídeo foi salvo.',
+  galeriaGuardada: 'Vídeo salvo',
   galeriaNoSeGuardo: 'Não deu para salvar na galeria',
   galeriaNoSeGuardoPorque: 'Não deu para salvar na galeria: {detalle}',
   // C10, 01-12-2026: ver textos/es.ts.
