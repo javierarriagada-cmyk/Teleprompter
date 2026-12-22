@@ -160,6 +160,8 @@ import { GUION_VACIO, sanitizarColores, sanitizarEngine, cargarAjustesGuardados,
 import { useAviso } from './hooks/useAviso'
 import { pasoRachaGuardado } from './lib/rachaGuardado'
 import { AvisoBreve } from './components/AvisoBreve'
+// -avisos de guardado, A, 22-12-2026- «Guardando la toma…», ahora en su propio componente.
+import { AvisoGuardandoToma } from './components/AvisoGuardandoToma'
 import { IndicadorPrecarga } from './components/IndicadorPrecarga'
 import { PanelDiagnostico } from './components/PanelDiagnostico'
 // Las herramientas de prueba no viajan a Play -tarea 84, src/lib/herramientas.ts-.
@@ -4762,6 +4764,9 @@ export default function App({ motor, repoOverride }: AppProps) {
           // Antes, sin estos atributos.
           data-cuenta={cuentaRegresiva !== null ? 'contando' : salidaCuenta !== null ? 'saliendo' : undefined}
           data-cuenta-controles={cuentaRegresiva !== null && controlesALaVistaEnCuenta ? 'si' : undefined}
+          // -avisos de guardado, A3, 22-12-2026- Mientras se lee «Guardando la toma…», el reloj y el micrófono de abajo se
+          // apagan en 150 ms, sin moverse -styles.css, [data-guardando]-. Antes, sin este atributo.
+          data-guardando={guardandoTomaVisible ? 'si' : undefined}
           data-cuenta-mascara={
             mascaraDeCuenta && lugarDeCuenta
               ? (cuentaRegresiva !== null ? 'si' : salidaCuenta !== null ? 'saliendo' : undefined)
@@ -5597,14 +5602,22 @@ export default function App({ motor, repoOverride }: AppProps) {
           cámara. Ahora tiene su propio aviso al centro -.aviso-guardando-toma, styles.css-, con el
           indicador de carga de «Preparando la voz». Antes:
           <div className="aviso-voz" data-testid="guardando-toma" role="status">{t('guardandoToma')}</div> */}
-      {guardandoTomaVisible && (
-        <div className="capa-guardando-toma">
-          <div className="aviso-guardando-toma" data-testid="guardando-toma" role="status">
-            <IndicadorCargaExpressive tamano={20} />
-            <span>{t('guardandoToma')}</span>
-          </div>
-        </div>
-      )}
+      {/* -avisos de guardado, A, 22-12-2026- La píldora oscura con el anillo, abajo y sin tapar Parar -AvisoGuardandoToma-.
+          Cuándo aparece y cuándo se va no cambia: guardandoTomaVisible, como antes; el componente solo se queda los 150 ms
+          de su fundido de salida. Antes:
+          {guardandoTomaVisible && (
+            <div className="capa-guardando-toma">
+              <div className="aviso-guardando-toma" data-testid="guardando-toma" role="status">
+                <IndicadorCargaExpressive tamano={20} />
+                <span>{t('guardandoToma')}</span>
+              </div>
+            </div>
+          )} */}
+      <AvisoGuardandoToma
+        visible={guardandoTomaVisible}
+        lugar={horizontal ? 'de-lado' : tabletaVertical ? 'tableta-vertical' : 'de-pie'}
+        columna={horizontal ? columnaDelAviso() : null}
+      />
       {descargaVoz && descargaVoz.estado === 'error' && (
         <div className="aviso-voz" data-testid="aviso-voz">
           <IndicadorPrecarga
