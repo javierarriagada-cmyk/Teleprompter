@@ -2,7 +2,9 @@
 // Antes: import React, { useCallback, useEffect, useRef, useState } from 'react'
 // -portada y editor, 16-12-2026- useSyncExternalStore: la suscripción entra en la señal de primera vez.
 // Antes: import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+// -cuenta-321, 22-12-2026- useLayoutEffect: la página del editor parte arriba antes de pintar el primer cuadro.
+// Antes: import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { fijarEstiloDeLaApp } from './lib/barrasDelSistema'
 import { cabeceraMotor } from './lib/cabeceraMotor'
@@ -274,6 +276,36 @@ export default function App({ motor, repoOverride }: AppProps) {
       vueltaPredictivaRef.current = false
     }
     prevVistaRef.current = vista
+  }, [vista])
+
+  // -cuenta-321, 22-12-2026- EL EDITOR PARTE ARRIBA Y LA PORTADA VUELVE A SU LUGAR. La página entera es la que se
+  // desplaza, y el editor heredaba lo bajada que estaba la portada: medido por Javier en 8927850, con la portada al
+  // final y abriendo un guion, «Guiones» quedaba a -57 px del borde en 360x712 y a -70 en 1280x800, fuera de la
+  // pantalla. Ahora, al entrar al editor desde la portada -un guion o «Nuevo guion»-, la página parte en 0 antes de
+  // pintar el primer cuadro; al volver con «Guiones», la portada queda donde estaba. Con el gesto de atrás sigue
+  // como hoy: la portada queda arriba, como la mostró el gesto -volver, caso predictivo-. De Leer o Grabar al
+  // editor no se toca. Lo bajada que está la portada se anota al desplazarse, mientras es la vista: leerlo al
+  // cambiar llegaría tarde, con la página ya recortada al alto del editor. Antes, sin esto.
+  const desplazamientoPortadaRef = useRef<number>(0)
+  const vistaDesplazamientoRef = useRef<Vista>(vista)
+  useEffect(() => {
+    const alDesplazar = () => {
+      if (vistaDesplazamientoRef.current !== 'biblioteca') return
+      desplazamientoPortadaRef.current = (document.scrollingElement || document.documentElement).scrollTop
+    }
+    window.addEventListener('scroll', alDesplazar, { passive: true })
+    return () => window.removeEventListener('scroll', alDesplazar)
+  }, [])
+  useLayoutEffect(() => {
+    const antes = vistaDesplazamientoRef.current
+    vistaDesplazamientoRef.current = vista
+    if (antes === vista) return
+    const raiz = document.scrollingElement || document.documentElement
+    if (antes === 'biblioteca' && vista === 'editor') {
+      raiz.scrollTop = 0
+    } else if (antes === 'editor' && vista === 'biblioteca' && !vueltaPredictivaRef.current) {
+      raiz.scrollTop = desplazamientoPortadaRef.current
+    }
   }, [vista])
 
   const [guionesResumen, setGuionesResumen] = useState<ResumenGuion[]>([])
