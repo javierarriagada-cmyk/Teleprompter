@@ -1,20 +1,20 @@
-﻿Versión 1.7 (873), 18-12-2026. Aprobadas por Javier: «Sí, apruebo».
-Antes: las notas de la 1.5 (841) -cierre con voz en Android 15 y el botón atrás después de la oferta-, en producción desde el 05-12.
+﻿Versión 1.8 (882), 22-12-2026. Aprobadas por Javier: «Sí, súbela».
+Antes: las notas de la 1.7 (873) -seguimiento al adelantarse, inicio de grabación renovado, guardado en más teléfonos y cierre al cambiar la proporción-, en producción desde el 18-12.
 <es-419>
-• El texto sigue mejor tu voz cuando te adelantas o vuelves a leer una frase.
-• Nuevo inicio de grabación: el botón, la cuenta regresiva y los controles se renovaron.
-• Las tomas ahora se guardan también en teléfonos que no aceptaban la calidad más alta.
-• Arreglamos un cierre al cambiar la proporción de la cámara.
+• ¿No sabes qué decir? Responde cuatro preguntas y tu guion queda escrito.
+• Nueva apertura y cuenta regresiva.
+• Al terminar tu primera toma, ves cómo te fue y qué puedes hacer después.
+• Avisos de guardado más claros, que no tapan tu imagen.
 </es-419>
 <en-US>
-• The text follows your voice better when you skip ahead or reread a sentence.
-• A new recording start: refreshed button, countdown and controls.
-• Takes now save on phones that could not handle the highest quality.
-• We fixed a crash when changing the camera aspect ratio.
+• Not sure what to say? Answer four questions and your script is written.
+• New opening and countdown.
+• After your first take, see how it went and what you can do next.
+• Clearer saving messages that don't cover your image.
 </en-US>
 <pt-BR>
-• O texto acompanha melhor a sua voz quando você pula ou relê uma frase.
-• Novo início de gravação: botão, contagem regressiva e controles renovados.
-• Agora os vídeos são salvos também em celulares que não aceitavam a qualidade mais alta.
-• Corrigimos um fechamento ao mudar a proporção da câmera.
+• Não sabe o que dizer? Responda a quatro perguntas e seu roteiro fica pronto.
+• Nova abertura e contagem regressiva.
+• Ao terminar sua primeira gravação, veja como foi e o que fazer depois.
+• Avisos de salvamento mais claros, que não cobrem a sua imagem.
 </pt-BR>
