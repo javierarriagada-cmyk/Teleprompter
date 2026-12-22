@@ -82,3 +82,27 @@ describe('La pareja voz y cámara', () => {
     expect(quienBrilla(['plus', 'sigoMas', 'camara'])).toBe('camara')
   })
 })
+
+// «AYUDA» EN LA REGLA -cuadro pequeño, 0.3, 22-12-2026, en la rama de «¿Te ayudo a empezar?»-. La tarjeta de la pregunta
+// conserva su lugar, al final, y no brilla junto a ningún otro: la única pareja sigue siendo «voz» y «camara».
+describe('«ayuda» y la pareja', () => {
+  beforeEach(() => reiniciarBrilloParaPruebas())
+
+  test('«ayuda» sola brilla; con cualquier otro a la vista, no', () => {
+    expect(quienesBrillan(['ayuda'])).toEqual(['ayuda'])
+    expect(quienesBrillan(['ayuda', 'plus'])).toEqual(['plus'])
+    expect(quienesBrillan(['ayuda', 'sigoMas'])).toEqual(['sigoMas'])
+    expect(quienesBrillan(['ayuda', 'camara'])).toEqual(['camara'])
+    expect(quienesBrillan(['ayuda', 'voz', 'camara'])).toEqual(['voz', 'camara'])
+  })
+
+  test('«ayuda» nunca hace pareja', () => {
+    const a = anotarBrillo('ayuda')
+    const v = anotarBrillo('voz')
+    expect(brillaAhora('voz')).toBe(true)
+    expect(brillaAhora('ayuda')).toBe(false)
+    v()
+    expect(brillaAhora('ayuda')).toBe(true)
+    a()
+  })
+})
