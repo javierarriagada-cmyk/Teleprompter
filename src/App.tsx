@@ -1560,11 +1560,19 @@ export default function App({ motor, repoOverride }: AppProps) {
     const medir = () => {
       const parar = document.querySelector('[data-testid="btn-parar-lectura"]') as HTMLElement | null
       const pastilla = document.querySelector('.pastilla-tiempo') as HTMLElement | null
-      let controles: { arriba: number; centroX: number } | null = null
+      // Antes: let controles: { arriba: number; centroX: number } | null = null
+      let controles: { arriba: number; centroX: number; columna?: { izquierda: number; centroY: number } } | null = null
       if (controlesALaVistaEnCuenta && parar) {
         const rp = parar.getBoundingClientRect()
         const rt = pastilla ? pastilla.getBoundingClientRect() : null
         controles = { arriba: rt && rt.width > 0 ? Math.min(rt.top, rp.top) : rp.top, centroX: rp.left + rp.width / 2 }
+        // -revisión del PR 207, 22-12-2026- De lado los controles van en columna: la pausa queda encima de Parar. Ahí el
+        // círculo va a la izquierda de la columna, centrado con Parar -lib/lugarCuenta.ts-. Antes, sin esto.
+        const pausa = document.querySelector('[data-testid="btn-pausa-lectura"]') as HTMLElement | null
+        const rpa = pausa ? pausa.getBoundingClientRect() : null
+        if (rpa && rpa.width > 0 && rpa.bottom <= rp.top) {
+          controles.columna = { izquierda: Math.min(rpa.left, rp.left), centroY: rp.top + rp.height / 2 }
+        }
       }
       const lugar = lugarCuenta({
         ancho: window.innerWidth,

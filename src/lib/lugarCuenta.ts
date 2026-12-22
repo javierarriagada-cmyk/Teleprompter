@@ -4,6 +4,9 @@
 // el lugar donde estaba el botón y no sobre el borde de abajo. Si los controles están a la vista -al volver de la
 // pausa con la palma, o al tocar la pantalla durante la cuenta-, va 16 px por encima de ellos, contando la pastilla
 // del tiempo: nunca tapa Parar. Siempre a 16 px o más del borde y de las zonas seguras.
+// -revisión del PR 207, 22-12-2026- De lado, en teléfono y en tablet, los controles van en columna: la pausa encima de
+// Parar, justo donde iba el círculo, y el botón de pausa tapaba el número. Con los controles en columna el círculo va a
+// la izquierda de ella, a 16 px, centrado con Parar. En fila, sigue como antes. Aprobado por Javier -lámina 45-.
 
 export const RADIO_CUENTA = 64 // el círculo mide 128
 export const AIRE_CUENTA = 16
@@ -19,7 +22,9 @@ export interface EntradaLugarCuenta {
   // El botón Empezar al tocarlo. null al volver de la pausa: ahí no hay botón.
   boton: Caja | null
   // Lo más alto de los controles a la vista -la pastilla del tiempo o Parar-, y el centro de Parar. null sin controles.
-  controles: { arriba: number; centroX: number } | null
+  // columna: los controles van uno encima de otro; su borde izquierdo y la altura del centro de Parar.
+  // Antes: controles: { arriba: number; centroX: number } | null
+  controles: { arriba: number; centroX: number; columna?: { izquierda: number; centroY: number } } | null
 }
 
 export interface LugarCuenta {
@@ -40,6 +45,10 @@ export function lugarCuenta(e: EntradaLugarCuenta): LugarCuenta {
   if (e.controles) {
     cy = e.controles.arriba - AIRE_CUENTA - R
     if (bx === null) cx = e.controles.centroX
+  }
+  if (e.controles?.columna) {
+    cx = e.controles.columna.izquierda - AIRE_CUENTA - R
+    cy = e.controles.columna.centroY
   }
   const minX = R + AIRE_CUENTA
   const maxX = e.ancho - R - AIRE_CUENTA
