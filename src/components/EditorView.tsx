@@ -29,6 +29,12 @@ import {
 } from '../lib/marcasGuia'
 import { fijarIdioma } from '../lib/idioma'
 import { MarcaGuia } from './MarcaGuia'
+// -te-ayudo-a-empezar, 21-12-2026- «¿Te ayudo a empezar?».
+import { TarjetasAyuda, HojaAyuda, TarjetaPregunta, CabeceraAyuda, EstadoAyuda, useAltoTeclado } from './AyudaEmpezar'
+import { guionDeLaAyuda, duracionMensajeListo, IdIdea } from '../lib/ayudaEmpezar'
+import { TEXTOS_IDEAS } from '../textos/ayudaEmpezar'
+import { registrarAyudaIdea, registrarAyudaLista } from '../lib/analitica'
+import { idiomaApp } from '../lib/idioma'
 
 // reubicarTramos vivia aca: con el <textarea>, cada tecla llegaba como un
 // texto nuevo entero y habia que adivinar donde habia quedado cada marca
@@ -184,6 +190,29 @@ export default function EditorView({
   // El texto del guion tiene el foco -tarea 76-: mientras se escribe, en el título o en el
   // texto, la banda de tomas se esconde para devolverle el espacio al texto y al teclado.
   const [textoEnfocado, setTextoEnfocado] = useState(false)
+  // -te-ayudo-a-empezar, 21-12-2026- «¿TE AYUDO A EMPEZAR?» -AyudaEmpezar.tsx, lib/ayudaEmpezar.ts-. ayuda: las preguntas en
+  // curso, o null. rectAyuda: dónde estaba la tarjeta tocada, para que la hoja crezca desde ahí. listo: el texto que
+  // dejó la ayuda al terminar; mientras el guion siga igual, sobre Leer y Grabar dice «Tu guion está listo · 12 s».
+  const [ayuda, setAyuda] = useState<EstadoAyuda | null>(null)
+  const [rectAyuda, setRectAyuda] = useState<DOMRect | null>(null)
+  const [listo, setListo] = useState<string | null>(null)
+  const refPreguntaAyuda = useRef<HTMLDivElement | null>(null)
+  const [limiteHojaAyuda, setLimiteHojaAyuda] = useState<number>(typeof window !== 'undefined' ? window.innerHeight : 800)
+  const altoTeclado = useAltoTeclado()
+  const ayudaRef = useRef<EstadoAyuda | null>(ayuda)
+  ayudaRef.current = ayuda
+  // La hoja llega hasta el borde de arriba de la tarjeta de la pregunta, que sube con el teclado.
+  useLayoutEffect(() => {
+    if (!ayuda) return
+    const el = refPreguntaAyuda.current
+    if (!el) return
+    const medir = () => setLimiteHojaAyuda(el.getBoundingClientRect().top)
+    medir()
+    const RO = (window as any).ResizeObserver
+    const ro = RO ? new RO(medir) : null
+    ro?.observe(el)
+    return () => ro?.disconnect()
+  }, [ayuda?.paso, ayuda?.idea, altoTeclado, ayuda !== null])
   // -tarea 105- Marca de guía del idioma: 'base' o 'detectado' (1-bis) mientras está a la vista.
   const [marcaIdioma, setMarcaIdioma] = useState<'base' | 'detectado' | null>(null)
   const [idiomaAnclaEl, setIdiomaAnclaEl] = useState<HTMLElement | null>(null)
@@ -227,6 +256,7 @@ export default function EditorView({
   }, [guion.idioma, idiomaDeApp, marcaIdioma, mostrarAviso])
 
   // Si se desmonta con la marca a la vista: no queda vista y se libera la de la sesión.
+  // -pistas una vez, 21-12-2026- Sí queda vista: se gastó al abrirse. Desmontar solo la cierra y libera.
   // El disparo blur espera MS_PANTALLA y se cancela aquí si ya no hay editor.
   useEffect(() => {
     montadoEditorRef.current = true
@@ -243,7 +273,14 @@ export default function EditorView({
   }, [])
   useEffect(() => {
     if (onRegistrarCerrarModal) {
-      if (hayTextoSeleccionado) {
+      // -te-ayudo-a-empezar, 21-12-2026- Con las preguntas a la vista, el atrás del teléfono vuelve a la pregunta
+      // anterior, y desde la primera a las tarjetas -volverAyuda-.
+      if (ayuda) {
+        onRegistrarCerrarModal(() => {
+          volverAyuda()
+          return true
+        }, true)
+      } else if (hayTextoSeleccionado) {
         onRegistrarCerrarModal(() => {
           const ed = editorRef.current
           if (ed) {
@@ -261,7 +298,8 @@ export default function EditorView({
         onRegistrarCerrarModal(null, false)
       }
     }
-  }, [hayTextoSeleccionado, onRegistrarCerrarModal])
+  // -te-ayudo-a-empezar, 21-12-2026- Y ayuda. Antes: [hayTextoSeleccionado, onRegistrarCerrarModal]
+  }, [hayTextoSeleccionado, onRegistrarCerrarModal, ayuda])
 
   const [barraLeerVisible, setBarraLeerVisible] = useState(true)
   const ultimoScrollTopRef = useRef<number>(0)
@@ -428,6 +466,9 @@ export default function EditorView({
       hayAvisoVoz: false,
       hayDialogoPermiso: false
     })
+    // -pistas una vez, 21-12-2026- Abrir la gasta: sin el botón del idioma en pantalla, MarcaGuia no se dibujaría y
+    // la pista quedaría gastada sin que nadie la viera. Antes, sin esta comprobación.
+    if (puede && !idiomaBtnRef.current) return
     if (!abrirMarcaSiCorresponde('idioma', puede)) return
     setMarcaIdioma(idiomaAutoCambiadoRef.current ? 'detectado' : 'base')
   }
@@ -445,11 +486,13 @@ export default function EditorView({
   }
 
     function cerrarMarcaIdioma(motivo: 'entendido' | 'afuera') {
-    if (motivo === 'entendido') {
-      marcarComoVista('idioma')
-    } else {
-      // Antes: marcarComoVista('idioma') también al tocar afuera.
-    }
+    // -pistas una vez, 21-12-2026- Quedó vista al abrirse: tocarla o tocar afuera solo la cierran. Antes:
+    // if (motivo === 'entendido') {
+    //   marcarComoVista('idioma')
+    // } else {
+    //   // Antes: marcarComoVista('idioma') también al tocar afuera.
+    // }
+    void motivo
     // Antes: liberar solo con afuera/desmontar; Entendido dejaba el tope de sesión
     // y bloqueaba recuadro/palma en la misma apertura.
     liberarMarcaEnSesion()
@@ -484,12 +527,57 @@ export default function EditorView({
     const b0 = (guion.bloques && guion.bloques[0])
       ? guion.bloques[0]
       : { id: generarIdBloque(), nombre: '', texto: '', tramos: [] }
-    onChangeGuion({
+    // -te-ayudo-a-empezar, 21-12-2026- Si se borra todo el texto, el guion deja de ser de la ayuda: se quita plantilla.
+    // Antes: onChangeGuion({ ...guion, ...idiomaSegunTexto(nuevoTexto), bloques: [...], modificado: Date.now() })
+    const nuevo: Guion = {
       ...guion,
       ...idiomaSegunTexto(nuevoTexto),
       bloques: [{ ...b0, texto: nuevoTexto, tramos: nuevosTramos }],
       modificado: Date.now()
-    })
+    }
+    if (nuevoTexto.trim() === '' && nuevo.plantilla) delete nuevo.plantilla
+    onChangeGuion(nuevo)
+  }
+
+  // -te-ayudo-a-empezar, 21-12-2026- LAS PREGUNTAS. Cada respuesta se guarda en el guion al tocar la flecha: si la app
+  // se cierra a la mitad, queda lo escrito, sin huecos ni marcas -guionDeLaAyuda arma solo lo confirmado-.
+  function elegirIdea(idea: IdIdea, rect: DOMRect | null) {
+    hapticaSeleccion()
+    registrarAyudaIdea(idea)
+    setListo(null)
+    setRectAyuda(rect)
+    setAyuda({ idea, paso: 0, respuestas: ['', '', '', ''], borrador: '' })
+  }
+  function confirmarAyuda(respuesta: string) {
+    const a = ayudaRef.current
+    if (!a) return
+    const respuestas = [...a.respuestas]
+    respuestas[a.paso] = respuesta.trim()
+    // Solo lo confirmado hasta esta pregunta: lo que se respondió más adelante y se dejó atrás al volver, también.
+    const confirmadas = respuestas.map((r, k) => (k <= a.paso || r ? r : ''))
+    const nuevo = guionDeLaAyuda(guion, a.idea, confirmadas, idiomaApp())
+    onChangeGuion({ ...nuevo, modificado: Date.now() })
+    if (a.paso >= 3) {
+      registrarAyudaLista(a.idea, respuestas.every((r) => r.trim() !== ''))
+      setAyuda(null)
+      setRectAyuda(null)
+      setListo(nuevo.bloques[0]?.texto ? nuevo.bloques[0].texto : null)
+      return
+    }
+    setAyuda({ ...a, respuestas, paso: a.paso + 1, borrador: respuestas[a.paso + 1] || '' })
+  }
+  function volverAyuda() {
+    const a = ayudaRef.current
+    if (!a) return
+    if (a.paso > 0) {
+      setAyuda({ ...a, paso: a.paso - 1, borrador: a.respuestas[a.paso - 1] || '' })
+      return
+    }
+    // Desde la primera, a las tarjetas: la hoja vuelve a quedar vacía.
+    const vacio = guionDeLaAyuda(guion, a.idea, ['', '', '', ''], idiomaApp())
+    onChangeGuion({ ...vacio, modificado: Date.now() })
+    setAyuda(null)
+    setRectAyuda(null)
   }
 
   const numPalabras = contarPalabras(guion)
@@ -518,6 +606,10 @@ export default function EditorView({
   const bloqueUnico: Bloque = (guion.bloques && guion.bloques[0])
     ? guion.bloques[0]
     : { id: 'b-inicial', nombre: '', texto: '', tramos: [] }
+  // -te-ayudo-a-empezar, 21-12-2026- «Tu guion está listo · 12 s» mientras el texto siga siendo el que dejó la ayuda.
+  const mensajeListo = !ayuda && listo !== null && numPalabras > 0 && bloqueUnico.texto === listo
+    ? `${t('ayudaListo')} · ${duracionMensajeListo(numPalabras)}`
+    : undefined
 
   return (
     <div
@@ -539,9 +631,11 @@ export default function EditorView({
         // Antes: hayBanda
         //   ? 'var(--aire-4) var(--aire-4) calc(130px + var(--alto-banda-tomas) + var(--aire-3) + env(safe-area-inset-bottom, 0px)) var(--aire-4)'
         //   : 'var(--aire-4) var(--aire-4) calc(130px + env(safe-area-inset-bottom, 0px)) var(--aire-4)',
+        // -te-ayudo-a-empezar, 21-12-2026- Más 36 con el mensaje del final, que va en su propia línea sobre la cápsula.
+        // Antes: el mismo relleno sin el sumando del mensaje.
         padding: hayBanda
-          ? 'var(--aire-4) var(--aire-4) calc(130px + 2 * var(--aire-2) + 2px + var(--alto-banda-tomas) + var(--aire-3) + env(safe-area-inset-bottom, 0px)) var(--aire-4)'
-          : 'var(--aire-4) var(--aire-4) calc(130px + 2 * var(--aire-2) + 2px + env(safe-area-inset-bottom, 0px)) var(--aire-4)',
+          ? `var(--aire-4) var(--aire-4) calc(130px + 2 * var(--aire-2) + 2px + var(--alto-banda-tomas) + var(--aire-3) + ${mensajeListo ? '36px' : '0px'} + env(safe-area-inset-bottom, 0px)) var(--aire-4)`
+          : `var(--aire-4) var(--aire-4) calc(130px + 2 * var(--aire-2) + 2px + ${mensajeListo ? '36px' : '0px'} + env(safe-area-inset-bottom, 0px)) var(--aire-4)`,
         position: 'relative',
         ...style
       }}
@@ -554,6 +648,12 @@ export default function EditorView({
         style={{ display: 'none' }}
       />
 
+      {/* -te-ayudo-a-empezar, 21-12-2026- Con las preguntas, la barra de arriba se recoge: queda la flecha de volver y el
+          título sube a su lado. Al terminar, todo vuelve. */}
+      {ayuda && (
+        <CabeceraAyuda titulo={TEXTOS_IDEAS[idiomaDeApp][ayuda.idea].titulo} onVolver={volverAyuda} />
+      )}
+      {!ayuda && (
       <EditorCabecera
         guion={guion}
         onVolverBiblioteca={onVolverBiblioteca}
@@ -567,6 +667,7 @@ export default function EditorView({
         onBorrar={onBorrar}
         onArchivar={onArchivar}
       />
+      )}
 
       {/* Titulo es el titulo: Display, editable, sin etiqueta ni recuadro.
           El placeholder dice "Título del guion" y no "Sin título": el primero
@@ -575,6 +676,7 @@ export default function EditorView({
           comparacion con 'Sin título' es contra el titulo GUARDADO en el
           modelo, no contra este placeholder. Son dos cosas distintas que hasta
           hoy decian la misma frase. Se cambio el 23 de septiembre de 2026. */}
+      {!ayuda && (
       <div style={{ marginBottom: 'var(--aire-2)' }}>
         <input
           type="text"
@@ -602,9 +704,10 @@ export default function EditorView({
           }}
         />
       </div>
+      )}
 
       {/* Resumen meta bajo el titulo - solo si numPalabras > 0 */}
-      {numPalabras > 0 && (
+      {!ayuda && numPalabras > 0 && (
         <div
           data-testid="contador-palabras-editor"
           className="texto-meta"
@@ -648,12 +751,41 @@ export default function EditorView({
         </div>
       )}
 
+      {/* -te-ayudo-a-empezar, 21-12-2026- Con las preguntas, la tarjeta tocada se transforma en la hoja que se escribe sola. */}
+      {ayuda && (
+        <HojaAyuda
+          estado={ayuda}
+          idioma={idiomaDeApp}
+          rectOrigen={rectAyuda}
+          fontSize={fontSize}
+          tipoFuente={tipoFuente}
+          colorFondo={colorFondo}
+          colorLetra={colorLetra}
+          limiteAbajo={limiteHojaAyuda}
+        />
+      )}
+      {ayuda && (
+        <TarjetaPregunta
+          estado={ayuda}
+          idioma={idiomaDeApp}
+          altoTeclado={altoTeclado}
+          refTarjeta={refPreguntaAyuda}
+          onBorrador={(texto) => setAyuda((a) => (a ? { ...a, borrador: texto } : a))}
+          onSiguiente={() => confirmarAyuda(ayudaRef.current?.borrador || '')}
+          onSaltar={() => confirmarAyuda('')}
+        />
+      )}
+
       {/* Hoja Única de Texto */}
       {/* onFocus y onBlur escuchan el foco del editor -Tiptap, contenteditable- desde afuera:
           en React suben como focusin y focusout. Tarea 76: la banda de tomas se esconde
           mientras se escribe. La barra de formato no le quita el foco al editor -sus botones
           hacen preventDefault-, así que no la hace volver. */}
+      {!ayuda && (
       <div
+        // -te-ayudo-a-empezar, 21-12-2026- Vacía, la hoja se achica para que «¿Te ayudo a empezar?» se vea debajo
+        // -.hoja-con-ayuda, styles.css-. Antes, sin className.
+        className={numPalabras === 0 ? 'hoja-con-ayuda' : undefined}
         style={{ position: 'relative' }}
         onFocus={() => setTextoEnfocado(true)}
         onBlur={() => {
@@ -860,10 +992,14 @@ export default function EditorView({
             {duracionAproximada(numPalabras)}
           </div>
         )}
+        {/* -te-ayudo-a-empezar, 21-12-2026- LA HOJA VACÍA. La hoja para escribir sigue arriba, y debajo «¿Te ayudo a empezar?»
+            con sus cuatro ideas. Si la persona escribe, pega o abre un archivo, las tarjetas se van; si borra todo, vuelven. */}
+        {numPalabras === 0 && <TarjetasAyuda onElegir={elegirIdea} />}
       </div>
+      )}
 
       {/* Barra fija abajo cuando numPalabras === 0 (posicionada con bottom: 'calc(32px + env(safe-area-inset-bottom, 0px))' en BarraEditorVacio): Pegar texto y Abrir archivo */}
-      {numPalabras === 0 && (
+      {!ayuda && numPalabras === 0 && (
         <BarraEditorVacio
           guion={guion}
           fontSize={fontSize}
@@ -876,7 +1012,8 @@ export default function EditorView({
       )}
 
       {/* Botón de Leer en voz alta Fijo Abajo - Solo cuando hay palabras */}
-      {numPalabras > 0 && (
+      {/* -te-ayudo-a-empezar, 21-12-2026- Y sin las preguntas a la vista. Antes: {numPalabras > 0 && ( */}
+      {!ayuda && numPalabras > 0 && (
         <BarraLeerGrabar
           guion={guion}
           fontSize={fontSize}
@@ -889,6 +1026,8 @@ export default function EditorView({
           onAbrirToma={onAbrirToma}
           // -portada y editor, 16-12-2026- el negro de la hoja, para la tapa bajo la cápsula.
           colorHoja={colorFondo}
+          // -te-ayudo-a-empezar, 21-12-2026- «Tu guion está listo · 12 s» mientras el texto siga siendo el que dejó la ayuda.
+          mensaje={mensajeListo}
         />
       )}
 

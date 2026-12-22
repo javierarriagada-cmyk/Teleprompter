@@ -33,8 +33,10 @@ import {
   debeMostrarMarcaRecuadro,
   liberarMarcaEnSesion,
   marcarComoVista,
-  marcaYaVista,
-  registrarCierreAfuera
+  marcaYaVista
+  // -pistas una vez, 21-12-2026- registrarCierreAfuera se retiró: mostrar la pista ya la gasta. Antes:
+  // marcaYaVista,
+  // registrarCierreAfuera
 } from '../lib/marcasGuia'
 import { MarcaGuia } from './MarcaGuia'
 
@@ -366,6 +368,10 @@ interface TeleprompterViewProps {
   // está elegido. Antes: no existían; la ficha iba suelta arriba, en App.
   selectorFlotante?: React.ReactNode
   flotanteElegido?: boolean
+  // -como las mejores, bloque 0, 21-12-2026- LA TARJETA DEL CIERRE de la primera lectura -CierreToma.tsx, la arma App-.
+  // En LISTO ocupa el lugar del panel de antes de leer, sola: el panel no se dibuja mientras está. El guion queda
+  // apagado detrás -data-cierre- y la pantalla no se oscurece.
+  cierre?: React.ReactNode
 }
 
 // LA SANGRÍA DE LA PRIMERA LÍNEA -ajustes de pantallas, 10-10-2026, boceto 2-. Con el teléfono de pie,
@@ -488,7 +494,8 @@ export default function TeleprompterView({
   sobreImagenAjena = false,
   margenBandaArribaPx = 0,
   selectorFlotante,
-  flotanteElegido = false
+  flotanteElegido = false,
+  cierre = null
 }: TeleprompterViewProps) {
   useTextos()
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -532,15 +539,18 @@ export default function TeleprompterView({
     }
   }
   function cerrarMarcaActiva(motivo: 'entendido' | 'afuera') {
-    if (marcaActiva) {
-      if (motivo === 'entendido') {
-        marcarComoVista(marcaActiva)
-      } else {
-        // Antes: marcarComoVista(marcaActiva) también al tocar afuera.
-        // No gasta forever, pero no reaparece mientras recuadro/gestos sigan igual.
-        registrarCierreAfuera(marcaActiva)
-      }
-    }
+    // -pistas una vez, 21-12-2026- La pista quedó vista al abrirse -abrirMarcaSiCorresponde-: tocarla o tocar afuera
+    // solo la cierran. Antes:
+    // if (marcaActiva) {
+    //   if (motivo === 'entendido') {
+    //     marcarComoVista(marcaActiva)
+    //   } else {
+    //     // Antes: marcarComoVista(marcaActiva) también al tocar afuera.
+    //     // No gasta forever, pero no reaparece mientras recuadro/gestos sigan igual.
+    //     registrarCierreAfuera(marcaActiva)
+    //   }
+    // }
+    void motivo
     // Antes: liberar solo con afuera/desmontar; Entendido dejaba el tope de sesión.
     liberarMarcaEnSesion()
     setMarcaActiva(null)
@@ -549,6 +559,7 @@ export default function TeleprompterView({
   const marcaActivaRef = useRef(marcaActiva)
   marcaActivaRef.current = marcaActiva
   // Si se sale de Grabar con la marca a la vista: no queda vista; se libera la sesión.
+  // -pistas una vez, 21-12-2026- Sí queda vista: se gastó al abrirse. Salir solo la cierra y libera.
   useEffect(() => {
     return () => {
       if (marcaActivaRef.current) {
@@ -606,6 +617,7 @@ export default function TeleprompterView({
 
   // -tarea 105- Marca del recuadro: primera vez que el fondo pasa a 'recuadro' en LISTO.
   // Solo se marca vista si el ancla está en el DOM -si no, se reintenta en el siguiente frame-.
+  // -pistas una vez, 21-12-2026- Esa comprobación es la que impide gastar una pista que nadie vio: abrir ya la gasta.
   useEffect(() => {
     if (marcaActiva) return
     const comunes = {
@@ -620,6 +632,9 @@ export default function TeleprompterView({
       fondoEsRecuadro: fondoToma === 'recuadro' && camaraEncendida,
       estadoListo: estadoToma === 'listo',
       yaArrastro: arrastroRecuadroRef.current,
+      // -como-las-mejores, bloque A, 21-12-2026- Con un panel de las fichas abierto -el de «Imagen de la cámara» tapa el recuadro- la pista
+      // espera a que se cierre.
+      menuAbierto: panelFicha !== null,
       ...comunes
     })
     if (!puede) return
@@ -638,7 +653,8 @@ export default function TeleprompterView({
       cancelado = true
       cancelAnimationFrame(id)
     }
-  }, [fondoToma, estadoToma, camaraEncendida, avisoVoz, hayAvisoDescargaVoz, hayDialogoPermiso, marcaActiva, guionObj.id])
+  // -como-las-mejores, bloque A, 21-12-2026- panelFicha en las dependencias. Antes: sin panelFicha.
+  }, [fondoToma, estadoToma, camaraEncendida, avisoVoz, hayAvisoDescargaVoz, hayDialogoPermiso, marcaActiva, guionObj.id, panelFicha])
 
   // -tarea 105- Marca de la palma: primera vez que se encienden los gestos.
   // Espera mientras modeloGestos.estado === 'bajando' o pidiendoGestos (diálogo de Play).
@@ -1432,6 +1448,8 @@ export default function TeleprompterView({
   // play de hoy abajo al centro. Antes: const conDock = conCamara && !horizontal && !tableta
   // Antes: const conDock = !horizontal && !tableta
   const conDock = !ocultarCromoDeLeer && !horizontal && !tableta
+  // -como las mejores, bloque 0, 21-12-2026- La tarjeta del cierre solo en LISTO.
+  const hayCierre = !!cierre && estadoToma === 'listo' && !ocultarCromoDeLeer
   // -momento heroe, 18-12-2026- La fase del dock de LISTO: a la vista en LISTO, saliendo 200 ms al empezar.
   const faseDock = useAparecer(estadoToma === 'listo', MS_RESORTE_EFECTOS)
   // Sin ajustesLectura -las pruebas que montan TeleprompterView sola- el panel muestra los valores que
@@ -1594,6 +1612,8 @@ export default function TeleprompterView({
       ref={superficieRef}
       data-testid="teleprompter-view-container"
       data-estado-toma={estadoToma}
+      // -como las mejores, bloque 0, 21-12-2026- Con la tarjeta del cierre, el guion apagado detrás -styles.css-.
+      data-cierre={hayCierre ? 'si' : 'no'}
       // LO QUE LA HOJA DE LA TABLETA NECESITA SABER -tarea 83, 30-09-2026-. styles-tableta.css
       // cuelga de acá cuánto baja el texto y cuánto se reserva abajo: en LISTO y con los controles
       // a la vista el texto va debajo de la barra; leyendo sin controles sube los 72 de la barra y
@@ -2227,7 +2247,13 @@ export default function TeleprompterView({
       {/* -momento heroe, 18-12-2026- EL DOCK DE LISTO, DE PIE EN EL TELEFONO. Antes vivia dentro del bloque de LISTO y
           se desmontaba de golpe al empezar. Ahora sigue montado mientras sale -faseDock, useAparecer- y despues se va.
           Mismo lugar en el arbol con o sin LISTO, para que React no lo vuelva a montar al empezar. */}
-      {conDock && faseDock !== null && (
+      {/* -como las mejores, bloque 0, 21-12-2026- LA TARJETA DEL CIERRE, en el lugar del panel de antes de leer. De
+          pie en el teléfono, donde va el dock; de lado y en la tableta, abajo, en el lugar de Empezar. */}
+      {hayCierre && (
+        <div className={`lugar-cierre${conDock ? ' en-dock' : ''}`} data-testid="lugar-cierre">{cierre}</div>
+      )}
+      {/* Antes: {conDock && faseDock !== null && ( -sin la tarjeta del cierre-. */}
+      {conDock && faseDock !== null && !hayCierre && (
         // GRABAR EN LISTO, DE PIE EN EL TELÉFONO: UN SOLO DOCK DE VIDRIO -ajustes de pantallas,
         // 10-10-2026, boceto 5-. Las fichas arriba, con el engranaje que abre Ajustes de la toma en
         // el mismo dock; abajo Voltear, el Grabar de siempre y lo que dura el guion. Al empezar se

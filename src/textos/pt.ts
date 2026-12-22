@@ -21,6 +21,9 @@ export const pt: Textos = {
   temaClaro: 'Claro',
   temaOscuro: 'Escuro',
   idiomaDeLaApp: 'Idioma do app',
+  // -cuadro pequeño, 22-12-2026- El valor de las fichas Espejo y Mostrar tiempo de Ajustes.
+  ajusteSi: 'Sim',
+  ajusteNo: 'Não',
   buscar: 'Pesquisar',
   guiones: 'Roteiros',
   archivados: 'Arquivados',
@@ -184,7 +187,10 @@ export const pt: Textos = {
   // Antes: placeholderGuion: 'Comece a escrever…\n\nPor exemplo: Oi, hoje quero mostrar como usar o Sigo para gravar seus vídeos olhando para a câmera.',
   // 08-11-2026, tanda-08-nov: la invitación y el ejemplo van en dos claves, para pintarlos aparte.
   placeholderGuion: 'Comece a escrever…',
-  ejemploGuion: 'Por exemplo: Oi, hoje quero mostrar como usar o Sigo para gravar seus vídeos olhando para a câmera.',
+  // -te-ayudo-a-empezar, 21-12-2026- Debajo de la hoja vacía, el texto aprobado: el ejemplo largo competía con las
+  // tarjetas de «¿Te ayudo a empezar?», que ya muestran cómo empieza un guion. Antes:
+  // ejemploGuion: 'Por exemplo: Oi, hoje quero mostrar como usar o Sigo para gravar seus vídeos olhando para a câmera.',
+  ejemploGuion: 'Do jeito que você fala.',
   pegarTexto: 'Colar texto',
   abrirArchivo: 'Abrir arquivo',
   leyendoArchivo: 'Abrindo…',
@@ -307,9 +313,24 @@ export const pt: Textos = {
   entendido: 'Entendi',
   marcaGuiaIdioma: 'O Sigo ouve sua voz neste idioma. Toque aqui se seu roteiro estiver em outro.',
   marcaGuiaIdiomaDetectado: 'Seu roteiro está em {idioma}: o Sigo vai ouvir você em {idioma}. Toque para mudar.',
-  marcaGuiaRecuadro: 'Arraste para onde não cubra você.',
-  marcaGuiaPalma: 'Para pausar, pare de falar e mostre a palma da mão. Para continuar, abaixe a mão e mostre de novo: ela conta 3 segundos.',
+  // -como-las-mejores, bloque A, 21-12-2026- Antes: 'Arraste para onde não cubra você.'
+  marcaGuiaRecuadro: 'Arraste com o dedo.\nDeixe onde não cubra você.',
+  // -como-las-mejores, bloque A, 21-12-2026- Antes: 'Para pausar, pare de falar e mostre a palma da mão. Para continuar, abaixe a mão e mostre de novo: ela conta 3 segundos.'
+  marcaGuiaPalma: 'Pare de falar e mostre a palma da mão para pausar.\nMostre de novo para continuar.',
   marcaGuiaSubtitulos: 'Escolha aqui as legendas antes de salvar.',
+  // -como-las-mejores, bloque A, 21-12-2026-
+  marcaGuiaMantenerLeer: 'Mantenha Ler pressionado para gravar direto.',
+  marcaGuiaMantenerGuion: 'Mantenha um roteiro pressionado para ver mais opções.',
+  marcaGuiaMantenerToma: 'Mantenha um take pressionado para escolher vários.',
+  // -como-las-mejores, bloque D, 21-12-2026- Cuántas tomas tiene cada guion, en su fila de la portada.
+  filaTomasUna: '1 take',
+  filaTomas: '{n} takes',
+  // -como-las-mejores, bloque E, 21-12-2026- La tarjeta de Sigo+ apretada, arriba de Ajustes.
+  tarjetaSigoLema: 'Fale. O Sigo acompanha você, sem cortes.',
+  tarjetaSigoCortoVoz: 'Voz sem cortes',
+  tarjetaSigoCortoTomas: 'Takes completos',
+  tarjetaSigoCortoMarca: 'Sem marca d\'água',
+  tarjetaSigoCortoSinSenal: 'Sem sinal',
   rotuloGrupoTexto: 'Texto',
   rotuloGrupoCamara: 'Câmera',
   voltear: 'Virar',
@@ -412,4 +433,30 @@ export const pt: Textos = {
   cartelPruebaTitulo: 'Experimente o Sigo+ por 7 dias',
   cartelPruebaTexto: 'Leia e grave sem limite de tempo.',
   cartelPruebaBoton: 'Experimentar',
+  // -como las mejores, bloque 0, 21-12-2026- EL CIERRE AL TERMINAR LA TOMA -CierreToma.tsx, App.tsx y el visor-.
+  // «Sigo te siguió» queda igual también con Velocidad fija: es la promesa de la marca -decisión de Javier-.
+  cierrePrimeraLectura: "Sua primeira leitura",
+  cierrePalabras: "{n} palavras",
+  cierrePalabraUna: "1 palavra",
+  cierreTeSiguio: "O Sigo acompanhou você, no seu ritmo.",
+  cierreLlegaste: "Você chegou até “{extracto}”",
+  cierreEscribirGuion: "Escrever meu roteiro",
+  cierreGrabarVideo: "Gravar um vídeo",
+  cierreProbarSigoMas: "Experimente o Sigo+ grátis por 7 dias",
+  cierreCerrar: "Fechar",
+  cierreLineaLectura: "Você leu {duracion} · O Sigo acompanhou {n} palavras",
+  cierreLineaLecturaUna: "Você leu {duracion} · O Sigo acompanhou 1 palavra",
+  cierreLineaLecturaSinPalabras: "Você leu {duracion}",
+  cierrePrimeraToma: "Sua primeira gravação · {duracion}",
+  cierreTeSiguioPalabras: "O Sigo acompanhou {n} palavras",
+  cierreTeSiguioUnaPalabra: "O Sigo acompanhou 1 palavra",
+  cierreDatoToma: "{duracion} · O Sigo acompanhou {n} palavras",
+  cierreDatoTomaUna: "{duracion} · O Sigo acompanhou 1 palavra",
+  cierreGuardarEnGaleria: "Salvar na galeria",
+  // -te-ayudo-a-empezar, 21-12-2026- «¿Te ayudo a empezar?»: la pantalla. Las ideas están en textos/ayudaEmpezar.ts.
+  ayudaEncabezado: 'Quer ajuda para começar?',
+  ayudaBajada: 'Responda a quatro perguntas e seu roteiro fica pronto.',
+  ayudaSaltar: 'Pular',
+  ayudaSiguiente: 'Próxima',
+  ayudaListo: 'Seu roteiro está pronto',
 }

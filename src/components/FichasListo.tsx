@@ -11,6 +11,7 @@ import {
 import type { ClaveTexto } from '../textos'
 import { PASOS_LETRA } from './estiloLectura'
 import { aplicarBrillo, leerBrilloSistema, restaurarBrillo, BRILLO_MINIMO } from '../lib/brillo'
+import { Brillo } from './Brillo'
 import { t, useTextos } from '../textos'
 import { Interruptor } from './Interruptor'
 // -tarea 106- De lado, la ficha del modo de lectura va primera en el riel.
@@ -276,6 +277,9 @@ export function FichasListo({
     >
       {fondoToma === 'recuadro' ? <IconoImagenRecuadro tamano={16} /> : fondoToma === 'oculta' ? <IconoImagenOculta tamano={16} /> : <IconoImagenDetras tamano={16} />}
       <span>{etiquetaCamara(fondoToma)}</span>
+      {/* -cuadro pequeño, 0.3, 22-12-2026, decisión de Javier- La ficha de la cámara brilla siempre que está a la vista, con
+          cualquiera de sus opciones, en dorado y marfil, junto a «Con la voz». El botón rojo de empezar no cambia. */}
+      <Brillo lugar="camara" />
     </button>
   ) : null
   const fichaBrillo = (

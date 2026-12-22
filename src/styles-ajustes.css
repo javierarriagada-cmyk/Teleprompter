@@ -1853,3 +1853,397 @@
   line-height: 1.3;
   padding: 0 16px 10px 54px;
 }
+
+/* ============================================================================================
+   -como-las-mejores, bloque E, 21-12-2026- RESPONDE AL TOCAR, EN TODA LA APP. Mientras el dedo apoya, la fila o la
+   ficha se tiñe un poco -la capa de estado de Material 3, «pressed»: el color del texto al 10 %-; la opción elegida
+   ya tenía su fondo suave -.fila-menu-adjunto.elegida-. Los interruptores se deslizan con resorte y la perilla crece
+   al apretar -ya crecía: aquí se le da el resorte-. Con movimiento reducido, sin resorte.
+   ============================================================================================ */
+:root { --estado-apretado: rgba(237, 231, 227, 0.10); }
+[data-tema="claro"] { --estado-apretado: rgba(26, 24, 21, 0.08); }
+.fila-ajuste,
+.fila-menu-adjunto,
+.fila-guion-cara {
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms linear;
+}
+button.fila-ajuste:active,
+.fila-ajuste[role="button"]:active,
+.fila-menu-adjunto:active,
+.fila-guion-cara:active {
+  background-color: var(--estado-apretado);
+}
+.ficha-listo:active::before {
+  background-image: linear-gradient(var(--estado-apretado), var(--estado-apretado)), linear-gradient(var(--bg-panel), var(--bg-panel)), var(--sup-canto);
+}
+.interruptor-perilla {
+  transition:
+    transform var(--ms-resorte-rapido-espacial, 350ms) var(--resorte-rapido-espacial, cubic-bezier(0.42, 1.67, 0.21, 0.9)),
+    width var(--ms-chico) var(--curva-normal),
+    height var(--ms-chico) var(--curva-normal),
+    background var(--ms-chico) var(--curva-normal);
+}
+@media (prefers-reduced-motion: reduce) {
+  .interruptor-perilla { transition: none; }
+}
+
+/* ============================================================================================
+   -como-las-mejores, bloque E, 21-12-2026- AJUSTES COMO PANTALLA PROPIA -portada y editor-. De borde a borde, con el
+   tema de la app y sin vidrio. Una barra fija de 56 con volver y el título chico, que aparece al bajar; la lista que
+   se desplaza empieza con el título grande en Serif, que se achica y se va. Cada opción abre su pantalla encima
+   -.ajustes-capa-opcion- con el eje compartido -ejeCompartido.ts-. Como el video aprobado del 21-12.
+   ============================================================================================ */
+@keyframes ajustesEntra {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: none; }
+}
+.panel-ajustes-flotante.pantalla-ajustes {
+  position: fixed;
+  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  z-index: 240;
+  background: var(--bg-suelo);
+  overflow: hidden;
+}
+.panel-ajustes-flotante.pantalla-ajustes::before { display: none; }
+.pantalla-ajustes .dock-panel-ajustes.ajustes-pantalla {
+  position: absolute;
+  inset: 0;
+  display: block;
+  max-height: none;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+.ajustes-barra {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: calc(56px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 8px 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-suelo);
+  transition: box-shadow 200ms linear;
+}
+.ajustes-barra.con-titulo { box-shadow: 0 1px 0 var(--borde-tarjeta); }
+.ajustes-capa-opcion .ajustes-barra.con-titulo { box-shadow: none; }
+.ajustes-atras {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--color-texto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ajustes-atras:active { background-color: var(--estado-apretado); }
+.ajustes-barra-titulo {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-weight: 600;
+  font-size: var(--texto-grande);
+  color: var(--color-texto);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 200ms linear, transform 200ms var(--curva-normal);
+}
+.ajustes-barra.con-titulo .ajustes-barra-titulo { opacity: 1; transform: none; }
+.ajustes-capa {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-suelo);
+}
+.ajustes-capa-opcion { z-index: 6; visibility: hidden; }
+.ajustes-capa-opcion.abierta { visibility: visible; }
+.ajustes-desplazable {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(56px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ajustes-desplazable > .dock-panel-cuerpo { overflow: visible; max-height: none; padding: 0; flex: none; }
+.ajustes-titulo-grande {
+  margin: 20px 8px 10px;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-weight: 600;
+  font-size: var(--texto-ajustes-titulo);
+  line-height: 1.1;
+  color: var(--color-texto);
+  transform-origin: left bottom;
+  outline: none;
+}
+:root { --texto-ajustes-titulo: 40px; }
+.menu-subpantalla-ajustes { display: flex; flex-direction: column; outline: none; }
+.menu-subpantalla-ajustes .lista-menu-adjunto { display: flex; flex-direction: column; }
+.menu-subpantalla-ajustes .fila-menu-adjunto { min-height: 56px; padding: 0 16px; }
+
+/* LA TARJETA DE SIGO+ APRETADA -21-ajustes-sigomas-arriba.jpg-: «Sigo+» y su lema en una línea, los beneficios en dos
+   columnas, el botón de 40 y el brillo en el canto. */
+.tarjeta-sigo-mas.apretada { padding: 14px 16px; border-radius: 24px; margin: 0 0 4px; }
+.tarjeta-sigo-mas.apretada .tarjeta-sigo-mas-cab { align-items: baseline; justify-content: flex-start; gap: 12px; }
+.tarjeta-sigo-mas-lema { font-size: var(--texto-label); color: var(--sigo-mas-secundario); }
+.tarjeta-sigo-mas-beneficios-cortos {
+  list-style: none;
+  margin: 10px 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  font-size: var(--texto-label);
+}
+.tarjeta-sigo-mas-beneficios-cortos li { display: flex; align-items: center; gap: 8px; }
+.tarjeta-sigo-mas-beneficios-cortos .tarjeta-sigo-mas-icono { color: var(--color-grabando); display: flex; }
+.tarjeta-sigo-mas.apretada .tarjeta-sigo-mas-boton { min-height: 40px; height: 40px; padding: 0 16px; border-radius: 20px; }
+
+/* ============================================================================================
+   -cuadro pequeño, 22-12-2026- EL CUADRO PEQUEÑO. El bloque E abrió cada opción en su propia pantalla; con dos a cinco
+   opciones quedaba casi vacía. Vuelve el cuadro, con mejor forma y movimiento -37-cuadro-pequeno.mp4,
+   39-fichas-vivas.mp4-, en todas las piezas que lo comparten: Ajustes, el modo de lectura, el idioma del guion y la cuenta.
+   Esquinas de 26, relleno de 6, fondo --bg-menu con el canto y la sombra de hoy, de 196 a 280 de ancho. Cada opción de 48
+   con 2 entre ellas, su fondo suave y esquinas de 6 -20 arriba de la primera y abajo de la última-. La elegida va en una
+   pastilla de 24 con el color del texto, y su letra y su ✓ en --bg-menu, a 600. La pastilla es un solo elemento que se
+   mueve detrás -.pastilla-menu, MenuAdjuntoAjustes-.
+   Antes -las reglas de arriba, sin cambios-: min-width 220, border-radius var(--forma-grande), padding 6px 0, opciones
+   sin fondo y la elegida con su ::before de --menu-elegida-fondo.
+   ============================================================================================ */
+.menu-adjunto-ajustes {
+  min-width: 196px;
+  max-width: 280px;
+  border-radius: 26px;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.contenido-menu-adjunto { position: relative; z-index: 1; }
+.pastilla-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 24px;
+  background: var(--color-texto);
+  pointer-events: none;
+  will-change: transform;
+}
+.menu-adjunto-ajustes .lista-menu-adjunto { gap: 2px; }
+.menu-adjunto-ajustes .fila-menu-adjunto {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background-color: var(--menu-opcion-fondo);
+}
+.menu-adjunto-ajustes .lista-menu-adjunto > .fila-menu-adjunto:first-child { border-top-left-radius: 20px; border-top-right-radius: 20px; }
+.menu-adjunto-ajustes .lista-menu-adjunto > .fila-menu-adjunto:last-child { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+.menu-adjunto-ajustes .fila-menu-adjunto.elegida {
+  background-color: transparent;
+  color: var(--bg-menu);
+  font-weight: 600;
+}
+.menu-adjunto-ajustes .fila-menu-adjunto.elegida .check-menu-adjunto { color: var(--bg-menu); }
+/* -22-12-2026, cierre de Ajustes- En el cuadro «Con la voz / Velocidad fija» -dialogo-modo-lectura- el ícono de la
+   opción elegida conservaba el --color-apagado de .icono-menu-modo y casi no se veía sobre la pastilla, en los dos
+   temas. Toma el color de su texto, como el ✓; el de la otra opción sigue apagado. */
+.menu-adjunto-ajustes .fila-menu-adjunto.elegida .icono-menu-modo { color: inherit; }
+.menu-adjunto-ajustes .fila-menu-adjunto.elegida::before { display: none; }
+.menu-adjunto-ajustes .fila-menu-adjunto.elegida:active { background-color: transparent; }
+.check-menu-adjunto { display: inline-flex; align-items: center; justify-content: center; width: 20px; }
+.check-menu-adjunto svg { display: block; }
+/* La fila -o la ficha- tocada, resaltada mientras su cuadro está abierto. La ficha conserva sus esquinas, y la de colores
+   no cambia de color. */
+.envoltorio-fila-con-menu.cuadro-abierto > .fila-ajuste { background-color: var(--estado-apretado); border-radius: 16px; }
+.envoltorio-ficha-ajuste.cuadro-abierto > .ficha-ajuste:not(.ficha-colores) { filter: brightness(1.22); }
+[data-tema="claro"] .envoltorio-ficha-ajuste.cuadro-abierto > .ficha-ajuste:not(.ficha-colores) { filter: brightness(0.96); }
+
+/* ============================================================================================
+   -cuadro pequeño, 22-12-2026- LAS FICHAS VIVAS -solo en la pantalla propia, FichasAjustes.tsx-. Lectura en cuatro fichas
+   de 112, de a dos; Pantalla y Apariencia en fichas bajas de 68. Esquinas de 24, 8 entre fichas. Fondo
+   --bg-ficha-ajustes, con un canto muy suave en claro. Si un texto no cabe, el nombre salta a dos renglones y la
+   ficha crece: nada se corta ni se achica.
+   ============================================================================================ */
+.fichas-ajustes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+.envoltorio-ficha-ajuste { position: relative; min-width: 0; }
+.ficha-ajuste {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 24px;
+  background: var(--bg-ficha-ajustes);
+  color: var(--color-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms var(--curva-normal, ease), filter 120ms linear;
+}
+.ficha-ajuste:active { transform: scale(0.97); }
+[data-tema="claro"] .ficha-ajuste { box-shadow: 0 0 0 1px rgba(60, 40, 30, 0.07); }
+.ficha-ajuste-nombre {
+  display: block;
+  font-size: var(--texto-cuerpo);
+  font-weight: 600;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.ficha-ajuste-valor {
+  display: block;
+  font-size: var(--texto-meta);
+  line-height: 17px;
+  opacity: 0.72;
+}
+.ficha-lectura {
+  min-height: 112px;
+  padding: 14px 16px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.ficha-ajuste-muestra {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  margin-bottom: auto;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ficha-aa-tamano {
+  display: inline-block;
+  line-height: 1;
+  transform-origin: left center;
+  transition: transform var(--ms-resorte-rapido-espacial, 350ms) var(--resorte-rapido-espacial, cubic-bezier(0.42, 1.67, 0.21, 0.9));
+}
+.ficha-ag {
+  font-size: var(--texto-ficha-muestra);
+  font-weight: 600;
+  line-height: 1;
+  transition: opacity 200ms linear;
+}
+.ficha-ag + .ficha-ag { margin-left: 14px; }
+.ficha-renglones {
+  display: grid;
+  gap: 7px;
+  transition: width var(--ms-resorte-rapido-espacial, 350ms) var(--resorte-rapido-espacial, cubic-bezier(0.42, 1.67, 0.21, 0.9));
+}
+.ficha-renglones i { display: block; height: 5px; border-radius: 3px; background: currentColor; }
+.ficha-renglones i:nth-child(2) { width: 92%; opacity: 0.6; }
+.ficha-renglones i:nth-child(3) { width: 70%; opacity: 0.35; }
+.ficha-aa-colores { font-size: var(--texto-ficha-muestra); font-weight: 600; line-height: 1; }
+/* La de colores lleva siempre un canto de 1 px: el negro no se pierde en oscuro ni el blanco en claro. */
+.ficha-colores,
+[data-tema="claro"] .ficha-colores { box-shadow: inset 0 0 0 1px rgba(128, 120, 116, 0.35); }
+.ficha-colores-derrame {
+  position: absolute;
+  inset: 0;
+  padding: 14px 16px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ficha-baja {
+  min-height: 68px;
+  padding: 12px 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: transform 120ms var(--curva-normal, ease), background-color 200ms linear, color 200ms linear, border-radius 200ms var(--curva-normal, ease), filter 120ms linear;
+}
+.ficha-baja-icono { display: flex; flex: none; width: 22px; height: 22px; align-items: center; justify-content: center; }
+.ficha-baja-icono svg { width: 22px; height: 22px; }
+.ficha-baja-textos { display: flex; flex-direction: column; min-width: 0; }
+/* Espejo y Mostrar tiempo encendidos: el fondo del texto con la letra inversa, y esquinas de 34. */
+.ficha-interruptor.encendida {
+  background: var(--color-texto);
+  color: var(--bg-suelo);
+  border-radius: 34px;
+}
+/* LO DEMÁS SIGUE EN LISTA, EN SEGMENTOS: 66 de alto, 3 entre filas, esquinas de 7 -24 en los extremos-, el ícono en un
+   círculo de 40. */
+.ajustes-pantalla .segmentos-ajustes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.ajustes-pantalla .segmentos-ajustes > .fila-ajuste,
+.ajustes-pantalla .segmentos-ajustes > .envoltorio-fila-con-menu > .fila-ajuste {
+  min-height: 66px;
+  padding: 0 16px 0 14px;
+  gap: 14px;
+  border-bottom: 0;
+  border-radius: 7px;
+  background-color: var(--bg-ficha-ajustes);
+}
+.ajustes-pantalla .segmentos-ajustes > :first-child,
+.ajustes-pantalla .segmentos-ajustes > :first-child > .fila-ajuste { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+.ajustes-pantalla .segmentos-ajustes > :last-child,
+.ajustes-pantalla .segmentos-ajustes > :last-child > .fila-ajuste { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+[data-tema="claro"] .ajustes-pantalla .segmentos-ajustes > .fila-ajuste { box-shadow: 0 0 0 1px rgba(60, 40, 30, 0.07); }
+.ajustes-pantalla .segmentos-ajustes .fila-ajuste-icono {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: rgba(128, 120, 116, 0.18);
+  color: var(--color-texto);
+}
+/* Los títulos de sección, en esta pantalla: 15, a 600, en minúsculas normales y sin espaciado. Antes, los de siempre:
+   11 en mayúsculas espaciadas -.dock-seccion-. */
+.ajustes-pantalla .dock-seccion {
+  margin: 20px 8px 8px;
+  font-size: var(--texto-cuerpo);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-texto);
+  opacity: 0.8;
+}
+/* TABLETA: desde 600 de ancho, el contenido mide 760 como máximo, centrado y con 24 de margen mínimo. Lectura pasa a
+   cuatro fichas en una fila. */
+@media (min-width: 600px) {
+  .ajustes-pantalla .ajustes-desplazable > * {
+    width: min(760px, calc(100% - 16px));
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+  }
+  .ajustes-pantalla .ajustes-desplazable { padding-left: 24px; padding-right: 24px; }
+  .ajustes-pantalla .fichas-lectura { grid-template-columns: repeat(4, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ficha-ajuste, .ficha-baja, .ficha-aa-tamano, .ficha-ag, .ficha-renglones { transition: none; }
+  .ficha-ajuste:active { transform: none; }
+}

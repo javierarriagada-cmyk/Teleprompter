@@ -189,32 +189,61 @@ guion- llego antes, en la orden portugues-voz.
   "não fica no vídeo", "O que você vê é o que fica salvo", "Você não precisa
   decorar nada.", "na hora que quiser", etc.
 
+  -como-las-mejores, bloque 1, 21-12-2026- EL HOLA NUEVO. Javier aprobó el español nuevo
+  -HOLA-NUEVO-BORRADOR-21-dic.md-; este pt-BR lo escribió Claude con el mismo tono
+  y los mismos formatos, y espera revisión. Va letra por letra a src/app/bienvenida.ts.
+  Ya no lleva el correo ni los pasos de la grabación de prueba. Antes (desde 2026-10-29),
+  el texto que va después del nuevo, como registro.
+
 Olá. Leia isto em voz alta, com calma, como se estivesse contando algo para alguém.
 
-Repare no texto: ele avança no ritmo da sua fala. Você não precisa decorar nada nem correr para acompanhá-lo.
+Repare no texto: ele avança com você, no ritmo da sua voz. Você não precisa decorar nada nem correr atrás das palavras.
 
-Se parar para pensar, o texto espera por você. [Respire e sorria.] Quando voltar a falar, ele continua junto.
+Faça uma pausa. [Respire e sorria.] O texto espera por você. Quando voltar a falar, o Sigo continua com você.
 
-É para isso que o Sigo existe: ajudar você a se concentrar no que quer dizer, seja para gravar um vídeo, dar uma aula, ensaiar uma apresentação ou se preparar para uma entrevista.
+Esse é o truque: você olha para a câmera, diz o que tem para dizer, e o roteiro está sempre onde você precisa.
 
-Seu roteiro também pode ajudar você a se expressar. Use negrito para dar força a uma ideia, cores para marcar mudanças de tom e o destaque amarelo para lembrar algo importante. As anotações entre colchetes, como a que você acabou de ver, são só para você: não precisa lê-las em voz alta, e elas não aparecem nas legendas.
+Seu roteiro também fala por você. O negrito dá força a uma ideia. As cores marcam uma mudança de tom. E o destaque amarelo lembra você do que não pode esquecer. O que vai entre colchetes, como aquela pausa de antes, é só para você: não é lido e não aparece no vídeo.
 
-Com Aa você muda o tamanho do texto. Em Configurações, pode escolher a fonte, a largura do texto e as cores de leitura.
+Quando quiser, toque em Gravar. O Sigo coloca o texto perto da lente para você olhar para quem está assistindo. Se errar, pause: esse tempo não fica no vídeo. No final, escolha as legendas, que saem do seu roteiro no ritmo da sua voz, e um filtro, e salve na sua galeria.
 
-Para se gravar, toque em Gravar. Você pode usar a câmera frontal ou traseira, na vertical ou na horizontal, e posicionar o texto perto da lente para manter o olhar voltado para a câmera.
+Aulas, vídeos, apresentações, entrevistas: o que você tiver para dizer, diga olhando de frente.
 
-Se precisar fazer uma pausa, toque na tela e depois em pausar. Esse tempo fica fora do vídeo. Com a câmera frontal, você também pode ativar o Controle por gestos: mostre a palma da mão para pausar ou continuar e, estando em pausa, faça o V para terminar.
+Com o Sigo+, você lê e grava sem limite de tempo, e seus vídeos saem sem marca d'água.
 
-Depois, você pode escolher legendas e um filtro antes de salvar. As legendas saem do seu roteiro, no ritmo da sua voz. Confira como ficou e salve o vídeo na galeria ou compartilhe.
-
-Se preferir que o texto avance em um ritmo constante, escolha Velocidade fixa e ajuste a velocidade como ficar mais confortável.
-
-Você pode usar o Sigo sem fazer login. Se quiser fazer uma cópia de segurança dos seus roteiros e recuperá-los em outro celular, entre com o Google em Configurações.
-
-Você pode começar de graça. Com o Sigo+, você lê com acompanhamento de voz e grava sem limite de tempo, e salva seus vídeos sem marca d'água.
-
-Quando quiser, toque em + nos seus roteiros para escrever o seu, colar um texto ou abrir um arquivo.
-
-E se tiver uma ideia ou algo não funcionar como você esperava, conte para a gente em hola@sigoteleprompter.com.
+Agora é a sua vez: toque em + e escreva o seu próprio roteiro.
 
 Você fala. O Sigo acompanha.
+
+  Antes (desde 2026-10-29):
+
+  | Olá. Leia isto em voz alta, com calma, como se estivesse contando algo para alguém.
+  |
+  | Repare no texto: ele avança no ritmo da sua fala. Você não precisa decorar nada nem correr para acompanhá-lo.
+  |
+  | Se parar para pensar, o texto espera por você. [Respire e sorria.] Quando voltar a falar, ele continua junto.
+  |
+  | É para isso que o Sigo existe: ajudar você a se concentrar no que quer dizer, seja para gravar um vídeo, dar uma aula, ensaiar uma apresentação ou se preparar para uma entrevista.
+  |
+  | Seu roteiro também pode ajudar você a se expressar. Use negrito para dar força a uma ideia, cores para marcar mudanças de tom e o destaque amarelo para lembrar algo importante. As anotações entre colchetes, como a que você acabou de ver, são só para você: não precisa lê-las em voz alta, e elas não aparecem nas legendas.
+  |
+  | Com Aa você muda o tamanho do texto. Em Configurações, pode escolher a fonte, a largura do texto e as cores de leitura.
+  |
+  | Para se gravar, toque em Gravar. Você pode usar a câmera frontal ou traseira, na vertical ou na horizontal, e posicionar o texto perto da lente para manter o olhar voltado para a câmera.
+  |
+  | Se precisar fazer uma pausa, toque na tela e depois em pausar. Esse tempo fica fora do vídeo. Com a câmera frontal, você também pode ativar o Controle por gestos: mostre a palma da mão para pausar ou continuar e, estando em pausa, faça o V para terminar.
+  |
+  | Depois, você pode escolher legendas e um filtro antes de salvar. As legendas saem do seu roteiro, no ritmo da sua voz. Confira como ficou e salve o vídeo na galeria ou compartilhe.
+  |
+  | Se preferir que o texto avance em um ritmo constante, escolha Velocidade fixa e ajuste a velocidade como ficar mais confortável.
+  |
+  | Você pode usar o Sigo sem fazer login. Se quiser fazer uma cópia de segurança dos seus roteiros e recuperá-los em outro celular, entre com o Google em Configurações.
+  |
+  | Você pode começar de graça. Com o Sigo+, você lê com acompanhamento de voz e grava sem limite de tempo, e salva seus vídeos sem marca d'água.
+  |
+  | Quando quiser, toque em + nos seus roteiros para escrever o seu, colar um texto ou abrir um arquivo.
+  |
+  | E se tiver uma ideia ou algo não funcionar como você esperava, conte para a gente em hola@sigoteleprompter.com.
+  |
+  | Você fala. O Sigo acompanha.
+

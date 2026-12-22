@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import type { LugarOferta } from './oferta'
+import type { IdIdea } from '../textos/ayudaEmpezar'
 
 // LA ANALÍTICA DEL EMBUDO -orden «Sigo mide su embudo», 30-11-2026, decisión de Javier-. Google Ads decía que
 // Sigo no convierte: RevenueCat no le podía pasar las pruebas y las compras sin el ID de instancia de Firebase, y
@@ -28,7 +29,9 @@ export type ResultadoOferta = 'PURCHASED' | 'CANCELLED' | 'RESTORED' | 'ERROR' |
 
 export type ParametrosDe = {
   microfono_permiso: { concedido: SiNo }
-  toma_terminada: { tipo: 'lectura' | 'grabacion'; primera: SiNo }
+  // -te-ayudo-a-empezar, 21-12-2026- Y origen: si el guion salió de «¿Te ayudo a empezar?». Antes:
+  // toma_terminada: { tipo: 'lectura' | 'grabacion'; primera: SiNo }
+  toma_terminada: { tipo: 'lectura' | 'grabacion'; primera: SiNo; origen: OrigenGuion }
   oferta_vista: { lugar: LugarOferta }
   oferta_resultado: { lugar: LugarOferta; resultado: ResultadoOferta }
   prueba_iniciada: { lugar: LugarOferta }
@@ -40,11 +43,24 @@ export type ParametrosDe = {
   // vez que se toca ESE botón en la instalación. Antes: terminaba en cartel_prueba.
   leer_tocado: { lugar: LugarBoton; primera: SiNo }
   grabar_tocado: { lugar: LugarBoton; primera: SiNo }
+  // -como las mejores, bloque 0, 21-12-2026- El cierre de la primera toma: que se vio y qué se tocó. Antes: terminaba
+  // en grabar_tocado.
+  cierre_accion: { tipo: 'lectura' | 'grabacion'; accion: AccionCierre }
+  // -te-ayudo-a-empezar, 21-12-2026- «¿Te ayudo a empezar?»: qué idea se tocó, y al terminar si se respondió todo
+  // -completa 'no' es que se saltó alguna-. Nunca el texto de la persona. Antes: terminaba en cierre_accion.
+  ayuda_idea: { idea: IdIdea }
+  ayuda_lista: { idea: IdIdea; completa: SiNo }
 }
+// -te-ayudo-a-empezar, 21-12-2026- De dónde salió el guion de la toma: 'plantilla' si lo armó «¿Te ayudo a empezar?»
+// -Guion.plantilla-, 'otro' si no.
+export type OrigenGuion = 'plantilla' | 'otro'
 // -portada y editor, 16-12-2026- Dónde se tocó Leer o Grabar: la tarjeta de la portada o la barra del editor.
 export type LugarBoton = 'portada' | 'guion'
 // -G7, 10-12-2026- Las acciones del cartel de la prueba -CartelPrueba.tsx-.
 export type AccionCartel = 'visto' | 'probar' | 'cerrar'
+// -como las mejores, bloque 0, 21-12-2026- Las acciones del cierre de la primera toma -CierreToma.tsx y el visor-:
+// 'vista' al aparecer, y lo que se tocó. Lista cerrada, como las demás.
+export type AccionCierre = 'vista' | 'escribir' | 'grabar' | 'cerrar' | 'probar'
 export type EventoAnalitica = keyof ParametrosDe
 
 // Los lugares de la oferta, en tiempo de ejecución. Es una COPIA de LugarOferta -oferta.ts-: el Record obliga a
@@ -58,7 +74,11 @@ const LUGARES: Record<LugarOferta, true> = {
   antesDeGrabar: true,
   antesDeLeer: true,
   // -G7, 10-12-2026- El cartel de la prueba en la portada. Antes: terminaba en antesDeLeer.
-  cartelPortada: true
+  cartelPortada: true,
+  // -como las mejores, bloque 0, 21-12-2026- La tarjeta del cierre y el guardado con marca de agua. Antes: terminaba
+  // en cartelPortada.
+  cierre: true,
+  guardarMarca: true
 }
 const SI_NO: readonly string[] = ['si', 'no']
 const RESULTADOS: readonly ResultadoOferta[] = ['PURCHASED', 'CANCELLED', 'RESTORED', 'ERROR', 'NOT_PRESENTED']
@@ -66,6 +86,13 @@ const RESULTADOS: readonly ResultadoOferta[] = ['PURCHASED', 'CANCELLED', 'RESTO
 const ACCIONES_CARTEL: readonly AccionCartel[] = ['visto', 'probar', 'cerrar']
 // -portada y editor, 16-12-2026- Los lugares de Leer y Grabar, en tiempo de ejecución.
 const LUGARES_BOTON: readonly LugarBoton[] = ['portada', 'guion']
+// -como las mejores, bloque 0, 21-12-2026- Las acciones del cierre, en tiempo de ejecución.
+const ACCIONES_CIERRE: readonly AccionCierre[] = ['vista', 'escribir', 'grabar', 'cerrar', 'probar']
+// -te-ayudo-a-empezar, 21-12-2026- Las ideas y los orígenes, en tiempo de ejecución. IDEAS_AYUDA es una COPIA de IdIdea:
+// el Record obliga a TypeScript a avisar si se agrega una idea allá y no aquí.
+const IDEAS_AYUDA_REGISTRO: Record<IdIdea, true> = { presentarme: true, producto: true, clase: true, historia: true }
+const IDEAS_AYUDA: readonly string[] = Object.keys(IDEAS_AYUDA_REGISTRO)
+const ORIGENES: readonly OrigenGuion[] = ['plantilla', 'otro']
 // -G7, 10-12-2026- accion, para cartel_prueba. Antes: sin accion -resultado era el último-.
 const VALORES = {
   concedido: SI_NO,
@@ -73,13 +100,18 @@ const VALORES = {
   tipo: ['lectura', 'grabacion'],
   lugar: Object.keys(LUGARES),
   resultado: RESULTADOS,
-  accion: ACCIONES_CARTEL
+  accion: ACCIONES_CARTEL,
+  // -te-ayudo-a-empezar, 21-12-2026- Antes: terminaba en accion.
+  idea: IDEAS_AYUDA,
+  completa: SI_NO,
+  origen: ORIGENES
 } as const
 
 // Los parámetros de cada evento: ninguno más.
 export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[E] & keyof typeof VALORES)[] } = {
   microfono_permiso: ['concedido'],
-  toma_terminada: ['tipo', 'primera'],
+  // -te-ayudo-a-empezar, 21-12-2026- Y origen. Antes: toma_terminada: ['tipo', 'primera'],
+  toma_terminada: ['tipo', 'primera', 'origen'],
   oferta_vista: ['lugar'],
   oferta_resultado: ['lugar', 'resultado'],
   prueba_iniciada: ['lugar'],
@@ -88,7 +120,12 @@ export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[
   cartel_prueba: ['accion'],
   // -portada y editor, 16-12-2026- Antes: terminaba en cartel_prueba.
   leer_tocado: ['lugar', 'primera'],
-  grabar_tocado: ['lugar', 'primera']
+  grabar_tocado: ['lugar', 'primera'],
+  // -como las mejores, bloque 0, 21-12-2026- Antes: terminaba en grabar_tocado.
+  cierre_accion: ['tipo', 'accion'],
+  // -te-ayudo-a-empezar, 21-12-2026- Antes: terminaba en cierre_accion.
+  ayuda_idea: ['idea'],
+  ayuda_lista: ['idea', 'completa']
 }
 
 // -portada y editor, 16-12-2026- UN PARÁMETRO CON OTRA LISTA EN UN EVENTO. «lugar» es el de la oferta en los eventos
@@ -96,7 +133,9 @@ export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[
 // lugar de la oferta no pasa en leer_tocado, ni 'portada' en oferta_vista. Antes: solo VALORES, una lista por nombre.
 const VALORES_DEL_EVENTO: { [E in EventoAnalitica]?: Partial<Record<keyof typeof VALORES, readonly string[]>> } = {
   leer_tocado: { lugar: LUGARES_BOTON },
-  grabar_tocado: { lugar: LUGARES_BOTON }
+  grabar_tocado: { lugar: LUGARES_BOTON },
+  // -como las mejores, bloque 0, 21-12-2026- accion es la del cierre, no la del cartel. Antes: terminaba en grabar_tocado.
+  cierre_accion: { accion: ACCIONES_CIERRE }
 }
 
 function avisar(...cosas: unknown[]) {
@@ -230,10 +269,21 @@ export function decidirTomaTerminada(t: { partio: boolean; cortaBorrada: boolean
   if (!t.partio || t.cortaBorrada) return null
   return t.conCamara ? 'grabacion' : 'lectura'
 }
-export function registrarTomaTerminada(t: { partio: boolean; cortaBorrada: boolean; conCamara: boolean }): void {
+// -te-ayudo-a-empezar, 21-12-2026- Con el origen del guion: 'plantilla' si lo armó «¿Te ayudo a empezar?». Opcional para
+// no tocar a quien no lo sabe: sin él, 'otro'. tipo y primera no cambian. Antes, la firma sin plantilla y:
+// void registrar('toma_terminada', { tipo, primera: primeraVez(CLAVE_PRIMERA_TOMA) ? 'si' : 'no' })
+export function registrarTomaTerminada(t: { partio: boolean; cortaBorrada: boolean; conCamara: boolean; deLaAyuda?: boolean }): void {
   const tipo = decidirTomaTerminada(t)
   if (!tipo) return
-  void registrar('toma_terminada', { tipo, primera: primeraVez(CLAVE_PRIMERA_TOMA) ? 'si' : 'no' })
+  void registrar('toma_terminada', { tipo, primera: primeraVez(CLAVE_PRIMERA_TOMA) ? 'si' : 'no', origen: t.deLaAyuda ? 'plantilla' : 'otro' })
+}
+
+// -te-ayudo-a-empezar, 21-12-2026- ayuda_idea al tocar una tarjeta y ayuda_lista al terminar. Solo valores de la lista.
+export function registrarAyudaIdea(idea: IdIdea): void {
+  void registrar('ayuda_idea', { idea })
+}
+export function registrarAyudaLista(idea: IdIdea, completa: boolean): void {
+  void registrar('ayuda_lista', { idea, completa: completa ? 'si' : 'no' })
 }
 
 // cartel_prueba 'visto' -G7, 10-12-2026, orden G7 parte 1-: UNA vez por instalación, la primera vez que el cartel de la

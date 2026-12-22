@@ -65,7 +65,8 @@ describe('el embudo a través de <App>', () => {
     await act(async () => { fireEvent.click(await screen.findByTestId('btn-parar-lectura')) })
     await esperar(50)
     expect(espias.toma).toHaveBeenCalledTimes(1)
-    expect(espias.toma).toHaveBeenCalledWith({ partio: true, cortaBorrada: false, conCamara: false })
+    // -te-ayudo-a-empezar, 21-12-2026- Y deLaAyuda: el Hola no salió de la ayuda. Antes, sin deLaAyuda.
+    expect(espias.toma).toHaveBeenCalledWith({ partio: true, cortaBorrada: false, conCamara: false, deLaAyuda: false })
   }, 20_000)
 
   test('Salir durante la cuenta: handleStop llega sin toma que haya partido', async () => {
@@ -76,6 +77,7 @@ describe('el embudo a través de <App>', () => {
     await act(async () => { fireEvent.click(await screen.findByTestId('btn-salir-lectura')) })
     await esperar(50)
     expect(espias.toma).toHaveBeenCalledTimes(1)
-    expect(espias.toma).toHaveBeenCalledWith({ partio: false, cortaBorrada: false, conCamara: false })
+    // -te-ayudo-a-empezar, 21-12-2026- Y deLaAyuda. Antes, sin deLaAyuda.
+    expect(espias.toma).toHaveBeenCalledWith({ partio: false, cortaBorrada: false, conCamara: false, deLaAyuda: false })
   }, 20_000)
 })

@@ -23,6 +23,9 @@ export const en: Textos = {
   temaClaro: 'Light',
   temaOscuro: 'Dark',
   idiomaDeLaApp: 'App language',
+  // -cuadro pequeño, 22-12-2026- El valor de las fichas Espejo y Mostrar tiempo de Ajustes.
+  ajusteSi: 'Yes',
+  ajusteNo: 'No',
   buscar: 'Search',
   guiones: 'Scripts',
   archivados: 'Archived',
@@ -211,7 +214,10 @@ export const en: Textos = {
   // Antes: placeholderGuion: 'Start writing…\n\nFor example: Hi, today I want to show you how to use Sigo to record your videos while looking at the camera.',
   // 08-11-2026, tanda-08-nov: la invitación y el ejemplo van en dos claves, para pintarlos aparte.
   placeholderGuion: 'Start writing…',
-  ejemploGuion: 'For example: Hi, today I want to show you how to use Sigo to record your videos while looking at the camera.',
+  // -te-ayudo-a-empezar, 21-12-2026- Debajo de la hoja vacía, el texto aprobado: el ejemplo largo competía con las
+  // tarjetas de «¿Te ayudo a empezar?», que ya muestran cómo empieza un guion. Antes:
+  // ejemploGuion: 'For example: Hi, today I want to show you how to use Sigo to record your videos while looking at the camera.',
+  ejemploGuion: "Just the way you'd say it.",
   pegarTexto: 'Paste text',
   abrirArchivo: 'Open file',
   // -pulido-1- Single-character ellipsis. Antes: leyendoArchivo: 'Opening...',
@@ -346,11 +352,26 @@ export const en: Textos = {
   entendido: 'Got it',
   marcaGuiaIdioma: 'Sigo listens for your voice in this language. Tap it if your script is in another one.',
   marcaGuiaIdiomaDetectado: 'Your script is in {idioma}: Sigo will listen in {idioma}. Tap to change it.',
-  marcaGuiaRecuadro: "Drag it where it won't cover you.",
+  // -como-las-mejores, bloque A, 21-12-2026- Two-line tips -\n is the break-. Antes: "Drag it where it won't cover you."
+  marcaGuiaRecuadro: "Drag it with your finger.\nLeave it where it won't cover you.",
   // Antes: 'To resume, lower your hand and show your palm again: it counts down 3 seconds.'
   // Why it changed: it only explained resume, not pause or stop talking.
-  marcaGuiaPalma: 'To pause, stop talking and show your palm. To resume, lower your hand and show it again: it counts down 3 seconds.',
+  // -como-las-mejores, bloque A, 21-12-2026- Antes: 'To pause, stop talking and show your palm. To resume, lower your hand and show it again: it counts down 3 seconds.'
+  marcaGuiaPalma: 'Stop talking and show your palm to pause.\nShow it again to resume.',
   marcaGuiaSubtitulos: 'Choose captions here before you save.',
+  // -como-las-mejores, bloque A, 21-12-2026-
+  marcaGuiaMantenerLeer: 'Press and hold Read to record right away.',
+  marcaGuiaMantenerGuion: 'Press and hold a script for more options.',
+  marcaGuiaMantenerToma: 'Press and hold a take to select several.',
+  // -como-las-mejores, bloque D, 21-12-2026- Cuántas tomas tiene cada guion, en su fila de la portada.
+  filaTomasUna: '1 take',
+  filaTomas: '{n} takes',
+  // -como-las-mejores, bloque E, 21-12-2026- La tarjeta de Sigo+ apretada, arriba de Ajustes.
+  tarjetaSigoLema: 'Speak. Sigo follows you, with no cuts.',
+  tarjetaSigoCortoVoz: 'Uncut voice',
+  tarjetaSigoCortoTomas: 'Full takes',
+  tarjetaSigoCortoMarca: 'No watermark',
+  tarjetaSigoCortoSinSenal: 'No signal needed',
   // Ajustes de pantallas -10-10-2026-: el dock de LISTO en Grabar, de pie en el teléfono. Los rótulos
   // de los grupos de fichas, Voltear de la fila de abajo, la duración y el panel de Ajustes de la toma.
   rotuloGrupoTexto: 'Text',
@@ -458,4 +479,30 @@ export const en: Textos = {
   cartelPruebaTitulo: 'Try Sigo+ for 7 days',
   cartelPruebaTexto: 'Read and record with no time limit.',
   cartelPruebaBoton: 'Try it',
+  // -como las mejores, bloque 0, 21-12-2026- EL CIERRE AL TERMINAR LA TOMA -CierreToma.tsx, App.tsx y el visor-.
+  // «Sigo te siguió» queda igual también con Velocidad fija: es la promesa de la marca -decisión de Javier-.
+  cierrePrimeraLectura: "Your first read",
+  cierrePalabras: "{n} words",
+  cierrePalabraUna: "1 word",
+  cierreTeSiguio: "Sigo followed you, at your pace.",
+  cierreLlegaste: "You got as far as “{extracto}”",
+  cierreEscribirGuion: "Write my script",
+  cierreGrabarVideo: "Record a video",
+  cierreProbarSigoMas: "Try Sigo+ free for 7 days",
+  cierreCerrar: "Close",
+  cierreLineaLectura: "You read {duracion} · Sigo followed {n} words",
+  cierreLineaLecturaUna: "You read {duracion} · Sigo followed 1 word",
+  cierreLineaLecturaSinPalabras: "You read {duracion}",
+  cierrePrimeraToma: "Your first take · {duracion}",
+  cierreTeSiguioPalabras: "Sigo followed {n} words",
+  cierreTeSiguioUnaPalabra: "Sigo followed 1 word",
+  cierreDatoToma: "{duracion} · Sigo followed {n} words",
+  cierreDatoTomaUna: "{duracion} · Sigo followed 1 word",
+  cierreGuardarEnGaleria: "Save to gallery",
+  // -te-ayudo-a-empezar, 21-12-2026- «¿Te ayudo a empezar?»: la pantalla. Las ideas están en textos/ayudaEmpezar.ts.
+  ayudaEncabezado: 'Need help getting started?',
+  ayudaBajada: 'Answer four questions and your script is ready.',
+  ayudaSaltar: 'Skip',
+  ayudaSiguiente: 'Next',
+  ayudaListo: 'Your script is ready',
 }

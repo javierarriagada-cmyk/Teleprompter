@@ -25,7 +25,11 @@ export const es = {
   tema: 'Tema',
   temaClaro: 'Claro',
   temaOscuro: 'Oscuro',
-  idiomaDeLaApp: 'Idioma de la app',
+  // -cuadro pequeño, 22-12-2026- En la ficha de Ajustes, corto. Antes: idiomaDeLaApp: 'Idioma de la app',
+  idiomaDeLaApp: 'Idioma',
+  // -cuadro pequeño, 22-12-2026- El valor de las fichas Espejo y Mostrar tiempo de Ajustes.
+  ajusteSi: 'Sí',
+  ajusteNo: 'No',
   buscar: 'Buscar',
   guiones: 'Guiones',
   archivados: 'Archivados',
@@ -229,7 +233,10 @@ export const es = {
   // Antes: placeholderGuion: 'Escribe el texto…\n\nEj: Hola, hoy te quiero contar cómo usar Sigo para grabar tus videos mirando a la cámara.',
   // 08-11-2026, tanda-08-nov: la invitación y el ejemplo van en dos claves, para pintarlos aparte.
   placeholderGuion: 'Escribe el texto…',
-  ejemploGuion: 'Ej: Hola, hoy te quiero contar cómo usar Sigo para grabar tus videos mirando a la cámara.',
+  // -te-ayudo-a-empezar, 21-12-2026- Debajo de la hoja vacía, el texto aprobado: el ejemplo largo competía con las
+  // tarjetas de «¿Te ayudo a empezar?», que ya muestran cómo empieza un guion. Antes:
+  // ejemploGuion: 'Ej: Hola, hoy te quiero contar cómo usar Sigo para grabar tus videos mirando a la cámara.',
+  ejemploGuion: 'Tal como lo dirías hablando.',
   pegarTexto: 'Pegar texto',
   abrirArchivo: 'Abrir archivo',
   // -pulido-1- Puntos suspensivos de un carácter. Antes: leyendoArchivo: 'Leyendo...',
@@ -384,11 +391,26 @@ export const es = {
   marcaGuiaIdioma: 'Sigo escucha tu voz en este idioma. Tócalo si tu guion es en otro.',
   // {idioma} es idiomaEs / idiomaEn -minúscula en español-.
   marcaGuiaIdiomaDetectado: 'Tu guion está en {idioma}: Sigo te escuchará en {idioma}. Toca para cambiarlo.',
-  marcaGuiaRecuadro: 'Arrástralo a donde no te tape.',
+  // -como-las-mejores, bloque A, 21-12-2026- Pistas en globo, en dos renglones -el \n es el corte-. Antes: 'Arrástralo a donde no te tape.'
+  marcaGuiaRecuadro: 'Arrástralo con el dedo.\nDéjalo donde no te tape.',
   // Antes: 'Para seguir, baja la mano y vuelve a mostrar la palma: cuenta 3 segundos.'
   // Por qué cambió: explicaba solo seguir, no pausar ni dejar de hablar.
-  marcaGuiaPalma: 'Para pausar, deja de hablar y muestra la palma. Para seguir, baja la mano y muéstrala de nuevo: cuenta 3 segundos.',
+  // -como-las-mejores, bloque A, 21-12-2026- Texto aprobado por Javier. Antes: 'Para pausar, deja de hablar y muestra la palma. Para seguir, baja la mano y muéstrala de nuevo: cuenta 3 segundos.'
+  marcaGuiaPalma: 'Deja de hablar y muestra la palma para pausar.\nMuéstrala otra vez para seguir.',
   marcaGuiaSubtitulos: 'Elige aquí los subtítulos antes de guardar.',
+  // -como-las-mejores, bloque A, 21-12-2026- Las pistas de mantener apretado y deslizar -marcasGuia.ts-.
+  marcaGuiaMantenerLeer: 'Mantén apretado Leer para grabar directo.',
+  marcaGuiaMantenerGuion: 'Mantén apretado un guion para ver más opciones.',
+  marcaGuiaMantenerToma: 'Mantén apretada una toma para elegir varias.',
+  // -como-las-mejores, bloque D, 21-12-2026- Cuántas tomas tiene cada guion, en su fila de la portada.
+  filaTomasUna: '1 toma',
+  filaTomas: '{n} tomas',
+  // -como-las-mejores, bloque E, 21-12-2026- La tarjeta de Sigo+ apretada, arriba de Ajustes.
+  tarjetaSigoLema: 'Habla. Sigo te sigue, sin cortes.',
+  tarjetaSigoCortoVoz: 'Voz sin cortes',
+  tarjetaSigoCortoTomas: 'Tomas completas',
+  tarjetaSigoCortoMarca: 'Sin marca de agua',
+  tarjetaSigoCortoSinSenal: 'Sin señal',
   // Ajustes de pantallas -10-10-2026-: el dock de LISTO en Grabar, de pie en el teléfono. Los rótulos
   // de los grupos de fichas, Voltear de la fila de abajo, la duración y el panel de Ajustes de la toma.
   rotuloGrupoTexto: 'Texto',
@@ -498,6 +520,32 @@ export const es = {
   cartelPruebaTitulo: 'Prueba Sigo+ 7 días',
   cartelPruebaTexto: 'Lee y graba sin límite de tiempo.',
   cartelPruebaBoton: 'Probar',
+  // -como las mejores, bloque 0, 21-12-2026- EL CIERRE AL TERMINAR LA TOMA -CierreToma.tsx, App.tsx y el visor-.
+  // «Sigo te siguió» queda igual también con Velocidad fija: es la promesa de la marca -decisión de Javier-.
+  cierrePrimeraLectura: "Tu primera lectura",
+  cierrePalabras: "{n} palabras",
+  cierrePalabraUna: "1 palabra",
+  cierreTeSiguio: "Sigo te siguió, a tu ritmo.",
+  cierreLlegaste: "Llegaste hasta «{extracto}»",
+  cierreEscribirGuion: "Escribir mi guion",
+  cierreGrabarVideo: "Grabar un video",
+  cierreProbarSigoMas: "Prueba Sigo+ 7 días gratis",
+  cierreCerrar: "Cerrar",
+  cierreLineaLectura: "Leíste {duracion} · Sigo te siguió {n} palabras",
+  cierreLineaLecturaUna: "Leíste {duracion} · Sigo te siguió 1 palabra",
+  cierreLineaLecturaSinPalabras: "Leíste {duracion}",
+  cierrePrimeraToma: "Tu primera toma · {duracion}",
+  cierreTeSiguioPalabras: "Sigo te siguió {n} palabras",
+  cierreTeSiguioUnaPalabra: "Sigo te siguió 1 palabra",
+  cierreDatoToma: "{duracion} · Sigo te siguió {n} palabras",
+  cierreDatoTomaUna: "{duracion} · Sigo te siguió 1 palabra",
+  cierreGuardarEnGaleria: "Guardar en la galería",
+  // -te-ayudo-a-empezar, 21-12-2026- «¿Te ayudo a empezar?»: la pantalla. Las ideas están en textos/ayudaEmpezar.ts.
+  ayudaEncabezado: '¿Te ayudo a empezar?',
+  ayudaBajada: 'Respondes cuatro preguntas y tu guion queda escrito.',
+  ayudaSaltar: 'Saltar',
+  ayudaSiguiente: 'Siguiente',
+  ayudaListo: 'Tu guion está listo',
 }
 
 export type ClaveTexto = keyof typeof es

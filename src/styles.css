@@ -34,6 +34,10 @@
   --bg-superficie: #221F1D;
   --bg-panel: #2D2927;
   --bg-menu: #383432;
+  /* -cuadro pequeño, 22-12-2026- El fondo de las fichas vivas y de los segmentos de Ajustes -FichasAjustes.tsx-. */
+  --bg-ficha-ajustes: #262321;
+  /* El fondo suave de cada opción del cuadro pequeño. */
+  --menu-opcion-fondo: rgba(255, 255, 255, 0.055);
   --color-separador: #4B4643;
   --color-borde: #968F8B;
   --color-apagado: #CAC5C2;
@@ -83,6 +87,10 @@
   --texto-titular-chico: 24px;
   --texto-oferta-cerrar: 26px;
   --texto-titular: 36px;
+  /* -como-las-mejores, bloque 0, 21-12-2026- La duración grande de la tarjeta del cierre. */
+  --texto-cierre-duracion: 44px;
+  /* -cuadro pequeño, 22-12-2026- La «Ag» y la «Aa» de colores de las fichas vivas de Ajustes. */
+  --texto-ficha-muestra: 34px;
 
   --aire-1: 4px;
   --aire-2: 8px;
@@ -196,6 +204,10 @@
   --bg-superficie: #FFFFFF;
   --bg-panel: #FFFFFF;
   --bg-menu: #FFFFFF;
+  /* -cuadro pequeño, 22-12-2026- El fondo de las fichas vivas y de los segmentos de Ajustes -FichasAjustes.tsx-. */
+  --bg-ficha-ajustes: #FFFFFF;
+  /* El fondo suave de cada opción del cuadro pequeño. */
+  --menu-opcion-fondo: rgba(60, 40, 30, 0.055);
   --color-separador: #E4E0D9;
   --color-texto: #1A1815;
   /* EL CONTRASTE DEL GRIS SECUNDARIO -28-09-2026-. #78706A sobre #F3F1ED daba 4,3 a 1;
@@ -285,6 +297,10 @@
   --bg-superficie: #221F1D;
   --bg-panel: #2D2927;
   --bg-menu: #383432;
+  /* -cuadro pequeño, 22-12-2026- El fondo de las fichas vivas y de los segmentos de Ajustes -FichasAjustes.tsx-. */
+  --bg-ficha-ajustes: #262321;
+  /* El fondo suave de cada opción del cuadro pequeño. */
+  --menu-opcion-fondo: rgba(255, 255, 255, 0.055);
   --color-separador: #4B4643;
   --color-borde: #968F8B;
   --color-sugerencia: #968F8B;
@@ -3009,6 +3025,56 @@ button.btn-deformable.miniatura-banda:not(:active) {
   }
 }
 
+/* -como-las-mejores, bloque A, 21-12-2026- EL GLOBO DE LAS PISTAS. Reemplaza el aspecto de la burbuja de arriba -sus
+   reglas quedan, estas van después y mandan-: el globo de la lámina aprobada -22 y 23-pistas-: oscuro casi opaco en los
+   dos temas, canto de un pelo, esquinas de 16, una o dos líneas -la primera en negrita, la segunda apagada- y una
+   punta de 14 que cae sobre el centro del control -MarcaGuia.tsx la coloca con left-. Sin mano y sin «Entendido»: el
+   globo entero se toca. Antes: padding 14px 16px 8px, border-radius 12px, fondo #383432 -claro #FAF9F6-, flecha de 12
+   a 20 de la derecha. */
+.marca-guia {
+  max-width: min(300px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(43, 40, 39, 0.97);
+  color: #F2ECE9;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+[data-tema="claro"] .marca-guia {
+  background: rgba(43, 40, 39, 0.97);
+  color: #F2ECE9;
+  box-shadow: 0 8px 24px rgba(26, 24, 21, 0.25);
+}
+.marca-guia:focus-visible { box-shadow: 0 0 0 2px var(--color-acento), 0 8px 24px rgba(0, 0, 0, 0.35); }
+.marca-guia .marca-guia-texto {
+  font-size: var(--texto-cuerpo);
+  line-height: 1.35;
+}
+.marca-guia-l1 { display: block; font-weight: 600; }
+.marca-guia-l2 { display: block; margin-top: 2px; color: #B9B0AC; }
+.marca-guia .marca-guia-flecha {
+  width: 14px;
+  height: 14px;
+  right: auto;
+  background: rgb(43, 40, 39);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: none;
+}
+.marca-guia-abajo .marca-guia-flecha { top: -8px; border-right: none; border-bottom: none; }
+.marca-guia-arriba .marca-guia-flecha { bottom: -8px; border-left: none; border-top: none; }
+[data-tema="claro"] .marca-guia-abajo .marca-guia-flecha,
+[data-tema="claro"] .marca-guia-arriba .marca-guia-flecha { box-shadow: none; }
+/* Antes: marcaGuiaEntra subía 4 px con opacidad. El globo crece desde su punta: un poco de escala y de opacidad. */
+.marca-guia-abajo { transform-origin: top center; }
+.marca-guia-arriba { transform-origin: bottom center; }
+@keyframes marcaGuiaGlobo {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 
 /* ============================================================================================
    LA PORTADA CON LUZ -tanda 1 de 2, boceto aprobado en Penpot el 15-10-2026-. Todo acotado a
@@ -4254,3 +4320,551 @@ button.btn-deformable.miniatura-banda:not(:active) {
   opacity: 0.72;
   margin-bottom: var(--aire-1);
 }
+
+/* ============================================================================================
+   EL CIERRE AL TERMINAR LA TOMA -encargo «Sigo como las mejores», bloque 0, 21-12-2026-. CierreToma.tsx,
+   lib/cierreToma.ts y el visor de la toma. Sin linear(), sin :has() y sin color-mix(): la WebView 81 del A10.
+   La tarjeta ocupa el lugar del panel de antes de leer, sola; el guion queda apagado detrás y la pantalla no se
+   oscurece. Movimiento -estudio del cierre, lámina 37-: de 0 a 350 ms el visto, con el resorte rápido espacial; de
+   250 a 450 ms la tarjeta crece de 0,92 a 1 con el resorte de efectos; de 450 a 650 ms la barra llega a lo leído.
+   ============================================================================================ */
+[data-cierre="si"] [data-testid="columna-texto"] { opacity: 0.32; transition: opacity var(--ms-resorte-efectos) var(--resorte-efectos); }
+[data-cierre="si"] .btn-empezar-heroe { visibility: hidden; }
+.lugar-cierre {
+  position: absolute;
+  /* Centrada en la pantalla y no en el contenedor: el contenedor de la lectura puede ser más ancho -el carril del
+     recuadro-. min() está desde Chrome 79: sirve en la WebView 81. */
+  left: 50%;
+  width: min(480px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+}
+.tarjeta-cierre {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  padding: 16px 18px 14px;
+  border-radius: var(--forma-extra-grande);
+  background: var(--bg-superficie);
+  color: var(--color-texto);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transform-origin: 50% 100%;
+  animation: tarjetaCierreCrece var(--ms-resorte-efectos) var(--resorte-efectos) 250ms both;
+}
+[data-tema="claro"] .tarjeta-cierre { border-color: rgba(26, 24, 21, 0.10); box-shadow: 0 8px 28px rgba(26, 24, 21, 0.14); }
+@keyframes tarjetaCierreCrece {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+.tarjeta-cierre-cabecera { display: flex; align-items: center; gap: 10px; }
+.tarjeta-cierre-titulo {
+  flex: 1;
+  margin: 0;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: var(--texto-cuerpo-grande);
+  font-weight: 600;
+}
+.tarjeta-cierre-cerrar {
+  width: 48px;
+  height: 48px;
+  margin: -8px -10px -8px 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--color-apagado);
+  display: grid;
+  place-items: center;
+}
+/* El visto: el cuadrado del Parar se encoge y se apaga mientras el trazo del ✓ se dibuja. */
+.visto-cierre { flex-shrink: 0; color: var(--color-grabando); }
+.visto-cierre-cuadro { fill: var(--color-grabando); transform-origin: 14px 14px; opacity: 0; }
+.visto-cierre-trazo { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.visto-cierre.animar .visto-cierre-cuadro { animation: vistoCuadroSale var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial) both; }
+.visto-cierre.animar .visto-cierre-trazo { animation: vistoTrazo var(--ms-resorte-rapido-espacial) var(--resorte-rapido-espacial) 120ms both; }
+@keyframes vistoCuadroSale {
+  from { opacity: 1; transform: scale(1.6); }
+  to { opacity: 0; transform: scale(0.4); }
+}
+@keyframes vistoTrazo {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.tarjeta-cierre-datos { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.tarjeta-cierre-duracion {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: var(--texto-cierre-duracion);
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tarjeta-cierre-lado { display: flex; flex-direction: column; gap: 2px; font-size: var(--texto-cuerpo); }
+.tarjeta-cierre-palabras { font-weight: 600; }
+.tarjeta-cierre-siguio { color: var(--color-apagado); }
+.tarjeta-cierre-avance { margin-top: 14px; }
+.tarjeta-cierre-barra { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+[data-tema="claro"] .tarjeta-cierre-barra { background: rgba(26, 24, 21, 0.10); }
+.tarjeta-cierre-barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-grabando);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--fraccion));
+  animation: barraCierreLlega var(--ms-resorte-efectos) var(--resorte-efectos) 450ms both;
+}
+@keyframes barraCierreLlega { from { transform: scaleX(0); } }
+.tarjeta-cierre-llegaste { margin: 8px 0 0; font-size: var(--texto-meta); color: var(--color-apagado); line-height: 1.35; }
+.tarjeta-cierre-acciones { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.boton-cierre-lleno {
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--redondeo-pildora);
+  background: var(--color-acento);
+  color: var(--color-texto-acento);
+  font: 600 var(--texto-cuerpo-grande) "Source Sans 3", system-ui, sans-serif;
+}
+.boton-cierre-texto {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--redondeo-pildora);
+  background: transparent;
+  color: var(--color-texto);
+  font: 600 var(--texto-cuerpo-grande) "Source Sans 3", system-ui, sans-serif;
+}
+/* «Prueba Sigo+ 7 días gratis»: gris, letra de 13, sin precio y sin insignia -opción B-. */
+.tarjeta-cierre-prueba {
+  display: block;
+  margin: 6px auto 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-apagado);
+  font-size: var(--texto-meta);
+}
+.tarjeta-cierre.quieta, .tarjeta-cierre.quieta .tarjeta-cierre-barra > span { animation: tarjetaCierreFundido 150ms linear both; }
+.tarjeta-cierre.quieta .tarjeta-cierre-barra > span { animation: none; }
+@keyframes tarjetaCierreFundido { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-cierre { animation: tarjetaCierreFundido 150ms linear both; }
+  .tarjeta-cierre-barra > span, .visto-cierre .visto-cierre-cuadro, .visto-cierre .visto-cierre-trazo { animation: none !important; }
+}
+/* La línea de las lecturas siguientes: en el lugar del aviso de fin, sobre el panel. */
+.linea-cierre {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(100vh / 3);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0 auto;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  border-radius: var(--redondeo-pildora);
+  background-color: var(--aviso-fondo);
+  color: var(--aviso-texto, #F3EFEC);
+  box-shadow: var(--sombra-elevacion-1);
+  font-size: var(--texto-cuerpo);
+}
+.linea-cierre-visto { color: var(--color-grabando-texto); font-weight: 700; }
+/* La franja de la primera grabación, sobre el video, y el dato debajo. */
+.franja-primera-toma {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--redondeo-pildora);
+  background: rgba(0, 0, 0, 0.62);
+  color: #F3EFEC;
+  font-size: var(--texto-cuerpo);
+  font-weight: 600;
+  pointer-events: none;
+}
+.franja-primera-toma-visto { color: #FF5A5A; }
+.siguio-primera-toma { margin: var(--aire-3) var(--aire-3) 0; color: var(--color-apagado); font-size: var(--texto-meta); }
+/* Guardar lleno en la primera grabación; el de compartir, de texto. */
+.acciones-toma .accion-toma.guardar-lleno { background: var(--color-acento); color: var(--color-texto-acento); }
+
+/* ============================================================================================
+   EL BRILLO -como-las-mejores, bloque C, 21-12-2026-. ESPEC-BRILLO-21-dic.md: un borde de 1 dp con cuatro manchas de
+   color -el rojo de la marca, un ámbar cálido, un rosado suave y un coral- fundidas a gris entre ellas, que recorren
+   el contorno en el sentido del reloj, una vuelta cada ~8 s, y respiran: se estiran y se encogen un poco. Sin
+   parpadeo, sin sombra, sin brillo hacia afuera.
+   Cómo: .brillo-borde cubre el elemento y con la máscara de dos capas -contenido y todo, en xor- deja ver solo su borde de
+   --brillo-grosor. Adentro gira .brillo-borde-giro, un cuadrado de 1,5 veces el ancho del elemento con el conic-gradient
+   -sin @property en la WebView 81, el degradado no gira por dentro; gira la capa-. La segunda capa gira desfasada y
+   su opacidad sube y baja: las manchas se estiran y se encogen. Con movimiento reducido, quieto.
+   ============================================================================================ */
+:root {
+  --brillo-ambar: #E9A35C;
+  --brillo-rosado: #D27D92;
+  --brillo-coral: #E8705E;
+  --brillo-gris: rgba(150, 132, 130, 0.55);
+  --brillo-grosor: 1px;
+  /* -cuadro pequeño, 0.3, 22-12-2026- LA FICHA DE LA CÁMARA, en dorado y marfil: el mismo dibujo con sus colores, en el
+     orden del rojo, el ámbar, el rosado y el coral del otro. */
+  --brillo-camara-dorado: #F4C56A;
+  --brillo-camara-marfil: #FFF3DC;
+  --brillo-camara-champana: #D9AE6C;
+  --brillo-camara-crema: #FFE3AE;
+  --brillo-camara-gris: rgba(150, 140, 124, 0.42);
+  /* Sobre fichas blancas -tema claro, en el riel de lado y en la tableta- el marfil no se ve: tonos más hondos. */
+  --brillo-camara-claro-1: #B07A1E;
+  --brillo-camara-claro-2: #8C6A34;
+  --brillo-camara-claro-3: #C9973F;
+  --brillo-camara-claro-4: #A9782B;
+}
+.brillo-borde {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: var(--brillo-grosor);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);
+}
+/* En la tarjeta de Sigo+ de Ajustes, como el dibujo aprobado -ajustes-sigomas-brillo.mp4-: un pelo más. */
+.brillo-borde.brillo-borde-grueso { --brillo-grosor: 1.5px; }
+.brillo-borde-giro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  height: 0;
+  padding-bottom: 150%;
+  margin-left: -75%;
+  margin-top: -75%;
+  /* -cuadro pequeño, 0.3, 22-12-2026- Los cuatro colores y el gris pasan por --brillo-c1..c4 y --brillo-g, para que la
+     ficha de la cámara use el mismo dibujo con los suyos. Sin cambios para los demás. Antes:
+       var(--brillo-gris) 0deg, var(--color-grabando) 40deg, var(--brillo-gris) 90deg, var(--brillo-ambar) 130deg,
+       var(--brillo-gris) 180deg, var(--brillo-rosado) 220deg, var(--brillo-gris) 270deg, var(--brillo-coral) 310deg,
+       var(--brillo-gris) 360deg */
+  background: conic-gradient(
+    var(--brillo-g, var(--brillo-gris)) 0deg,
+    var(--brillo-c1, var(--color-grabando)) 40deg,
+    var(--brillo-g, var(--brillo-gris)) 90deg,
+    var(--brillo-c2, var(--brillo-ambar)) 130deg,
+    var(--brillo-g, var(--brillo-gris)) 180deg,
+    var(--brillo-c3, var(--brillo-rosado)) 220deg,
+    var(--brillo-g, var(--brillo-gris)) 270deg,
+    var(--brillo-c4, var(--brillo-coral)) 310deg,
+    var(--brillo-g, var(--brillo-gris)) 360deg
+  );
+  animation: brilloGira 8s linear infinite;
+  will-change: transform;
+}
+.brillo-borde-giro-respira {
+  opacity: 0;
+  animation: brilloGira 8s linear infinite, brilloRespira 4s ease-in-out infinite;
+  animation-delay: -0.6s, 0s;
+}
+@keyframes brilloGira {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes brilloRespira {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.55; }
+}
+/* -cuadro pequeño, 0.3, 22-12-2026- LA FICHA DE LA CÁMARA. Sus colores, y media vuelta desfasada de «Con la voz»: el giro
+   4 s -media vuelta de 8- y la respiración 2 s -media de 4-. Las dos entran juntas a Grabar, así que el desfase queda. */
+.brillo-borde-camara {
+  --brillo-c1: var(--brillo-camara-dorado);
+  --brillo-c2: var(--brillo-camara-marfil);
+  --brillo-c3: var(--brillo-camara-champana);
+  --brillo-c4: var(--brillo-camara-crema);
+  --brillo-g: var(--brillo-camara-gris);
+}
+.brillo-borde-camara > .brillo-borde-giro { animation-delay: -4s; }
+.brillo-borde-camara > .brillo-borde-giro-respira { animation-delay: -4.6s, -2s; }
+/* Fichas blancas: tema claro en el riel del teléfono de lado y en la tableta. El dock de pie es siempre oscuro. */
+[data-tema="claro"] .layout-tel-h .riel-izquierdo .brillo-borde-camara,
+[data-tema="claro"] .layout-tab-v .brillo-borde-camara,
+[data-tema="claro"] .layout-tab-h .brillo-borde-camara {
+  --brillo-c1: var(--brillo-camara-claro-1);
+  --brillo-c2: var(--brillo-camara-claro-2);
+  --brillo-c3: var(--brillo-camara-claro-3);
+  --brillo-c4: var(--brillo-camara-claro-4);
+}
+[data-tema="claro"] .layout-tab-v .dock-listo .brillo-borde-camara,
+[data-tema="claro"] .layout-tab-h .dock-listo .brillo-borde-camara {
+  --brillo-c1: var(--brillo-camara-dorado);
+  --brillo-c2: var(--brillo-camara-marfil);
+  --brillo-c3: var(--brillo-camara-champana);
+  --brillo-c4: var(--brillo-camara-crema);
+}
+@media (prefers-reduced-motion: reduce) {
+  .brillo-borde-giro, .brillo-borde-giro-respira { animation: none !important; }
+}
+
+/* Dónde va. La placa «Plus» necesita su lugar para el borde. En la tarjeta de Sigo+ de Ajustes el brillo se pone
+   SOBRE su canto de 1 px -inset -1px-, como en el dibujo aprobado. */
+.placa-plus { position: relative; }
+.tarjeta-sigo-mas > .brillo-borde { inset: -1px; }
+/* .ficha-listo > * pone position relative a todos sus hijos -styles-ajustes.css-: el brillo vuelve a ser capa. */
+.ficha-listo > .brillo-borde { position: absolute; z-index: 3; }
+/* La pastilla visible de la ficha es su ::before -8 px adentro arriba y abajo, redonda-: el brillo va sobre ella y
+   no sobre la caja de toque de 48. */
+/* -cuadro pequeño, 0.2, 22-12-2026- El brillo toma el radio y la posición del ::before visible de SU ficha, en cada pantalla:
+   --forma-chica en el riel del teléfono, 10 en la tableta -.grande- y píldora en el dock. Con 999 fijo, de lado y en
+   la tableta se cruzaban las dos formas: la ficha rectangular de esquinas chicas y el brillo en píldora.
+   Antes: .ficha-listo > .brillo-borde { top: 8px; bottom: 8px; border-radius: 999px; } */
+.ficha-listo > .brillo-borde { top: 8px; bottom: 8px; border-radius: var(--forma-chica); }
+.dock-listo .ficha-listo > .brillo-borde { border-radius: 999px; }
+.layout-tab-v .ficha-listo.grande > .brillo-borde,
+.layout-tab-h .ficha-listo.grande > .brillo-borde { top: 8px; bottom: 8px; border-radius: 10px; }
+
+/* -como-las-mejores, bloque D, 21-12-2026- «· ● 2 tomas» en la fila de cada guion: el punto es el rojo de grabar. */
+.fila-tomas { white-space: nowrap; }
+.fila-tomas-punto {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 5px 1px 0;
+  border-radius: 50%;
+  background: var(--color-grabando);
+  vertical-align: middle;
+}
+
+/* ============================================================================================
+   «¿TE AYUDO A EMPEZAR?» -te-ayudo-a-empezar, 21-12-2026-. AyudaEmpezar.tsx. Dibujos 30, 31 y 32 y
+   te-ayudo-completo.mp4, carpeta para-duet-te-ayudo-21-dic. WebView 81: sin :has(), linear() ni color-mix();
+   las máscaras llevan -webkit-mask.
+   ============================================================================================ */
+.ayuda-empezar { margin-top: var(--aire-5); }
+.ayuda-empezar-titulo {
+  margin: 0;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: var(--texto-titulo);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+.ayuda-empezar-bajada {
+  margin: var(--aire-1) 0 var(--aire-3);
+  font-size: var(--texto-meta);
+  color: var(--color-apagado);
+}
+/* Teléfono: dos por dos. Tablet: las cuatro en una fila. */
+.ayuda-tarjetas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--aire-2);
+}
+@media (min-width: 600px) {
+  .ayuda-tarjetas { grid-template-columns: repeat(4, 1fr); }
+}
+.ayuda-tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  min-width: 0;
+  padding: var(--aire-2);
+  border: none;
+  border-radius: 14px;
+  background: var(--bg-panel);
+  color: var(--color-texto);
+  cursor: pointer;
+  transition: transform var(--ms-dedo, 100ms) ease;
+}
+.ayuda-tarjeta:active { transform: scale(0.97); }
+/* La mini lectura: dos renglones sobre negro, como la hoja de Leer. */
+.ayuda-tarjeta-lectura {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--aire-2);
+  border-radius: 10px;
+  background: #000;
+  min-height: 52px;
+  overflow: hidden;
+}
+.ayuda-tarjeta-l1 { font-size: var(--texto-label-chico); color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+.ayuda-tarjeta-l2 { font-size: var(--texto-label-chico); color: rgba(255, 255, 255, 0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ayuda-tarjeta-nombre {
+  margin-top: var(--aire-3);
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: var(--texto-cuerpo);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ayuda-tarjeta-linea { margin-top: 2px; font-size: var(--texto-etiqueta); color: var(--color-apagado); overflow-wrap: anywhere; }
+
+/* La barra de arriba recogida: la flecha de volver y el título a su lado. */
+.ayuda-cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--aire-1);
+  min-height: 48px;
+  margin-bottom: var(--aire-3);
+}
+.ayuda-volver {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+  border: none;
+  background: transparent;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+.ayuda-cabecera-titulo { font-size: var(--texto-titulo) !important; font-weight: 600; color: var(--color-texto); }
+
+/* La hoja. Los bordes se desvanecen ~36 px -la máscara la pone AyudaEmpezar.tsx según lo que quede por ver-. */
+.ayuda-hoja {
+  position: relative;
+  border-radius: var(--redondeo-grande);
+  overflow: hidden;
+  will-change: transform;
+}
+.ayuda-hoja-scroll {
+  overflow-y: auto;
+  padding: var(--aire-4);
+  line-height: 1.45;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.ayuda-hoja-parrafo { margin: 0 0 0.6em; overflow-wrap: break-word; }
+.ayuda-hoja-parrafo:last-child { margin-bottom: 0; }
+/* El hueco: fondo suave; el que se llena, además, borde. Al confirmar pierde los dos y toma su formato. */
+.ayuda-hueco {
+  padding: 0 0.2em;
+  border-radius: 6px;
+  background: rgba(240, 192, 112, 0.14);
+  color: rgba(240, 192, 112, 0.75);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.ayuda-hueco-actual { box-shadow: inset 0 0 0 1.5px rgba(240, 160, 120, 0.85); }
+.ayuda-hueco-lleno { color: inherit; background: rgba(240, 160, 120, 0.12); }
+
+/* El destacado se pinta de izquierda a derecha en 0,6 s, con la letra oscura solo donde ya hay amarillo. El fondo crece
+   con background-size -en un tramo de varios renglones, de renglón en renglón, porque los pedazos de una caja en línea
+   se pintan uno tras otro-; la letra es un degradado recortado al texto que avanza igual. */
+.ayuda-destacado {
+  background-color: var(--destacado-fondo);
+  color: var(--destacado-letra);
+  padding: 0 0.08em;
+}
+.ayuda-destacado-entra {
+  background-color: transparent;
+  background-image: linear-gradient(var(--destacado-fondo), var(--destacado-fondo));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: ayudaDestacadoFondo 600ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@supports (-webkit-background-clip: text) {
+  .ayuda-destacado-entra .ayuda-destacado-letra {
+    color: transparent;
+    background-image: linear-gradient(to right, var(--destacado-letra) 50%, currentColor 50%);
+    background-size: 200% 100%;
+    background-position: 0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: ayudaDestacadoLetra 600ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+}
+@keyframes ayudaDestacadoFondo {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+@keyframes ayudaDestacadoLetra {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* La tarjeta de la pregunta, abajo, sobre el teclado. El bottom lo pone AyudaEmpezar.tsx con el alto del teclado. */
+.ayuda-pregunta {
+  position: fixed;
+  left: var(--aire-3);
+  right: var(--aire-3);
+  max-width: 560px;
+  margin: 0 auto;
+  z-index: 120;
+  padding: var(--aire-3) var(--aire-3) var(--aire-3);
+  border-radius: 20px;
+  background: var(--bg-superficie);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+.ayuda-pregunta-arriba { display: flex; align-items: center; gap: var(--aire-3); }
+.ayuda-barras { flex: 1; display: flex; gap: 6px; }
+.ayuda-barra { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
+.ayuda-barra-hecha, .ayuda-barra-actual { background: var(--color-texto); }
+.ayuda-saltar {
+  border: none;
+  background: transparent;
+  color: var(--color-apagado);
+  font-size: var(--texto-meta);
+  padding: var(--aire-2) 0 var(--aire-2) var(--aire-2);
+  cursor: pointer;
+}
+.ayuda-pregunta-texto {
+  display: block;
+  margin: var(--aire-1) 0 var(--aire-2);
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: var(--texto-titulo);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+.ayuda-pregunta-fila { display: flex; align-items: flex-end; gap: var(--aire-2); }
+.ayuda-campo {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  min-height: 50px;
+  max-height: 74px;
+  padding: 14px var(--aire-4);
+  border: none;
+  border-radius: 25px;
+  background: var(--bg-suelo);
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--texto-cuerpo);
+  line-height: 22px;
+  resize: none;
+  overflow-y: auto;
+  box-sizing: border-box;
+  outline: none;
+}
+.ayuda-campo::placeholder { color: var(--color-sugerencia); opacity: 0.8; }
+.ayuda-flecha {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-acento);
+  color: var(--color-texto-acento);
+  cursor: pointer;
+}
+.ayuda-listo { text-align: center; color: var(--color-texto); font-weight: 600; pointer-events: none; }
+/* Sobre su propio fondo: con letra grande, el guion pasa por detrás del mensaje y no se leía. */
+.ayuda-listo-pildora { display: inline-block; padding: var(--aire-1) var(--aire-3); border-radius: var(--redondeo-pildora); background: var(--bg-suelo); }
+@media (prefers-reduced-motion: reduce) {
+  .ayuda-destacado-entra, .ayuda-destacado-entra .ayuda-destacado-letra { animation: none; }
+  .ayuda-tarjeta { transition: none; }
+}
+/* Con la hoja vacía y las ideas debajo, la hoja mide lo justo para escribir -dibujos 30 y 31-; con texto vuelve a sus
+   60vh -.hoja-editor-. Antes, siempre 60vh: las tarjetas quedaban bajo el borde de la pantalla. */
+.hoja-con-ayuda .hoja-editor { min-height: 0; }
+.hoja-con-ayuda .editor-guion { min-height: 72px; }

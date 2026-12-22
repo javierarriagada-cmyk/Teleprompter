@@ -44,15 +44,23 @@ describe('Cómo enseña Sigo', () => {
   test('el Hola armado contiene las frases nuevas, en español y en inglés', () => {
     const es = JSON.stringify(bloqueDeBienvenida('es'))
     const en = JSON.stringify(bloqueDeBienvenida('en'))
-    expect(es).toContain('toca la pantalla y luego pausa')
+    // -como-las-mejores, bloque 1, 21-12-2026- El Hola nuevo lo cuenta más corto. Antes:
+    // expect(es).toContain('toca la pantalla y luego pausa')
     // Antes: 'Los subtítulos y el filtro se eligen antes de guardar'
-    expect(es).toContain('elegir subtítulos y un filtro antes de guardar')
-    expect(es).toContain('toca + en tus guiones')
+    // expect(es).toContain('elegir subtítulos y un filtro antes de guardar')
+    // expect(es).toContain('toca + en tus guiones')
+    expect(es).toContain('Si te equivocas, pausa')
+    expect(es).toContain('elige subtítulos, que salen de tu guion')
+    expect(es).toContain('toca + y escribe tu propio guion')
     expect(es).toContain('[Respira y sonríe.]')
-    expect(en).toContain('tap the screen and then pause')
+    // Antes:
+    // expect(en).toContain('tap the screen and then pause')
     // Antes: 'Captions and the filter are chosen before you save'
-    expect(en).toContain('choose captions and a filter before saving')
-    expect(en).toContain('tap + in your scripts')
+    // expect(en).toContain('choose captions and a filter before saving')
+    // expect(en).toContain('tap + in your scripts')
+    expect(en).toContain('If you slip up, pause')
+    expect(en).toContain('choose captions, which come from your script')
+    expect(en).toContain('tap + and write your own script')
     expect(en).toContain('[Breathe and smile.]')
   })
 })

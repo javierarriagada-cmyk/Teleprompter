@@ -23,7 +23,10 @@ import { registrar, type ResultadoOferta } from './analitica'
 // -G7, 10-12-2026- 'cartelPortada': «Probar» del cartel de la prueba en la portada -CartelPrueba.tsx-. De 117
 // personas nuevas, 45 nunca vieron la oferta: la inicial sale recién al terminar la primera toma. Antes:
 // export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer'
-export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer' | 'cartelPortada'
+// -como las mejores, bloque 0, 21-12-2026- 'cierre': «Prueba Sigo+ 7 días gratis» de la tarjeta del cierre de la primera
+// lectura. 'guardarMarca': la oferta que se abre sola al guardar un video con marca de agua, una vez por sesión. Antes:
+// export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer' | 'cartelPortada'
+export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer' | 'cartelPortada' | 'cierre' | 'guardarMarca'
 
 // -pasada teléfono PR 157, 27-10-2026- Al llegar al límite, la oferta se pide SOLA una vez.
 // Antes: aviso tocable (limiteLectura / limiteGrabacion) y abrirOferta solo al tocar.

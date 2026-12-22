@@ -2,6 +2,17 @@
 // como el menú de guiones de BibliotecaView -tarea 102-. Posición con colocarMenu: abajo si
 // cabe, arriba si no, dentro de la zona segura. Sin título: solo el texto + «Entendido».
 // No se cierra sola por tiempo.
+//
+// -como-las-mejores, bloque A, 21-12-2026- EL GLOBO. La marca pasa a ser un globo oscuro, casi opaco, de esquinas de 16, con una
+// punta que apunta al control y una o dos líneas de texto: sin mano y sin «Entendido». Se cierra al tocarlo y ese
+// toque la deja vista para siempre -onCerrar('entendido'), el mismo motivo que daba el botón-. Tocar afuera sigue
+// cerrándola sin gastarla. Entra con --resorte-rapido-efectos. La misma pieza sirve a todas las pistas: recuadro,
+// palma, idioma, subtítulos y las de mantener apretado -marcasGuia.ts-. conMano y tipoMano se aceptan todavía para
+// no tocar a quien las pasa, pero ya no dibujan nada.
+//
+// -pistas una vez, 21-12-2026- Tocar afuera ya no la deja pendiente: la pista quedó vista al abrirse
+// -abrirMarcaSiCorresponde-. El globo se cierra al tocarlo, al tocar afuera o al salir de la pantalla, y no vuelve.
+// Los dos motivos siguen llegando a onCerrar por si alguien los necesita, pero ninguno gasta nada.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { bordesSeguros, colocarMenu } from '../lib/bordesSeguros'
@@ -15,6 +26,7 @@ export type MarcaGuiaProps = {
   // Id del párrafo de la marca: el control anclado lo pone en aria-describedby.
   idDescripcion: string
   // 'entendido' gasta la marca; 'afuera' solo la cierra (no forever). Recuadro/palma no vuelven hasta reelegir / reencender.
+  // -pistas una vez, 21-12-2026- Los dos solo la cierran: se gastó al abrirse.
   onCerrar: (motivo: 'entendido' | 'afuera') => void
   // Mano de línea limpia solo en la marca del recuadro; si no queda refinada se omite.
   conMano?: boolean
@@ -36,7 +48,9 @@ export function MarcaGuia({
 }: MarcaGuiaProps) {
   useTextos()
   const refBurbuja = useRef<HTMLDivElement | null>(null)
-  const [pos, setPos] = useState<{ top: number; left: number; arriba: boolean } | null>(null)
+  // -como-las-mejores, bloque A, 21-12-2026- flecha: dónde cae la punta, en px desde el borde izquierdo del globo -el centro del control-.
+  // Antes: const [pos, setPos] = useState<{ top: number; left: number; arriba: boolean } | null>(null)
+  const [pos, setPos] = useState<{ top: number; left: number; arriba: boolean; flecha: number } | null>(null)
   const onCerrarRef = useRef(onCerrar)
   onCerrarRef.current = onCerrar
 
@@ -56,7 +70,14 @@ export function MarcaGuia({
         bordesSeguros(),
         alinear
       )
-      setPos({ top: c.top, left: c.left, arriba: c.arriba })
+      // -como-las-mejores, bloque A, 21-12-2026- La punta mide 8: el globo se aparta 8 más del control y la punta cae sobre su centro,
+      // sin salirse de las esquinas redondeadas. Antes: setPos({ top: c.top, left: c.left, arriba: c.arriba })
+      // Como la lámina aprobada: el globo se centra bajo -o sobre- el control, a 16 de los bordes, y se aparta 12.
+      const ancho = burbuja.offsetWidth
+      const cx = r.left + r.width / 2
+      const left = Math.max(16, Math.min(cx - ancho / 2, window.innerWidth - 16 - ancho))
+      const flecha = Math.max(20, Math.min(ancho - 20, cx - left))
+      setPos({ top: c.arriba ? c.top - 8 : c.top + 8, left, arriba: c.arriba, flecha })
     }
     colocar()
     const id = requestAnimationFrame(colocar)
@@ -71,25 +92,36 @@ export function MarcaGuia({
 
   // Tocar afuera -ni la burbuja ni el ancla- cierra sin gastar. El ancla se deja pasar: usarlo
   // cuenta como cierre con vista -lo marca quien cablea al usar el control-.
+  // -pistas una vez, 21-12-2026- Ya no «sin gastar»: la pista se gastó al abrirse. Tocar afuera solo la cierra.
   // Antes: onCerrar() sin motivo; el padre marcaba vista también al tocar afuera.
+  // -cuadro pequeño, 0.1, 22-12-2026- Tocar el ancla también cierra el globo: tocar Leer con «Mantén apretado Leer…» a
+  // la vista abría la lectura y el globo se quedaba encima -prueba 886-. El toque sigue su camino al control como
+  // antes -aquí solo se escucha, no se detiene nada-: un toque lee, mantener apretado graba. Cuenta como 'afuera': la
+  // pista ya se gastó al abrirse. Vale para todas las pistas con globo.
+  // Antes: if (anclaEl && anclaEl.contains(t)) return
   useEffect(() => {
     function fuera(e: Event) {
       const t = e.target as Node | null
       if (!t) return
       if (refBurbuja.current && refBurbuja.current.contains(t)) return
-      if (anclaEl && anclaEl.contains(t)) return
       onCerrarRef.current('afuera')
     }
-    // pointerdown: llega antes que el click del control; el ancla se excluye arriba.
+    // pointerdown: llega antes que el click del control. Antes: «el ancla se excluye arriba».
     document.addEventListener('pointerdown', fuera, true)
     return () => document.removeEventListener('pointerdown', fuera, true)
   }, [anclaEl])
 
   if (!anclaEl || typeof document === 'undefined') return null
 
+  // -como-las-mejores, bloque A, 21-12-2026- Entra con el resorte rápido de efectos. Antes:
+  // const animacion = movimientoApagado()
+  //   ? 'none'
+  //   : `marcaGuiaEntra ${MS_CHICO}ms ${CURVA_ENTRA} forwards`
+  void MS_CHICO
+  void CURVA_ENTRA
   const animacion = movimientoApagado()
     ? 'none'
-    : `marcaGuiaEntra ${MS_CHICO}ms ${CURVA_ENTRA} forwards`
+    : 'marcaGuiaGlobo var(--ms-resorte-rapido-efectos, 150ms) var(--resorte-rapido-efectos, cubic-bezier(0.31, 0.94, 0.34, 1)) forwards'
 
   return createPortal(
     <>
@@ -109,10 +141,31 @@ export function MarcaGuia({
           animation: animacion,
           visibility: pos ? 'visible' : 'hidden'
         }}
-        onClick={(e) => e.stopPropagation()}
+        // -como-las-mejores, bloque A, 21-12-2026- Tocar el globo lo cierra y lo deja visto -reemplaza al «Entendido»-. Antes:
+        // onClick={(e) => e.stopPropagation()}
+        role="button"
+        tabIndex={0}
+        aria-describedby={idDescripcion}
+        onClick={(e) => {
+          e.stopPropagation()
+          onCerrarRef.current('entendido')
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onCerrarRef.current('entendido')
+          }
+        }}
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <div className="marca-guia-flecha" aria-hidden="true" />
+        <div className="marca-guia-flecha" aria-hidden="true" style={{ left: (pos?.flecha ?? 20) - 7 }} />
+        {/* El primer renglón en negrita y el segundo más apagado, como la lámina aprobada. */}
+        <p id={idDescripcion} className="marca-guia-texto">
+          {texto.split('\n').map((renglon, i) => (
+            <span key={i} className={i === 0 ? 'marca-guia-l1' : 'marca-guia-l2'}>{renglon}</span>
+          ))}
+        </p>
+        {/* Antes -hasta el 21-12-2026-: el cuerpo con la mano y el botón «Entendido».
         <div className="marca-guia-cuerpo">
           {conMano && <ManoAnimada tipo={tipoMano ?? 'recuadro'} className="marca-guia-mano" />}
           <p id={idDescripcion} className="marca-guia-texto">
@@ -127,6 +180,7 @@ export function MarcaGuia({
         >
           {t('entendido')}
         </button>
+        */}
       </div>
     </>,
     document.body

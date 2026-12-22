@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execSync } from 'node:child_process'
 import { describe, expect, test, vi } from 'vitest'
+import { marcarCierreVisto } from './lib/cierreToma'
 import { render, act, fireEvent, screen, waitFor } from '@testing-library/react'
 import 'fake-indexeddb/auto'
 import App from './App'
@@ -1669,7 +1670,9 @@ describe('Pruebas TAREA 16 (T81-T87)', () => {
 
     // 28-09-2026: el Aa del editor abre la pantalla de Ajustes; cada ajuste se elige en su dialogo.
     // Los cinco pasos son las cinco opciones del dialogo: no hay forma de salirse de la escalera.
-    const letra = () => container!.querySelector('[data-testid="fila-tamano-letra"] .fila-ajuste-valor')!.textContent
+    // -cuadro pequeño, 22-12-2026- En la pantalla propia el tamaño es una ficha: su valor va en .ficha-ajuste-valor.
+    // Antes: const letra = () => container!.querySelector('[data-testid="fila-tamano-letra"] .fila-ajuste-valor')!.textContent
+    const letra = () => container!.querySelector('[data-testid="fila-tamano-letra"] .ficha-ajuste-valor')!.textContent
     expect(letra()).toBe('24')
     for (const paso of ['14', '18', '24', '32', '42']) {
       await act(async () => { fireEvent.click(container!.querySelector('[data-testid="fila-tamano-letra"]')!) })
@@ -1724,6 +1727,10 @@ describe('Pruebas TAREA 16 (T81-T87)', () => {
 
   test('T86: Con "Mostrar tiempo" apagado, BarraDeTiempo no se renderiza; encendido, sí.', async () => {
     vi.useFakeTimers()
+    // -como-las-mejores, bloque 0, 21-12-2026- La prueba sale de la lectura y vuelve a Ajustes desde el panel: la
+    // tarjeta de la primera lectura lo taparía. Se dan por vistas las dos primeras -cierreToma.ts-.
+    marcarCierreVisto('lectura')
+    marcarCierreVisto('grabacion')
     try {
       const motor = new MotorFake()
       const repo = new RepositorioMemoria()
@@ -2131,7 +2138,8 @@ describe('Pruebas TAREA 18 (T94-T99)', () => {
       fireEvent.click(container!.querySelector('[data-testid="opcion-letra-32"]')!)
     })
 
-    const valorLetra = container!.querySelector('[data-testid="fila-tamano-letra"] .fila-ajuste-valor')?.textContent
+    // -cuadro pequeño, 22-12-2026- La ficha del tamaño: .ficha-ajuste-valor. Antes: ... .fila-ajuste-valor')?.textContent
+    const valorLetra = container!.querySelector('[data-testid="fila-tamano-letra"] .ficha-ajuste-valor')?.textContent
     expect(valorLetra).toBe('32')
 
     unmount!()
@@ -2154,7 +2162,8 @@ describe('Pruebas TAREA 18 (T94-T99)', () => {
       fireEvent.click(container2!.querySelector('[data-testid="btn-menu-opciones-editor"]')!)
     })
 
-    expect(container2!.querySelector('[data-testid="fila-tamano-letra"] .fila-ajuste-valor')?.textContent).toBe('32')
+    // -cuadro pequeño, 22-12-2026- Antes: .fila-ajuste-valor
+    expect(container2!.querySelector('[data-testid="fila-tamano-letra"] .ficha-ajuste-valor')?.textContent).toBe('32')
 
     // Probar fallback de valor guardado inexistente (ej: 56)
     const ajustesViejos = JSON.parse(localStorage.getItem('teleprompter_ajustes') || '{}')
@@ -2179,7 +2188,8 @@ describe('Pruebas TAREA 18 (T94-T99)', () => {
     })
 
     // Cae al paso más cercano en la escalera (42)
-    expect(container3!.querySelector('[data-testid="fila-tamano-letra"] .fila-ajuste-valor')?.textContent).toBe('42')
+    // -cuadro pequeño, 22-12-2026- Antes: .fila-ajuste-valor
+    expect(container3!.querySelector('[data-testid="fila-tamano-letra"] .ficha-ajuste-valor')?.textContent).toBe('42')
   })
 
 })

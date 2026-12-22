@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react'
 import { estadoSuscripcion, ofertaTraePruebaGratis, suscribirSuscripcion } from '../lib/suscripcion'
+import { Brillo } from './Brillo'
 import { cartelCerrado, cerrarCartel, cerrarCartelConX, decidirCartelPrueba, probarDesdeCartel } from '../lib/cartelPrueba'
 import { registrarCartelVisto } from '../lib/analitica'
 import { t, useTextos } from '../textos'
@@ -63,6 +64,8 @@ export function CartelPrueba({ visible, primeraVez = false }: { visible: boolean
         }}
       >
         <span className="tarjeta-sigo-mas-boton-texto">{t('cartelPruebaBoton')}</span>
+        {/* -como-las-mejores, bloque C, 21-12-2026- El botón de Sigo+ brilla para quien no paga -el cartel solo sale a quien no paga-. */}
+        <Brillo lugar="sigoMas" />
       </button>
       <button
         type="button"

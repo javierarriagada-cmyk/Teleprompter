@@ -395,7 +395,9 @@ describe('Ajustes de pantallas, cuarta vuelta: un solo panel de Ajustes', () => 
     expect(screen.getByTestId('btn-menu-superior-biblioteca')).toBeTruthy()
     sinPantallaCompleta()
     // Tocar afuera lo cierra.
-    fireEvent.click(screen.getByTestId('capa-panel-ajustes'))
+    // -como-las-mejores, bloque E, 21-12-2026- Ajustes es una pantalla propia: se cierra con su flecha de volver, no hay afuera. Antes:
+    // fireEvent.click(screen.getByTestId('capa-panel-ajustes'))
+    fireEvent.click(screen.getByTestId('btn-cerrar-ajustes-toma'))
     expect(screen.queryByTestId('panel-ajustes-toma')).toBeNull()
     expect(screen.getByTestId('btn-menu-superior-biblioteca')).toBeTruthy()
   })
@@ -623,7 +625,8 @@ describe('Ajustes de pantallas, cuarta vuelta: un solo panel de Ajustes', () => 
   test('SIN MOVIMIENTO SI EL SISTEMA LO PIDE: EL PANEL SUBE SIN ANIMACIÓN', async () => {
     await montar()
     fireEvent.click(screen.getByTestId('btn-menu-superior-biblioteca'))
-    expect((await screen.findByTestId('panel-ajustes-flotante')).style.animation).toContain('dock-crece')
+    // -como-las-mejores, bloque E, 21-12-2026- La pantalla propia entra con el eje compartido. Antes: .toContain('dock-crece')
+    expect((await screen.findByTestId('panel-ajustes-flotante')).style.animation).toContain('ajustesEntra')
     cleanup()
     fingirDeLado('(prefers-reduced-motion: reduce)')
     await montar()

@@ -16,7 +16,9 @@ import { anotar87, medirBordesSeguros, anotarOrientacion } from '../lib/medicion
 import { subtitulosConCortes, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
 import { CapaSubtitulos, SelectorSubtitulos } from './SubtitulosVisor'
 import { MarcaGuia } from './MarcaGuia'
-import { debeMostrarMarcaSubtitulos, abrirMarcaSiCorresponde, marcarComoVista, marcaYaVista, registrarCierreAfuera } from '../lib/marcasGuia'
+// -pistas una vez, 21-12-2026- Sin registrarCierreAfuera, que se retiró, y con liberarMarcaEnSesion. Antes:
+// import { debeMostrarMarcaSubtitulos, abrirMarcaSiCorresponde, marcarComoVista, marcaYaVista, registrarCierreAfuera } from '../lib/marcasGuia'
+import { debeMostrarMarcaSubtitulos, abrirMarcaSiCorresponde, marcarComoVista, marcaYaVista, liberarMarcaEnSesion } from '../lib/marcasGuia'
 // EL FILTRO DE LA TOMA -tarea 96-. Ver lib/filtros.ts y SelectorFiltro.tsx.
 import { SelectorFiltro } from './SelectorFiltro'
 // -tomas-largas- Antes: import { filtroGuardado, guardarFiltro, filtroCss, esNeutro, FiltroToma, TonoFiltro } from '../lib/filtros'
@@ -26,6 +28,8 @@ import { cortesDe, aSalidaCercana, aArchivo, duracionFinal, duracionVisible, tra
 import { recetaDe, caminoDeGuardado, TramoMs } from '../lib/recetaExportacion'
 import { tieneSuscripcion } from '../lib/suscripcion'
 import { abrirOferta } from '../lib/oferta'
+// -como las mejores, bloque 0, 21-12-2026- La oferta al guardar con marca de agua, una vez por sesión.
+import { decidirOfertaAlGuardarConMarca, formatoDuracion } from '../lib/cierreToma'
 import { t, useTextos } from '../textos'
 import { IconoGuardar, IconoCompartir, IconoRepetir, IconoCerrar, IconoTacho, IconoEmpezar, IconoPausa } from './IconosApp'
 // EL VISOR DE LADO -tarea 90-. Ver lib/visorDeLado.ts y styles-visor-de-lado.css.
@@ -93,7 +97,10 @@ export default function ReproductorGrabacion({
   onCambio,
   guiones,
   // -orden 2, punto 7- Aviso tocable tras guardar con marca de agua.
-  mostrarAviso
+  mostrarAviso,
+  // -como las mejores, bloque 0, 21-12-2026- El cierre de la toma que se acaba de grabar: la franja de la primera
+  // grabación o el dato de las siguientes -lib/cierreToma.ts-. Sin cierre, el visor queda como estaba.
+  cierre
 }: {
   grabacion: ResumenGrabacion
   onCerrar: () => void
@@ -107,6 +114,7 @@ export default function ReproductorGrabacion({
   guiones?: ResumenGuion[]
   // -pasada teléfono PR 157- Suma colocacion. Antes: opciones?: { duracionMs?; tocable?; alTocar? }
   mostrarAviso?: (msg: string, opciones?: { duracionMs?: number; tocable?: boolean; alTocar?: () => void; colocacion?: 'limite' | 'mitad' }) => void
+  cierre?: { forma: 'franja' | 'linea'; palabras: number } | null
 }) {
   // Misma regla que en la tira: borrar pregunta una vez. Ver el comentario de
   // TiraGrabaciones. Aca no hace falta el temporizador porque al cerrar el
@@ -446,8 +454,22 @@ export default function ReproductorGrabacion({
       hayAvisoVoz: false,
       hayDialogoPermiso: false
     })
+    // -pistas una vez, 21-12-2026- Abrir la gasta: sin el ancla en pantalla no se abre, para no gastar una pista que
+    // nadie vio. Antes: if (abrirMarcaSiCorresponde('subtitulos', puede)) setMarcaSub(true)
+    if (puede && !anclaSubRef.current) return
     if (abrirMarcaSiCorresponde('subtitulos', puede)) setMarcaSub(true)
   }, [subtitulos.length, guardada])
+  // -pistas una vez, 21-12-2026- Cerrar la pista -o salir del visor con ella abierta- libera la de la vista. Antes nadie
+  // la liberaba aquí, y después de esta pista ninguna otra podía salir en el resto de la visita.
+  const marcaSubRef = React.useRef(marcaSub)
+  marcaSubRef.current = marcaSub
+  React.useEffect(() => () => {
+    if (marcaSubRef.current) liberarMarcaEnSesion()
+  }, [])
+  const cerrarMarcaSub = () => {
+    liberarMarcaEnSesion()
+    setMarcaSub(false)
+  }
 
   // El panel de Subtítulos abierto esconde el nombre de la toma: el video gana ~52 dp -respuesta de
   // Claude del 04-10-.
@@ -456,6 +478,10 @@ export default function ReproductorGrabacion({
   // -tarea 96- La tira de filtros abierta también esconde el nombre, por lo mismo. Antes:
   // const nombreVisible = !(conFicha && panelAbierto).
   const nombreVisible = !((conFicha && panelAbierto) || (!guardada && filtroAbierto))
+  // -como las mejores, bloque 0, 21-12-2026- La franja solo mientras la toma no está guardada; el dato de las tomas
+  // siguientes, también. Una toma ya guardada que se vuelve a abrir no trae cierre -App solo lo da al terminar-.
+  const franja = !guardada && cierre?.forma === 'franja'
+  const lineaCierre = !guardada && cierre?.forma === 'linea'
   // Un panel a la vez: abrir Subtítulos cierra la tira de filtros, y al revés.
   const abrirSubtitulos = (a: boolean) => {
     setPanelAbierto(a)
@@ -612,7 +638,14 @@ export default function ReproductorGrabacion({
         if (rutaMiniatura !== miniaturaVieja && miniaturaVieja) {
           try { await borrarArchivo(miniaturaVieja) } catch (e) { console.warn('[miniatura]', 'no se pudo borrar la caratula vieja:', e) }
         }
-        if (marca) {
+        // -como las mejores, bloque 0, 21-12-2026, decidido por Javier- AL GUARDAR CON MARCA DE AGUA LA OFERTA SE ABRE
+        // SOLA, una vez por sesión, y nunca impide guardar: aquí el video ya está guardado, con su marca, aunque se
+        // cierre la oferta. Las veces siguientes de la sesión queda el aviso que se toca, como hasta hoy.
+        // Antes: if (marca) { -el aviso que se toca, siempre- }
+        if (marca && decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: tieneSuscripcion() })) {
+          onGuardadoEnGaleria?.(true, t('galeriaGuardada'))
+          void abrirOferta('guardarMarca')
+        } else if (marca) {
           // -orden 2, punto 7- Aviso tocable de la lámina 5A, 8 s. El padre recibe ok sin
           // texto para la haptica, sin duplicar el aviso de «galeriaGuardada».
           onGuardadoEnGaleria?.(true, '')
@@ -1073,6 +1106,14 @@ export default function ReproductorGrabacion({
               <IconoEmpezar tamano={30} />
             </span>
           )}
+          {/* -como las mejores, bloque 0, 21-12-2026- LA FRANJA DE LA PRIMERA GRABACIÓN, sobre el video: el visto y la
+              duración. Solo mientras la toma no está guardada. */}
+          {franja && (
+            <div className="franja-primera-toma" data-testid="franja-primera-toma">
+              <span className="franja-primera-toma-visto" aria-hidden="true">✓</span>
+              <span>{t('cierrePrimeraToma', { duracion: formatoDuracion(duracionVisible(grabacion)) })}</span>
+            </div>
+          )}
         </div>
         <div className="barra-visor">
           <button type="button" className="boton-visor" data-testid="btn-reproducir-toma" aria-label={reproduciendo ? t('pausa') : t('reproducir')} onClick={alternarVideo}>
@@ -1114,7 +1155,8 @@ export default function ReproductorGrabacion({
               }}
               abierto={panelAbierto}
               // -tarea 96- abrirSubtitulos cierra la tira de filtros. Antes: onAbrir={setPanelAbierto}.
-              onAbrir={(v) => { abrirSubtitulos(v); if (v) { marcarComoVista('subtitulos'); setMarcaSub(false) } }}
+              onAbrir={(v) => { abrirSubtitulos(v); if (v) { marcarComoVista('subtitulos'); if (marcaSub) cerrarMarcaSub() } }}
+              // -pistas una vez, 21-12-2026- Antes: onAbrir={(v) => { abrirSubtitulos(v); if (v) { marcarComoVista('subtitulos'); setMarcaSub(false) } }}
               desactivado={guardando}
             />
           </div>
@@ -1137,11 +1179,23 @@ export default function ReproductorGrabacion({
         )}
         {/* -tarea 87- Con el panel de Subtítulos abierto, el nombre se esconde -respuesta de Claude
             del 04-10-: el video gana ~52 dp-. */}
+        {/* -como las mejores, bloque 0, 21-12-2026- Bajo el video, en la primera grabación: «Sigo te siguió N palabras». */}
+        {franja && cierre && cierre.palabras > 0 && (
+          <p className="siguio-primera-toma" data-testid="siguio-primera-toma">
+            {cierre.palabras === 1 ? t('cierreTeSiguioUnaPalabra') : t('cierreTeSiguioPalabras', { n: cierre.palabras })}
+          </p>
+        )}
         {nombreVisible && (
           <div style={{ padding: 'var(--aire-3) var(--aire-3) 0' }}>
             <div style={{ fontWeight: 700 }}>{nombreDeToma(grabacion, guiones)}</div>
-            <div className="texto-meta" style={{ color: 'var(--color-apagado)' }}>
-              {formatearDuracionMs(duracionVisible(grabacion))}
+            <div className="texto-meta" style={{ color: 'var(--color-apagado)' }} data-testid="meta-toma">
+              {/* -como las mejores, bloque 0, 21-12-2026- En las grabaciones siguientes, el dato del cierre junto al
+                  nombre: «1:11 · Sigo te siguió 182 palabras». Antes: solo {formatearDuracionMs(duracionVisible(grabacion))} */}
+              {lineaCierre
+                ? (cierre!.palabras === 1
+                  ? t('cierreDatoTomaUna', { duracion: formatoDuracion(duracionVisible(grabacion)) })
+                  : t('cierreDatoToma', { duracion: formatoDuracion(duracionVisible(grabacion)), n: cierre!.palabras }))
+                : formatearDuracionMs(duracionVisible(grabacion))}
               {grabacion.incompleta ? ` · ${t('incompleta')}` : ''}
               {grabacion.errorMudo ? ` · ${t('metaErrorMudo')}` : ''}
               {grabacion.avisoMudo ? ` · ${t('metaAvisoMudo')}` : ''}
@@ -1177,11 +1231,13 @@ export default function ReproductorGrabacion({
             <>
               {/* Antes: className="accion-toma"
                   08-11-2026, tanda-08-nov: clase de-guardar para el fondo propio. */}
+              {/* -como las mejores, bloque 0, 21-12-2026- En la primera grabación Guardar es el botón LLENO, «Guardar en la
+                  galería»; Compartir, Repetir y Borrar quedan como texto. Antes: className="accion-toma de-guardar" siempre. */}
               <button
                 type="button"
-                className="accion-toma de-guardar"
+                className={franja ? 'accion-toma de-guardar guardar-lleno' : 'accion-toma de-guardar'}
                 data-testid="guardar-galeria-desde-reproductor"
-                aria-label={t('guardarEnGaleria')}
+                aria-label={franja ? t('cierreGuardarEnGaleria') : t('guardarEnGaleria')}
                 // -tarea 87- Desactivado si se apretó el otro; el apretado muestra el avance y no se
                 // vuelve a tocar -guardarToma lo ignora-. Antes: disabled={guardando}.
                 disabled={guardando && apretado !== 'guardar'}
@@ -1190,14 +1246,15 @@ export default function ReproductorGrabacion({
               >
                 {/* Antes: <IconoGuardar tamano={26} /> */}
                 {apretado === 'guardar' ? <IndicadorGuardado avance={avance} /> : <IconoGuardar tamano={26} />}
-                <span>{apretado === 'guardar' ? (avance !== null ? t('guardandoAvance', { n: Math.round(avance) }) : t('guardando')) : t('guardar')}</span>
+                <span>{apretado === 'guardar' ? (avance !== null ? t('guardandoAvance', { n: Math.round(avance) }) : t('guardando')) : (franja ? t('cierreGuardarEnGaleria') : t('guardar'))}</span>
               </button>
               {/* -tarea 87, E1- Guardar y compartir, en toda toma recién grabada. */}
               {/* Antes: className="accion-toma"
                   08-11-2026, tanda-08-nov: clase de-guardar para el fondo propio. */}
               <button
                 type="button"
-                className="accion-toma de-guardar"
+                // -como las mejores, bloque 0- En la primera grabación, de texto. Antes: className="accion-toma de-guardar".
+                className={franja ? 'accion-toma' : 'accion-toma de-guardar'}
                 data-testid="btn-compartir-nueva"
                 aria-label={t('guardarYCompartir')}
                 disabled={guardando && apretado !== 'compartir'}
@@ -1253,7 +1310,9 @@ export default function ReproductorGrabacion({
           anclaEl={anclaSubRef.current}
           texto={t('marcaGuiaSubtitulos')}
           idDescripcion="marca-guia-subtitulos-desc"
-          onCerrar={(motivo) => { if (motivo === 'entendido') marcarComoVista('subtitulos'); else registrarCierreAfuera('subtitulos'); setMarcaSub(false) }}
+          // -pistas una vez, 21-12-2026- Quedó vista al abrirse; cerrarla solo la cierra y libera. Antes:
+          // onCerrar={(motivo) => { if (motivo === 'entendido') marcarComoVista('subtitulos'); else registrarCierreAfuera('subtitulos'); setMarcaSub(false) }}
+          onCerrar={() => cerrarMarcaSub()}
           testid="marca-guia-subtitulos"
         />
       )}

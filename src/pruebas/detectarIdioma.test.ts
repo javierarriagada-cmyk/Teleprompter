@@ -10,7 +10,9 @@ describe('detectarIdioma', () => {
       const texto = bloqueDeBienvenida(idioma).texto
       expect(detectarIdioma(texto)).toBe(idioma)
       const parrafos = texto.split('\n').filter((p) => p.trim().split(/\s+/).length >= 20)
-      expect(parrafos.length).toBeGreaterThan(4)
+      // -como-las-mejores, bloque 1, 21-12-2026- El Hola nuevo es más corto: tiene cuatro párrafos de veinte palabras o más. Antes:
+      // expect(parrafos.length).toBeGreaterThan(4)
+      expect(parrafos.length).toBeGreaterThan(3)
       for (const p of parrafos) expect(detectarIdioma(p), p).toBe(idioma)
     }
   })

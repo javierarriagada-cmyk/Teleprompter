@@ -107,6 +107,10 @@ export type Guion = {
   modificado: number
   archivado?: boolean
   bloques: Bloque[]
+  // -te-ayudo-a-empezar, 21-12-2026- La idea de «¿Te ayudo a empezar?» con que se armó el guion, para contar en
+  // toma_terminada si la toma salió de ahí -origen 'plantilla'-. Opcional: un guion sin el campo se guarda igual que
+  // antes. Si se borra todo el texto, se quita -EditorView-.
+  plantilla?: 'presentarme' | 'producto' | 'clase' | 'historia'
 }
 
 export type ResumenGuion = {

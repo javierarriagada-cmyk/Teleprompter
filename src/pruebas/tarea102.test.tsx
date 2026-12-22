@@ -161,7 +161,11 @@ describe('Tarea 102 PASO 2: menús adjuntos de Ajustes', () => {
     render(ajustesPortada({ fontSize: 24 }))
 
     fireEvent.click(screen.getByTestId('fila-tamano-letra'))
+    // -como-las-mejores, bloque E, 21-12-2026- En Ajustes como pantalla propia, la opción es su pantalla. Antes:
+    // expect(screen.getByTestId('capa-dialogo-ajustes')).toBeTruthy()
+    // -cuadro pequeño, 22-12-2026- Vuelve el cuadro, con su capa que atrapa el toque afuera.
     expect(screen.getByTestId('capa-dialogo-ajustes')).toBeTruthy()
+    expect(screen.getByTestId('dialogo-letra')).toBeTruthy()
     const activa = screen.getByTestId('opcion-letra-24')
     expect(activa.getAttribute('aria-checked')).toBe('true')
     expect(activa.getAttribute('role')).toBe('menuitemradio')
@@ -173,6 +177,8 @@ describe('Tarea 102 PASO 2: menús adjuntos de Ajustes', () => {
 
     fireEvent.click(screen.getByTestId('fila-tamano-letra'))
     expect(screen.getByTestId('dialogo-letra')).toBeTruthy()
+    // -como-las-mejores, bloque E, 21-12-2026- Sin afuera: la flecha de volver de la opción. Antes: fireEvent.click(screen.getByTestId('capa-dialogo-ajustes'))
+    // -cuadro pequeño, 22-12-2026- Vuelve lo de antes del bloque E: tocar afuera cierra el cuadro. Antes: fireEvent.click(screen.getByTestId('btn-volver-opcion'))
     fireEvent.click(screen.getByTestId('capa-dialogo-ajustes'))
     expect(screen.queryByTestId('dialogo-letra')).toBeNull()
   })

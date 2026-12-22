@@ -11,9 +11,12 @@ import {
   liberarMarcaEnSesion,
   marcaYaVista,
   marcarComoVista,
-  registrarCierreAfuera,
-  reiniciarMarcasGuiaParaPruebas
+  reiniciarMarcasGuiaParaPruebas,
+  siguientePistaPortada,
+  IdMarcaGuia,
+  EstadoPortadaPistas
 } from '../lib/marcasGuia'
+// -pistas una vez, 21-12-2026- registrarCierreAfuera se retiró: mostrar la pista ya la gasta. Antes lo importaba.
 
 // Tarea 105 PASO 2: solo lógica de las marcas de guía. Nada de posiciones.
 describe('marcasGuia', () => {
@@ -49,7 +52,8 @@ describe('marcasGuia', () => {
       })
     ).toBe(true)
     expect(abrirMarcaSiCorresponde('idioma', true)).toBe(true)
-    expect(marcaYaVista('idioma')).toBe(false)
+    // -pistas una vez, 21-12-2026- Abrirla ya la gasta. Antes: expect(marcaYaVista('idioma')).toBe(false)
+    expect(marcaYaVista('idioma')).toBe(true)
     expect(hayMarcaALaVista()).toBe(true)
     marcarComoVista('idioma')
     liberarMarcaEnSesion()
@@ -67,30 +71,35 @@ describe('marcasGuia', () => {
     expect(abrirMarcaSiCorresponde('idioma', true)).toBe(false)
   })
 
-  test('desmontar con la marca a la vista no la marca como vista ni deja otra bloqueada', () => {
+  // -pistas una vez, 21-12-2026- Regla nueva: desmontar con la pista a la vista la deja vista -se gastó al abrirse- y no
+  // deja otra bloqueada. Antes: 'desmontar con la marca a la vista no la marca como vista ni deja otra bloqueada',
+  // que afirmaba marcaYaVista false y que la misma volvía a abrirse.
+  test('desmontar con la marca a la vista la deja vista y no deja otra bloqueada', () => {
     expect(abrirMarcaSiCorresponde('idioma', true)).toBe(true)
-    expect(marcaYaVista('idioma')).toBe(false)
+    expect(marcaYaVista('idioma')).toBe(true)
     expect(hayMarcaALaVista()).toBe(true)
     liberarMarcaEnSesion()
-    expect(marcaYaVista('idioma')).toBe(false)
+    expect(marcaYaVista('idioma')).toBe(true)
     expect(hayMarcaALaVista()).toBe(false)
-    expect(abrirMarcaSiCorresponde('idioma', true)).toBe(true)
+    expect(abrirMarcaSiCorresponde('idioma', true)).toBe(false)
+    expect(abrirMarcaSiCorresponde('recuadro', true)).toBe(true)
   })
 
-  test('tocar afuera no la marca como vista', () => {
+  // -pistas una vez, 21-12-2026- Regla nueva. Antes: 'tocar afuera no la marca como vista', que afirmaba que volvía
+  // la próxima vez que se hiciera la acción.
+  test('tocar afuera la cierra y no vuelve', () => {
     expect(abrirMarcaSiCorresponde('idioma', true)).toBe(true)
-    expect(marcaYaVista('idioma')).toBe(false)
-    // Simula onCerrar('afuera'): libera sin marcar vista.
+    // Simula onCerrar('afuera'): solo libera.
     liberarMarcaEnSesion()
-    expect(marcaYaVista('idioma')).toBe(false)
+    expect(marcaYaVista('idioma')).toBe(true)
     expect(hayMarcaALaVista()).toBe(false)
-    // Vuelve la próxima vez que se haga la acción.
-    expect(abrirMarcaSiCorresponde('idioma', true)).toBe(true)
+    expect(abrirMarcaSiCorresponde('idioma', true)).toBe(false)
   })
 
   test('Entendido y el control sí la marcan como vista', () => {
     expect(abrirMarcaSiCorresponde('recuadro', true)).toBe(true)
-    expect(marcaYaVista('recuadro')).toBe(false)
+    // -pistas una vez, 21-12-2026- Ya al abrirse. Antes: expect(marcaYaVista('recuadro')).toBe(false)
+    expect(marcaYaVista('recuadro')).toBe(true)
     marcarComoVista('recuadro')
     liberarMarcaEnSesion()
     expect(marcaYaVista('recuadro')).toBe(true)
@@ -352,18 +361,20 @@ describe('marcasGuia', () => {
     }
     expect(debeMostrarMarcaRecuadro(opts)).toBe(true)
     expect(abrirMarcaSiCorresponde('recuadro', true)).toBe(true)
-    // Simula onCerrar('afuera'): no gasta forever; suspende hasta salir de Recuadro.
-    registrarCierreAfuera('recuadro')
+    // -pistas una vez, 21-12-2026- onCerrar('afuera') solo libera: la pista ya se gastó al abrirse. Antes:
+    // registrarCierreAfuera('recuadro'), y expect(marcaYaVista('recuadro')).toBe(false)
     liberarMarcaEnSesion()
-    expect(marcaYaVista('recuadro')).toBe(false)
+    expect(marcaYaVista('recuadro')).toBe(true)
     expect(hayMarcaALaVista()).toBe(false)
     // Condición igual → no vuelve (el efecto de TeleprompterView no llega a abrir).
-    const puede = debeMostrarMarcaRecuadro(opts)
+    const puede = debeMostrarMarcaRecuadro({ ...opts, yaVista: marcaYaVista('recuadro') })
     expect(puede).toBe(false)
     expect(abrirMarcaSiCorresponde('recuadro', puede)).toBe(false)
   })
 
-  test('cambiar a Detrás y volver a Recuadro sí saca la marca tras afuera', () => {
+  // -pistas una vez, 21-12-2026- Regla nueva. Antes: 'cambiar a Detrás y volver a Recuadro sí saca la marca tras afuera',
+  // que afirmaba que al volver a elegir Recuadro la pista salía otra vez.
+  test('cambiar a Detrás y volver a Recuadro no la vuelve a sacar', () => {
     const comunes = {
       idGuion: 'g-1',
       enLecturaOToma: false,
@@ -371,32 +382,31 @@ describe('marcasGuia', () => {
       hayDialogoPermiso: false
     }
     expect(abrirMarcaSiCorresponde('recuadro', true)).toBe(true)
-    registrarCierreAfuera('recuadro')
     liberarMarcaEnSesion()
-    // Sale de Recuadro (p. ej. Detrás): limpia la suspensión.
     expect(
       debeMostrarMarcaRecuadro({
-        yaVista: false,
+        yaVista: marcaYaVista('recuadro'),
         fondoEsRecuadro: false,
         estadoListo: true,
         yaArrastro: false,
         ...comunes
       })
     ).toBe(false)
-    // Vuelve a elegir Recuadro → sí.
     expect(
       debeMostrarMarcaRecuadro({
-        yaVista: false,
+        yaVista: marcaYaVista('recuadro'),
         fondoEsRecuadro: true,
         estadoListo: true,
         yaArrastro: false,
         ...comunes
       })
-    ).toBe(true)
-    expect(abrirMarcaSiCorresponde('recuadro', true)).toBe(true)
+    ).toBe(false)
+    expect(abrirMarcaSiCorresponde('recuadro', true)).toBe(false)
   })
 
-  test('tocar afuera con gestos encendidos no vuelve la palma; apagar y encender sí', () => {
+  // -pistas una vez, 21-12-2026- Regla nueva. Antes: 'tocar afuera con gestos encendidos no vuelve la palma; apagar y
+  // encender sí', que afirmaba que al volver a encender los gestos la pista salía otra vez.
+  test('tocar afuera con gestos encendidos no vuelve la palma; apagar y encender tampoco', () => {
     const base = {
       yaVista: false,
       idGuion: 'g-1',
@@ -410,14 +420,79 @@ describe('marcasGuia', () => {
     }
     expect(debeMostrarMarcaPalma(base)).toBe(true)
     expect(abrirMarcaSiCorresponde('palma', true)).toBe(true)
-    registrarCierreAfuera('palma')
     liberarMarcaEnSesion()
-    expect(marcaYaVista('palma')).toBe(false)
-    expect(debeMostrarMarcaPalma(base)).toBe(false)
-    // Apagar gestos limpia la suspensión.
-    expect(debeMostrarMarcaPalma({ ...base, gestosEncendidos: false })).toBe(false)
-    // Volver a encender → sí.
-    expect(debeMostrarMarcaPalma(base)).toBe(true)
-    expect(abrirMarcaSiCorresponde('palma', true)).toBe(true)
+    expect(marcaYaVista('palma')).toBe(true)
+    const conVista = { ...base, yaVista: marcaYaVista('palma') }
+    expect(debeMostrarMarcaPalma(conVista)).toBe(false)
+    expect(debeMostrarMarcaPalma({ ...conVista, gestosEncendidos: false })).toBe(false)
+    expect(debeMostrarMarcaPalma(conVista)).toBe(false)
+    expect(abrirMarcaSiCorresponde('palma', true)).toBe(false)
+  })
+})
+
+// -pistas una vez, 21-12-2026- CADA PISTA SALE UNA VEZ EN LA VIDA. Javier veía «Mantén apretado Leer para grabar
+// directo» cada vez que abría la app: mostrarla no la gastaba. Ahora sí. Solo lógica.
+describe('pistas una vez en la vida', () => {
+  beforeEach(() => {
+    reiniciarMarcasGuiaParaPruebas()
+  })
+
+  const OCHO: IdMarcaGuia[] = ['deslizarGuiones', 'mantenerGuion', 'mantenerLeer', 'mantenerToma', 'idioma', 'recuadro', 'palma', 'subtitulos']
+
+  for (const id of OCHO) {
+    test(`${id}: se abre, se cierra sin tocarla y no vuelve a abrirse`, () => {
+      expect(abrirMarcaSiCorresponde(id, true)).toBe(true)
+      // Se cierra sin tocarla: afuera, al salir de la pantalla o al cerrar la app. Ninguno llama a marcarComoVista.
+      liberarMarcaEnSesion()
+      expect(marcaYaVista(id)).toBe(true)
+      expect(abrirMarcaSiCorresponde(id, true)).toBe(false)
+      // Como al abrir la app de nuevo: lo de la memoria se pierde, lo guardado queda.
+      reiniciarSoloLaMemoria()
+      expect(abrirMarcaSiCorresponde(id, true)).toBe(false)
+    })
+  }
+
+  // Cierra la app sin tocar localStorage: la marca a la vista vive solo en memoria.
+  function reiniciarSoloLaMemoria() {
+    liberarMarcaEnSesion()
+  }
+
+  const portada: EstadoPortadaPistas = { filasGuiones: 3, tomas: 2, huboPrimeraToma: true, portadaPrimeraVez: false, hayAlgoEncima: false }
+
+  test('siguientePistaPortada: la ignorada no se repite y en la visita siguiente toca la que sigue', () => {
+    // Visita 1: deslizar. Se abre y se ignora -la portada se tapa, sin tocarla-.
+    const v1 = siguientePistaPortada(portada)
+    expect(v1).toBe('deslizarGuiones')
+    expect(abrirMarcaSiCorresponde(v1!, true)).toBe(true)
+    liberarMarcaEnSesion()
+    // Visita 2: la que sigue.
+    const v2 = siguientePistaPortada(portada)
+    expect(v2).toBe('mantenerGuion')
+    expect(abrirMarcaSiCorresponde(v2!, true)).toBe(true)
+    liberarMarcaEnSesion()
+    // Visita 3: mantenerLeer, la que Javier veía en cada visita.
+    const v3 = siguientePistaPortada(portada)
+    expect(v3).toBe('mantenerLeer')
+    expect(abrirMarcaSiCorresponde(v3!, true)).toBe(true)
+    liberarMarcaEnSesion()
+    // Visita 4 y 5: mantenerToma y después ninguna. mantenerLeer no vuelve.
+    const v4 = siguientePistaPortada(portada)
+    expect(v4).toBe('mantenerToma')
+    expect(abrirMarcaSiCorresponde(v4!, true)).toBe(true)
+    liberarMarcaEnSesion()
+    expect(siguientePistaPortada(portada)).toBeNull()
+  })
+
+  test('una pista que no llegó a abrirse porque había otra a la vista no queda gastada', () => {
+    expect(abrirMarcaSiCorresponde('idioma', true)).toBe(true)
+    expect(abrirMarcaSiCorresponde('recuadro', true)).toBe(false)
+    expect(marcaYaVista('recuadro')).toBe(false)
+    liberarMarcaEnSesion()
+    expect(abrirMarcaSiCorresponde('recuadro', true)).toBe(true)
+  })
+
+  test('una pista que no puede salir no queda gastada', () => {
+    expect(abrirMarcaSiCorresponde('mantenerLeer', false)).toBe(false)
+    expect(marcaYaVista('mantenerLeer')).toBe(false)
   })
 })
