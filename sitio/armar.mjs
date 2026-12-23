@@ -40,7 +40,7 @@ import path from 'node:path'
 // -18-10-2026- pathToFileURL: en Windows import() no acepta C:\... -ver abajo, los idiomas-.
 // Antes: import { fileURLToPath } from 'node:url'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { build, createServer } from 'vite'
+import { build, createServer, transformWithEsbuild } from 'vite'
 import { JSDOM } from 'jsdom'
 
 // Una sola decisión habilita la tienda, sus metadatos y su aviso legal; queda apagada hasta aprobación.
@@ -123,7 +123,13 @@ const hojas = (o, pre = '') => Object.entries(o).flatMap(([k, v]) => (v && typeo
 //   if (faltan.length) throw new Error(`Los textos de los dos idiomas no tienen las mismas claves. Falta ${faltan.join(', ')}.`)
 // }
 {
-  const claves = Object.fromEntries(Object.entries(IDIOMAS).map(([i, t]) => [i, new Set(hojas(t))]))
+  // -web-1.8, 23-12-2026- web18 es la portada nueva; un idioma sin web18 sigue con portada.html. Se compara aparte, abajo.
+  // Antes: new Set(hojas(t))
+  // Y entre los idiomas que ya tienen la portada nueva, web18 tiene que traer las mismas claves.
+  const nuevas = Object.entries(IDIOMAS).filter(([, t]) => t.web18).map(([i, t]) => [i, Object.keys(t.web18)])
+  const faltan18 = nuevas.flatMap(([i, c]) => [...new Set(nuevas.flatMap(([, x]) => x))].filter((k) => !c.includes(k)).map((k) => `${i}: web18.${k}`))
+  if (faltan18.length) throw new Error(`La portada nueva no tiene las mismas claves en todos los idiomas. Falta ${faltan18.join(', ')}.`)
+  const claves = Object.fromEntries(Object.entries(IDIOMAS).map(([i, t]) => [i, new Set(hojas(t).filter((k) => !k.startsWith('web18.')))]))
   const todas = new Set(Object.values(claves).flatMap((c) => [...c]))
   const faltan = Object.entries(claves).flatMap(([i, c]) => [...todas].filter((k) => !c.has(k)).map((k) => `${i}: ${k}`))
   if (faltan.length) throw new Error(`Los textos de los tres idiomas no tienen las mismas claves. Falta ${faltan.join(', ')}.`)
@@ -374,7 +380,7 @@ function franja(t) {
 function accionPlay(t, lugar = 'insignia') {
   if (!PLAY_PUBLICADO) return textos(leer('sitio/fuente/invitacion.html'), t, 'invitacion.html')
   const idioma = { es: 'Spanish-LATAM', en: 'English', pt: 'Portuguese-Brazil' }[t.idioma]
-  return `<a class="cierre-play" href="${playCon(lugar)}"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_${idioma}.svg" alt="${t.nuevaPortada.playAlt}" width="189" height="56"></a>`
+  return `<a class="cierre-play" href="${playCon(lugar)}"><img src="/activos/google-play/GetItOnGooglePlay_Badge_Web_color_${idioma}.svg" alt="${t.nuevaPortada.playAlt}" width="189" height="56"${t.web18 && !lugar.startsWith('guia') ? ' loading="lazy"' : ''}></a>`
 }
 
 // -quienes-somos, 20-12-2026- LA FOTO DEL FUNDADOR, solo si textos/<idioma>.js la trae -quienesSomos.fundadorFoto-.
@@ -505,6 +511,27 @@ const codigo = salida[0].code
 // Sin los comentarios: explican la hoja a quien la edita, no a quien la baja.
 const estilo = leer('sitio/fuente/estilo.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n+/g, '\n').trim()
 
+// -web-1.8, 23-12-2026- LA HOJA DE LA PORTADA NUEVA: suma la suya y deja afuera las reglas de las secciones que ya no
+// tiene -carrusel, usos, resguardo, paginas interiores-, para no pesar mas que la anterior.
+const SIN_USO = /\.(acento|idioma-arriba|prueba-titulo|prueba-texto|interior|cabecera|lista|correo|captura|seccion-ancha|interno|kicker|franja-msg|interno-video|video-copy|video-nota|proto-tel-guiones|usos-editorial|uso-momento|uso-pantalla|uso-copy|uso-enlace|galeria-[a-z]+|g-wide|resguardo|resguardo-copy|resguardo-foto|cierre-disp|cierre-accion|cierre-invita|cierre-mail|idiomas)(?![\w-])/
+const compacta = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/([^{}]+)\{([^{}]*)\}/g, (todo, sel, decl) => {
+  const quedan = sel.split(',').filter((s) => !SIN_USO.test(s))
+  return quedan.length ? `${quedan.join(',').trim()}{${decl.replace(/\s+/g, ' ').trim()}}\n` : ''
+}).replace(/@media[^{}]*\{\s*\}/g, '').replace(/\n\s+/g, '\n').trim()
+const estilo18 = (await transformWithEsbuild(compacta(leer('sitio/fuente/estilo.css') + leer('sitio/fuente/estilo-1.8.css')), 'estilo.css', { loader: 'css', minify: true, target: ['chrome87', 'safari14'] })).code.trim()
+
+// -web-1.8- El guion de la escena 6, con sus huecos en el estado inicial: el primero activo, los demas vacios.
+function hojaGuion(w) {
+  const frase = (f) => f.replace(/\{(\d)\}/, (_, i) => { const n = +i + 1; return `<b class="hueco ${n === 1 ? 'activa' : 'vacio'}" data-n="${n}"><i>${w['h' + n]}</i><span>${w['r' + n]}</span></b>` })
+  return [[w.f1], [w.f2, w.f3], [w.f4], [w.f5]].map((p) => `          <p>${p.map(frase).join(' ')}</p>`).join('\n')
+}
+
+// -web-1.8- La descarga del medio. En un idioma sin video toma su lugar, con una frase: el enlace #video sigue llegando.
+function descargaMedio(t) {
+  if (t.video.archivo) return `<div class="descarga-medio">${accionPlay(t, 'medio')}</div>`
+  return `<div class="descarga-medio sin-video" id="video"><p class="titular">${t.web18.videoFrase.split(/(?<=\.) /).map((f) => `<span>${f}</span>`).join(' ')}</p>${accionPlay(t, 'medio')}</div>`
+}
+
 function llenar(texto, valores, donde) {
   let html = texto
   for (const [marca, valor] of Object.entries(valores)) {
@@ -531,16 +558,18 @@ for (const [idioma, t] of Object.entries(IDIOMAS)) {
     ...(pagina === 'portada' ? { '<!--@franja-->': franja(t) } : { '<!--@selector-->': selector(t, pagina, 'arriba') }),
     '<!--@pie-->': pie(t, pagina)
   })
-  paginas[archivoDe(t.rutas.portada)] = llenar(textos(leer('sitio/fuente/portada.html'), t, 'portada.html'), {
+  paginas[archivoDe(t.rutas.portada)] = llenar(textos(leer(`sitio/fuente/${t.web18 ? 'portada-1.8.html' : 'portada.html'}`), t, 'portada.html'), {
     ...comunes('portada'),
+    ...(t.web18 ? { '/*@estilo*/': estilo18 } : {}),
     '<!--@datos-estructurados-->': datosEstructuradosPortada(t),
     // El HTML del video no existe sin una versión en este idioma; tampoco se solicita el MP4.
-    '<!--@video-->': t.video.archivo ? textos(leer('sitio/fuente/video.html'), t, 'video.html') : '',
+    '<!--@video-->': t.video.archivo ? textos(leer(`sitio/fuente/${t.web18 ? 'video-1.8.html' : 'video.html'}`), t, 'video.html') : '',
     '<!--@accion-play-->': accionPlay(t),
+    ...(t.web18 ? { '<!--@descarga-medio-->': descargaMedio(t), '<!--@hoja-guion-->': hojaGuion(t.web18) } : {}),
     '<!--@marca-->': marca(`resplandor-entrada-${idioma}`, { rotulo: t.nuevaPortada.marca }),
     '<!--@marca-cierre-->': marca(`resplandor-cierre-${idioma}`, { rotulo: t.nuevaPortada.marca }),
     '<!--@telefono-sigo-->': telefono('sigo', t.telefono.sigo),
-    '<!--@telefono-comun-->': telefono('comun', t.nuevaPortada.rotuloComun),
+    '<!--@telefono-comun-->': telefono('comun', t.web18 ? t.nuevaPortada.rotuloComun.replace('<br>', ' ') : t.nuevaPortada.rotuloComun),
     '/*@datos*/': JSON.stringify({ ...lectura.datos, estilos: t.estilos })
   }, `portada.html (${idioma})`)
   paginas[archivoDe(t.rutas.guia)] = llenar(textos(leer('sitio/fuente/guia.html'), t, 'guia.html'), {

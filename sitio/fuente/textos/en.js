@@ -87,6 +87,63 @@ export default {
 },
   // Una ruta vacía omite el video: no se ofrece audio español en otro idioma.
   video: { archivo: "" },
+  // -web-1.8, 23-12-2026- LA PORTADA NUEVA. Los textos son los de Formacion -TEXTOS-EN-PT.md-; f1 a f5, las preguntas y las
+  // pistas son las de «Te ayudo a empezar» de la app en este idioma. {0} a {3} son los huecos.
+  web18: {
+    f1: 'I want to show you {0}.',
+    f2: 'With this, you can {1}.',
+    f3: 'I’d recommend it to {2}.',
+    f4: 'The best part: {3}.',
+    f5: 'If you’re interested, send me a message.',
+    mk1: 'I want to show you',
+    mk2: 'my photography course.',
+    mk3nota: '[smile]',
+    mk3: 'The best part:',
+    mk4: 'you can learn it in a weekend.',
+    mk5: 'If you’re interested, send me a message.',
+    cartel: '',
+    videoFrase: 'You pause, and Sigo waits. You speak again, and it picks up with you.',
+    pregunta1: 'Not sure',
+    pregunta2: 'what to say?',
+    preguntaTexto: 'Answer four questions and your script is written, ready for you to change as you&nbsp;like.',
+    saltar: 'Skip',
+    q1: 'What will you show?',
+    q2: 'What can people do with it?',
+    q3: 'Who would love it?',
+    q4: 'What makes it special?',
+    r1: 'my photography course',
+    r2: 'take better photos',
+    r3: 'beginners',
+    r4: 'you can learn it in a weekend',
+    h1: 'what it is',
+    h2: 'do what',
+    h3: 'who',
+    h4: 'what makes it special',
+    marca1: 'Mark',
+    marca2: 'what matters.',
+    marcaTexto: 'Bold, colors and highlights. Notes in brackets or parentheses are just for you: they stay out of the reading and the&nbsp;captions.',
+    graba1: 'Record',
+    graba2: 'while you read.',
+    grabaTexto: 'Front or rear camera, portrait or landscape, and whatever you pause stays out of the&nbsp;video.',
+    grabaAlt: 'Sigo recording: the script scrolls in large type and the camera sits in a small window',
+    encima1: 'On top',
+    encima2: 'of your camera.',
+    encimaTexto: 'Read your script on top of your phone’s camera or another app, and the text follows your&nbsp;voice.',
+    encimaAlt: 'Sigo’s floating window with the script, over a camera that is recording',
+    para: 'For videos, classes, talks and presentations.',
+    guia: 'How to record yourself reading a script',
+    parar: 'Pause the animation',
+    seguir: 'Play the animation',
+    gratis: 'Start for free.',
+    gratis1: 'No account, no subscription.',
+    gratis2: 'Read with your voice and record, with a time limit per session and a watermark. The app shows the current limits, which may change.',
+    gratis3: 'At fixed speed and without the camera, you read with no time&nbsp;limit.',
+    plus: 'With Sigo+, no limits.',
+    plus1: 'Read with your voice and record with no time&nbsp;limit.',
+    plus2: 'Your videos are saved without a&nbsp;watermark.',
+    plus3: 'Monthly and yearly plans. Terms are shown before you&nbsp;subscribe.',
+    guionesTexto: 'Write, paste text or import .txt, .md and .docx files. To back them up and recover them on another phone, sign in with&nbsp;Google.'
+  },
   idioma: 'en',
   locale: 'en_US',
   // -sitio-cuenta, 20-10-2026- Suma la página para borrar la cuenta. Antes:
@@ -281,7 +338,8 @@ export default {
       // -portugues-sitio, 2026-10-24- Desde el #149 el botón del idioma del guion abre un menú de tres idiomas -ES, EN y
       // PT-, y «ES/EN» lo explicaba mal. Antes:
       // { titulo: 'Your scripts', parrafos: ['Tap + to create one. Paste text or open a .txt, .md or .docx file. In the editor, select text for bold, colors and highlight. What you write in brackets is a note: it shows, but it is not read. ES/EN is the language Sigo listens in.'], captura: '[CAPTURA: editor with text selected and the format bar]' },
-      { titulo: 'Your scripts', parrafos: ['Tap + to create one. Paste text or open a .txt, .md or .docx file. In the editor, select text for bold, colors and highlight. What you write in brackets is a note: it shows, but it is not read. The language button -ES, EN or PT- is the language Sigo listens to you in. Tap it to pick another.'], captura: '[CAPTURA: editor with text selected and the format bar]' },
+      // -web-1.8, 23-12-2026- Antes: «What you write in brackets is a note: it shows, but it is not read.»
+      { titulo: 'Your scripts', parrafos: ['Tap + to create one. Paste text or open a .txt, .md or .docx file. In the editor, select text for bold, colors and highlight. What you write in brackets or parentheses is a note: it shows, but it isn’t read and stays out of the captions. The language button -ES, EN or PT- is the language Sigo listens to you in. Tap it to pick another.'], captura: '[CAPTURA: editor with text selected and the format bar]' },
       { titulo: 'Delete and archive a script', parrafos: ['Swipe the row, hold it, or use the editor menu. Deleting shows Undo. Archived scripts are in Archived.'], captura: '[CAPTURA: script list, row menu with Archive and Delete]' },
       { titulo: 'Shortcuts', parrafos: ['Hold the Sigo icon on your phone. New script with what was copied creates a script and pastes whatever is there. Record opens Record directly with the most recent script.'], captura: '[CAPTURA: Android launcher, Sigo icon menu with the two shortcuts]' },
       { titulo: 'Settings', parrafos: ['In Settings you change the letter size, typeface, width, colors, mirror and show time. From the home screen you also change the theme and the app language.'], captura: '[CAPTURA: Settings panel from home, Reading and Appearance sections]' },
@@ -310,7 +368,8 @@ export default {
 
   soporte: {
     titulo: 'Support',
-    queEs: 'Sigo is a teleprompter that follows your voice: you read out loud and the text keeps pace with you. Today it’s for Android phones.',
+    // -web-1.8, 23-12-2026- Antes: «Today it’s for Android phones.»
+    queEs: 'Sigo is a teleprompter that follows your voice: you read out loud and the text keeps pace with you. Today it’s for Android phones and tablets.',
     avisa: 'If something isn’t working, write to us and tell us:',
     puntos: ['Which phone you’re using.', 'Which version of Android it runs.', 'What you were doing when it happened.']
   },

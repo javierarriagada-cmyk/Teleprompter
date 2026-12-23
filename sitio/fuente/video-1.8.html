@@ -1,0 +1,12 @@
+<!-- El video de la 1.8, horizontal. Solo se arma si existe en el idioma, y no se pide hasta tocarlo. -->
+  <section class="seccion video-18" id="video" aria-labelledby="video-titulo">
+    <h2 class="titular revela" id="video-titulo">{{nuevaPortada.videoTitulo}}</h2>
+    <div class="video-marco revela" data-video data-archivo="{{video.archivo}}">
+      <div class="video-caja">
+        <button type="button" class="video-play" data-video-play aria-label="{{nuevaPortada.videoReproducir}}">
+          <span class="play-disco" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72L19 12 8 5.14z"/></svg></span>
+        </button>
+        <img class="poster" data-video-poster src="{{web18.cartel}}" alt="{{nuevaPortada.videoPoster}}" width="1600" height="900" decoding="async" loading="lazy">
+      </div>
+    </div>
+  </section>

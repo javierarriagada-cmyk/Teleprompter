@@ -1,6 +1,23 @@
 # El sitio — sigoteleprompter.com
 
-## Estado actual: portada aprobada del PR #165 — 01-11-2026
+## Estado actual: portada de la 1.8 — 23-12-2026
+
+Javier comparó la portada nueva con la publicada y dijo «Sí, es mejor». Está en la rama `web-1.8` y no se
+publicó: publicar requiere otro sí. Lo que sigue más abajo como «portada del PR #165» describe la anterior; el
+armado, el interruptor de Play, las etiquetas y las páginas interiores siguen iguales.
+
+- **Portada:** `portada-1.8.html`, `video-1.8.html`, `estilo-1.8.css` y `momentos.js`, con sus textos en la clave
+  `web18` de cada idioma. `armar.mjs` usa esta portada si el idioma tiene `web18`; sin esa clave arma
+  `portada.html`, que se conserva. El armado se para si a un idioma le falta una clave de `web18`.
+- **Secciones, en orden:** entrada, Tú hablas, Sigo te espera, Subtítulos -los tres estilos son botones-, video y
+  descarga, ¿No sabes qué decir? y Marca lo importante, Graba mientras lees y Encima de tu cámara, Sigo gratis y
+  Sigo+, cierre. Salieron «Para qué», «La app» y la sección propia de «Guiones».
+- **Video:** ES `sigo-1-8-es.mp4`, PT `sigo-1-8-pt.mp4`. EN no tiene: en su lugar van una frase y la descarga.
+  Los dos MP4 viven en `sitio/public/activos/video/`; el armado los toma de ahí si no están en `docs/play`.
+- **Play:** se suma la etiqueta `medio`, la descarga bajo el video. Quedan `franja`, `medio` e `insignia`.
+- **Ayuda y Soporte:** las notas van entre corchetes o paréntesis, y Sigo es para teléfonos y tabletas.
+
+## Antes: portada aprobada del PR #165 — 01-11-2026
 
 La portada de `sitio/` traslada el prototipo `875acb1` sin publicarlo. El PR #165
 continúa abierto como referencia. Se arma desde la raíz con `node sitio/armar.mjs`;

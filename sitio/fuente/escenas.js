@@ -36,8 +36,11 @@ const CAPITULOS = { 1: 1.15, 2: 2.7, 5: 4.2 }
 const PINTA = [['negrita', 99], ['ambar', 99], ['celeste', 99], ['salvia', 99], ['destacado', 99]]
 const GRABA = [99, 99.5]
 const LENTE = [99, 99.5]
-const VIDEO = [3.45, 5.1]
-const ESTILOS = [['amarillo', 3.4], ['rojo', 4.15], ['formal', 4.7]]
+// -web-1.8, 23-12-2026- El cuadro del video se arma cuando ya tapa la lectura -3.8-: antes el telefono perdia el
+// marco con el guion todavia a la vista. Antes: const VIDEO = [3.45, 5.1]
+const VIDEO = [3.9, 5.1]
+// Antes: ['rojo', 4.15], ['formal', 4.7]: la escena entra un poco despues.
+const ESTILOS = [['amarillo', 3.4], ['rojo', 4.35], ['formal', 4.75]]
 // Antes: Sin internet: las cuatro barras se apagan de a una, despues el wifi, despues el avion.
 const SIN_INTERNET = 99
 const SENAL = [99, 99.1, 99.2, 99.3]
@@ -79,7 +82,10 @@ export function iniciarEscenas(datos) {
   const capitulos = $$('.pildora a')
   const tarjetas = {}
   $$('.tarjeta').forEach((el) => { tarjetas[el.dataset.tarjeta] = el })
-  const estilosSub = $$('.estilos-subtitulo span')
+  // -web-1.8- En la portada nueva los estilos son botones de verdad. Antes: $$('.estilos-subtitulo span')
+  const estilosSub = $$('.estilos-subtitulo [data-estilo]')
+  let estiloElegido = ''
+  estilosSub.forEach((b) => { if (b.tagName === 'BUTTON') b.addEventListener('click', () => { estiloElegido = b.dataset.estilo }) })
   const haz = $('.haz', telSigo)
   const video = $('.video', telSigo)
   const capaSub = $('.capa-subtitulos', telSigo)
@@ -120,7 +126,8 @@ export function iniciarEscenas(datos) {
   // largas: siempre hay un subtitulo en pantalla.
   const relojLectura = new Reloj(0, datos.hastaMs, { antes: 700, despues: 2600 })
   const pausa = datos.pausa || [datos.hastaMs / 2, datos.hastaMs / 2 + 2000, 0]
-  const relojE2 = new Reloj(pausa[0] - 2400, pausa[1] + 2600, { antes: 200, despues: 1400 })
+  // -web-1.8- La espera es el mensaje: ocupa mas de cada vuelta. Antes: pausa[0] - 2400, pausa[1] + 2600, despues: 1400
+  const relojE2 = new Reloj(pausa[0] - 1700, pausa[1] + 1900, { antes: 200, despues: 900 })
   comun.ponerFijo(relojE2.desde)
   const relojE3 = new Reloj(0, 9500, { antes: 500, despues: 1800 })
   const relojE5 = new Reloj(300, 16500, { antes: 200, despues: 900 })
@@ -149,9 +156,30 @@ export function iniciarEscenas(datos) {
   function medidas() {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const movil = vw < 900
+    // -web-1.8- EL TELEFONO DE LADO: con 390 px de alto, el telefono de arriba a abajo tapaba el texto. Va a la derecha,
+    // entero, y el texto a la izquierda. Mismo limite que la hoja de estilos. Antes: const movil = vw < 900
+    const lado = vw > vh && vh < 560 && document.body.classList.contains('portada-18')
+    const movil = vw < 900 && !lado
     const E = {}
-    if (movil) {
+    if (lado) {
+      const s = (0.9 * vh) / 800
+      const xR = 0.25 * vw
+      const de = (x, giro, escala) => ({ x, y: 0, rotationX: 0, rotationY: giro, rotationZ: 0, scale: escala })
+      E.e0 = de(xR, -8, s)
+      E.e1 = de(xR, -10, s)
+      E.e3 = E.e4zoom = E.e4graba = E.e6 = E.e1
+      // Los dos telefonos caben con su aviso arriba y su rotulo abajo.
+      const s2 = Math.min((vh - 84) / 800, (0.4 * vw - 20) / 760)
+      document.documentElement.style.setProperty('--tel-scale', String(s2))
+      const x2 = 190 * s2 + 10
+      E.e2sigo = { ...de(xR + x2, 0, s2), y: -2 }
+      E.e2comun = { ...de(xR - x2, 0, s2), y: -2 }
+      E.ondaE2 = { y: vh / 2 + 400 * s2 + 4, medio: 170 * s2, alto: 12 }
+      E.e5 = de(xR, 0, (0.92 * vh) / 780)
+      E.espera2Y = 0
+      E.s = s
+      E.ondaE1 = 30
+    } else if (movil) {
       // EL TELEFONO GRANDE: tres cuartos del alto. El texto de la escena va arriba, compacto, y
       // la pildora flota sobre el borde de abajo del telefono.
       const s = Math.min((0.7 * vh) / 800, (0.84 * vw) / 380)
@@ -159,7 +187,11 @@ export function iniciarEscenas(datos) {
       // PROTOTIPO E0 móvil: marca+frase+teléfono juntos; escala coherente con Y
       // para que el teléfono quepa entero (o un crop deliberado) en ~894 px.
       const s0 = Math.min((0.60 * vh) / 800, (0.78 * vw) / 380)
-      E.e0 = { x: 0, y: 0.295 * vh + 400 * s0 - vh / 2, rotationX: 6, rotationY: 0, rotationZ: 0, scale: s0 }
+      // -web-1.8- Nunca encima de la frase: en pantallas bajas o anchas -360x640, 768- la tapaba. Donde ya cabia no
+      // cambia nada. Antes: y: 0.295 * vh + 400 * s0 - vh / 2
+      const frase = $('.titular-entrada')
+      const arriba0 = Math.max(0.295 * vh, frase.offsetTop + frase.offsetHeight + 14)
+      E.e0 = { x: 0, y: arriba0 + 400 * s0 - vh / 2, rotationX: 6, rotationY: 0, rotationZ: 0, scale: s0 }
       E.e1 = { x: 0.1 * vw, y: cy - vh / 2, rotationX: 0, rotationY: -10, rotationZ: 0, scale: s }
       E.e3 = { x: 0, y: cy - vh / 2 + 0.01 * vh, rotationX: 0, rotationY: 7, rotationZ: -1.5, scale: s * 1.02 }
       // En E2 los dos telefonos van derechos, sin giro: el comun mueve su texto en cada cuadro,
@@ -201,6 +233,17 @@ export function iniciarEscenas(datos) {
       E.e5 = { x: 0, y: 0.305 * vh + 390 * sv - vh / 2, rotationX: 0, rotationY: 0, rotationZ: 0, scale: sv }
       E.e6 = { x: 0, y: cy - vh / 2, rotationX: 8, rotationY: 0, rotationZ: 0, scale: s }
       E.espera2Y = cy2 - phoneH / 2 - 52
+      // -web-1.8- Ingles y portugues son mas largos: el telefono parte debajo del texto de su escena, y el del video se achica
+      // para terminar donde mismo. En espanol solo actua a 360x640, donde tapaba los botones de subtitulos.
+      // Antes: ... && doc.lang !== 'es'
+      if (document.body.classList.contains('portada-18')) {
+        const bajo = (n) => { const t = $(`.texto-escena[data-escena="${n}"]`); return t.offsetTop + t.offsetHeight }
+        E.e1.y += Math.max(0, bajo(1) + 12 - 0.265 * vh)
+        const arriba5 = Math.max(0.305 * vh, bajo(5) + 6)
+        const sv5 = Math.min(sv, (0.905 * vh - arriba5) / 780)
+        E.e5.scale = sv5
+        E.e5.y = arriba5 + 390 * sv5 - vh / 2
+      }
       E.s = s
     } else {
       const s = Math.min((0.82 * vh) / 800, 1)
@@ -220,7 +263,9 @@ export function iniciarEscenas(datos) {
       const x2 = half + gutter / 2
       const phoneH = 800 * s2
       // Titular compacto (~0.12 vh) + avisos (~96*s2) libres del copy.
-      const headEnd = Math.min(0.148 * vh, 130)
+      // -web-1.8- Titulo y frase mas grandes: 30 px mas de cabecera. Antes: Math.min(0.148 * vh, 130)
+      // Solo en la portada 1.8: en ingles y portugues el titulo no crecio.
+      const headEnd = document.body.classList.contains('portada-18') ? Math.min(0.178 * vh, 160) : Math.min(0.148 * vh, 130)
       const avisoClear = Math.max(90 * s2, 62)
       const bandBelow = Math.min(0.088 * vh, 80)
       const pillClear = 12 // píldora desplazada en E2
@@ -297,11 +342,13 @@ export function iniciarEscenas(datos) {
     sale(textos[1], 1.55)
     tl.to(canvas, { autoAlpha: 0, duration: 0.12 }, 1.55)
     tl.to(telSigo, { ...L.e2sigo, duration: 0.5 }, 1.55)
-    tl.to(telComun, { ...L.e2comun, autoAlpha: 1, duration: 0.5 }, 1.55)
+    // -web-1.8- Entra cuando el titulo anterior ya se fue: antes pasaba por encima. Antes: 0.5 desde 1.55
+    tl.to(telComun, { ...L.e2comun, autoAlpha: 1, duration: 0.33 }, 1.74)
     tl.to(luces.tibia, { opacity: 0, duration: 0.3 }, 1.55)
     tl.to(luces.duelo, { opacity: 1, duration: 0.4 }, 1.6)
     tl.to('.rotulo', { opacity: 1, duration: 0.25 }, 1.9)
-    entra(textos[2], 1.68)
+    // -web-1.8- Un titulo sale entero antes de que entre el otro. Antes: entra(textos[2], 1.68)
+    entra(textos[2], 1.76)
     // E2: dos ondas alineadas — misma voz; silencio = ambas planas.
     tl.to(canvas, { autoAlpha: 1, duration: 0.25 }, 1.95)
     // Apartar la píldora en el pico de la comparación (teléfonos grandes + rótulos).
@@ -319,9 +366,10 @@ export function iniciarEscenas(datos) {
     tl.to(telComun, { autoAlpha: 0, x: L.e2comun.x - 0.3 * L.vw, duration: 0.4 }, 3.35)
     tl.to(luces.duelo, { opacity: 0, duration: 0.3 }, 3.35)
     tl.to(luces.cine, { opacity: 1, duration: 0.4 }, 3.4)
+    // -web-1.8- Antes: video a 3.5 y texto a 3.45: los dos titulos se encimaban y el telefono perdia el marco leyendo.
     tl.to(telSigo, { ...L.e5, duration: 0.5 }, 3.35)
-    tl.to(video, { autoAlpha: 1, duration: 0.25 }, 3.5)
-    entra(textos[5], 3.45)
+    tl.to(video, { autoAlpha: 1, duration: 0.25 }, 3.55)
+    entra(textos[5], 3.6)
     tl.to(pildora, { autoAlpha: 0, duration: 0.15 }, TOTAL - 0.2)
     tl.set({}, {}, TOTAL)
 
@@ -363,9 +411,12 @@ export function iniciarEscenas(datos) {
 
   function cuadro() {
     const ahora = performance.now()
-    const p = tl.time()
+    // -web-1.8- Sin llegar al final justo: ahi ninguna escena manda y el telefono volvia a su marco, vacio. Antes: tl.time()
+    const p = Math.min(tl.time(), TOTAL - 0.001)
     // Pasado el escenario -el cierre a la vista-, no se dibuja nada.
-    if (!disparador.isActive && disparador.progress >= 1) return
+    // -web-1.8- Pasado de verdad: mientras se asoma por arriba se sigue dibujando. Quien salta de golpe a lo de abajo
+    // lo encontraba a medio armar. Antes: if (!disparador.isActive && disparador.progress >= 1) return
+    if (window.scrollY > disparador.end + L.vh) return
     const esc = escenaEn(p)
 
     // Los formatos, grabando, el lente, el video, la senal.
@@ -381,6 +432,9 @@ export function iniciarEscenas(datos) {
     sigo.oyeVoz = esc === 1
     let estilo = ESTILOS[0][0]
     for (const [e, desde] of ESTILOS) if (p >= desde) estilo = e
+    // -web-1.8- Lo que la persona toca manda mientras mira esta escena; al salir, vuelve a mostrarlos el scroll.
+    if (esc !== 5) estiloElegido = ''
+    if (estiloElegido) estilo = estiloElegido
     if (cambia('estilo', estilo)) {
       capaSub.dataset.estilo = estilo
       estiloVideo.dataset.estilo = estilo
@@ -389,15 +443,20 @@ export function iniciarEscenas(datos) {
       // El estilo nuevo se anuncia: la etiqueta late una vez.
       estiloVideo.classList.add('cambio')
       setTimeout(() => estiloVideo.classList.remove('cambio'), 260)
-      estilosSub.forEach((s) => s.classList.toggle('activo', s.dataset.estilo === estilo))
+      estilosSub.forEach((s) => {
+        s.classList.toggle('activo', s.dataset.estilo === estilo)
+        if (s.tagName === 'BUTTON') s.setAttribute('aria-pressed', String(s.dataset.estilo === estilo))
+      })
       estadoPrevio.sub = ''
     }
     const cap = esc >= 1 ? esc : 0
     if (cambia('capitulo', cap)) ponerCapitulo(cap)
 
     // La lectura: cada escena con su reloj -ver arriba-.
-    const enE2 = p >= 1.6 && p < 3.4
-    const enE5 = p >= 3.4 && p < 5.1
+    // -web-1.8- La lectura cambia de reloj cuando el video ya la tapa: antes, a 3.4, el texto saltaba al principio.
+    // Antes: p >= 1.6 && p < 3.4, y p >= 3.4 && p < 5.1
+    const enE2 = p >= 1.6 && p < 3.8
+    const enE5 = p >= 3.8 && p < 5.1
     const reloj = enE2 ? relojE2 : enE5 ? relojE5 : relojLectura
     let deGolpe = false
     if (reloj !== relojActivo) {
@@ -431,7 +490,7 @@ export function iniciarEscenas(datos) {
         const x = L.vw / 2 + gsap.getProperty(telSigo, 'x') - 190 * sc
         const y = L.vh / 2 + gsap.getProperty(telSigo, 'y') + (86 - 400) * sc
         onda.dibujar(t, {
-          x, y, alto: L.movil ? 44 : 68, izquierda: x,
+          x, y, alto: L.ondaE1 || (L.movil ? 44 : 68), izquierda: x,
           color: '#E7E1DE', colorAhora: '#F0C070', barW: 4, marca: false
         })
       } else {
@@ -459,7 +518,8 @@ export function iniciarEscenas(datos) {
     }
 
     // Los subtitulos: en el video, con su reloj.
-    if (p >= VIDEO[0] - 0.3 && p < VIDEO[1]) ponerSubtitulo(t)
+    // Antes: p >= VIDEO[0] - 0.3
+    if (enE5) ponerSubtitulo(t)
 
     ponerTarjetas(p, esc, t)
   }
@@ -604,7 +664,14 @@ export function iniciarEscenas(datos) {
   if (!reducido && window.Lenis) {
     lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true })
     lenis.on('scroll', ScrollTrigger.update)
-    gsap.ticker.add((tiempo) => lenis.raf(tiempo * 1000))
+    // -web-1.8- UN SALTO MANDA SOBRE EL DESLIZAMIENTO. Si algo mueve la pagina por fuera de Lenis -un enlace, buscar en la
+    // pagina, el teclado- mientras viene deslizando, Lenis seguia hacia su destino viejo: tocar un capitulo y saltar al
+    // video terminaba en «Sigo te espera». Lo que escribe Lenis coincide con scrollY; una diferencia grande es un salto.
+    // Antes: gsap.ticker.add((tiempo) => lenis.raf(tiempo * 1000))
+    gsap.ticker.add((tiempo) => {
+      if (lenis.isScrolling === 'smooth' && Math.abs(window.scrollY - lenis.animatedScroll) > 40) lenis.scrollTo(window.scrollY, { immediate: true, force: true })
+      lenis.raf(tiempo * 1000)
+    })
     gsap.ticker.lagSmoothing(0)
   }
 

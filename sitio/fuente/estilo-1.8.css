@@ -1,0 +1,343 @@
+/* ================= LA PORTADA 1.8 -web-1.8, 23-12-2026- =================
+   Solo se suma a la portada que tiene textos web18: ingles, portugues y las demas paginas no la cargan. */
+
+/* Los estilos de subtitulo se tocan. Mismo aspecto que los rotulos de antes, con 44 px para el dedo. */
+.estilos-subtitulo button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  position: relative;
+  z-index: 0;
+  font: 400 15px/1.2 var(--sans);
+  color: var(--letra);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 250ms, background-color 250ms, border-color 250ms;
+}
+/* El dedo tiene 44 px; lo que se ve mide 32, como antes. */
+.estilos-subtitulo button::before { content: ""; position: absolute; z-index: -1; inset: 6px 0; border-radius: 999px; border: 1px solid rgba(231, 225, 222, 0.34); transition: background-color 250ms, border-color 250ms; }
+.estilos-subtitulo button:hover::before { border-color: var(--crema); }
+.estilos-subtitulo button.activo { color: var(--hondo); }
+.estilos-subtitulo button.activo::before { background: var(--crema); border-color: var(--crema); }
+@media (max-width: 899px) { .portada-18 .estilos-subtitulo { margin-top: 6px; } }
+
+/* «Sigo te espera.» es el mensaje principal: titulo y frase se leen de lejos. El rotulo de arriba repetia la pildora. */
+.portada-18 .texto-escena .bajada { color: #B9B0AA; }
+@media (min-width: 900px) {
+  .portada-18 .rotulo { white-space: nowrap; }
+  .portada-18 .texto-escena.arriba .capitulo { display: none; }
+  .portada-18 .texto-escena.arriba .titular { font-size: clamp(54px, min(5.2vw, 8.4svh), 92px); line-height: 1; }
+  .portada-18 .texto-escena.arriba .bajada { font-size: clamp(18px, 2.3svh, 21px); margin-top: 0.4em; }
+}
+
+.ambar { display: block; color: #F0C070; }
+
+/* ---------- dos momentos en una escena ---------- */
+.momentos { position: relative; z-index: 2; background: var(--hondo); }
+.m-fijo { position: relative; overflow: hidden; }
+.momento { position: relative; padding: 72px var(--margen); }
+.m-texto { position: relative; z-index: 3; }
+.momentos .titular { font-size: clamp(44px, 12vw, 64px); }
+.momentos .bajada { color: #B9B0AA; font-size: 17px; }
+.momentos .bajada a { color: var(--crema); }
+.momentos .enlaces { font-size: 16px; }
+.momentos .enlaces a { display: table; padding: 10px 0; }
+
+.vivo .m-fijo { position: sticky; top: 0; height: 100svh; }
+.vivo .escena-guion { height: 230svh; }
+.vivo .escena-graba { height: 200svh; }
+.vivo .momento { position: absolute; inset: 0; padding: 0; pointer-events: none; }
+.vivo .momento.activo { pointer-events: auto; }
+/* EL RELEVO: lo que sale se va en 150 ms; lo que entra espera 170. Nunca hay dos titulos a la vez. */
+.vivo .m-texto { opacity: 0; transition: opacity 150ms linear; }
+.vivo .activo .m-texto { opacity: 1; transition: opacity 320ms ease-out 170ms; }
+
+/* Sin «relevo» -el primer dibujo y los saltos grandes- cada cosa queda en su lugar al instante. */
+.vivo:not(.relevo) .momentos * { transition: none !important; }
+
+/* -- 6: el guion se escribe -- */
+.escena-guion { background: radial-gradient(60% 34% at 50% 50%, rgba(200, 120, 58, 0.16), rgba(200, 120, 58, 0) 72%), var(--hondo); }
+.vivo .escena-guion { background: var(--hondo); }
+.vivo .escena-guion .m-fijo { background: radial-gradient(58% 70% at 74% 42%, rgba(205, 122, 58, 0.22), rgba(205, 122, 58, 0) 74%), var(--hondo); }
+.hoja-guion { font: 400 26px/1.42 var(--sans); color: #fff; margin: 32px 0; }
+.hoja-guion p { margin: 0 0 0.66em; text-wrap: pretty; }
+.hueco { font-weight: 400; border-radius: 0.24em; padding: 0.02em 0.1em; margin: 0 calc(-0.1em - 2px); border: 2px solid transparent; transition: background-color 250ms, border-color 250ms; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hueco[data-n="1"] { font-weight: 600; }
+.hueco i { display: none; font-style: normal; font-weight: 400; color: #DDB06A; }
+.vivo .hueco.vacio { background: rgba(240, 192, 112, 0.13); }
+.vivo .hueco.vacio i { display: inline; }
+.vivo .hueco.vacio span { display: none; }
+.vivo .hueco.activa { border-color: #E9A07A; background: rgba(233, 160, 122, 0.10); }
+.vivo .hueco:not(.vacio) span { animation: cae 380ms ease-out; }
+@keyframes cae { from { opacity: 0.3; } to { opacity: 1; } }
+
+.tarjeta-pregunta {
+  position: relative;
+  max-width: 600px;
+  padding: 20px;
+  border-radius: 28px;
+  border: 1.5px solid transparent;
+  background: linear-gradient(#25211F, #25211F) padding-box, linear-gradient(120deg, #B8323F, #E3B575 60%, #8A5A3A) border-box;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 70px rgba(181, 101, 42, 0.18);
+  font-family: var(--sans);
+}
+.tp-avance { display: flex; align-items: center; gap: 8px; }
+.tp-avance i { flex: 1; height: 4px; border-radius: 2px; background: var(--crema); transition: background-color 250ms; }
+.vivo .tp-avance i:not(.lleno) { background: #4A4340; }
+.tp-avance span { margin-left: 10px; font-size: 16px; color: #B9AFA8; }
+.tp-preguntas { display: grid; }
+.tp-preguntas > div { grid-area: 1 / 1; opacity: 0; transition: opacity 120ms linear; }
+html:not(.vivo) .tp-preguntas > div:last-child { opacity: 1; }
+.vivo .tp-preguntas > div.ver { opacity: 1; transition: opacity 260ms ease-out 130ms; }
+.tp-preguntas p { margin: 16px 0 12px; font: 600 21px/1.2 var(--serif); color: var(--crema); }
+.tp-preguntas span { display: block; height: 52px; margin-right: 64px; padding: 0 20px; border-radius: 26px; background: #151210; font-size: 18px; line-height: 52px; color: var(--crema); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-flecha { position: absolute; right: 20px; bottom: 20px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--crema); color: var(--suelo); }
+
+/* -- 6: el mismo guion, marcado -- */
+.texto-marcado { margin: 28px 0 0; font: 400 min(38px, 9.1vw)/1.46 var(--sans); color: #fff; }
+.texto-marcado > span { display: block; }
+.texto-marcado b { font-weight: 600; background: linear-gradient(#E7DEDA, #E7DEDA) 0 95% / 100% 0.055em no-repeat; }
+.texto-marcado i { color: #9C948E; transition: opacity 300ms; }
+.texto-marcado mark {
+  color: #111;
+  padding: 0.1em 0.12em;
+  margin-left: -0.12em;
+  background: linear-gradient(#FFE066, #FFE066) 0 0 / 100% 100% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 620ms cubic-bezier(.3, .1, .2, 1), color 260ms linear 160ms;
+}
+.texto-marcado .celeste { color: #8FB8DE; transition: color 400ms; }
+.vivo [data-marcas="0"] .texto-marcado i { opacity: 0; }
+.vivo [data-marcas="0"] mark, .vivo [data-marcas="1"] mark { background-size: 0% 100%; color: #fff; }
+.vivo [data-marcas="0"] .celeste, .vivo [data-marcas="1"] .celeste, .vivo [data-marcas="2"] .celeste { color: #fff; }
+
+/* El guion crece: el de las preguntas se va hacia adelante y el grande llega desde ese tamano. */
+.vivo .hoja-guion, .vivo .tarjeta-pregunta, .vivo .texto-marcado { opacity: 0; transition: opacity 160ms linear, transform 420ms ease-out; }
+.vivo .hoja-guion { transform: scale(1.22); transform-origin: 0 0; }
+.vivo .tarjeta-pregunta { transform: translateY(40px); }
+.vivo .texto-marcado { transform: scale(0.74); transform-origin: 0 0; }
+.vivo .activo .hoja-guion, .vivo .activo .tarjeta-pregunta, .vivo .activo .texto-marcado { opacity: 1; transform: none; transition: opacity 320ms ease-out 150ms, transform 620ms cubic-bezier(.2, .8, .2, 1) 120ms; }
+
+/* -- 7: grabar -- */
+.escena-graba .m-fijo { background: radial-gradient(70% 44% at 50% 62%, rgba(214, 130, 62, 0.26), rgba(214, 130, 62, 0) 74%), var(--hondo); }
+.m-telefono { position: relative; z-index: 2; margin: 32px auto 0; perspective: 1700px; }
+.m-telefono .proto-tel { width: min(300px, 74vw); aspect-ratio: 380 / 800; }
+/* La forma del telefono de la entrada: 58 px en 380 x 800, y 48 en la pantalla. Antes: un solo porcentaje, que en un
+   rectangulo alto da esquinas ovaladas. */
+.m-telefono .proto-tel-canto, .m-telefono .proto-tel-cuerpo, .m-telefono .proto-tel-cuerpo::after { border-radius: 15.26% / 7.25%; }
+.m-telefono .proto-tel-cuerpo { padding: 2.63%; }
+.m-telefono .proto-tel-pantalla { border-radius: 13.33% / 6.15%; }
+.m-telefono .proto-tel-cuerpo { box-shadow: inset 0 0 0 1.5px rgba(255, 214, 160, 0.42), inset 0 0 0 3px rgba(0, 0, 0, 0.6), 0 0 90px rgba(226, 146, 78, 0.22); }
+.m-telefono .proto-tel-pantalla { background: #000; }
+.m-telefono .proto-tel-pantalla > video, .proto-tel-pantalla noscript img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.camara-otra { background: #050403 !important; }
+/* Como la imagen aprobada de la ficha: la ventana ocupa el lugar de la cara y debajo se ve solo el torso. La foto ya
+   viene cortada bajo el menton. */
+.camara-otra img { position: absolute; left: 0; top: 47.5%; width: 100%; height: auto !important; }
+.camara-otra::after { content: ""; position: absolute; inset: 47.5% 0 21%; background: linear-gradient(rgba(5, 4, 3, 0.55), rgba(5, 4, 3, 0) 22%); }
+.co-tiempo { position: absolute; left: 50%; top: 5.200%; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; font: 600 15px/1 var(--sans); color: #fff; font-variant-numeric: tabular-nums; }
+.co-tiempo i { width: 9px; height: 9px; border-radius: 50%; background: #EE2B3C; }
+.co-boton { position: absolute; z-index: 1; left: 50%; bottom: 6%; width: 21%; aspect-ratio: 1; transform: translateX(-50%); border: 3px solid #fff; border-radius: 50%; }
+.co-boton::after { content: ""; position: absolute; inset: 29%; border-radius: 22%; background: #EE2B3C; }
+.flotante {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 17%;
+  width: min(118%, 92vw);
+  height: auto;
+  aspect-ratio: 1120 / 628;
+  transform: translateX(-50%);
+  border-radius: 6.2% / 11%;
+  background: #000;
+  border: 1.5px solid rgba(227, 181, 117, 0.62);
+  box-shadow: 0 34px 80px rgba(0, 0, 0, 0.75);
+}
+.m-pausa { display: none; }
+.vivo .m-pausa {
+  position: absolute; z-index: 6; right: 16px; bottom: 16px; width: 44px; height: 44px;
+  display: grid; place-items: center; border: 1px solid rgba(231, 225, 222, 0.34); border-radius: 50%;
+  background: rgba(11, 10, 9, 0.7); color: var(--crema); cursor: pointer;
+}
+.m-pausa[hidden] { display: none !important; }
+.m-pausa .ps, .m-pausa.detenido .pp { display: none; }
+.m-pausa.detenido .ps { display: inline; }
+
+/* Los dos telefonos calzan: el segundo entra encima del primero, asi parece que cambia la pantalla. */
+.vivo .escena-graba .m1 .m-telefono { opacity: 1; }
+.vivo .escena-graba .m2 .m-telefono .proto-tel { opacity: 0; transition: opacity 260ms linear; }
+.vivo .escena-graba .m2.activo .m-telefono .proto-tel { opacity: 1; transition: opacity 320ms ease-out 80ms; }
+.vivo .escena-graba .flotante { opacity: 0; transform: translateX(-50%) scale(0.7); transition: opacity 160ms linear, transform 300ms ease-in; }
+.vivo .escena-graba .m2.activo .flotante { opacity: 1; transform: translateX(-50%); transition: opacity 260ms ease-out 180ms, transform 640ms cubic-bezier(.2, .9, .2, 1.040) 180ms; }
+
+@media (max-width: 899px) {
+  .m-texto { text-align: center; }
+  .vivo .m-texto { position: absolute; left: var(--margen); right: var(--margen); top: 5svh; }
+  .vivo .titular { font-size: min(12vw, 6.6svh, 64px); }
+  .vivo .bajada { font-size: min(17px, 2.2svh); }
+  .vivo .hoja-guion { position: absolute; left: var(--margen); right: var(--margen); top: 28svh; margin: 0; font-size: min(26px, 3.05svh, 6.7vw); line-height: 1.36; }
+  .vivo .tarjeta-pregunta { position: absolute; left: 12px; right: 12px; bottom: 20px; margin: 0 auto; }
+  .vivo .texto-marcado { position: absolute; left: var(--margen); right: var(--margen); top: 37svh; margin: 0; line-height: 1.6; }
+  /* El telefono entra entero: se ve donde va la camara y el boton de detener. */
+  .momentos .enlaces a { margin: 0 auto; }
+  .vivo .m-telefono { position: absolute; left: 0; right: 0; top: 35svh; margin: 0; }
+  .vivo .m-telefono .proto-tel { width: calc(62.5svh * 380 / 800); }
+  .vivo .flotante { top: 17%; width: min(calc(62.5svh * 0.62), 90vw); }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .texto-marcado { font-size: 56px; }
+  .hoja-guion { font-size: 34px; }
+  .vivo .hoja-guion { font-size: min(36px, 3.6svh); left: 10vw; right: 10vw; }
+  .vivo .texto-marcado { font-size: 48px; left: 5vw; right: 0; }
+}
+@media (min-width: 900px) {
+  .momentos .titular { font-size: clamp(64px, min(6.6vw, 11svh), 140px); }
+  .momentos .bajada { margin: 26px 0 0; font-size: 21px; max-width: 22em; }
+  .momentos .enlaces { font-size: 18px; margin-top: 14px; }
+  /* Sin la escena fija -movimiento reducido-: texto a un lado, imagen al otro. */
+  html:not(.vivo) .momentos .momento { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center; }
+  html:not(.vivo) .momentos .titular { font-size: clamp(56px, 5.4vw, 84px); }
+  html:not(.vivo) .momentos .hoja-guion { grid-row: 1 / 3; grid-column: 2; }
+  .m-telefono { width: 330px; }
+  .m-telefono .proto-tel { width: 100%; }
+  .flotante { width: 132%; }
+  .hoja-guion { font-size: 36px; margin: 0; }
+  .texto-marcado { font-size: 48px; margin: 0; }
+  .tarjeta-pregunta { padding: 30px 32px; border-radius: 34px; }
+  .tp-preguntas p { font-size: 28px; margin: 22px 0 16px; }
+  .tp-preguntas span { height: 60px; line-height: 60px; border-radius: 30px; font-size: 21px; margin-right: 76px; padding: 0 26px; }
+  .tp-flecha { right: 32px; bottom: 30px; width: 60px; height: 60px; }
+
+  .vivo .escena-guion .m1 .m-texto { position: absolute; left: var(--margen); width: 42vw; top: 13svh; }
+  .vivo .hoja-guion { position: absolute; left: 53vw; right: 5vw; top: 14svh; margin: 0; font-size: clamp(30px, min(3.05vw, 5.2svh), 62px); line-height: 1.42; }
+  .vivo .tarjeta-pregunta { position: absolute; left: var(--margen); width: 41vw; bottom: 11svh; }
+  .vivo .escena-guion .m2 .m-texto { position: absolute; left: var(--margen); right: var(--margen); top: 9svh; display: flex; align-items: center; justify-content: space-between; gap: 5vw; }
+  .vivo .escena-guion .m2 .titular { font-size: clamp(48px, min(4.4vw, 7.6svh), 88px); white-space: nowrap; }
+  .vivo .escena-guion .m2 .ambar { display: inline; }
+  .vivo .escena-guion .m2 .bajada { margin: 0; max-width: 24em; font-size: 20px; }
+  .vivo .texto-marcado { position: absolute; left: var(--margen); right: 0; top: 25svh; margin: 0; font-size: min(6.4vw, 9.8svh); line-height: 1.4; }
+
+  .escena-graba .m-fijo { background: radial-gradient(40% 74% at 73% 48%, rgba(214, 130, 62, 0.30), rgba(214, 130, 62, 0) 74%), var(--hondo); }
+  .vivo .escena-graba .m-texto { position: absolute; left: var(--margen); width: 42vw; top: 50%; transform: translateY(-54%); }
+  .vivo .m-telefono { position: absolute; left: 73%; top: 50%; margin: 0; width: calc(82svh * 380 / 800); transform: translate(-50%, -50%); }
+  .vivo .m-telefono .proto-tel { transform: rotateY(-9deg) rotateX(2deg) rotateZ(1deg); }
+  .vivo .flotante { width: min(132%, 46vw); top: 17%; }
+}
+
+/* ---------- 5: el video ancho y la descarga ---------- */
+.video-18 { max-width: 1180px; padding-top: clamp(3.5rem, 6vw, 5rem); padding-bottom: 0; text-align: center; }
+.portada-18 .seccion .titular { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.04; letter-spacing: -0.025em; max-width: none; margin: 0 auto 1.75rem; }
+.video-18 .video-caja { width: min(100%, 104svh); aspect-ratio: 16 / 9; }
+/* Lo que ya esta en pantalla no espera a nadie: en esta portada nada parte invisible. Antes: opacity 0 hasta que un
+   observador avisaba. */
+.js .portada-18 .revela { opacity: 1; }
+.video-18 .video-caja, .video-18 .poster { background: linear-gradient(100deg, #17110D, #3A2618); }
+.video-18 .play-disco { width: clamp(3.5rem, 6vw, 5.25rem); height: clamp(3.5rem, 6vw, 5.25rem); transition: transform 200ms; }
+.video-18 .video-play:hover .play-disco { transform: scale(1.06); }
+.descarga-medio { position: relative; z-index: 2; background: var(--hondo); text-align: center; padding: 0 var(--proto-pad) clamp(2.5rem, 5vw, 4rem); }
+
+/* ---------- 8: gratis y Sigo+ ---------- */
+.planes-18 { max-width: 1240px; text-align: left; }
+.planes-18 > .titular { text-align: center; margin-bottom: clamp(2rem, 4vw, 3.25rem) !important; }
+.planes-dos { display: grid; gap: 20px; }
+.plan { padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: 28px; border: 1.5px solid var(--linea); background: #131110; }
+.plan-mas { border-color: transparent; background: radial-gradient(120% 90% at 100% 0%, rgba(214, 130, 62, 0.26), rgba(214, 130, 62, 0) 70%) padding-box, linear-gradient(#171311, #171311) padding-box, linear-gradient(120deg, #8A5A3A, #E3B575 60%, #8A5A3A) border-box; }
+.plan h3 { margin: 0 0 1.1rem; font: 400 clamp(1.8rem, 2.9vw, 2.6rem)/1.08 var(--serif); letter-spacing: -0.02em; color: var(--crema); }
+.plan-mas h3 { color: #F0C070; }
+.plan ul { margin: 0; padding: 0; list-style: none; }
+.plan li { padding: 0.8rem 0; border-top: 1px solid var(--linea); font-size: 1.1rem; line-height: 1.45; color: #CFC7C2; }
+.plan li a { color: var(--crema); display: inline-block; }
+.planes-comun { margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+.planes-comun h3 { margin: 0 0 0.5rem; font: 600 1.2rem/1.3 var(--sans); color: var(--crema); }
+.planes-comun p { margin: 0; color: #B9B0AA; line-height: 1.5; }
+@media (min-width: 820px) {
+  .planes-dos { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .planes-comun > div { padding: 0 clamp(1.5rem, 3vw, 2.5rem); }
+}
+
+/* 9: el cierre, algo mas bajo. Antes: min-height 100svh */
+.portada-18 #cierre.cierre { min-height: 74svh; }
+.portada-18 #video-titulo { max-width: none; }
+/* Telefonos bajos: el texto de arriba ocupa mas de la pantalla. */
+@media (max-width: 899px) and (max-height: 700px) {
+  .vivo .m-texto { top: 3svh; }
+  .vivo .bajada { font-size: 15px; margin-top: 0.5em; }
+  .vivo .momentos .enlaces, .vivo .enlaces { font-size: 14px; margin-top: 4px; }
+  .vivo .enlaces a { padding: 6px 0; }
+  .vivo .hoja-guion { top: 31svh; }
+  .vivo .tarjeta-pregunta { bottom: 12px; padding: 16px; }
+  .vivo .tp-flecha { right: 16px; bottom: 16px; }
+  .vivo .m-telefono { top: 41svh; }
+  .vivo .m-telefono .proto-tel { width: calc(57svh * 380 / 800); }
+  .vivo .flotante { width: calc(57svh * 0.62); }
+}
+
+/* ---------- el telefono de lado ----------
+   Texto a la izquierda y telefono entero a la derecha, en todas las escenas. Mismo limite que «lado» en escenas.js. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .portada-18 .entrada { padding: 0 52vw 0 var(--margen); align-items: flex-start; justify-content: center; text-align: left; }
+  .portada-18 .marca-gigante { width: min(32vw, 38svh * 1.96); margin: 0; }
+  .portada-18 .titular-entrada { font-size: min(4.6vw, 11svh); margin-top: 3svh; text-align: left; }
+  .portada-18 .texto-escena[data-escena] { top: 50% !important; transform: translateY(-50%) !important; left: var(--margen); right: auto; width: 43vw; padding: 0; text-align: left; }
+  .portada-18 .texto-escena .capitulo, .portada-18 .pildora { display: none; }
+  .portada-18 .texto-escena .titular, .portada-18 .texto-escena.arriba .titular { font-size: min(5.6vw, 13svh); }
+  .portada-18 .texto-escena .bajada, .portada-18 .texto-escena.arriba .bajada { margin: 10px 0 0; font-size: 15px; }
+  .portada-18 .estilos-subtitulo { justify-content: flex-start; flex-wrap: nowrap !important; margin: 8px 0 0 !important; max-width: none !important; gap: 6px !important; }
+  .estilos-subtitulo button { padding: 0 11px; font-size: 14px; }
+  .momento { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5vw; align-items: center; padding: 20px var(--margen); }
+  .momentos .m-texto { text-align: left; }
+  .portada-18 .momentos .titular { font-size: min(5.6vw, 13svh); }
+  .momentos .bajada { margin: 10px 0 0; font-size: 15px; }
+  .momentos .enlaces { margin-top: 2px; font-size: 14px; }
+  .momentos .enlaces a { margin: 0; }
+  .momento .hoja-guion { grid-row: 1 / 3; grid-column: 2; margin: 0; font-size: min(2.5vw, 6svh); }
+  .momento .tarjeta-pregunta { padding: 14px 16px; border-radius: 22px; margin-top: 12px; }
+  .tarjeta-pregunta .tp-preguntas p { font-size: 17px; margin: 10px 0 8px; }
+  .tarjeta-pregunta .tp-preguntas span { height: 40px; line-height: 40px; font-size: 15px; margin-right: 50px; padding: 0 16px; }
+  .tarjeta-pregunta .tp-flecha { right: 16px; bottom: 14px; width: 40px; height: 40px; }
+  .momento .texto-marcado { margin: 0; font-size: min(3.1vw, 7.4svh); }
+  .m-telefono { width: auto; margin: 0 auto; }
+  .m-telefono .proto-tel { width: calc(88svh * 380 / 800); }
+  .flotante { width: 128%; }
+  .video-18 .video-caja { width: min(100%, 118svh); }
+}
+
+/* Sin JavaScript no hay video que mover: quedan las imagenes. */
+html:not(.js) [data-bucle] { display: none; }
+.m-telefono noscript .flotante { display: block; }
+/* Quien llega por un enlace a un capitulo cae en el, aunque escenas.js todavia no haya puesto el ancla. Los mismos
+   lugares que CAPITULOS en escenas.js. */
+.js #e1 { top: 115svh; }
+.js #e2 { top: 270svh; }
+.js #e5 { top: 420svh; }
+
+/* Un idioma sin video: una frase y la descarga, en el lugar del video. */
+.descarga-medio.sin-video { padding-top: clamp(3.5rem, 6vw, 5rem); }
+#video.sin-video .titular { max-width: none; margin: 0 auto clamp(1.5rem, 3vw, 2.25rem); font-size: clamp(32px, 4vw, 60px); line-height: 1.12; }
+.sin-video .titular span { display: block; text-wrap: balance; }
+.sin-video .titular span + span { margin-top: 0.25em; color: #F0C070; }
+
+/* ---------- ingles y portugues: las mismas escenas con frases mas largas ----------
+   Se ajusta el tamano de lo que no cabia; el espanol no cambia. */
+/* Que no quede una palabra sola en el ultimo renglon. */
+html:not([lang="es"]) .texto-marcado .celeste, html:not([lang="es"]) .plan h3 { text-wrap: balance; }
+html:not([lang="es"]) .tp-preguntas { grid-template-columns: minmax(0, 1fr); }
+/* Una respuesta larga ocupa dos renglones dentro del campo, en vez de meterse bajo la flecha. */
+html:not([lang="es"]) .tp-preguntas span { display: flex; align-items: center; white-space: normal; line-height: 1.15; }
+@media (max-width: 599px) {
+  html:not([lang="es"]) .tp-preguntas span { font-size: 16px; }
+  html:not([lang="es"]) .texto-marcado { font-size: min(38px, 7.7vw); }
+  html[lang="pt"] .texto-escena:is([data-escena="1"], [data-escena="5"]) .titular { font-size: 10.3vw; }
+}
+@media (max-width: 899px) and (max-height: 700px) and (orientation: portrait) {
+  html[lang="pt"].vivo .hoja-guion { font-size: min(26px, 2.75svh, 6.2vw); }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  html:not([lang="es"]).vivo #grabar .titular { font-size: clamp(56px, min(5.7vw, 10svh), 124px); }
+  html[lang="pt"] .texto-escena[data-escena="5"] .titular { font-size: clamp(74px, 5.5vw, 84px); }
+  html[lang="en"].vivo .texto-marcado { font-size: min(5vw, 9.8svh); line-height: 1.55; }
+  html[lang="pt"].vivo .texto-marcado { font-size: min(4.7vw, 9.8svh); line-height: 1.55; }
+}

@@ -40,7 +40,21 @@ Son datos de prueba de una clase/presentación, no publicidad. Los perfiles de c
 aislados; no borran datos de un usuario. Los PNG originales, el texto visible y la
 verificación del foco quedan en la carpeta externa de revisión.
 
+## Portada de la 1.8 — 23-12-2026
+
+En `es`, `en` y `pt`:
+
+- `leer` y `ventana` (MP4 y WebP): la app 1.8 corriendo en el navegador, en cada idioma, con la voz simulada.
+  No son tomas de Android. En `leer`, el recuadro de cámara muestra una toma real del autor de la app.
+- `camara.webp`: foto fija de esa misma toma, cortada bajo el mentón. Es la misma en los tres idiomas.
+- `cartel-1-8.webp` (solo `es` y `pt`): un cuadro del video de cada idioma, sin cara.
+- `sigo-1-8-es.mp4` y `sigo-1-8-pt.mp4`: copias livianas para la web de los videos de la ficha de Play 1.8.
+  Están en `sitio/public/activos/video/`.
+
 ## Video
+
+Antes, hasta la portada de la 1.8:
+
 
 El único MP4 viene de `docs/play/ficha/video/sigo-version-google-play-es.mp4` al armar.
 No se duplica aquí ni se asigna a EN/PT. Las licencias de su música permanecen junto a la

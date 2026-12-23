@@ -88,7 +88,42 @@ export default {
     "activos": "/activos/es"
 },
   // Una ruta vacía omite el video: no se ofrece audio español en otro idioma.
-  video: { archivo: "/activos/video/sigo-version-google-play-es.mp4" },
+  // -web-1.8, 23-12-2026- El video de la 1.8. Antes: "/activos/video/sigo-version-google-play-es.mp4"
+  video: { archivo: "/activos/video/sigo-1-8-es.mp4" },
+  // -web-1.8, 23-12-2026- La portada nueva. Textos de CONTENIDO.md -Formacion-, sacados de la ficha 1.8 aprobada.
+  web18: {
+    // El guion de la escena 6: las frases de «Te ayudo a empezar» de la app; {0} a {3} son los huecos.
+    f1: 'Te quiero mostrar {0}.', f2: 'Con esto puedes {1}.', f3: 'Lo recomiendo para {2}.', f4: 'Lo mejor: {3}.', f5: 'Si te interesa, escríbeme.',
+    mk1: 'Te quiero mostrar', mk2: 'mi curso de fotografía.', mk3nota: '[sonríe]', mk3: 'Lo mejor:', mk4: 'se aprende en un fin de semana.', mk5: 'Si te interesa, escríbeme.',
+    // El cartel del video, y la frase que va en su lugar en un idioma sin video.
+    cartel: '/activos/es/cartel-1-8.webp', videoFrase: '',
+    pregunta1: '¿No sabes', pregunta2: 'qué decir?',
+    preguntaTexto: 'Responde cuatro preguntas y tu guion queda escrito, listo para cambiarlo a tu&nbsp;gusto.',
+    saltar: 'Saltar',
+    q1: '¿Qué vas a mostrar?', q2: '¿Qué logras con esto?', q3: '¿A quién se lo recomiendas?', q4: '¿Qué tiene de especial?',
+    r1: 'mi curso de fotografía', r2: 'sacar mejores fotos', r3: 'quienes recién empiezan', r4: 'se aprende en un fin de semana',
+    h1: 'qué es', h2: 'hacer qué', h3: 'quién', h4: 'qué tiene de especial',
+    marca1: 'Marca', marca2: 'lo importante.',
+    marcaTexto: 'Negrita, colores y destacados. Tus notas entre corchetes o paréntesis no se leen ni salen en los&nbsp;subtítulos.',
+    graba1: 'Graba', graba2: 'mientras lees.',
+    grabaTexto: 'Cámara frontal o trasera, en vertical u horizontal, y lo que pausas queda fuera del&nbsp;video.',
+    grabaAlt: 'Sigo grabando: el guion avanza en grande y la cámara va en un recuadro pequeño',
+    encima1: 'Encima', encima2: 'de tu cámara.',
+    encimaTexto: 'Lee tu guion sobre la cámara de tu teléfono u otra app, y el texto sigue tu&nbsp;voz.',
+    encimaAlt: 'La ventana flotante de Sigo con el guion, sobre una cámara que está grabando',
+    para: 'Para videos, clases, charlas y presentaciones.',
+    guia: 'Cómo grabarte leyendo un guion',
+    parar: 'Detener el movimiento', seguir: 'Seguir el movimiento',
+    gratis: 'Empieza gratis.',
+    gratis1: 'Sin cuenta ni suscripción.',
+    gratis2: 'Lees con tu voz y grabas, con límite de tiempo por sesión y marca de agua. En la app ves los límites vigentes, que pueden cambiar.',
+    gratis3: 'A velocidad fija y sin cámara, lees sin límite de&nbsp;tiempo.',
+    plus: 'Con Sigo+, sin límites.',
+    plus1: 'Lees con tu voz y grabas sin límite de&nbsp;tiempo.',
+    plus2: 'Tus videos se guardan sin marca de&nbsp;agua.',
+    plus3: 'Planes mensual y anual. Las condiciones se ven antes de&nbsp;contratar.',
+    guionesTexto: 'Escribe, pega texto o importa archivos .txt, .md y .docx. Si quieres respaldarlos y recuperarlos en otro teléfono, entra con&nbsp;Google.'
+  },
   idioma: 'es',
   // og:locale y hreflang
   locale: 'es_ES',
@@ -297,7 +332,8 @@ export default {
       // -portugues-sitio, 2026-10-24- Desde el #149 el botón del idioma del guion abre un menú de tres idiomas -ES, EN y
       // PT-, y «ES/EN» lo explicaba mal. Antes:
       // { titulo: 'Tus guiones', parrafos: ['Toca + para crear uno. Pega texto o abre un archivo .txt, .md o .docx. En el editor, selecciona texto para negrita, colores y destacado. Lo que escribes entre corchetes es una nota: se ve, pero no se lee. ES/EN es el idioma en que Sigo escucha.'], captura: '[CAPTURA: editor con texto seleccionado y la barra de formato]', imagen: 'tus-guiones.webp', alt: 'El editor con texto seleccionado y la barra de formato arriba' },
-      { titulo: 'Tus guiones', parrafos: ['Toca + para crear uno. Pega texto o abre un archivo .txt, .md o .docx. En el editor, selecciona texto para negrita, colores y destacado. Lo que escribes entre corchetes es una nota: se ve, pero no se lee. El botón del idioma -ES, EN o PT- es el idioma en que Sigo te escucha. Tócalo para elegir otro.'], captura: '[CAPTURA: editor con texto seleccionado y la barra de formato]', imagen: 'tus-guiones.webp', alt: 'El editor con texto seleccionado y la barra de formato arriba' },
+      // -web-1.8, 23-12-2026- Antes: «Lo que escribes entre corchetes es una nota: se ve, pero no se lee.»
+      { titulo: 'Tus guiones', parrafos: ['Toca + para crear uno. Pega texto o abre un archivo .txt, .md o .docx. En el editor, selecciona texto para negrita, colores y destacado. Lo que escribes entre corchetes o paréntesis es una nota: se ve, pero no se lee ni sale en los subtítulos. El botón del idioma -ES, EN o PT- es el idioma en que Sigo te escucha. Tócalo para elegir otro.'], captura: '[CAPTURA: editor con texto seleccionado y la barra de formato]', imagen: 'tus-guiones.webp', alt: 'El editor con texto seleccionado y la barra de formato arriba' },
       { titulo: 'Borrar y archivar un guion', parrafos: ['Desliza la fila, mantenla apretada, o usa el menú del editor. Al borrar sale Deshacer. Los archivados se ven en Archivados.'], captura: '[CAPTURA: lista de guiones, menú de una fila con Archivar y Borrar]', imagen: 'borrar-y-archivar.webp', alt: 'El menú de un guion, con Archivar y Borrar' },
       { titulo: 'Accesos directos', parrafos: ['Mantén apretado el ícono de Sigo en el teléfono. Nuevo guion con lo copiado crea un guion y pega lo que haya. Grabar abre directo en Grabar el guion más reciente.'], captura: '[CAPTURA: lanzador de Android, menú del ícono de Sigo con los dos accesos]' },
       { titulo: 'Ajustes', parrafos: ['En Ajustes cambias la letra, la tipografía, el ancho, los colores, el espejo y mostrar tiempo. Desde la portada también cambias el tema y el idioma de la app.'], captura: '[CAPTURA: panel de Ajustes desde la portada, secciones Lectura y Apariencia]', imagen: 'ajustes.webp', alt: 'Ajustes desde la portada: lectura, pantalla y apariencia' },
@@ -334,7 +370,8 @@ export default {
 
   soporte: {
     titulo: 'Soporte',
-    queEs: 'Sigo es un teleprompter que sigue tu voz: lees en voz alta y el texto avanza contigo. Hoy es para teléfonos Android.',
+    // -web-1.8, 23-12-2026- Antes: «Hoy es para teléfonos Android.»
+    queEs: 'Sigo es un teleprompter que sigue tu voz: lees en voz alta y el texto avanza contigo. Hoy es para teléfonos y tabletas Android.',
     avisa: 'Si algo no funciona, escríbenos y cuéntanos:',
     puntos: ['Qué teléfono usas.', 'Qué versión de Android tiene.', 'Qué estabas haciendo cuando pasó.']
   },

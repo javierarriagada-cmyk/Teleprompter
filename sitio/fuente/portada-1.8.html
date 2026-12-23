@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="{{idioma}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{meta.titulo}}</title>
+<meta name="description" content="{{meta.descripcion}}">
+<meta property="og:title" content="{{meta.titulo}}">
+<meta property="og:description" content="{{meta.ogDescripcion}}">
+<meta property="og:image" content="https://sigoteleprompter.com/icono.png">
+<!--@cabecera-idioma-->
+<!--@datos-estructurados-->
+<meta name="theme-color" content="#0B0A09">
+<link rel="icon" type="image/png" href="/icono.png">
+<link rel="apple-touch-icon" href="/icono.png">
+<link rel="preload" href="/fuentes/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- «vivo» = las dos escenas con dos momentos se turnan. Se decide aca, antes de pintar: el estado inicial viene en el
+     HTML y la hoja de estilos, y nunca hay dos titulos a la vez aunque sitio.js tarde. Mismo umbral que momentos.js. -->
+<script>!function(c){c.add('js');innerHeight>=560&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&c.add('vivo')}(document.documentElement.classList)</script>
+<!-- La franja de la invitacion, si ya se cerro en esta visita, no se dibuja: se lee aca, antes
+     de pintar, para que no aparezca y desaparezca. Ver franja.js. -->
+<script>try{if(sessionStorage.getItem('sigo-franja-prueba')==='cerrada')document.documentElement.classList.add('franja-cerrada')}catch(e){}</script>
+<style>
+/*@estilo*/
+</style>
+</head>
+<body class="portada portada-18">
+<div class="grano" aria-hidden="true"></div>
+<!--@franja-->
+
+<!-- Antes: notas de la portada larga, reemplazada por el prototipo aprobado.
+LA INVITACION A PROBAR SIGO, arriba de todo y dentro de la pagina: no flota ni tapa nada,
+     y al bajar se va con el resto. Es un enlace de verdad a #prueba -funciona sin JavaScript-;
+     la X la cierra por esta visita -franja.js-. Va antes del selector: estilo.css baja el
+     selector mientras la franja se ve. Solo en la portada.
+Los telefonos
+Anclas de los capitulos, a la altura de cada escena
+E7
+LA INVITACION: despues del cierre -"Pronto en Google Play."- y antes del pie. No corta el
+       escenario, y se lee como lo que sigue: todavia no esta en Play, pero se puede probar.
+       tabindex="-1": al saltar desde la franja, el foco queda aca.
+-->
+<main>
+<section class="escenario" id="escenario" aria-label="{{escenario}}">
+    <div class="fijo">
+      <!-- Las luces de cada escena: se encienden y apagan con el scroll. -->
+      <div class="luces" aria-hidden="true">
+        <div class="luz luz-entrada"></div>
+        <div class="luz luz-tibia"></div>
+        <div class="luz luz-duelo"></div>
+        <div class="luz luz-color"></div>
+        <div class="luz luz-lente"></div>
+        <div class="luz luz-cine"></div>
+        <div class="luz luz-noche"></div>
+      </div>
+
+      <!-- E0 -->
+      <header class="entrada" data-escena="0">
+        <!-- -22-11-2026- El encabezado da el nombre de la app a los lectores de pantalla.
+        Antes: <h1 class="marca-gigante">símbolo Sigo</h1>. -->
+        <h1 class="marca-gigante" aria-label="{{meta.titulo}}"><!--@marca--></h1>
+        <p class="titular-entrada">{{entrada.titular}}</p>
+      </header>
+
+      <!-- Los textos de las escenas E1 a E6 -->
+      <div class="texto-escena" data-escena="1">
+        <p class="capitulo">{{nuevaPortada.como}}</p>
+        <h2 class="titular" data-palabra-a-palabra>{{nuevaPortada.hablas}}</h2>
+        <p class="bajada">{{e1.bajada}}</p>
+      </div>
+      <div class="texto-escena arriba" data-escena="2">
+        <p class="capitulo">{{e2.capitulo}}</p>
+        <h2 class="titular">{{nuevaPortada.esperaTitulo}}</h2>
+        <p class="bajada">{{nuevaPortada.esperaTexto}}</p>
+      </div>
+      <!-- E3/E4 fuera del prototipo corto (solo E1/E2/E5). Nodos conservados ocultos por si el motor los consulta. -->
+      <div class="texto-escena" data-escena="3" hidden aria-hidden="true"></div>
+      <div class="texto-escena" data-escena="4" hidden aria-hidden="true"></div>
+      <div class="texto-escena" data-escena="5">
+        <p class="capitulo">{{e5.capitulo}}</p>
+        <h2 class="titular">{{e5.titular}}</h2>
+        <p class="bajada">{{nuevaPortada.subtitulosEscena}}</p>
+        <div class="estilos-subtitulo" role="group" aria-label="{{e5.capitulo}}"><button type="button" data-estilo="amarillo">{{estilos.amarillo}}</button><button type="button" data-estilo="rojo">{{estilos.rojo}}</button><button type="button" data-estilo="formal">{{estilos.formal}}</button></div>
+      </div>
+      <div class="texto-escena" data-escena="6" hidden aria-hidden="true"></div>
+
+      <!-- La onda de la voz: E1 y E2 -->
+      <canvas class="onda" aria-hidden="true"></canvas>
+
+      <!-- Los telefonos se generan por idioma con la lectura calculada al armar. -->
+<div class="telefonos" aria-hidden="true">
+<!--@telefono-comun-->
+<!--@telefono-sigo-->
+</div>
+
+<!-- Tarjetas flotantes: momentos de quien lee -->
+      <div class="tarjetas" aria-hidden="true">
+        <div class="tarjeta" data-tarjeta="espera" hidden aria-hidden="true"><span class="punto-vivo"></span>{{tarjetas.espera}}</div>
+        <div class="tarjeta tenue" data-tarjeta="corre" hidden aria-hidden="true">{{tarjetas.corre}}</div>
+        <div class="tarjeta formato" data-tarjeta="negrita"><b>{{nuevaPortada.muestra}}</b>{{tarjetas.negrita}}</div>
+        <div class="tarjeta formato" data-tarjeta="ambar"><i class="muestra" style="background:#F0C070"></i>{{tarjetas.ambar}}</div>
+        <div class="tarjeta formato" data-tarjeta="celeste"><i class="muestra" style="background:#8FB8DE"></i>{{tarjetas.celeste}}</div>
+        <div class="tarjeta formato" data-tarjeta="salvia"><i class="muestra" style="background:#9CC5A1"></i>{{tarjetas.salvia}}</div>
+        <div class="tarjeta formato" data-tarjeta="destacado"><i class="muestra" style="background:#FFE066"></i>{{tarjetas.destacado}}</div>
+        <div class="tarjeta" data-tarjeta="lente">{{tarjetas.lente}}</div>
+        <div class="tarjeta" data-tarjeta="camara"><span class="punto-rojo"></span>{{tarjetas.camara}}</div>
+        <div class="tarjeta" data-tarjeta="avion"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>{{tarjetas.avion}}</div>
+      </div>
+
+      <!-- Los capitulos -->
+      <nav class="pildora" aria-label="{{nuevaPortada.como}}">
+        <span class="pildora-fondo" aria-hidden="true"></span>
+        <a href="#e1" data-capitulo="1">{{e1.capitulo}}</a>
+        <a href="#e2" data-capitulo="2">{{e2.capitulo}}</a>
+        <a href="#e5" data-capitulo="5">{{e5.capitulo}}</a>
+      </nav>
+    </div>
+    <span class="ancla" id="e1"></span><span class="ancla" id="e2"></span><span class="ancla" id="e5"></span>
+  </section>
+
+  <!-- Ancla semántica: Cómo funciona = escenas reales E1 (hablas), E2 (espera), E5 (subtítulos) -->
+  <div id="como" class="sr-only">{{nuevaPortada.como}}</div>
+
+  <!-- 5. El video, con la descarga debajo. Sin video en el idioma, queda solo la descarga. -->
+  <!--@video-->
+  <!--@descarga-medio-->
+
+  <!-- 6. El guion: responderlo y marcarlo. Una escena, dos momentos -momentos.js-. Sin JavaScript, uno bajo el otro. -->
+  <section class="momentos escena-guion" id="guion" data-momentos data-momento="1" data-marcas="0" aria-labelledby="guion-titulo">
+    <div class="m-fijo">
+      <article class="momento m1 activo">
+        <div class="m-texto">
+          <h2 class="titular" id="guion-titulo">{{web18.pregunta1}} <span class="ambar">{{web18.pregunta2}}</span></h2>
+          <p class="bajada">{{web18.preguntaTexto}}</p>
+        </div>
+        <div class="hoja-guion" aria-hidden="true">
+<!--@hoja-guion-->
+        </div>
+        <div class="tarjeta-pregunta" aria-hidden="true">
+          <div class="tp-avance"><i class="lleno"></i><i></i><i></i><i></i><span>{{web18.saltar}}</span></div>
+          <div class="tp-preguntas">
+            <div data-n="1" class="ver"><p>{{web18.q1}}</p><span>{{web18.r1}}</span></div>
+            <div data-n="2"><p>{{web18.q2}}</p><span>{{web18.r2}}</span></div>
+            <div data-n="3"><p>{{web18.q3}}</p><span>{{web18.r3}}</span></div>
+            <div data-n="4"><p>{{web18.q4}}</p><span>{{web18.r4}}</span></div>
+          </div>
+          <div class="tp-flecha"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </article>
+      <article class="momento m2">
+        <div class="m-texto">
+          <h2 class="titular">{{web18.marca1}} <span class="ambar">{{web18.marca2}}</span></h2>
+          <p class="bajada">{{web18.marcaTexto}}</p>
+        </div>
+        <div class="texto-marcado" aria-hidden="true">
+          <span>{{web18.mk1}}</span>
+          <span><b>{{web18.mk2}}</b></span>
+          <span><i>{{web18.mk3nota}}</i> {{web18.mk3}}</span>
+          <span><mark>{{web18.mk4}}</mark></span>
+          <span class="celeste">{{web18.mk5}}</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 7. Grabar: dentro de Sigo, y con la ventana flotante sobre otra camara. Las lecturas son la 1.8 corriendo. -->
+  <section class="momentos escena-graba" id="grabar" data-momentos data-momento="1" aria-labelledby="graba-titulo">
+    <div class="m-fijo">
+      <article class="momento m1 activo">
+        <div class="m-texto">
+          <h2 class="titular" id="graba-titulo">{{web18.graba1}} <span class="ambar">{{web18.graba2}}</span></h2>
+          <p class="bajada">{{web18.grabaTexto}}</p>
+          <p class="bajada enlaces">{{web18.para}} <a href="{{rutas.guia}}">{{web18.guia}}</a></p>
+        </div>
+        <div class="m-telefono"><div class="proto-tel"><div class="proto-tel-canto" aria-hidden="true"></div><div class="proto-tel-cuerpo"><div class="proto-tel-pantalla">
+          <video data-bucle muted loop playsinline preload="none" width="720" height="1560" data-poster="{{nuevaPortada.activos}}/leer.webp" data-src="{{nuevaPortada.activos}}/leer.mp4" aria-label="{{web18.grabaAlt}}"></video>
+          <noscript><img src="{{nuevaPortada.activos}}/leer.webp" alt="{{web18.grabaAlt}}" width="720" height="1560"></noscript>
+        </div></div></div></div>
+      </article>
+      <article class="momento m2">
+        <div class="m-texto">
+          <h2 class="titular">{{web18.encima1}} <span class="ambar">{{web18.encima2}}</span></h2>
+          <p class="bajada">{{web18.encimaTexto}}</p>
+          <p class="bajada enlaces"><a href="{{rutas.ayuda}}#ventana-flotante">{{nuevaPortada.videosEnlace}}</a></p>
+        </div>
+        <div class="m-telefono"><div class="proto-tel"><div class="proto-tel-canto" aria-hidden="true"></div><div class="proto-tel-cuerpo"><div class="proto-tel-pantalla camara-otra">
+          <img src="{{nuevaPortada.activos}}/camara.webp" alt="" width="720" height="480" loading="lazy" decoding="async">
+          <span class="co-tiempo" aria-hidden="true"><i></i>00:12</span><span class="co-boton" aria-hidden="true"></span>
+        </div></div></div>
+          <video class="flotante" data-bucle muted loop playsinline preload="none" width="1120" height="628" data-poster="{{nuevaPortada.activos}}/ventana.webp" data-src="{{nuevaPortada.activos}}/ventana.mp4" aria-label="{{web18.encimaAlt}}"></video>
+          <noscript><img class="flotante" src="{{nuevaPortada.activos}}/ventana.webp" alt="{{web18.encimaAlt}}" width="1120" height="628"></noscript>
+        </div>
+      </article>
+      <button type="button" class="m-pausa" data-pausa data-parar="{{web18.parar}}" data-seguir="{{web18.seguir}}" aria-label="{{web18.parar}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="pp" d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/><path class="ps" d="M8 5.140v13.720L19 12z"/></svg></button>
+    </div>
+  </section>
+
+  <!-- 8. Gratis y Sigo+, con lo que vale para los dos. -->
+  <section class="seccion planes-18" id="planes" aria-labelledby="planes-titulo">
+    <h2 class="titular revela" id="planes-titulo">{{nuevaPortada.planesTitulo}}</h2>
+    <div class="planes-dos">
+      <div class="plan revela">
+        <h3>{{web18.gratis}}</h3>
+        <ul><li>{{web18.gratis1}}</li><li>{{web18.gratis2}}</li><li>{{web18.gratis3}}</li></ul>
+      </div>
+      <div class="plan plan-mas revela">
+        <h3>{{web18.plus}}</h3>
+        <ul><li>{{web18.plus1}}</li><li>{{web18.plus2}}</li><li>{{web18.plus3}} <a href="{{rutas.terminos}}">{{nuevaPortada.planesTerminos}}</a></li></ul>
+      </div>
+    </div>
+    <div class="planes-dos planes-comun">
+      <div class="revela"><h3>{{nuevaPortada.planesPregunta}}</h3><p>{{nuevaPortada.planesSinConexion}}</p></div>
+      <div class="revela"><h3>{{nuevaPortada.guionesTitulo}}</h3><p>{{web18.guionesTexto}}</p></div>
+    </div>
+  </section>
+
+  <!-- 7. Cierre: una sola acción clara — invitación a la prueba -->
+  <section class="cierre" id="cierre" aria-labelledby="cierre-frase">
+    <div class="marca-cierre"><!--@marca-cierre--></div>
+    <p class="cierre-frase" id="cierre-frase">{{cierre.frase}}</p>
+    <p class="bajada">{{nuevaPortada.disponibilidad}}</p>
+    <!--@accion-play-->
+    <!-- -quienes-somos, 20-12-2026- Un enlace discreto a Quiénes somos, debajo de la descarga: ni banner ni sección.
+         Con la clase bajada, la misma de «Disponible en Android.», para no sumar estilos. -->
+    <p class="bajada"><a href="{{rutas.quienesSomos}}">{{nuevaPortada.quienesSomos}}</a></p>
+  </section>
+</main>
+
+<!--@pie-->
+
+<script type="application/json" id="demo-datos">/*@datos*/</script>
+<script src="/vendor/gsap.min.js" defer></script>
+<script src="/vendor/ScrollTrigger.min.js" defer></script>
+<script src="/vendor/lenis.min.js" defer></script>
+<script defer src="/sitio.js"></script>
+</body>
+</html>
