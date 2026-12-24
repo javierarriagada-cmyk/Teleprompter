@@ -61,6 +61,13 @@
 // CamaraNativaPlugin.ceroDelVideo y lo usa src/lib/desfaseCamara.ts. Mismo control de anclas que los resguardos: si
 // un ancla no está exactamente una vez, FALLA y para el armado.
 //
+// -24-12-2026, medido en el moto g86- La cuenta de Status sola quedaba 142 y 254 ms tarde en dos tomas -721 contra 579 y
+// 823 contra 569, alineando el sonido que oyó Sigo con el del archivo-: la duración se avisa cuando el cuadro ya salió
+// comprimido, y ese atraso cambia de una toma a otra. CameraX guarda la hora del primer cuadro del archivo en
+// Recorder.mFirstRecordingVideoDataTimeUs, en el reloj de uptime: esa manda. Es un campo privado y se lee por reflexión
+// -proguard-rules.pro lo conserva-; si falta o no calza -más de 3 s antes que la cuenta de Status, o después-, queda la
+// cuenta de Status, que nunca es peor que lo de antes.
+//
 // LICENCIA: el plugin es MPL-2.0. Un archivo suyo modificado que viaja dentro del APK obliga a ofrecer el
 // código fuente de ese archivo. Los archivos modificados son CameraXView.java y CameraPreview.java, y el cambio
 // entero es la LINEA de abajo, la línea de RESGUARDOS_VISTA y las tres de CERO_DEL_VIDEO -CameraXView.java-, y las
@@ -165,6 +172,7 @@ export const RESGUARDOS_CAPA = [
 // Long.MAX_VALUE en startRecordVideo justo antes de armar el oyente, y la cuenta como primera cosa del oyente.
 // La hora es System.currentTimeMillis(), el mismo reloj que Date.now() en la página.
 export const CAMPO_CERO = 'sigoCeroDelVideoEpochMs'
+export const CAMPO_PRIMER_CUADRO = 'mFirstRecordingVideoDataTimeUs'
 export const CERO_DEL_VIDEO = [
   {
     ancla: 'private Recording currentRecording;',
@@ -179,9 +187,14 @@ export const CERO_DEL_VIDEO = [
   {
     ancla: 'if (videoRecordEvent instanceof VideoRecordEvent.Start) {',
     lugar: 'antes',
+    // Antes -hasta la medida en el g86, el mismo 24-12-2026-: sin el try, solo la cuenta de Status.
     linea: 'if (videoRecordEvent instanceof VideoRecordEvent.Status) { ' +
       'long sigoNs = videoRecordEvent.getRecordingStats().getRecordedDurationNanos(); ' +
       'if (sigoNs > 0) { long sigoCero = System.currentTimeMillis() - sigoNs / 1000000L; ' +
+      `try { java.lang.reflect.Field sigoCampo = Recorder.class.getDeclaredField("${CAMPO_PRIMER_CUADRO}"); sigoCampo.setAccessible(true); ` +
+      'long sigoPrimero = System.currentTimeMillis() - (android.os.SystemClock.uptimeMillis() - sigoCampo.getLong(videoCapture.getOutput()) / 1000L); ' +
+      'if (sigoPrimero <= sigoCero && sigoCero - sigoPrimero <= 3000L) sigoCero = sigoPrimero; } ' +
+      'catch (Exception sigoError) { Log.w(TAG, "Sigo: sin la hora del primer cuadro, queda la de Status", sigoError); } ' +
       `if (sigoCero < ${CAMPO_CERO}) ${CAMPO_CERO} = sigoCero; } } ${MARCA}`
   }
 ]

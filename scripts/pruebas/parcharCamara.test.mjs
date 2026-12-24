@@ -179,7 +179,10 @@ test('CameraXView.java: el cero del video queda en sus tres lugares, una vez cad
   assert.equal(l[2], '    private Recording currentRecording;')
   assert.equal(l[6], `        ${CAMPO_CERO} = Long.MAX_VALUE; ${MARCA}`)
   assert.equal(l[7], '        // Create recording event listener')
-  assert.match(l[9], /^ {12}if \(videoRecordEvent instanceof VideoRecordEvent\.Status\) \{ long sigoNs = videoRecordEvent\.getRecordingStats\(\)\.getRecordedDurationNanos\(\); if \(sigoNs > 0\) \{ long sigoCero = System\.currentTimeMillis\(\) - sigoNs \/ 1000000L; if \(sigoCero < sigoCeroDelVideoEpochMs\) sigoCeroDelVideoEpochMs = sigoCero; \} \} \/\/ Sigo: scripts\/parcharCamara\.mjs$/)
+  // La hora del primer cuadro manda y la cuenta de Status queda de respaldo. Antes: una sola expresión con la cuenta.
+  assert.match(l[9], /getDeclaredField\("mFirstRecordingVideoDataTimeUs"\)/)
+  assert.match(l[9], /if \(sigoPrimero <= sigoCero && sigoCero - sigoPrimero <= 3000L\) sigoCero = sigoPrimero; \} catch \(Exception/)
+  assert.match(l[9], /^ {12}if \(videoRecordEvent instanceof VideoRecordEvent\.Status\) \{ long sigoNs = videoRecordEvent\.getRecordingStats\(\)\.getRecordedDurationNanos\(\); if \(sigoNs > 0\) \{ long sigoCero = System\.currentTimeMillis\(\) - sigoNs \/ 1000000L; try \{ .* \} if \(sigoCero < sigoCeroDelVideoEpochMs\) sigoCeroDelVideoEpochMs = sigoCero; \} \} \/\/ Sigo: scripts\/parcharCamara\.mjs$/)
   assert.equal(l[10], '            if (videoRecordEvent instanceof VideoRecordEvent.Start) {')
   assert.equal(lineasMarcadas(texto).length, 3)
 })

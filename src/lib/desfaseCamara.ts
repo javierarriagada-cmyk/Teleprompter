@@ -8,7 +8,8 @@
 //
 // EL CERO VERDADERO sale de VideoRecordEvent.Status: hora de llegada menos getRecordedDurationNanos(), quedándose
 // con el MENOR valor de toda la toma y saltándose los avisos con duración 0. Lo calcula CameraXView.java -el
-// parche de scripts/parcharCamara.mjs, CERO_DEL_VIDEO- y lo entrega CamaraNativaPlugin.ceroDelVideo(). Aquí se
+// parche de scripts/parcharCamara.mjs, CERO_DEL_VIDEO; desde la medida del g86 manda la hora del primer cuadro que
+// guarda CameraX y la cuenta de Status queda de respaldo- y lo entrega CamaraNativaPlugin.ceroDelVideo(). Aquí se
 // convierte en el desfase y se aplica UNA sola vez, al cortar la toma:
 //   a) a desdeMs y hastaMs de cada pausa del sidecar, sin bajar de 0 y antes de cerrarAbiertas;
 //   b) como una línea de la cabecera del .palabras.txt y del .motor.txt -LINEA_DESFASE-;

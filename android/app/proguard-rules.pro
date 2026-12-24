@@ -180,3 +180,8 @@
     public static volatile long sigoCeroDelVideoEpochMs;
 }
 -keepnames class app.capgo.capacitor.camera.preview.CameraXView
+# -24-12-2026- Y el campo de CameraX con la hora del primer cuadro, que el mismo parche lee por reflexión.
+-keepclassmembers class androidx.camera.video.Recorder {
+    long mFirstRecordingVideoDataTimeUs;
+}
+-keepnames class androidx.camera.video.Recorder

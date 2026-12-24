@@ -75,6 +75,7 @@ const MIEMBROS = [
   // campo que scripts/parcharCamara.mjs le pone a CameraXView -proguard-rules.pro, EL CERO DEL VIDEO-. Si R8 lo
   // renombra o lo quita, los subtítulos vuelven a salir tarde solo en Play.
   { clase: 'app.capgo.capacitor.camera.preview.CameraXView', nombre: 'sigoCeroDelVideoEpochMs', firma: 'sigoCeroDelVideoEpochMs', siempre: false, texto: 'CameraXView.sigoCeroDelVideoEpochMs' },
+  { clase: 'androidx.camera.video.Recorder', nombre: 'mFirstRecordingVideoDataTimeUs', firma: 'mFirstRecordingVideoDataTimeUs', siempre: false, texto: 'Recorder.mFirstRecordingVideoDataTimeUs' },
   { clase: 'androidx.work.impl.WorkDatabase_Impl', nombre: '<init>', firma: '<init>()', siempre: false, texto: 'WorkDatabase_Impl() -el constructor vacío-', enUsage: /\s(WorkDatabase_Impl|<init>)\(\)/ }
 ]
 
