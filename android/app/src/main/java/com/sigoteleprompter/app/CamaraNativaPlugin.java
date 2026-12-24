@@ -126,6 +126,31 @@ public class CamaraNativaPlugin extends Plugin {
         call.resolve(ret);
     }
 
+    // -subtítulos y color, 24-12-2026, parte 1- EL CERO VERDADERO DE LA ÚLTIMA GRABACIÓN, en epoch ms. Lo mide
+    // CameraXView.java del plugin de la cámara con el parche de scripts/parcharCamara.mjs -CERO_DEL_VIDEO-: en cada
+    // VideoRecordEvent.Status, hora de llegada menos getRecordedDurationNanos(), el menor de toda la toma, sin los
+    // avisos con duración 0. Vuelve a Long.MAX_VALUE antes de cada grabación: sin aviso con duración, null.
+    // Se lee por reflexión y no con CameraXView.sigoCeroDelVideoEpochMs a secas: el campo existe solo en el plugin
+    // parchado -apk.mjs y play.mjs parchan antes de compilar-, y un armado sin el parche tiene que compilar igual y
+    // decir null, no romperse. src/lib/desfaseCamara.ts lo convierte en el desfase y usa 0 si no hay dato.
+    static final String CAMPO_CERO_DEL_VIDEO = "sigoCeroDelVideoEpochMs";
+
+    @PluginMethod
+    public void ceroDelVideo(PluginCall call) {
+        JSObject ret = new JSObject();
+        Long cero = null;
+        try {
+            Class<?> vista = Class.forName("app.capgo.capacitor.camera.preview.CameraXView");
+            long v = vista.getField(CAMPO_CERO_DEL_VIDEO).getLong(null);
+            if (v != Long.MAX_VALUE && v > 0) cero = v;
+        } catch (Exception e) {
+            android.util.Log.w("CamaraNativa", "ceroDelVideo: el plugin de la cámara no trae el campo del parche -" + e + "-");
+        }
+        if (cero == null) ret.put("cero", org.json.JSONObject.NULL);
+        else ret.put("cero", cero.longValue());
+        call.resolve(ret);
+    }
+
     @PluginMethod
     public void escribirTexto(PluginCall call) {
         String ruta = call.getString("ruta");

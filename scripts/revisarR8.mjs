@@ -71,6 +71,10 @@ const MIEMBROS = [
   // en usage.txt va con el nombre corto de la clase -«public WorkDatabase_Impl()»-, por eso trae su propia
   // forma de reconocerse ahí -enUsage-. No es «siempre»: si conserva su código sin cambios puede no
   // aparecer en el mapping, y lo que delata que falta es usage.txt.
+  // -subtítulos y color, 24-12-2026, parte 1- CamaraNativaPlugin.ceroDelVideo lee por reflexión, con su nombre, el
+  // campo que scripts/parcharCamara.mjs le pone a CameraXView -proguard-rules.pro, EL CERO DEL VIDEO-. Si R8 lo
+  // renombra o lo quita, los subtítulos vuelven a salir tarde solo en Play.
+  { clase: 'app.capgo.capacitor.camera.preview.CameraXView', nombre: 'sigoCeroDelVideoEpochMs', firma: 'sigoCeroDelVideoEpochMs', siempre: false, texto: 'CameraXView.sigoCeroDelVideoEpochMs' },
   { clase: 'androidx.work.impl.WorkDatabase_Impl', nombre: '<init>', firma: '<init>()', siempre: false, texto: 'WorkDatabase_Impl() -el constructor vacío-', enUsage: /\s(WorkDatabase_Impl|<init>)\(\)/ }
 ]
 

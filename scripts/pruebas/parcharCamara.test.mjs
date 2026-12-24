@@ -154,3 +154,56 @@ test('la cabecera de licencia nombra el resguardo de la capa entre los cambios a
   const licencia = cabecera.slice(cabecera.indexOf('LICENCIA: el plugin es MPL-2.0'))
   assert.match(licencia.split('// Antes')[0], /la de RESGUARDOS_CAPA -CameraPreview\.java-/)
 })
+
+// -subtítulos y color, 24-12-2026, parte 1- CameraXView.java: el cero verdadero del video. El texto copia las tres
+// anclas de la 8.11.4 con su sangría, entre líneas de relleno.
+import { CERO_DEL_VIDEO, CAMPO_CERO } from '../parcharCamara.mjs'
+const grabacion = (fin = '\n') => [
+  '    private VideoCapture<Recorder> videoCapture;',
+  '    private Recording currentRecording;',
+  '    private File currentVideoFile;',
+  '        FileOutputOptions outputOptions = outputOptionsBuilder.build();',
+  '',
+  '        // Create recording event listener',
+  '        androidx.core.util.Consumer<VideoRecordEvent> videoRecordEventListener = (videoRecordEvent) -> {',
+  '            if (videoRecordEvent instanceof VideoRecordEvent.Start) {',
+  '                Log.d(TAG, "Video recording started");',
+  ''
+].join(fin)
+
+test('CameraXView.java: el cero del video queda en sus tres lugares, una vez cada uno', () => {
+  const { texto, cambio } = parcharPreview(grabacion(), CERO_DEL_VIDEO, 'CameraXView.java')
+  assert.equal(cambio, true)
+  const l = texto.split('\n')
+  assert.equal(l[1], `    public static volatile long ${CAMPO_CERO} = Long.MAX_VALUE; ${MARCA}`)
+  assert.equal(l[2], '    private Recording currentRecording;')
+  assert.equal(l[6], `        ${CAMPO_CERO} = Long.MAX_VALUE; ${MARCA}`)
+  assert.equal(l[7], '        // Create recording event listener')
+  assert.match(l[9], /^ {12}if \(videoRecordEvent instanceof VideoRecordEvent\.Status\) \{ long sigoNs = videoRecordEvent\.getRecordingStats\(\)\.getRecordedDurationNanos\(\); if \(sigoNs > 0\) \{ long sigoCero = System\.currentTimeMillis\(\) - sigoNs \/ 1000000L; if \(sigoCero < sigoCeroDelVideoEpochMs\) sigoCeroDelVideoEpochMs = sigoCero; \} \} \/\/ Sigo: scripts\/parcharCamara\.mjs$/)
+  assert.equal(l[10], '            if (videoRecordEvent instanceof VideoRecordEvent.Start) {')
+  assert.equal(lineasMarcadas(texto).length, 3)
+})
+
+test('CameraXView.java: el cero del video es idempotente y conserva CRLF', () => {
+  const una = parcharPreview(grabacion(), CERO_DEL_VIDEO, 'CameraXView.java').texto
+  assert.deepEqual(parcharPreview(una, CERO_DEL_VIDEO, 'CameraXView.java'), { texto: una, cambio: false })
+  const crlf = parcharPreview(grabacion('\r\n'), CERO_DEL_VIDEO, 'CameraXView.java').texto
+  assert.equal(crlf.replace(/\r\n/g, '\n'), una)
+  assert.deepEqual(parcharPreview(crlf, CERO_DEL_VIDEO, 'CameraXView.java'), { texto: crlf, cambio: false })
+})
+
+test('CameraXView.java: el cero del video falla si un ancla cambia, falta o está repetida, sin tocar nada', () => {
+  for (const r of CERO_DEL_VIDEO) {
+    const cambiada = grabacion().split('\n').map((l) => l.trim() === r.ancla ? l + ' // otra versión' : l).join('\n')
+    assert.throws(() => parcharPreview(cambiada, CERO_DEL_VIDEO, 'CameraXView.java'), (e) => e.message.startsWith('CameraXView.java:') && e.message.includes(`«${r.ancla}» y está 0`))
+    const doble = grabacion().split('\n').flatMap((l) => l.trim() === r.ancla ? [l, l] : [l]).join('\n')
+    assert.throws(() => parcharPreview(doble, CERO_DEL_VIDEO, 'CameraXView.java'), (e) => e.message.includes(`«${r.ancla}» y está 2`))
+  }
+})
+
+test('la cabecera de licencia nombra las líneas del cero del video entre los cambios al plugin MPL-2.0', async () => {
+  const fs = await import('node:fs')
+  const cabecera = fs.readFileSync(new URL('../parcharCamara.mjs', import.meta.url), 'utf8').split('import fs')[0]
+  const licencia = cabecera.slice(cabecera.indexOf('LICENCIA: el plugin es MPL-2.0'))
+  assert.match(licencia.split('// Antes')[0], /las tres de CERO_DEL_VIDEO -CameraXView\.java-/)
+})

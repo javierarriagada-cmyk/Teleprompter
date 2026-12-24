@@ -6,7 +6,9 @@ import {
   empezarGrabacionVideo,
   cortarGrabacionVideo,
   errorDelUltimoCorte,
-  grabacionNativaEnCurso
+  grabacionNativaEnCurso,
+  // -subtítulos y color, 24-12-2026, parte 1- El cero verdadero del video -desfaseCamara.ts-.
+  ceroDelVideo
 } from './camara'
 import {
   analizarVideo,
@@ -43,6 +45,8 @@ import type { OrigenPausa } from './pausaToma'
 import { activarDiagnostico, diagnosticoActivo, comoTexto, abrirPalabrasDeToma, cerrarPalabrasDeToma, palabrasComoTexto } from './diagnostico'
 import { HERRAMIENTAS } from './herramientas'
 import { nombrePalabras, nombreBitacora } from './archivosDeToma'
+// -subtítulos y color, 24-12-2026, parte 1- El desfase entre el pedido de grabar y el primer cuadro.
+import { desfaseCamara, corregirPausas, lineaDesfase } from './desfaseCamara'
 
 const MS_HEARTBEAT = 2000
 
@@ -277,6 +281,9 @@ export async function iniciarTomaVideo(opts: {
 
   // El cero del registro es el arranque del video: el milisegundo N del registro es,
   // con el error de lo que tarda la camara en empezar a escribir, el N del mp4.
+  // -subtítulos y color, 24-12-2026, parte 1- Ese error ya no se queda: este cero es el PEDIDO, no el primer
+  // cuadro -de 70 a 1.100 ms antes, según el teléfono y la vez-. Al cortar, cortarTomaVideoUnaVez pide el cero
+  // verdadero a la cámara y corrige con la diferencia las pausas, y armarPalabras las palabras -desfaseCamara.ts-.
   s.inicioVideoEpochMs = Date.now()
   // -banco-largo- Las palabras de la toma, en todas las versiones; la bitácora, solo en la APK de prueba.
   // abrirPalabrasDeToma pone el cero del reloj; activarDiagnostico lo vuelve a poner un instante después.
@@ -368,6 +375,20 @@ async function cortarTomaVideoUnaVez(s: SesionToma, opts?: {
   }
   if (rutaPlugin) s.sidecar.rutaPlugin = rutaPlugin
 
+  // -subtítulos y color, 24-12-2026, parte 1- EL DESFASE DE LA CÁMARA, una sola vez: el cero verdadero del video
+  // -CameraXView.java parchado, por CamaraNativaPlugin.ceroDelVideo- menos el cero que puso iniciarTomaVideo. Sin
+  // dato o fuera de 0..5000, 0, y se dice. Un APK sin ceroDelVideo rechaza: también 0.
+  let cero: number | null = null
+  try {
+    cero = await ceroDelVideo()
+  } catch (e) {
+    console.warn('[tomaVideo] no se pudo pedir el cero del video:', e)
+  }
+  const desfase = desfaseCamara(cero, s.inicioVideoEpochMs)
+  if (desfase.motivo) console.warn(`[tomaVideo] desfase de la cámara: se usa 0 -${desfase.motivo}-`)
+  // a) Las pausas pasan al reloj del archivo antes de cerrar la abierta: sus cortes usaban el mismo cero malo.
+  if (s.sidecar.pausas) s.sidecar.pausas = corregirPausas(s.sidecar.pausas, desfase.ms)
+
   const incompleta = Boolean(opts?.incompleta) || motivoCorte !== null
 
   // SIN COPIA AL PARAR -parar-largo, 15-10-2026-. La toma se queda donde la cámara la dejó:
@@ -433,6 +454,8 @@ async function cortarTomaVideoUnaVez(s: SesionToma, opts?: {
       '# PALABRAS DE UNA TOMA',
       `# toma: ${s.sidecar.id}`,
       `# inicio del video (epoch ms): ${s.inicioVideoEpochMs}`,
+      // -subtítulos y color, parte 1- b) La lee armarPalabras y la resta de las palabras y los calces.
+      lineaDesfase(desfase.ms),
       ...(s.sidecar.pausas || []).map((p) => `# pausa desdeMs=${p.desdeMs} hastaMs=${p.hastaMs} origen=${p.origen}`),
       s.cabeceraMotor,
       '',
@@ -452,6 +475,8 @@ async function cortarTomaVideoUnaVez(s: SesionToma, opts?: {
       `# toma: ${s.sidecar.id}`,
       ...(motivoCorte ? [`# corte con problema: ${motivoCorte}${recuperadoPorHora ? ' (video recuperado por la hora)' : ' (sin video)'}`] : []),
       `# inicio del video (epoch ms): ${s.inicioVideoEpochMs}`,
+      // -subtítulos y color, parte 1- b) Lo mismo que en el .palabras.txt.
+      lineaDesfase(desfase.ms),
       // -tarea 88- Una línea por pausa, en el reloj del video. El resto del registro no cambia.
       ...(s.sidecar.pausas || []).map((p) => `# pausa desdeMs=${p.desdeMs} hastaMs=${p.hastaMs} origen=${p.origen}`),
       s.cabeceraMotor,

@@ -51,10 +51,23 @@
 // del padre-, no por toBackVisualStateActive: con la CameraXView nueva ese campo ya no dice nada de la página.
 // Si el ancla no está exactamente una vez, FALLA y para el armado, como los otros.
 //
+// EL CERO VERDADERO DEL VIDEO -subtítulos y color, 24-12-2026, parte 1-. El subtítulo salía tarde -830 ms en una toma
+// del moto g86, parejo de principio a fin- porque la app ponía el cero cuando vuelve startRecordVideo, que es el
+// pedido y no el primer cuadro; entre los dos pasan de 70 a 1.100 ms según el teléfono y la vez, y el aviso
+// VideoRecordEvent.Start llega antes del primer cuadro. El cero verdadero sale de VideoRecordEvent.Status: hora de
+// llegada menos getRecordingStats().getRecordedDurationNanos(), el MENOR de toda la toma, sin los avisos con
+// duración 0. Las tres líneas de CERO_DEL_VIDEO, en CameraXView.java: el campo public static volatile long
+// sigoCeroDelVideoEpochMs, su vuelta a Long.MAX_VALUE antes de cada grabación y la cuenta en cada Status. Lo lee
+// CamaraNativaPlugin.ceroDelVideo y lo usa src/lib/desfaseCamara.ts. Mismo control de anclas que los resguardos: si
+// un ancla no está exactamente una vez, FALLA y para el armado.
+//
 // LICENCIA: el plugin es MPL-2.0. Un archivo suyo modificado que viaja dentro del APK obliga a ofrecer el
 // código fuente de ese archivo. Los archivos modificados son CameraXView.java y CameraPreview.java, y el cambio
-// entero es la LINEA de abajo y la línea de RESGUARDOS_VISTA -CameraXView.java-, y las tres líneas de RESGUARDOS y
-// la de RESGUARDOS_CAPA -CameraPreview.java-.
+// entero es la LINEA de abajo, la línea de RESGUARDOS_VISTA y las tres de CERO_DEL_VIDEO -CameraXView.java-, y las
+// tres líneas de RESGUARDOS y la de RESGUARDOS_CAPA -CameraPreview.java-.
+// Antes -hasta el 24-12-2026-: «entero es la LINEA de abajo y la línea de RESGUARDOS_VISTA -CameraXView.java-, y las
+// tres líneas de RESGUARDOS y la de RESGUARDOS_CAPA -CameraPreview.java-.» Razón: el cero del video, en
+// CameraXView.java.
 // Antes -hasta el 22-12-2026-: «entero es la LINEA de abajo y la línea de RESGUARDOS_VISTA -CameraXView.java- y las
 // tres líneas de RESGUARDOS -CameraPreview.java-.» Razón: el resguardo de la capa de la página, en CameraPreview.java.
 // Antes -hasta el 17-12-2026-: «entero es la LINEA de abajo -CameraXView.java- y las tres líneas de RESGUARDOS
@@ -147,6 +160,32 @@ export const RESGUARDOS_CAPA = [
   }
 ]
 
+// -subtítulos y color, 24-12-2026, parte 1- El cero verdadero del video, en CameraXView.java -ver la cabecera-. Las
+// tres van «antes» de su ancla, con su misma sangría: el campo junto al de la grabación en curso, la vuelta a
+// Long.MAX_VALUE en startRecordVideo justo antes de armar el oyente, y la cuenta como primera cosa del oyente.
+// La hora es System.currentTimeMillis(), el mismo reloj que Date.now() en la página.
+export const CAMPO_CERO = 'sigoCeroDelVideoEpochMs'
+export const CERO_DEL_VIDEO = [
+  {
+    ancla: 'private Recording currentRecording;',
+    lugar: 'antes',
+    linea: `public static volatile long ${CAMPO_CERO} = Long.MAX_VALUE; ${MARCA}`
+  },
+  {
+    ancla: '// Create recording event listener',
+    lugar: 'antes',
+    linea: `${CAMPO_CERO} = Long.MAX_VALUE; ${MARCA}`
+  },
+  {
+    ancla: 'if (videoRecordEvent instanceof VideoRecordEvent.Start) {',
+    lugar: 'antes',
+    linea: 'if (videoRecordEvent instanceof VideoRecordEvent.Status) { ' +
+      'long sigoNs = videoRecordEvent.getRecordingStats().getRecordedDurationNanos(); ' +
+      'if (sigoNs > 0) { long sigoCero = System.currentTimeMillis() - sigoNs / 1000000L; ' +
+      `if (sigoCero < ${CAMPO_CERO}) ${CAMPO_CERO} = sigoCero; } } ${MARCA}`
+  }
+]
+
 // Pura, igual que parchar(): devuelve CameraPreview.java con los tres resguardos puestos, o tal cual si ya estaban.
 // Trabaja por líneas y conserva el fin de línea del archivo: con CRLF, la línea nueva también lleva su \r.
 // -17-12-2026- con resguardos y nombre: también pone RESGUARDOS_VISTA en CameraXView.java. Antes:
@@ -210,8 +249,12 @@ export function parcharCamara() {
   // const { texto, cambio } = parchar(original)
   const bitrate = parchar(original)
   const vista = parcharPreview(bitrate.texto, RESGUARDOS_VISTA, 'CameraXView.java')
-  const texto = vista.texto
-  const cambio = bitrate.cambio || vista.cambio
+  // -subtítulos y color, 24-12-2026- Y el cero verdadero del video, en el mismo archivo. Antes:
+  // const texto = vista.texto
+  // const cambio = bitrate.cambio || vista.cambio
+  const ceroVideo = parcharPreview(vista.texto, CERO_DEL_VIDEO, 'CameraXView.java')
+  const texto = ceroVideo.texto
+  const cambio = bitrate.cambio || vista.cambio || ceroVideo.cambio
   const originalPreview = fs.readFileSync(ARCHIVO_PREVIEW, 'utf8')
   // -apertura, 22-12-2026- Los tres resguardos y después el de la capa de la página, en el mismo archivo. Antes:
   // const preview = parcharPreview(originalPreview)
@@ -227,6 +270,9 @@ export function parcharCamara() {
   console.log(vista.cambio
     ? 'Cámara: CameraXView.java queda con el resguardo del cambio de proporción -parchado-'
     : 'Cámara: CameraXView.java ya tiene el resguardo del cambio de proporción')
+  console.log(ceroVideo.cambio
+    ? 'Cámara: CameraXView.java queda midiendo el cero verdadero del video -parchado-'
+    : 'Cámara: CameraXView.java ya mide el cero verdadero del video')
   // -apertura, 22-12-2026- Antes: console.log(preview.cambio
   console.log(tres.cambio
     ? 'Cámara: CameraPreview.java queda con los tres resguardos de cámara apagada -parchado-'

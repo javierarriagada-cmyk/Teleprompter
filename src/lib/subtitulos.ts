@@ -2,6 +2,8 @@ import leven from 'leven'
 import { leerCorpus } from './repetidor'
 // -G6- Antes: import { tokenizarGuion } from './seguidor' -el seguidor viejo salió; los tokens viven aparte-
 import { tokenizarGuion } from './tokensGuion'
+// -subtítulos y color, 24-12-2026, parte 1- La línea «# desfase de la camara (ms)» de la cabecera.
+import { desfaseDelRegistro } from './desfaseCamara'
 
 // LOS SUBTITULOS DE UNA TOMA, ARMADOS CON EL GUION Y EL RELOJ DEL RECONOCEDOR.
 // 24-09-2026.
@@ -147,19 +149,25 @@ function parecido(a: string, b: string): number {
 type Oida = { w: string; a: number; b: number }
 type Calce = { ms: number; token: number }
 
+// -subtítulos y color, 24-12-2026, parte 1- Las horas del registro llevan el cero del PEDIDO de grabar; el video
+// empieza d ms después -la línea «# desfase de la camara (ms)», desfaseCamara.ts-. Se resta aquí, al leer: las
+// filas del registro quedan como están, y una toma de antes, sin la línea, da d = 0 y se arma como siempre.
 function leerOidasYCalces(registro: string): { oidas: Oida[]; calces: Calce[] } {
   const oidas: Oida[] = []
   const calces: Calce[] = []
+  const d = desfaseDelRegistro(registro)
   for (const linea of registro.split(/\r?\n/)) {
     if (linea.startsWith('#')) continue
     const c = linea.split('\t')
     if (c.length < 3) continue
     if (c[1] === 'palabras' && c[2].startsWith('FINAL')) {
-      for (const m of c[2].matchAll(/(\S+)@(-?\d+)-(-?\d+)/g)) oidas.push({ w: norm(m[1]), a: +m[2], b: +m[3] })
+      // Antes: for (const m of ...) oidas.push({ w: norm(m[1]), a: +m[2], b: +m[3] })
+      for (const m of c[2].matchAll(/(\S+)@(-?\d+)-(-?\d+)/g)) oidas.push({ w: norm(m[1]), a: +m[2] - d, b: +m[3] - d })
     } else if (c[1] === 'calce') {
       // "token N: ..." = el seguidor llego hasta la palabra N, contando desde 0.
       const m = c[2].match(/^token (\d+):/)
-      if (m) calces.push({ ms: +c[0], token: +m[1] })
+      // Antes: if (m) calces.push({ ms: +c[0], token: +m[1] })
+      if (m) calces.push({ ms: +c[0] - d, token: +m[1] })
     }
   }
   return { oidas, calces }

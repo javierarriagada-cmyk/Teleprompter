@@ -172,3 +172,11 @@
 #   -if class androidx.credentials.CredentialManager
 #   -keep class androidx.credentials.playservices.CredentialProviderPlayServicesImpl { *; }
 # scripts/revisarR8.mjs comprueba en el mapping que la clase quede con su nombre.
+# EL CERO DEL VIDEO -subtítulos y color, 24-12-2026, parte 1-. scripts/parcharCamara.mjs le pone a CameraXView del
+# plugin de la cámara el campo sigoCeroDelVideoEpochMs, y CamaraNativaPlugin.ceroDelVideo lo lee POR REFLEXIÓN, con
+# su nombre -así un armado sin el parche compila igual-. Si R8 lo renombra o lo quita, la lectura da null y los
+# subtítulos vuelven a salir tarde solo en Play. scripts/revisarR8.mjs lo comprueba en el mapping.
+-keepclassmembers class app.capgo.capacitor.camera.preview.CameraXView {
+    public static volatile long sigoCeroDelVideoEpochMs;
+}
+-keepnames class app.capgo.capacitor.camera.preview.CameraXView

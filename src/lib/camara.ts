@@ -82,6 +82,10 @@ export interface CamaraNativaPlugin {
   vigilarRecursos(options: { camara: boolean }): Promise<{ camara: boolean; microfono: boolean }>
   soltarRecursos(): Promise<void>
   addListener(evento: 'recursoPerdido', cb: (d: { recurso: 'camara' | 'microfono'; motivo: string }) => void): Promise<{ remove: () => Promise<void> }>
+  // -subtítulos y color, 24-12-2026, parte 1- El cero verdadero de la última grabación, en epoch ms: el menor
+  // «llegada del aviso Status menos lo grabado» que vio CameraXView.java -scripts/parcharCamara.mjs-. null sin dato.
+  // Un APK viejo no lo tiene: "not implemented".
+  ceroDelVideo(): Promise<{ cero: number | null }>
 }
 
 // Un solo registerPlugin. PruebaCamaraNativaView importa este mismo
@@ -252,6 +256,15 @@ export async function cortarGrabacionVideo(): Promise<string | null> {
     ultimoErrorCorte = e instanceof Error ? e.message : String(e)
     return null
   }
+}
+
+// -subtítulos y color, 24-12-2026, parte 1- El cero verdadero del video que se acaba de cortar -desfaseCamara.ts-.
+// null si la cámara no lo midió. Si el nativo rechaza -un APK sin el método-, el error sube: tomaVideo lo dice y
+// usa 0.
+export async function ceroDelVideo(): Promise<number | null> {
+  const r = await CamaraNativa.ceroDelVideo()
+  const cero = r ? r.cero : null
+  return typeof cero === 'number' && Number.isFinite(cero) ? cero : null
 }
 
 export function grabacionNativaEnCurso(): boolean {
