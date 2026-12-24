@@ -15,19 +15,45 @@
 //
 // "Piel suave" y la viñeta NO van en esta tarea -corrección del 02-10-2026 del plan-: primero los
 // seis tonos, y Javier los mira en su cara.
+//
+// -subtítulos y color, 24-12-2026, parte 3- COLOR CON INTENSIDAD. Los tonos pasan a ser Natural, Luminoso, Cálido, Cine,
+// Vivo y B/N: Luminoso reemplaza a Suave y Cine a Frío. Sus números están en tonos.json -del encargo, no se afinan-:
+// una matriz de 3 filas de 4 y tres curvas de 33 puntos. Con la intensidad i de 0 a 1:
+//     salida = entrada + i × (curva(recorte(matriz × entrada)) − entrada)
+// En el visor es UN filtro SVG por tono -filtroSvgDe-: feColorMatrix, feComponentTransfer de tipo table y feComposite
+// arithmetic con la toma original, todo en sRGB; sirve en el WebView 81. Al guardar, la receta lleva tono, matriz,
+// curvas e intensidad, y Java arma con eso un cubo de 33 -CuboDeColor.java- que aplica SingleColorLut de Media3.
+// Cada tono parte en 75; en 0 es lo mismo que Natural y la toma se copia sin recodificar.
 import type { ClaveTexto } from '../textos'
+import TONOS_JSON from './tonos.json'
 
-export type TonoFiltro = 'natural' | 'calido' | 'frio' | 'vivo' | 'suave' | 'bn'
-// -tarea 96- Sin pielSuave: el plan la ponía en el tipo -4.2-, y queda para su propia tarea.
-export type FiltroToma = { version: 1; tono: TonoFiltro }
+// -subtítulos y color, 24-12-2026, parte 3- Antes:
+// export type TonoFiltro = 'natural' | 'calido' | 'frio' | 'vivo' | 'suave' | 'bn'
+// // -tarea 96- Sin pielSuave: el plan la ponía en el tipo -4.2-, y queda para su propia tarea.
+// export type FiltroToma = { version: 1; tono: TonoFiltro }
+//
+// // El orden es el de la tira del visor.
+// export const TONOS: Array<{ valor: TonoFiltro; clave: ClaveTexto }> = [
+//   { valor: 'natural', clave: 'filtroNatural' },
+//   { valor: 'calido', clave: 'filtroCalido' },
+//   { valor: 'frio', clave: 'filtroFrio' },
+//   { valor: 'vivo', clave: 'filtroVivo' },
+//   { valor: 'suave', clave: 'filtroSuave' },
+//   { valor: 'bn', clave: 'filtroBN' }
+// ]
+export type TonoFiltro = 'natural' | 'luminoso' | 'calido' | 'cine' | 'vivo' | 'bn'
+// La intensidad, de 0 a 100 de 5 en 5 -la barra del visor-. Cada tono parte en 75.
+export type FiltroToma = { version: 1; tono: TonoFiltro; intensidad: number }
+export const INTENSIDAD_INICIAL = 75
+export const PASO_INTENSIDAD = 5
 
 // El orden es el de la tira del visor.
 export const TONOS: Array<{ valor: TonoFiltro; clave: ClaveTexto }> = [
   { valor: 'natural', clave: 'filtroNatural' },
+  { valor: 'luminoso', clave: 'filtroLuminoso' },
   { valor: 'calido', clave: 'filtroCalido' },
-  { valor: 'frio', clave: 'filtroFrio' },
+  { valor: 'cine', clave: 'filtroCine' },
   { valor: 'vivo', clave: 'filtroVivo' },
-  { valor: 'suave', clave: 'filtroSuave' },
   { valor: 'bn', clave: 'filtroBN' }
 ]
 
@@ -59,81 +85,134 @@ export function componer(a: Matriz4x5, b: Matriz4x5): Matriz4x5 {
   return r
 }
 
-// LAS PIEZAS, de las fórmulas del W3C -Filter Effects Module Level 1-:
-//   - saturate(s): https://www.w3.org/TR/filter-effects-1/#saturateEquivalent -la matriz de
-//     feColorMatrix type="saturate"-.
-//   - grayscale(1): https://www.w3.org/TR/filter-effects-1/#grayscaleEquivalent, con amount 1: las tres
-//     filas valen 0.2126 / 0.7152 / 0.0722 -luma BT.709-.
-//   - contrast(c): https://www.w3.org/TR/filter-effects-1/#contrastEquivalent -feComponentTransfer
-//     linear, slope c, intercept 0.5 - 0.5·c-; como matriz, c en la diagonal y 0.5 - 0.5·c de
-//     desplazamiento.
-//   - escalas por canal: la diagonal de feColorMatrix -lo mismo que RgbAdjustment de Media3-.
-//   - brillo +b: el desplazamiento de feColorMatrix -la última columna-. OJO: brightness() de CSS es una
-//     MULTIPLICACIÓN -slope-; el plan pide "brillo +0,03", que SUMA, como Brightness de Media3 -plan 3,
-//     sección 2-. Por eso no se usa brightness() de CSS sino el desplazamiento.
-function saturar(s: number): Matriz4x5 {
-  return [
-    0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s, 0, 0,
-    0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s, 0, 0,
-    0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s, 0, 0,
-    0, 0, 0, 1, 0
-  ]
+// -subtítulos y color, 24-12-2026, parte 3- Las piezas del W3C y los seis de partida del plan 3 ya no arman los tonos:
+// sus números vienen de tonos.json. Antes:
+// // LAS PIEZAS, de las fórmulas del W3C -Filter Effects Module Level 1-:
+// //   - saturate(s): https://www.w3.org/TR/filter-effects-1/#saturateEquivalent -la matriz de
+// //     feColorMatrix type="saturate"-.
+// //   - grayscale(1): https://www.w3.org/TR/filter-effects-1/#grayscaleEquivalent, con amount 1: las tres
+// //     filas valen 0.2126 / 0.7152 / 0.0722 -luma BT.709-.
+// //   - contrast(c): https://www.w3.org/TR/filter-effects-1/#contrastEquivalent -feComponentTransfer
+// //     linear, slope c, intercept 0.5 - 0.5·c-; como matriz, c en la diagonal y 0.5 - 0.5·c de
+// //     desplazamiento.
+// //   - escalas por canal: la diagonal de feColorMatrix -lo mismo que RgbAdjustment de Media3-.
+// //   - brillo +b: el desplazamiento de feColorMatrix -la última columna-. OJO: brightness() de CSS es una
+// //     MULTIPLICACIÓN -slope-; el plan pide "brillo +0,03", que SUMA, como Brightness de Media3 -plan 3,
+// //     sección 2-. Por eso no se usa brightness() de CSS sino el desplazamiento.
+// function saturar(s: number): Matriz4x5 {
+//   return [
+//     0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s, 0, 0,
+//     0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s, 0, 0,
+//     0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s, 0, 0,
+//     0, 0, 0, 1, 0
+//   ]
+// }
+// const GRISES: Matriz4x5 = [
+//   0.2126, 0.7152, 0.0722, 0, 0,
+//   0.2126, 0.7152, 0.0722, 0, 0,
+//   0.2126, 0.7152, 0.0722, 0, 0,
+//   0, 0, 0, 1, 0
+// ]
+// function contrastar(c: number): Matriz4x5 {
+//   const d = 0.5 - 0.5 * c
+//   return [
+//     c, 0, 0, 0, d,
+//     0, c, 0, 0, d,
+//     0, 0, c, 0, d,
+//     0, 0, 0, 1, 0
+//   ]
+// }
+// function escalar(r: number, g: number, b: number): Matriz4x5 {
+//   return [
+//     r, 0, 0, 0, 0,
+//     0, g, 0, 0, 0,
+//     0, 0, b, 0, 0,
+//     0, 0, 0, 1, 0
+//   ]
+// }
+// function aclarar(b: number): Matriz4x5 {
+//   return [
+//     1, 0, 0, 0, b,
+//     0, 1, 0, 0, b,
+//     0, 0, 1, 0, b,
+//     0, 0, 0, 1, 0
+//   ]
+// }
+//
+// // LOS SEIS, con los números de PARTIDA del plan -plan 3, 4.1; se afinan en el moto g86 con tomas
+// // reales, P4-. El orden de cada composición es el de CSS -filter: saturate(1.25) contrast(1.08) aplica
+// // primero saturate-.
+// export function matrizDeTono(t: TonoFiltro): Matriz4x5 {
+//   switch (t) {
+//     case 'calido':
+//       // Más rojo, menos azul.
+//       return escalar(1.06, 1.0, 0.92)
+//     case 'frio':
+//       // Menos rojo, más azul.
+//       return escalar(0.94, 1.0, 1.06)
+//     case 'vivo':
+//       // Más color y un poco más de contraste.
+//       return componer(contrastar(1.08), saturar(1.25))
+//     case 'suave':
+//       // Menos contraste y un poco más de luz.
+//       return componer(aclarar(0.03), contrastar(0.92))
+//     case 'bn':
+//       return GRISES.slice()
+//     case 'natural':
+//     default:
+//       return IDENTIDAD.slice()
+//   }
+// }
+
+// LOS NÚMEROS DE CADA TONO, de tonos.json -no se afinan-. Natural es la identidad, sin curva.
+type DatosTono = { matriz: number[]; curvas: number[][] }
+const DATOS = (TONOS_JSON as unknown as { tonos: Record<Exclude<TonoFiltro, 'natural'>, DatosTono> }).tonos
+export function datosDeTono(t: TonoFiltro): DatosTono | null {
+  return t === 'natural' ? null : DATOS[t] || null
 }
-const GRISES: Matriz4x5 = [
-  0.2126, 0.7152, 0.0722, 0, 0,
-  0.2126, 0.7152, 0.0722, 0, 0,
-  0.2126, 0.7152, 0.0722, 0, 0,
-  0, 0, 0, 1, 0
-]
-function contrastar(c: number): Matriz4x5 {
-  const d = 0.5 - 0.5 * c
+
+// La matriz de un tono como la 4x5 de feColorMatrix -las 3 filas de 4 de tonos.json, con el alfa que no cambia-.
+// Natural: la identidad.
+export function matrizDeTono(t: TonoFiltro): Matriz4x5 {
+  const d = datosDeTono(t)
+  if (!d) return IDENTIDAD.slice()
+  const m = d.matriz
   return [
-    c, 0, 0, 0, d,
-    0, c, 0, 0, d,
-    0, 0, c, 0, d,
-    0, 0, 0, 1, 0
-  ]
-}
-function escalar(r: number, g: number, b: number): Matriz4x5 {
-  return [
-    r, 0, 0, 0, 0,
-    0, g, 0, 0, 0,
-    0, 0, b, 0, 0,
-    0, 0, 0, 1, 0
-  ]
-}
-function aclarar(b: number): Matriz4x5 {
-  return [
-    1, 0, 0, 0, b,
-    0, 1, 0, 0, b,
-    0, 0, 1, 0, b,
+    m[0], m[1], m[2], 0, m[3],
+    m[4], m[5], m[6], 0, m[7],
+    m[8], m[9], m[10], 0, m[11],
     0, 0, 0, 1, 0
   ]
 }
 
-// LOS SEIS, con los números de PARTIDA del plan -plan 3, 4.1; se afinan en el moto g86 con tomas
-// reales, P4-. El orden de cada composición es el de CSS -filter: saturate(1.25) contrast(1.08) aplica
-// primero saturate-.
-export function matrizDeTono(t: TonoFiltro): Matriz4x5 {
-  switch (t) {
-    case 'calido':
-      // Más rojo, menos azul.
-      return escalar(1.06, 1.0, 0.92)
-    case 'frio':
-      // Menos rojo, más azul.
-      return escalar(0.94, 1.0, 1.06)
-    case 'vivo':
-      // Más color y un poco más de contraste.
-      return componer(contrastar(1.08), saturar(1.25))
-    case 'suave':
-      // Menos contraste y un poco más de luz.
-      return componer(aclarar(0.03), contrastar(0.92))
-    case 'bn':
-      return GRISES.slice()
-    case 'natural':
-    default:
-      return IDENTIDAD.slice()
-  }
+const sujetar = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
+
+// La curva de 33 puntos con interpolación lineal, como feComponentTransfer type="table" -W3C Filter Effects 1,
+// 15.10.2- y como el cubo de CuboDeColor.java.
+export function curvaEn(curva: number[], v: number): number {
+  const n = curva.length - 1
+  const x = sujetar(v) * n
+  const k = Math.min(n - 1, Math.floor(x))
+  return curva[k] + (x - k) * (curva[k + 1] - curva[k])
+}
+
+// EL COLOR DE UN TONO, en la escala 0..1: salida = entrada + i × (curva(recorte(matriz × entrada)) − entrada). La
+// misma cuenta que hace el filtro SVG del visor y que CuboDeColor.exacto en Java.
+export function colorConTono(t: TonoFiltro, rgb: [number, number, number], intensidad01: number): [number, number, number] {
+  const d = datosDeTono(t)
+  if (!d) return [rgb[0], rgb[1], rgb[2]]
+  const m = d.matriz
+  const sale = [0, 1, 2].map((i) => {
+    const mezclado = sujetar(m[i * 4] * rgb[0] + m[i * 4 + 1] * rgb[1] + m[i * 4 + 2] * rgb[2] + m[i * 4 + 3])
+    return rgb[i] + intensidad01 * (curvaEn(d.curvas[i], mezclado) - rgb[i])
+  })
+  return [sale[0], sale[1], sale[2]]
+}
+
+// La intensidad de la barra, sujeta a 0..100 y de 5 en 5.
+export function intensidadValida(n: unknown): number {
+  const v = typeof n === 'number' && Number.isFinite(n) ? n : INTENSIDAD_INICIAL
+  return Math.max(0, Math.min(100, Math.round(v / PASO_INTENSIDAD) * PASO_INTENSIDAD))
 }
 
 // Para el visor: los 20 números por filas, separados por espacio. Se redondea a 6 decimales para que
@@ -170,14 +249,18 @@ export function matrizParaMedia3(m: Matriz4x5): number[] {
 }
 
 // Natural, o nada: el camino de hoy -copia si no hay subtítulos ni pausas-.
+// -parte 3- También un tono en intensidad 0: es lo mismo que Natural y la toma se copia sin recodificar. Antes:
+// return !f || f.tono === 'natural'
+// Un tono que ya no existe -Suave o Frío de una toma vieja- también cuenta como Natural.
 export function esNeutro(f: FiltroToma | null | undefined): boolean {
-  return !f || f.tono === 'natural'
+  return !f || f.tono === 'natural' || !esTono(f.tono) || intensidadValida(f.intensidad) === 0
 }
 
 // SE RECUERDA COMO EL ESTILO DE SUBTÍTULOS -estiloSubtituloGuardado, lib/subtitulos.ts-: comodidad de
 // este teléfono, no un dato. Si no hay o es basura, Natural.
 const CLAVE_FILTRO = 'sigo_filtro'
-export const FILTRO_NATURAL: FiltroToma = { version: 1, tono: 'natural' }
+// -parte 3- Antes: export const FILTRO_NATURAL: FiltroToma = { version: 1, tono: 'natural' }
+export const FILTRO_NATURAL: FiltroToma = { version: 1, tono: 'natural', intensidad: INTENSIDAD_INICIAL }
 export function esTono(v: unknown): v is TonoFiltro {
   return typeof v === 'string' && TONOS.some((t) => t.valor === v)
 }
@@ -186,7 +269,8 @@ export function filtroGuardado(): FiltroToma {
     const v = localStorage.getItem(CLAVE_FILTRO)
     if (v) {
       const o = JSON.parse(v)
-      if (o && o.version === 1 && esTono(o.tono)) return { version: 1, tono: o.tono }
+      // -parte 3- Con la intensidad. Antes: if (o && o.version === 1 && esTono(o.tono)) return { version: 1, tono: o.tono }
+      if (o && o.version === 1 && esTono(o.tono)) return { version: 1, tono: o.tono, intensidad: intensidadValida(o.intensidad) }
     }
   } catch (e) {
     // basura o sin localStorage: Natural
@@ -195,16 +279,42 @@ export function filtroGuardado(): FiltroToma {
 }
 export function guardarFiltro(f: FiltroToma): void {
   try {
-    localStorage.setItem(CLAVE_FILTRO, JSON.stringify({ version: 1, tono: f.tono }))
+    // -parte 3- Antes: localStorage.setItem(CLAVE_FILTRO, JSON.stringify({ version: 1, tono: f.tono }))
+    localStorage.setItem(CLAVE_FILTRO, JSON.stringify({ version: 1, tono: f.tono, intensidad: intensidadValida(f.intensidad) }))
   } catch (e) {
     // sin localStorage no se recuerda: no pasa nada
   }
 }
 
 // El id del <filter> SVG de cada tono -FiltrosSvg, SelectorFiltro.tsx-. Natural no tiene: va sin filtro.
+// -parte 3- El de cada tono es el de las miniaturas, siempre al 75. El del video lleva su intensidad en el id
+// -idFiltroVideo-: cambiar la barra cambia el id, y el WebView vuelve a armar el filtro al tiro. Antes:
+// export function idFiltroSvg(t: TonoFiltro): string {
+//   return `filtro-sigo-${t}`
+// }
+// export function filtroCss(t: TonoFiltro): string | undefined {
+//   return t === 'natural' ? undefined : `url(#${idFiltroSvg(t)})`
+// }
 export function idFiltroSvg(t: TonoFiltro): string {
   return `filtro-sigo-${t}`
 }
-export function filtroCss(t: TonoFiltro): string | undefined {
-  return t === 'natural' ? undefined : `url(#${idFiltroSvg(t)})`
+export function idFiltroVideo(t: TonoFiltro, intensidad: number): string {
+  return `filtro-sigo-video-${t}-${intensidadValida(intensidad)}`
+}
+// Sin intensidad: el de la miniatura. Natural, o 0, va sin filtro.
+export function filtroCss(t: TonoFiltro, intensidad?: number): string | undefined {
+  if (t === 'natural') return undefined
+  if (intensidad === undefined) return `url(#${idFiltroSvg(t)})`
+  if (intensidadValida(intensidad) === 0) return undefined
+  return `url(#${idFiltroVideo(t, intensidad)})`
+}
+
+// LO QUE LLEVA EL FILTRO SVG DE UN TONO: los 20 números de feColorMatrix, las tres tablas de feComponentTransfer y los
+// coeficientes de feComposite arithmetic -k2 lo filtrado, k3 la toma original: k2 + k3 = 1-. null para Natural.
+export function filtroSvgDe(t: TonoFiltro, intensidad: number): { matriz: string; tablas: [string, string, string]; k2: number; k3: number } | null {
+  const d = datosDeTono(t)
+  if (!d) return null
+  const i = intensidadValida(intensidad) / 100
+  const tabla = (c: number[]) => c.map((n) => String(Math.round(n * 1e6) / 1e6)).join(' ')
+  return { matriz: valoresFeColorMatrix(matrizDeTono(t)), tablas: [tabla(d.curvas[0]), tabla(d.curvas[1]), tabla(d.curvas[2])], k2: i, k3: Math.round((1 - i) * 1e6) / 1e6 }
 }

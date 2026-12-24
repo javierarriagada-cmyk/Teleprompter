@@ -1,6 +1,7 @@
 import React from 'react'
 import { hapticaSeleccion } from '../haptica'
-import { TONOS, TonoFiltro, matrizDeTono, valoresFeColorMatrix, idFiltroSvg, filtroCss } from '../lib/filtros'
+// -subtítulos y color, 24-12-2026, parte 3- Antes: import { TONOS, TonoFiltro, matrizDeTono, valoresFeColorMatrix, idFiltroSvg, filtroCss } from '../lib/filtros'
+import { TONOS, TonoFiltro, idFiltroSvg, idFiltroVideo, filtroCss, filtroSvgDe, INTENSIDAD_INICIAL, PASO_INTENSIDAD, intensidadValida } from '../lib/filtros'
 import { t, useTextos } from '../textos'
 import { IconoFiltro } from './IconosApp'
 import { srcDeRuta } from './TiraGrabaciones'
@@ -33,15 +34,50 @@ import { destinoDelCuadro, elegirCuadro, msDelCuadro } from '../lib/miniaturaFil
 // = sRGB: la matriz opera sobre los valores con gamma, como Media3 con WORKING_COLOR_SPACE_DEFAULT
 // -lib/filtros.ts, matrizParaMedia3-. Medido en el moto g86 por Claude el 05-10-2026: sobre el <video>
 // del WebView se ve, detenido y reproduciendo.
-export function FiltrosSvg() {
+// -subtítulos y color, 24-12-2026, parte 3- UN SOLO FILTRO SVG POR TONO, con la intensidad: feColorMatrix -la matriz,
+// con su recorte a 0..1-, feComponentTransfer de tipo table -las tres curvas de 33 puntos- y feComposite arithmetic
+// con la toma original -SourceGraphic-: k2 lo filtrado y k3 = 1 - k2 la toma. Todo en sRGB, como antes. Son piezas de
+// SVG 1.1: sirven en el WebView 81. Uno por tono para las miniaturas, siempre al 75; y el del video, con su tono y su
+// intensidad en el id -idFiltroVideo-: mover la barra cambia el id y el video cambia al tiro. Antes:
+// export function FiltrosSvg() {
+//   return (
+//     <svg className="filtros-svg" aria-hidden="true" focusable="false" width="0" height="0">
+//       <defs>
+//         {TONOS.filter((x) => x.valor !== 'natural').map((x) => (
+//           <filter key={x.valor} id={idFiltroSvg(x.valor)} colorInterpolationFilters="sRGB">
+//             <feColorMatrix type="matrix" values={valoresFeColorMatrix(matrizDeTono(x.valor))} />
+//           </filter>
+//         ))}
+//       </defs>
+//     </svg>
+//   )
+// }
+function FiltroSvg({ id, tono, intensidad }: { id: string; tono: TonoFiltro; intensidad: number }) {
+  const f = filtroSvgDe(tono, intensidad)
+  if (!f) return null
+  return (
+    <filter id={id} colorInterpolationFilters="sRGB" x="0" y="0" width="1" height="1">
+      <feColorMatrix type="matrix" values={f.matriz} result="mezcla" />
+      <feComponentTransfer in="mezcla" result="curva">
+        <feFuncR type="table" tableValues={f.tablas[0]} />
+        <feFuncG type="table" tableValues={f.tablas[1]} />
+        <feFuncB type="table" tableValues={f.tablas[2]} />
+      </feComponentTransfer>
+      <feComposite in="curva" in2="SourceGraphic" operator="arithmetic" k1={0} k2={f.k2} k3={f.k3} k4={0} />
+    </filter>
+  )
+}
+
+export function FiltrosSvg({ tono, intensidad }: { tono?: TonoFiltro; intensidad?: number } = {}) {
   return (
     <svg className="filtros-svg" aria-hidden="true" focusable="false" width="0" height="0">
       <defs>
         {TONOS.filter((x) => x.valor !== 'natural').map((x) => (
-          <filter key={x.valor} id={idFiltroSvg(x.valor)} colorInterpolationFilters="sRGB">
-            <feColorMatrix type="matrix" values={valoresFeColorMatrix(matrizDeTono(x.valor))} />
-          </filter>
+          <FiltroSvg key={x.valor} id={idFiltroSvg(x.valor)} tono={x.valor} intensidad={INTENSIDAD_INICIAL} />
         ))}
+        {tono && tono !== 'natural' && intensidad !== undefined && intensidadValida(intensidad) > 0 && (
+          <FiltroSvg key="video" id={idFiltroVideo(tono, intensidad)} tono={tono} intensidad={intensidad} />
+        )}
       </defs>
     </svg>
   )
@@ -86,6 +122,8 @@ function dibujar(c: HTMLCanvasElement, fuente: CanvasImageSource, fw: number, fh
 export function SelectorFiltro({
   tono,
   onCambiar,
+  intensidad = INTENSIDAD_INICIAL,
+  onIntensidad,
   video,
   ruta,
   poster,
@@ -95,6 +133,9 @@ export function SelectorFiltro({
 }: {
   tono: TonoFiltro
   onCambiar: (t: TonoFiltro) => void
+  // -subtítulos y color, parte 3- De 0 a 100, de 5 en 5. Sin onIntensidad no hay barra.
+  intensidad?: number
+  onIntensidad?: (n: number) => void
   // El <video> del visor: solo para saber currentTime. El cuadro no se lee de acá.
   video: HTMLVideoElement | null
   // La toma, para pedir el cuadro al nativo. El destino es el mismo archivo cada vez.
@@ -139,7 +180,8 @@ export function SelectorFiltro({
     <div className="selector-subtitulos selector-filtro">
       {/* Los filtros SVG viven aquí: el selector está siempre que el video lleva filtro -toma sin
           guardar-, de pie y de lado. Fuera de flujo -position absolute-: no ocupa lugar. */}
-      <FiltrosSvg />
+      {/* -parte 3- Con el filtro del video, en su intensidad. Antes: <FiltrosSvg /> */}
+      <FiltrosSvg tono={tono} intensidad={intensidad} />
       {/* El mismo control que Subtítulos -clases boton-subtitulos-, con los tres círculos del filtro. */}
       <button
         type="button"
@@ -188,6 +230,26 @@ export function SelectorFiltro({
             </button>
           ))}
         </div>
+      )}
+      {/* -subtítulos y color, parte 3- LA BARRA «INTENSIDAD», debajo de la tira, con un tono puesto: de 0 a 100 de 5 en
+          5, con el número a la derecha. Al arrastrarla la página no se desplaza -touch-action: none en la barra-. */}
+      {abierto && tono !== 'natural' && onIntensidad && (
+        <label className="intensidad-filtro" data-testid="intensidad-filtro">
+          <span className="intensidad-filtro-nombre">{t('filtroIntensidad')}</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={PASO_INTENSIDAD}
+            value={intensidadValida(intensidad)}
+            disabled={desactivado}
+            aria-label={t('filtroIntensidad')}
+            data-testid="barra-intensidad"
+            onChange={(e) => onIntensidad(intensidadValida(Number(e.currentTarget.value)))}
+            onTouchMove={(e) => e.stopPropagation()}
+          />
+          <span className="intensidad-filtro-valor" data-testid="valor-intensidad">{intensidadValida(intensidad)}</span>
+        </label>
       )}
     </div>
   )

@@ -116,9 +116,13 @@ export const es = {
   filtro: 'Filtro',
   filtroNatural: 'Natural',
   filtroCalido: 'Cálido',
-  filtroFrio: 'Frío',
+  // -subtítulos y color, 24-12-2026, parte 3- Cine reemplaza a Frío. Antes: filtroFrio: 'Frío',
+  filtroCine: 'Cine',
   filtroVivo: 'Vivo',
-  filtroSuave: 'Suave',
+  // -parte 3- Luminoso reemplaza a Suave. Antes: filtroSuave: 'Suave',
+  filtroLuminoso: 'Luminoso',
+  // -parte 3- La barra que aparece debajo de la tira con un tono puesto.
+  filtroIntensidad: 'Intensidad',
   filtroBN: 'B/N',
   // -tarea 87, 04-10-2026- Guardar y compartir -E1-. La posición de los subtítulos y el tiempo
   // estimado se sacaron el mismo día -Javier simplifica la 87-.

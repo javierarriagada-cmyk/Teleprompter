@@ -23,7 +23,8 @@ import { debeMostrarMarcaSubtitulos, abrirMarcaSiCorresponde, marcarComoVista, m
 // EL FILTRO DE LA TOMA -tarea 96-. Ver lib/filtros.ts y SelectorFiltro.tsx.
 import { SelectorFiltro } from './SelectorFiltro'
 // -tomas-largas- Antes: import { filtroGuardado, guardarFiltro, filtroCss, esNeutro, FiltroToma, TonoFiltro } from '../lib/filtros'
-import { FILTRO_NATURAL, filtroCss, esNeutro, FiltroToma, TonoFiltro } from '../lib/filtros'
+// -subtítulos y color, 24-12-2026, parte 3- Con la intensidad. Antes: import { FILTRO_NATURAL, filtroCss, esNeutro, FiltroToma, TonoFiltro } from '../lib/filtros'
+import { FILTRO_NATURAL, filtroCss, esNeutro, FiltroToma, TonoFiltro, INTENSIDAD_INICIAL, intensidadValida } from '../lib/filtros'
 import { cortesDe, aSalidaCercana, aArchivo, duracionFinal, duracionVisible, tramosQueQuedan } from '../lib/tramos'
 // -tomas-largas- Antes: import { recetaDe, TramoMs } from '../lib/recetaExportacion'
 import { recetaDe, caminoDeGuardado, TramoMs } from '../lib/recetaExportacion'
@@ -179,9 +180,14 @@ export default function ReproductorGrabacion({
   const [marcaSub, setMarcaSub] = React.useState(false)
   const anclaSubRef = React.useRef<HTMLDivElement>(null)
   const cambiarFiltro = (tono: TonoFiltro) => {
-    const f: FiltroToma = { version: 1, tono }
+    // -parte 3- Al cambiar de tono, la intensidad vuelve a 75. Antes: const f: FiltroToma = { version: 1, tono }
+    const f: FiltroToma = { version: 1, tono, intensidad: INTENSIDAD_INICIAL }
     setFiltro(f)
     // -tomas-largas- Ya no se recuerda: es de esta toma. Antes: guardarFiltro(f)
+  }
+  // -parte 3- La barra «Intensidad»: el video cambia al tiro, detenido o andando.
+  const cambiarIntensidad = (n: number) => {
+    setFiltro((f) => ({ ...f, intensidad: intensidadValida(n) }))
   }
   // -banco-largo, 17-10-2026- De <id>.palabras.txt, que no se corta y va en todas las versiones; una toma
   // de antes, sin él, del .motor.txt como hasta hoy -textoDeSubtitulos, archivosDeToma.ts-. Antes:
@@ -391,7 +397,8 @@ export default function ReproductorGrabacion({
   // subtitulos quemados: encima no se dibuja nada, o saldrian dos veces.
   const estiloVisible: EstiloSubtitulo = guardada ? 'no' : estilo
   // -tarea 96- Lo mismo con el filtro: la copia de la galería ya lo trae; encima no se aplica nada.
-  const filtroVideo = guardada ? undefined : filtroCss(filtro.tono)
+  // -parte 3- Con la intensidad de la barra. Antes: const filtroVideo = guardada ? undefined : filtroCss(filtro.tono)
+  const filtroVideo = guardada ? undefined : filtroCss(filtro.tono, filtro.intensidad)
   // -tarea 88- Una toma guardada ya quedó cortada en la galería: no lleva cortes.
   const cortes = React.useMemo<TramoMs[]>(() => (guardada ? [] : cortesDe(grabacion)), [guardada, grabacion.pausas, grabacion.duracionMs])
   cortesRef.current = cortes
@@ -577,7 +584,7 @@ export default function ReproductorGrabacion({
       // Antes: conSubtitulos ? guardarEnGaleriaConSubtitulos(...) : guardarEnGaleria(...), siempre.
       // -tarea 96- Con filtro, también la receta, con el filtro. Antes: tramos ? exportarAGaleria(...,
       // recetaDe({ estilo, subtitulos: ..., tramos }), ...).
-      if (conFiltro) console.info('Sigo96', `guardar filtro=${filtro.tono} estilo=${estilo} subtitulos=${conSubtitulos ? subtitulos.length : 0} tramos=${tramos ? tramos.length : 0}`)
+      if (conFiltro) console.info('Sigo96', `guardar filtro=${filtro.tono} intensidad=${filtro.intensidad} estilo=${estilo} subtitulos=${conSubtitulos ? subtitulos.length : 0} tramos=${tramos ? tramos.length : 0}`)
       // -tomas-largas- La decisión, en caminoDeGuardado -recetaExportacion.ts-, la misma de antes.
       // Antes: const res = tramos || conFiltro ? await exportarAGaleria(...) : conSubtitulos ? ... : ...
       // -orden 2, punto 7- marca true sin Sigo+ al guardar. Con Sigo+, como hoy.
@@ -926,6 +933,9 @@ export default function ReproductorGrabacion({
       <SelectorFiltro
         tono={filtro.tono}
         onCambiar={cambiarFiltro}
+        // -parte 3- La intensidad y su barra.
+        intensidad={filtro.intensidad}
+        onIntensidad={cambiarIntensidad}
         video={video}
         ruta={grabacion.ruta}
         poster={grabacion.rutaMiniatura ? srcDeRuta(grabacion.rutaMiniatura) : undefined}
@@ -1171,6 +1181,9 @@ export default function ReproductorGrabacion({
             <SelectorFiltro
               tono={filtro.tono}
               onCambiar={cambiarFiltro}
+              // -parte 3- La intensidad y su barra.
+              intensidad={filtro.intensidad}
+              onIntensidad={cambiarIntensidad}
               video={video}
               ruta={grabacion.ruta}
         poster={grabacion.rutaMiniatura ? srcDeRuta(grabacion.rutaMiniatura) : undefined}

@@ -103,9 +103,13 @@ export const en: Textos = {
   filtro: 'Filter',
   filtroNatural: 'Natural',
   filtroCalido: 'Warm',
-  filtroFrio: 'Cool',
+  // -subtítulos y color, 24-12-2026, parte 3- Cine reemplaza a Frío. Antes: filtroFrio: 'Cool',
+  filtroCine: 'Cinema',
   filtroVivo: 'Vivid',
-  filtroSuave: 'Soft',
+  // -parte 3- Luminoso reemplaza a Suave. Antes: filtroSuave: 'Soft',
+  filtroLuminoso: 'Bright',
+  // -parte 3- La barra que aparece debajo de la tira con un tono puesto.
+  filtroIntensidad: 'Intensity',
   filtroBN: 'B&W',
   // -tarea 87, 04-10-2026- Save and share. The caption position and the estimated time were
   // removed the same day.

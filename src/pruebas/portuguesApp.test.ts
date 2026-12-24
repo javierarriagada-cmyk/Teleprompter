@@ -23,7 +23,10 @@ const IGUALES_PERMITIDOS: Record<string, string> = {
   subtitulosEditorial: '«Editorial» se escribe igual en los tres',
   filtro: '«Filtro» se escribe igual en portugues',
   filtroNatural: '«Natural» se escribe igual en los tres',
-  filtroSuave: '«Suave» se escribe igual en portugues',
+  // -subtítulos y color, parte 3- Suave ya no está: lo reemplaza Luminoso. Antes:
+  // filtroSuave: '«Suave» se escribe igual en portugues',
+  filtroLuminoso: '«Luminoso» se escribe igual en portugues',
+  filtroCine: '«Cinema» se escribe igual en inglés y portugués',
   cancelar: '«Cancelar» es el boton de Android en pt-BR',
   letraNegrita: 'N de Negrito, como la N de Negrita',
   verde: '«Verde» se escribe igual en portugues',

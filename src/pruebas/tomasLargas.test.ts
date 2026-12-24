@@ -23,7 +23,10 @@ describe('tomas largas: guardar sin elegir nada es copiar', () => {
   test('subtítulos elegidos: por subtítulos; pausas o un filtro que no es Natural: por la receta', () => {
     expect(caminoDeGuardado({ estilo: 'limpio', subtitulos: sub })).toBe('subtitulos')
     expect(caminoDeGuardado({ estilo: 'no', subtitulos: [], tramos: [{ desdeMs: 0, hastaMs: 500 }] })).toBe('receta')
-    expect(caminoDeGuardado({ estilo: 'no', subtitulos: [], filtro: { version: 1, tono: 'bn' } })).toBe('receta')
-    expect(esCopia(recetaDe({ estilo: 'no', subtitulos: [], filtro: { version: 1, tono: 'bn' } }))).toBe(false)
+    // -subtítulos y color, parte 3- El filtro lleva su intensidad. Antes:
+    // expect(caminoDeGuardado({ estilo: 'no', subtitulos: [], filtro: { version: 1, tono: 'bn' } })).toBe('receta')
+    // expect(esCopia(recetaDe({ estilo: 'no', subtitulos: [], filtro: { version: 1, tono: 'bn' } }))).toBe(false)
+    expect(caminoDeGuardado({ estilo: 'no', subtitulos: [], filtro: { version: 1, tono: 'bn', intensidad: 75 } })).toBe('receta')
+    expect(esCopia(recetaDe({ estilo: 'no', subtitulos: [], filtro: { version: 1, tono: 'bn', intensidad: 75 } }))).toBe(false)
   })
 })

@@ -3,6 +3,9 @@ package com.sigoteleprompter.app;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.effect.RgbMatrix;
 
+// Antes -hasta el 24-12-2026, subtítulos y color, parte 3-: el filtro de la toma al guardar. Ya no se usa: su lugar en
+// ExportadorDeTomas.efectosDeVideo lo ocupa SingleColorLut con el cubo de CuboDeColor -el tono con su intensidad-. Queda
+// como historia, con su lectura de Media3, que sigue valiendo para la cuenta en valores con gamma.
 // EL FILTRO DE LA TOMA AL GUARDAR -tarea 96, 05-10-2026, plan 3, 4.5-. Una matriz de color fija, la
 // misma del visor: la arma la app -src/lib/filtros.ts, matrizParaMedia3- y llega en la receta. Aquí no
 // hay nombres de tonos ni cuentas: se devuelven los 16 números tal cual.

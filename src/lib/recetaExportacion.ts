@@ -11,7 +11,8 @@
 // su tono y su matriz para Media3 -lib/filtros.ts, matrizParaMedia3-. Natural sigue en null y el camino
 // de hoy no cambia.
 import type { EstiloSubtitulo, Subtitulo } from './subtitulos'
-import { esNeutro, matrizDeTono, matrizParaMedia3, type FiltroToma, type TonoFiltro } from './filtros'
+// -subtítulos y color, 24-12-2026, parte 3- Antes: import { esNeutro, matrizDeTono, matrizParaMedia3, type FiltroToma, type TonoFiltro } from './filtros'
+import { esNeutro, datosDeTono, intensidadValida, type FiltroToma, type TonoFiltro } from './filtros'
 
 // -tarea 88, 04-10-2026- Los tramos ya se usan: los que QUEDAN de una toma con pausas -tramos.ts,
 // tramosQueQuedan-, en el reloj del archivo. Antes: "plan 2; aquí siempre null".
@@ -29,7 +30,17 @@ export type RecetaExportacion = {
   // Antes: filtro: null // plan 3; en esta tarea, siempre null. Su forma la define el plan 3: no se inventa
   filtro: FiltroReceta | null
 }
-export type FiltroReceta = { tono: TonoFiltro; matriz: number[] }
+// -subtítulos y color, 24-12-2026, parte 3- EL COLOR CON INTENSIDAD: la matriz de 3 filas de 4 y las tres curvas de
+// 33 puntos de tonos.json, y la intensidad de 0 a 1 -la barra va de 0 a 100-. CuboDeColor.java arma con eso el cubo
+// de 33 que aplica SingleColorLut. El nativo sigue sin conocer los nombres: aplica los números.
+// Antes: export type FiltroReceta = { tono: TonoFiltro; matriz: number[] }
+export const PUNTOS_CURVA = 33
+export type FiltroReceta = { tono: TonoFiltro; matriz: number[]; curvas: number[][]; intensidad: number }
+function filtroDeReceta(f: FiltroToma): FiltroReceta | null {
+  const d = datosDeTono(f.tono)
+  if (!d) return null
+  return { tono: f.tono, matriz: d.matriz.slice(), curvas: d.curvas.map((c) => c.slice()), intensidad: intensidadValida(f.intensidad) / 100 }
+}
 
 // Sin estilo o sin subtítulos no hay nada que dibujar: la receta lleva la lista vacía y es copia.
 // -tarea 88- tramos: los que quedan de una toma con pausas. Sin pausas no viene -o viene vacío- y la
@@ -45,7 +56,9 @@ export function recetaDe(o: { estilo: EstiloSubtitulo; subtitulos: Subtitulo[]; 
     // Antes: tramos: null, siempre.
     tramos: o.tramos && o.tramos.length > 0 ? o.tramos : null,
     // Antes: filtro: null, siempre.
-    filtro: o.filtro && !esNeutro(o.filtro) ? { tono: o.filtro.tono, matriz: matrizParaMedia3(matrizDeTono(o.filtro.tono)) } : null,
+    // -parte 3- Con curvas e intensidad; en intensidad 0 es Natural: null. Antes:
+    // filtro: o.filtro && !esNeutro(o.filtro) ? { tono: o.filtro.tono, matriz: matrizParaMedia3(matrizDeTono(o.filtro.tono)) } : null,
+    filtro: o.filtro && !esNeutro(o.filtro) ? filtroDeReceta(o.filtro) : null,
     // -orden 2, punto 7- Solo si true; si no, no va el campo -compatibilidad con recetas viejas-.
     ...(o.marca ? { marca: true } : {})
   }
@@ -96,12 +109,22 @@ export function validarReceta(r: RecetaExportacion): string | null {
   // Las mismas reglas en RecetaExportacion.java -desdeValores-. No se exige que el tono sea uno de los
   // seis: el nativo no los conoce, y así un tono nuevo no pide APK. Antes: if (r.filtro !== null)
   // return 'filtro no va en esta tarea'.
+  // -subtítulos y color, 24-12-2026, parte 3- Ahora la matriz es de 12 números -3 filas de 4-, y vienen tres curvas de
+  // 33 números entre 0 y 1 y una intensidad mayor que 0 y hasta 1. Las mismas reglas en RecetaExportacion.java. Antes:
+  //   if (!Array.isArray(f.matriz) || f.matriz.length !== 16) return 'matriz de filtro sin 16 números'
   if (r.filtro !== null) {
     const f = r.filtro as any
+    const cifra = (n: unknown) => typeof n === 'number' && Number.isFinite(n)
     if (!f || typeof f !== 'object') return 'filtro no es un objeto'
     if (typeof f.tono !== 'string' || f.tono.length === 0) return 'filtro sin tono'
-    if (!Array.isArray(f.matriz) || f.matriz.length !== 16) return 'matriz de filtro sin 16 números'
-    if (!f.matriz.every((n: unknown) => typeof n === 'number' && Number.isFinite(n))) return 'matriz de filtro sin cifras'
+    if (!Array.isArray(f.matriz) || f.matriz.length !== 12) return 'matriz de filtro sin 12 números'
+    if (!f.matriz.every(cifra)) return 'matriz de filtro sin cifras'
+    if (!Array.isArray(f.curvas) || f.curvas.length !== 3) return 'filtro sin tres curvas'
+    for (const c of f.curvas) {
+      if (!Array.isArray(c) || c.length !== PUNTOS_CURVA) return `curva de filtro sin ${PUNTOS_CURVA} puntos`
+      if (!c.every((n: unknown) => cifra(n) && (n as number) >= 0 && (n as number) <= 1)) return 'curva de filtro fuera de 0..1'
+    }
+    if (!cifra(f.intensidad) || f.intensidad <= 0 || f.intensidad > 1) return 'intensidad de filtro fuera de 0..1'
   }
   // -orden 2, punto 7- marca, si viene, es boolean.
   if ('marca' in r && r.marca !== undefined && typeof (r as { marca?: unknown }).marca !== 'boolean') return 'marca no es boolean'

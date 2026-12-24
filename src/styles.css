@@ -2780,6 +2780,28 @@ button.opcion-subtitulos.activa {
 button.boton-subtitulos.con-filtro {
   border-color: var(--color-acento);
 }
+/* -subtítulos y color, 24-12-2026, parte 3- LA BARRA «INTENSIDAD», debajo de la tira con un tono puesto: el nombre, la
+   barra de 0 a 100 y el número a la derecha. Al arrastrarla no se desplaza la página: touch-action none. */
+.intensidad-filtro {
+  display: flex;
+  align-items: center;
+  gap: var(--aire-2);
+  padding: 0 var(--aire-1);
+  color: var(--color-texto);
+  font-size: var(--texto-label-chico);
+}
+.intensidad-filtro input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  accent-color: var(--color-acento);
+  touch-action: none;
+}
+.intensidad-filtro-valor {
+  min-width: 3ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .tira-filtros {
   display: grid;
   grid-auto-flow: column;

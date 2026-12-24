@@ -26,18 +26,26 @@ final class RecetaExportacion {
     // columnas, que arma la app -lib/filtros.ts, matrizParaMedia3-. Los aplica MatrizDeColor.
     // Antes: "Plan 3: aquí siempre null. Su forma la define el plan 3." y final Object filtro = null.
     final String filtroTono;
+    // -subtítulos y color, 24-12-2026, parte 3- COLOR CON INTENSIDAD: filtroMatriz ya no son los 16 números de RgbMatrix
+    // sino la matriz de 3 filas de 4 de tonos.json; vienen además las tres curvas de 33 puntos y la intensidad de 0 a
+    // 1. CuboDeColor arma con eso el cubo que aplica SingleColorLut -ExportadorDeTomas-.
     final float[] filtroMatriz;
+    final float[][] filtroCurvas;
+    final float filtroIntensidad;
     // -orden 2, punto 7, 26-10-2026- Marca de agua. Con marca NUNCA es copia.
     final boolean marca;
 
+    // -parte 3- Con las curvas y la intensidad. Antes: (..., String filtroTono, float[] filtroMatriz, boolean marca)
     private RecetaExportacion(String estilo, String subtitulosJson, int cantidad, long[][] tramosMs,
-                              String filtroTono, float[] filtroMatriz, boolean marca) {
+                              String filtroTono, float[] filtroMatriz, float[][] filtroCurvas, float filtroIntensidad, boolean marca) {
         this.estilo = estilo;
         this.subtitulosJson = subtitulosJson;
         this.cantidadSubtitulos = cantidad;
         this.tramosMs = tramosMs;
         this.filtroTono = filtroTono;
         this.filtroMatriz = filtroMatriz;
+        this.filtroCurvas = filtroCurvas;
+        this.filtroIntensidad = filtroIntensidad;
         this.marca = marca;
     }
 
@@ -69,6 +77,9 @@ final class RecetaExportacion {
         boolean hayFiltro = o.has("filtro") && !o.isNull("filtro");
         String filtroTono = null;
         float[] filtroMatriz = null;
+        // -parte 3- Las curvas y la intensidad: lo que falte llega como null o NaN y lo rechaza desdeValores.
+        float[][] filtroCurvas = null;
+        float filtroIntensidad = Float.NaN;
         if (hayFiltro) {
             JSONObject f = o.optJSONObject("filtro");
             if (f == null) throw new IllegalArgumentException("filtro no es un objeto");
@@ -80,13 +91,25 @@ final class RecetaExportacion {
             }
             // Un filtro sin matriz no es "sin filtro": se rechaza.
             if (filtroMatriz == null) filtroMatriz = new float[0];
+            JSONArray cs = f.optJSONArray("curvas");
+            if (cs != null) {
+                filtroCurvas = new float[cs.length()][];
+                for (int i = 0; i < cs.length(); i++) {
+                    JSONArray c = cs.optJSONArray(i);
+                    if (c == null) continue;
+                    filtroCurvas[i] = new float[c.length()];
+                    for (int j = 0; j < c.length(); j++) filtroCurvas[i][j] = (float) c.optDouble(j, Double.NaN);
+                }
+            }
+            filtroIntensidad = (float) f.optDouble("intensidad", Double.NaN);
         }
         // -orden 2, punto 7- marca: si no viene, false. Si viene y no es boolean, desdeValores lo rechaza vía opt.
         boolean marca = o.optBoolean("marca", false);
         if (o.has("marca") && !o.isNull("marca") && !(o.opt("marca") instanceof Boolean)) {
             throw new IllegalArgumentException("marca no es boolean");
         }
-        return desdeValores(version, estilo, subs == null ? null : subs.toString(), subs == null ? -1 : subs.length(), tramos, filtroTono, filtroMatriz, marca);
+        // -parte 3- Antes: return desdeValores(..., tramos, filtroTono, filtroMatriz, marca);
+        return desdeValores(version, estilo, subs == null ? null : subs.toString(), subs == null ? -1 : subs.length(), tramos, filtroTono, filtroMatriz, filtroCurvas, filtroIntensidad, marca);
     }
 
     // Java puro: lo que valida y decide. Lanza IllegalArgumentException con el motivo, como
@@ -101,8 +124,17 @@ final class RecetaExportacion {
     }
 
     // -orden 2, punto 7- marca al final. Las mismas reglas que validarReceta en TypeScript.
+    // -parte 3- Sin curvas ni intensidad: solo sirve sin filtro -filtroMatriz null-; con matriz, se rechaza por las
+    // curvas que faltan. Antes era el cuerpo de la validación.
     static RecetaExportacion desdeValores(int version, String estilo, String subtitulosJson, int cantidad,
                                           long[][] tramos, String filtroTono, float[] filtroMatriz, boolean marca) {
+        return desdeValores(version, estilo, subtitulosJson, cantidad, tramos, filtroTono, filtroMatriz, null, Float.NaN, marca);
+    }
+
+    // -subtítulos y color, 24-12-2026, parte 3- Con las curvas y la intensidad. Las mismas reglas que validarReceta.
+    static RecetaExportacion desdeValores(int version, String estilo, String subtitulosJson, int cantidad,
+                                          long[][] tramos, String filtroTono, float[] filtroMatriz, float[][] filtroCurvas,
+                                          float filtroIntensidad, boolean marca) {
         if (version != 1) throw new IllegalArgumentException("versión desconocida");
         // -subtítulos y color, 24-12-2026, parte 2- Los estilos nuevos, como validarReceta. Antes:
         // if (!"no".equals(estilo) && !"amarillo".equals(estilo) && !"rojo".equals(estilo) && !"formal".equals(estilo)) {
@@ -124,14 +156,29 @@ final class RecetaExportacion {
         // -tarea 96, 05-10-2026- Las reglas de validarReceta: un tono que es texto no vacío y 16 números
         // finitos. No se exige que el tono sea uno de los seis: así un tono nuevo no pide APK.
         // Antes: if (hayFiltro) throw new IllegalArgumentException("filtro no va en esta tarea").
+        // -subtítulos y color, 24-12-2026, parte 3- 12 números -3 filas de 4-, tres curvas de 33 puntos entre 0 y 1 y una
+        // intensidad mayor que 0 y hasta 1, como validarReceta. Antes:
+        //     if (filtroMatriz.length != 16) throw new IllegalArgumentException("matriz de filtro sin 16 números");
+        // y return new RecetaExportacion(estilo, subtitulosJson, cantidad, tramos, filtroMatriz == null ? null : filtroTono, filtroMatriz, marca);
         if (filtroMatriz != null) {
             if (filtroTono == null || filtroTono.isEmpty()) throw new IllegalArgumentException("filtro sin tono");
-            if (filtroMatriz.length != 16) throw new IllegalArgumentException("matriz de filtro sin 16 números");
+            if (filtroMatriz.length != 12) throw new IllegalArgumentException("matriz de filtro sin 12 números");
             for (float n : filtroMatriz) {
                 if (Float.isNaN(n) || Float.isInfinite(n)) throw new IllegalArgumentException("matriz de filtro sin cifras");
             }
+            if (filtroCurvas == null || filtroCurvas.length != 3) throw new IllegalArgumentException("filtro sin tres curvas");
+            for (float[] c : filtroCurvas) {
+                if (c == null || c.length != CuboDeColor.LADO) throw new IllegalArgumentException("curva de filtro sin 33 puntos");
+                for (float n : c) {
+                    if (Float.isNaN(n) || Float.isInfinite(n) || n < 0 || n > 1) throw new IllegalArgumentException("curva de filtro fuera de 0..1");
+                }
+            }
+            if (Float.isNaN(filtroIntensidad) || Float.isInfinite(filtroIntensidad) || filtroIntensidad <= 0 || filtroIntensidad > 1) {
+                throw new IllegalArgumentException("intensidad de filtro fuera de 0..1");
+            }
         }
-        return new RecetaExportacion(estilo, subtitulosJson, cantidad, tramos, filtroMatriz == null ? null : filtroTono, filtroMatriz, marca);
+        return new RecetaExportacion(estilo, subtitulosJson, cantidad, tramos, filtroMatriz == null ? null : filtroTono, filtroMatriz,
+            filtroMatriz == null ? null : filtroCurvas, filtroMatriz == null ? Float.NaN : filtroIntensidad, marca);
     }
 
     // Nada que dibujar, cortar ni filtrar: se copia la toma tal cual, sin recodificar.
@@ -146,6 +193,7 @@ final class RecetaExportacion {
     // El resto no cambia. No vuelve a validar: los tramos ya eran válidos y solo se
     // quitan los que no traen audio.
     RecetaExportacion conTramos(long[][] tramosMs) {
-        return new RecetaExportacion(estilo, subtitulosJson, cantidadSubtitulos, tramosMs, filtroTono, filtroMatriz, marca);
+        // -parte 3- Antes: new RecetaExportacion(estilo, subtitulosJson, cantidadSubtitulos, tramosMs, filtroTono, filtroMatriz, marca)
+        return new RecetaExportacion(estilo, subtitulosJson, cantidadSubtitulos, tramosMs, filtroTono, filtroMatriz, filtroCurvas, filtroIntensidad, marca);
     }
 }

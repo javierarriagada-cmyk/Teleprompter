@@ -716,7 +716,8 @@ public class CamaraNativaPlugin extends Plugin {
         // MatrizDeColor, para comprobar en el teléfono que llegó lo que se eligió. Solo en la APK de
         // prueba, como Sigo88.
         if (midiendo && receta.hayFiltro()) {
-            android.util.Log.i("Sigo96", "receta filtro tono=" + receta.filtroTono + " matriz=" + MatrizDeColor.texto(receta.filtroMatriz) + " estilo=" + receta.estilo + " subtitulos=" + receta.cantidadSubtitulos + " tramos=" + (receta.tramosMs != null));
+            // -subtítulos y color, parte 3- Con la intensidad: la matriz ya es la de 3 filas de 4 de tonos.json.
+            android.util.Log.i("Sigo96", "receta filtro tono=" + receta.filtroTono + " intensidad=" + receta.filtroIntensidad + " matriz=" + MatrizDeColor.texto(receta.filtroMatriz) + " estilo=" + receta.estilo + " subtitulos=" + receta.cantidadSubtitulos + " tramos=" + (receta.tramosMs != null));
         }
         if (midiendo) {
             if (capa != null) capa.medirCon(idMedicion, this::medir);

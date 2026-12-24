@@ -6,7 +6,9 @@ import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { screen, fireEvent, act, cleanup } from '@testing-library/react'
 import 'fake-indexeddb/auto'
 import type { ResumenGrabacion } from '../datos/modelo'
-import { matrizDeTono, matrizParaMedia3, valoresFeColorMatrix } from '../lib/filtros'
+// -subtítulos y color, parte 3- La receta lleva la matriz y las curvas de tonos.json. Antes:
+// import { matrizDeTono, matrizParaMedia3, valoresFeColorMatrix } from '../lib/filtros'
+import { datosDeTono, matrizDeTono, valoresFeColorMatrix } from '../lib/filtros'
 
 const h = vi.hoisted(() => ({ tomas: [] as ResumenGrabacion[], estado: null as any }))
 
@@ -73,8 +75,12 @@ describe('Tarea 96: el filtro de la toma', () => {
     expect(receta).not.toBeNull()
     expect(receta.estilo).toBe('no')
     expect(receta.filtro.tono).toBe('calido')
-    // Los 16 números, no solo el tono.
-    expect(receta.filtro.matriz).toEqual(matrizParaMedia3(matrizDeTono('calido')))
+    // -parte 3- La matriz de 12, las tres curvas y la intensidad en que parte, 75. Antes:
+    // // Los 16 números, no solo el tono.
+    // expect(receta.filtro.matriz).toEqual(matrizParaMedia3(matrizDeTono('calido')))
+    expect(receta.filtro.matriz).toEqual(datosDeTono('calido')!.matriz)
+    expect(receta.filtro.curvas).toEqual(datosDeTono('calido')!.curvas)
+    expect(receta.filtro.intensidad).toBe(0.75)
     const nombres = h.estado.llamadas.map(([n]: [string]) => n)
     expect(nombres).not.toContain('guardarEnGaleria')
   })
@@ -100,10 +106,15 @@ describe('Tarea 96: el filtro de la toma', () => {
     expect(localStorage.getItem('sigo_filtro')).toBeNull()
     const raiz = screen.getByTestId('reproductor-grabacion')
     const video = raiz.querySelector('[data-testid="video-grabacion"]') as HTMLVideoElement
-    expect(video.style.filter).toBe('url(#filtro-sigo-bn)')
-    const fe = raiz.querySelector('#filtro-sigo-bn feColorMatrix')
+    // -parte 3- El video lleva su propio filtro, con la intensidad en el nombre. Antes:
+    // expect(video.style.filter).toBe('url(#filtro-sigo-bn)')
+    // const fe = raiz.querySelector('#filtro-sigo-bn feColorMatrix')
+    // expect(fe?.getAttribute('values')).toBe(valoresFeColorMatrix(matrizDeTono('bn')))
+    // expect(raiz.querySelector('#filtro-sigo-bn')?.getAttribute('color-interpolation-filters')).toBe('sRGB')
+    expect(video.style.filter).toBe('url(#filtro-sigo-video-bn-75)')
+    const fe = raiz.querySelector('#filtro-sigo-video-bn-75 feColorMatrix')
     expect(fe?.getAttribute('values')).toBe(valoresFeColorMatrix(matrizDeTono('bn')))
-    expect(raiz.querySelector('#filtro-sigo-bn')?.getAttribute('color-interpolation-filters')).toBe('sRGB')
+    expect(raiz.querySelector('#filtro-sigo-video-bn-75')?.getAttribute('color-interpolation-filters')).toBe('sRGB')
   })
 
   test('una toma guardada no lleva filtro encima: la copia de la galería ya lo trae', async () => {
@@ -114,5 +125,40 @@ describe('Tarea 96: el filtro de la toma', () => {
     const raiz = await screen.findByTestId('reproductor-grabacion')
     const video = raiz.querySelector('[data-testid="video-grabacion"]') as HTMLVideoElement
     expect(video.style.filter).toBe('')
+  })
+  // -subtítulos y color, 24-12-2026, parte 3- LA INTENSIDAD. Parte en 75 con cada tono, cambiar de tono
+  // la vuelve a 75 y en 0 la toma se copia tal cual, como con Natural.
+  test('la intensidad parte en 75, vuelve a 75 al cambiar de tono y cambia el filtro del video al tiro', async () => {
+    h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
+    await abrirTomaEnApp('008a7133')
+    expect(screen.queryByTestId('barra-intensidad')).toBeNull()
+    await elegirFiltro('calido')
+    const barra = screen.getByTestId('barra-intensidad') as HTMLInputElement
+    expect(barra.value).toBe('75')
+    expect(barra.min).toBe('0')
+    expect(barra.max).toBe('100')
+    expect(barra.step).toBe('5')
+    await act(async () => { fireEvent.change(barra, { target: { value: '40' } }) })
+    expect(screen.getByTestId('valor-intensidad').textContent).toBe('40')
+    const video = screen.getByTestId('reproductor-grabacion').querySelector('[data-testid="video-grabacion"]') as HTMLVideoElement
+    expect(video.style.filter).toBe('url(#filtro-sigo-video-calido-40)')
+    await act(async () => { fireEvent.click(screen.getByTestId('filtro-vivo')) })
+    expect((screen.getByTestId('barra-intensidad') as HTMLInputElement).value).toBe('75')
+    await act(async () => { fireEvent.click(screen.getByTestId('filtro-natural')) })
+    expect(screen.queryByTestId('barra-intensidad')).toBeNull()
+  })
+
+  test('con un tono en 0 la toma se copia sin recodificar, como con Natural', async () => {
+    h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
+    await abrirTomaEnApp('008a7133')
+    await elegirEstilo('No')
+    await elegirFiltro('cine')
+    await act(async () => { fireEvent.change(screen.getByTestId('barra-intensidad'), { target: { value: '0' } }) })
+    const video = screen.getByTestId('reproductor-grabacion').querySelector('[data-testid="video-grabacion"]') as HTMLVideoElement
+    expect(video.style.filter).toBe('')
+    await guardar()
+    const nombres = h.estado.llamadas.map(([n]: [string]) => n)
+    expect(nombres).toContain('guardarEnGaleria')
+    expect(nombres).not.toContain('exportarToma')
   })
 })

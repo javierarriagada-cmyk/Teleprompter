@@ -102,7 +102,13 @@ final class ExportadorDeTomas {
         // 1. Filtros -plan 3-: vacío en esta tarea -receta.filtro es siempre null-.
         // -tarea 96, 05-10-2026- Ya no está vacío: el filtro de la receta, ANTES de la capa, para que los
         // subtítulos no se tiñan -en B/N siguen amarillos-. Sin filtro, nada: el camino de hoy.
-        if (receta.hayFiltro()) efectos.add(new MatrizDeColor(receta.filtroMatriz));
+        // -subtítulos y color, 24-12-2026, parte 3- COLOR CON INTENSIDAD: en el mismo lugar, el cubo de 33 del tono
+        // -CuboDeColor, con la matriz, las curvas y la intensidad de la receta- con SingleColorLut de Media3. Antes:
+        // if (receta.hayFiltro()) efectos.add(new MatrizDeColor(receta.filtroMatriz));
+        if (receta.hayFiltro()) {
+            efectos.add(androidx.media3.effect.SingleColorLut.createFromCube(
+                CuboDeColor.cubo(receta.filtroMatriz, receta.filtroCurvas, receta.filtroIntensidad)));
+        }
         // 2. Capas en una sola pasada gráfica; OverlayEffect conserva su orden FIFO.
         ImmutableList.Builder<androidx.media3.effect.TextureOverlay> capas = ImmutableList.builder();
         // Antes: subtítulos y marca tenían cada uno su OverlayEffect.
