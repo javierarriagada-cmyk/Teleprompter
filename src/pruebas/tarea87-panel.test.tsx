@@ -104,7 +104,7 @@ describe('Tarea 87 - paso 0: el panel de mediciones', () => {
     expect(quemada).toBeTruthy()
     expect(quemada[1]).toBe('/grabaciones/008a7133.mp4')
     expect(quemada[2]).toBeGreaterThan(20)
-    expect(quemada[3]).toBe('amarillo')
+    expect(quemada[3]).toBe('limpio')
     expect(llamadas.some((l) => l[0] === 'borrarArchivo')).toBe(false)
     expect(copiasDeMedicion().map((c) => c.uri)).toEqual(['content://media/77'])
   })
