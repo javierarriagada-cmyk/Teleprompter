@@ -33,6 +33,8 @@ const IGUALES_PERMITIDOS: Record<string, string> = {
   // -estilos y filtros, parte 1- Fresco y Drama.
   filtroFresco: '«Fresco» se escribe igual en portugues',
   filtroDrama: '«Drama» se escribe igual en los tres',
+  // -la pantalla del video, 24-12-2026- La pestaña de los filtros.
+  filtros: '«Filtros» se escribe igual en portugues',
   cancelar: '«Cancelar» es el boton de Android en pt-BR',
   letraNegrita: 'N de Negrito, como la N de Negrita',
   verde: '«Verde» se escribe igual en portugues',

@@ -51,6 +51,10 @@ function darImagenAlVideo(ms: number) {
   fireEvent(v, new Event('seeked'))
 }
 
+// -la pantalla del video, 24-12-2026- La muestra elegida -aria-pressed- de la pestaña Subtítulos: ya no hay botón que
+// diga lo elegido.
+const elegida = () => screen.getByTestId('opciones-subtitulos').querySelector('button[aria-pressed="true"]')?.getAttribute('aria-label')
+
 describe('Los subtitulos en el visor de la toma', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -59,21 +63,35 @@ describe('Los subtitulos en el visor de la toma', () => {
     compartirFalla = null
   })
 
-  // -subtítulos y color, parte 2- Cinco opciones: No y los cuatro estilos. Antes: '... abre cuatro opciones ...' y toBe(4).
-  test('UN BOTON QUE SE DESPLIEGA: dice lo elegido, abre ocho opciones -cinco antes de «estilos y filtros»- y se cierra solo al elegir', async () => {
+  // -la pantalla del video, 24-12-2026- Ya no es un botón que se despliega: las muestras están a la vista. Antes:
+  // // -subtítulos y color, parte 2- Cinco opciones: No y los cuatro estilos. Antes: '... abre cuatro opciones ...' y toBe(4).
+  // test('UN BOTON QUE SE DESPLIEGA: dice lo elegido, abre ocho opciones -cinco antes de «estilos y filtros»- y se cierra solo al elegir', async () => {
+  //   await abrirVisor()
+  //   const boton = screen.getByTestId('btn-subtitulos')
+  //   expect(boton.textContent).toContain('No')
+  //   expect(screen.queryByTestId('opciones-subtitulos')).toBeNull()
+  //
+  //   await act(async () => { fireEvent.click(boton) })
+  //   const opciones = screen.getByTestId('opciones-subtitulos')
+  //   // -estilos y filtros, parte 2- Ocho: No y los siete estilos. Antes: expect(opciones.querySelectorAll('button').length).toBe(5)
+  //   expect(opciones.querySelectorAll('button').length).toBe(8)
+  //
+  //   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Palabra' })) })
+  //   expect(screen.queryByTestId('opciones-subtitulos')).toBeNull()
+  //   expect(screen.getByTestId('btn-subtitulos').textContent).toContain('Palabra')
+  // })
+  test('LAS MUESTRAS A LA VISTA: la pestaña Subtítulos con ocho, la elegida marcada; elegir aplica y no cierra ni cambia de pestaña', async () => {
     await abrirVisor()
-    const boton = screen.getByTestId('btn-subtitulos')
-    expect(boton.textContent).toContain('No')
-    expect(screen.queryByTestId('opciones-subtitulos')).toBeNull()
-
-    await act(async () => { fireEvent.click(boton) })
+    const pestana = screen.getByTestId('btn-subtitulos')
+    expect(pestana.getAttribute('role')).toBe('tab')
+    expect(pestana.getAttribute('aria-selected')).toBe('true')
     const opciones = screen.getByTestId('opciones-subtitulos')
-    // -estilos y filtros, parte 2- Ocho: No y los siete estilos. Antes: expect(opciones.querySelectorAll('button').length).toBe(5)
     expect(opciones.querySelectorAll('button').length).toBe(8)
-
+    expect(elegida()).toBe('No')
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Palabra' })) })
-    expect(screen.queryByTestId('opciones-subtitulos')).toBeNull()
-    expect(screen.getByTestId('btn-subtitulos').textContent).toContain('Palabra')
+    expect(screen.getByTestId('opciones-subtitulos')).toBeTruthy()
+    expect(elegida()).toBe('Palabra')
+    expect(screen.getByTestId('btn-subtitulos').getAttribute('aria-selected')).toBe('true')
   })
 
   // -tomas-largas, 15-10-2026, decisión de Javier- Cada toma parte en «No»; lo elegido es solo de esa toma. Antes:
@@ -90,16 +108,21 @@ describe('Los subtitulos en el visor de la toma', () => {
     // -tomas-largas, segunda vuelta- Ajustes y LISTO ya tampoco la escriben: queda solo lo de versiones anteriores.
     localStorage.setItem('sigo_subtitulos_estilo', 'limpio')
     await abrirVisor()
-    expect(screen.getByTestId('btn-subtitulos').textContent).toContain('No')
+    // -la pantalla del video- Lo elegido es la muestra marcada. Antes:
+    // expect(screen.getByTestId('btn-subtitulos').textContent).toContain('No')
+    expect(elegida()).toBe('No')
     expect(screen.queryByTestId('capa-subtitulos')).toBeNull()
     await elegirEstiloEnVisor('Caja')
-    expect(screen.getByTestId('btn-subtitulos').textContent).toContain('Caja')
+    // Antes: expect(screen.getByTestId('btn-subtitulos').textContent).toContain('Caja')
+    expect(elegida()).toBe('Caja')
     // Elegir en el visor ya no se recuerda.
     expect(localStorage.getItem('sigo_subtitulos_estilo')).toBe('limpio')
     document.body.innerHTML = ''
     await abrirVisor()
-    expect(screen.getByTestId('btn-subtitulos').textContent).toContain('No')
-    expect(screen.getByTestId('btn-subtitulos').textContent).not.toContain('Caja')
+    // -la pantalla del video- Antes:
+    // expect(screen.getByTestId('btn-subtitulos').textContent).toContain('No')
+    // expect(screen.getByTestId('btn-subtitulos').textContent).not.toContain('Caja')
+    expect(elegida()).toBe('No')
   })
 
   test('SOBRE EL VIDEO se ve el subtitulo de ese instante, con la palabra en su estado; con "No", nada', async () => {
@@ -122,10 +145,21 @@ describe('Los subtitulos en el visor de la toma', () => {
     expect(screen.queryByTestId('capa-subtitulos')).toBeNull()
   })
 
-  test('UNA TOMA SIN REGISTRO no ofrece el boton, y el visor funciona igual', async () => {
+  // -la pantalla del video, 24-12-2026- Las pestañas están siempre: sin subtítulos se abre en Filtros. Antes:
+  // test('UNA TOMA SIN REGISTRO no ofrece el boton, y el visor funciona igual', async () => {
+  //   registroDisponible = false
+  //   await abrirVisor()
+  //   expect(screen.queryByTestId('btn-subtitulos')).toBeNull()
+  //   expect(screen.getByTestId('video-grabacion')).toBeTruthy()
+  // })
+  test('UNA TOMA SIN REGISTRO se abre en Filtros, Subtítulos dice que no tiene, y el visor funciona igual', async () => {
     registroDisponible = false
     await abrirVisor()
-    expect(screen.queryByTestId('btn-subtitulos')).toBeNull()
+    expect(screen.getByTestId('btn-filtro').getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByTestId('tira-filtros')).toBeTruthy()
+    await act(async () => { fireEvent.click(screen.getByTestId('btn-subtitulos')) })
+    expect(screen.getByTestId('sin-subtitulos').textContent).toBe('Esta toma no tiene subtítulos.')
+    expect(screen.queryByTestId('opciones-subtitulos')).toBeNull()
     expect(screen.getByTestId('video-grabacion')).toBeTruthy()
   })
 

@@ -10,6 +10,10 @@
 //   - la orientación de la 87 -la forma del archivo, analizarVideo- no fija ni suelta la pantalla de
 //     la 91.
 // Mismo andamiaje que tarea90.test.tsx: matchMedia, el tamaño de la ventana y los bordes de Capacitor.
+// -la pantalla del video, 24-12-2026- La pantalla tiene ahora un solo dibujo -lib/medidasVisor.ts-: el caso 1 es la forma
+// 'columna' y el caso 2 la forma 'panel', y de lado se decide por el tamaño de la ventana. Lo que estas pruebas cuidan
+// sigue: las acciones nunca se desplazan, el subtítulo a 1/6 -o 0,21- también de lado, el panel sin Posición y la
+// orientación del archivo sin tocar la de la pantalla.
 import React from 'react'
 import { elegirEstiloEnVisor } from './ayudaEstiloVisor'
 import fs from 'node:fs'
@@ -111,30 +115,52 @@ beforeEach(() => {
 afterEach(() => cleanup())
 
 describe('Mezcla 87 + 90: A4 solo de pie', () => {
-  test('DE PIE: la tarjeta de la 87 -visor-arriba y las acciones fijas fuera-, sin disposición de lado', async () => {
+  // -la pantalla del video, 24-12-2026- Sin tarjeta: lo que cuidaban -acciones fijas, la de pie y la de lado- en la pantalla nueva. Antes:
+  // test('DE PIE: la tarjeta de la 87 -visor-arriba y las acciones fijas fuera-, sin disposición de lado', async () => {
+  //   ponerVentana(412, 915, false)
+  //   await abrir()
+  //   expect(raiz().getAttribute('data-visor')).toBeNull()
+  //   const tarjeta = raiz().firstElementChild as HTMLElement
+  //   const arriba = tarjeta.querySelector('[data-testid="visor-arriba"]') as HTMLElement
+  //   expect(arriba).not.toBeNull()
+  //   const acciones = tarjeta.querySelector('.acciones-toma') as HTMLElement
+  //   expect(arriba.contains(acciones)).toBe(false)
+  //   expect(acciones.style.flexShrink).toBe('0')
+  //   expect(tarjeta.style.maxHeight).toBe('100%')
+  //   expect(document.querySelector('[data-testid="btn-compartir-nueva"]')).not.toBeNull()
+  // })
+  //
+  // test('DE LADO, CASO 1: la columna de la 90, sin visor-arriba ni la tarjeta de pie', async () => {
+  //   ponerVentana(915, 411)
+  //   await abrir()
+  //   cargarVideo(1920, 1080, 548, 308)
+  //   await esperar()
+  //   expect(raiz().getAttribute('data-caso')).toBe('1')
+  //   expect(document.querySelector('[data-testid="visor-arriba"]')).toBeNull()
+  //   const columna = document.querySelector('[data-testid="visor-lado-columna"]') as HTMLElement
+  //   expect(columna.querySelector('[data-testid="visor-lado-acciones"]')).not.toBeNull()
+  //   expect(columna.querySelectorAll('[data-fila-accion]').length).toBeGreaterThan(0)
+  // })
+  // })
+  test('DE PIE: la pantalla de pie, las acciones fuera de todo lo que se desplaza, con Compartir', async () => {
     ponerVentana(412, 915, false)
     await abrir()
-    expect(raiz().getAttribute('data-visor')).toBeNull()
-    const tarjeta = raiz().firstElementChild as HTMLElement
-    const arriba = tarjeta.querySelector('[data-testid="visor-arriba"]') as HTMLElement
-    expect(arriba).not.toBeNull()
-    const acciones = tarjeta.querySelector('.acciones-toma') as HTMLElement
-    expect(arriba.contains(acciones)).toBe(false)
-    expect(acciones.style.flexShrink).toBe('0')
-    expect(tarjeta.style.maxHeight).toBe('100%')
+    expect(raiz().getAttribute('data-visor')).toBe('pie')
+    expect(document.querySelector('[data-testid="visor-arriba"]')).toBeNull()
+    const acciones = document.querySelector('[data-testid="pv-acciones"]') as HTMLElement
+    expect(acciones).not.toBeNull()
+    expect(acciones.closest('.pv-muestras')).toBeNull()
     expect(document.querySelector('[data-testid="btn-compartir-nueva"]')).not.toBeNull()
   })
 
-  test('DE LADO, CASO 1: la columna de la 90, sin visor-arriba ni la tarjeta de pie', async () => {
+  test('DE LADO, CASO 1: la forma columna, con sus acciones y sin visor-arriba', async () => {
     ponerVentana(915, 411)
     await abrir()
     cargarVideo(1920, 1080, 548, 308)
     await esperar()
-    expect(raiz().getAttribute('data-caso')).toBe('1')
+    expect(raiz().getAttribute('data-forma')).toBe('columna')
     expect(document.querySelector('[data-testid="visor-arriba"]')).toBeNull()
-    const columna = document.querySelector('[data-testid="visor-lado-columna"]') as HTMLElement
-    expect(columna.querySelector('[data-testid="visor-lado-acciones"]')).not.toBeNull()
-    expect(columna.querySelectorAll('[data-fila-accion]').length).toBeGreaterThan(0)
+    expect(document.querySelector('[data-testid="pv-acciones"]')).not.toBeNull()
   })
 })
 
@@ -144,8 +170,10 @@ describe('Mezcla 87 + 90: el subtítulo a 1/6 también de lado', () => {
     await abrir()
     cargarVideo(1920, 1080, 548, 308)
     await esperar()
-    expect(raiz().getAttribute('data-caso')).toBe('1')
+    // -la pantalla del video, 24-12-2026- Antes: expect(raiz().getAttribute('data-caso')).toBe('1')
+    expect(raiz().getAttribute('data-forma')).toBe('columna')
     // Al pasar al caso 1 el <video> es otro elemento -el de la columna-: se le da la forma de nuevo.
+    // -la pantalla del video- Ya es el mismo elemento; darle la forma otra vez no cambia nada.
     const alto = cargarVideo(1920, 1080, 548, 308)
     await esperar()
     const s = subtitulo()
@@ -160,7 +188,8 @@ describe('Mezcla 87 + 90: el subtítulo a 1/6 también de lado', () => {
     await abrir()
     const alto = cargarVideo(1080, 1920, 203, 411)
     await esperar()
-    expect(raiz().getAttribute('data-caso')).toBe('2')
+    // -la pantalla del video, 24-12-2026- Antes: expect(raiz().getAttribute('data-caso')).toBe('2')
+    expect(raiz().getAttribute('data-forma')).toBe('panel')
     const s = subtitulo()
     expect(s).not.toBeNull()
     expect(parseFloat(s!.style.marginBottom)).toBeCloseTo(alto * 0.21, 3)
@@ -174,7 +203,8 @@ describe('Mezcla 87 + 90: el panel de Subtítulos de lado, sin Posición ni tiem
       await abrir()
       cargarVideo(w, hh, 300, 300)
       await esperar()
-      expect(raiz().getAttribute('data-caso')).toBe(caso)
+      // -la pantalla del video- Antes: expect(raiz().getAttribute('data-caso')).toBe(caso)
+      expect(raiz().getAttribute('data-forma')).toBe(caso === '1' ? 'columna' : 'panel')
       await act(async () => { fireEvent.click(document.querySelector('[data-testid="btn-subtitulos"]') as HTMLElement) })
       expect(document.querySelector('[data-testid="opciones-subtitulos"]')).not.toBeNull()
       expect(document.querySelector('[data-testid="selector-posicion-subtitulos"]')).toBeNull()
@@ -193,7 +223,9 @@ describe('Mezcla 87 + 91: la orientación del archivo no toca la de la pantalla'
     await esperar(50)
     expect(h.analizadas).toBe(1)
     expect(onCambio).toHaveBeenCalledWith(expect.objectContaining({ orientacion: 'vertical' }))
-    act(() => { deLado = true; oyentes.forEach((f) => f()) })
+    // -la pantalla del video- Girar es cambiar el tamaño de la ventana. Antes:
+    // act(() => { deLado = true; oyentes.forEach((f) => f()) })
+    act(() => { ponerVentana(915, 411); oyentes.forEach((f) => f()); window.dispatchEvent(new Event('resize')) })
     await esperar()
     expect(raiz().getAttribute('data-visor')).toBe('lado')
     expect(orientacionBloqueada()).toBe(false)

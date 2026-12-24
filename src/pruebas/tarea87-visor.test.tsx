@@ -140,37 +140,61 @@ describe('Tarea 87, A4: el visor', () => {
     expect(h.estado.llamadas.some(([n]: [string]) => n === 'exportarToma' || n === 'guardarEnGaleria')).toBe(true)
   })
 
-  test('ELEGIR UN ESTILO CIERRA EL PANEL, COMO ANTES; CON EL PANEL ABIERTO EL NOMBRE SE ESCONDE', async () => {
+  // -la pantalla del video, 24-12-2026- Sin panel que se abre ni tarjeta: elegir no cierra nada y las acciones tienen su caja fija. Antes:
+  // test('ELEGIR UN ESTILO CIERRA EL PANEL, COMO ANTES; CON EL PANEL ABIERTO EL NOMBRE SE ESCONDE', async () => {
+  //   h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
+  //   await abrirTomaEnApp('008a7133')
+  //   const visor = screen.getByTestId('reproductor-grabacion')
+  //   expect(within(visor).getByText('Larralde')).not.toBeNull()
+  //   await abrirPanel()
+  //   expect(within(visor).queryByText('Larralde')).toBeNull()
+  //   await act(async () => { fireEvent.click(screen.getByLabelText('Palabra')) })
+  //   expect(screen.queryByTestId('opciones-subtitulos')).toBeNull()
+  //   expect(within(visor).getByText('Larralde')).not.toBeNull()
+  // })
+  //
+  // // A4 (1): jsdom no mide, así que se mira la estructura.
+  // test('LAS ACCIONES NO SE DESPLAZAN', async () => {
+  //   h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
+  //   await abrirTomaEnApp('008a7133')
+  //   const visor = screen.getByTestId('reproductor-grabacion')
+  //   const arriba = within(visor).getByTestId('visor-arriba')
+  //   const acciones = visor.querySelector('.acciones-toma') as HTMLElement
+  //   expect(arriba.contains(acciones)).toBe(false)
+  //   expect(arriba.style.overflowY).toBe('auto')
+  //   expect(parseFloat(arriba.style.minHeight)).toBe(0)
+  //   expect(acciones.style.flexShrink).toBe('0')
+  //   const tarjeta = visor.firstElementChild as HTMLElement
+  //   expect(tarjeta.style.display).toBe('flex')
+  //   expect(tarjeta.style.flexDirection).toBe('column')
+  //   expect(tarjeta.style.maxHeight).toBe('100%')
+  //   // Lo de la 89 se conserva.
+  //   expect(visor.style.overflowY).toBe('auto')
+  //   expect(tarjeta.style.margin).toBe('auto')
+  //   expect(arriba.contains(within(visor).getByTestId('video-grabacion'))).toBe(true)
+  // })
+  // })
+  test('ELEGIR UN ESTILO LO APLICA Y NO CIERRA NADA; EL NOMBRE DE LA TOMA QUEDA A LA VISTA', async () => {
     h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
     await abrirTomaEnApp('008a7133')
     const visor = screen.getByTestId('reproductor-grabacion')
     expect(within(visor).getByText('Larralde')).not.toBeNull()
-    await abrirPanel()
-    expect(within(visor).queryByText('Larralde')).toBeNull()
     await act(async () => { fireEvent.click(screen.getByLabelText('Palabra')) })
-    expect(screen.queryByTestId('opciones-subtitulos')).toBeNull()
+    expect(screen.getByTestId('opciones-subtitulos')).not.toBeNull()
+    expect(screen.getByLabelText('Palabra').getAttribute('aria-pressed')).toBe('true')
     expect(within(visor).getByText('Larralde')).not.toBeNull()
   })
 
-  // A4 (1): jsdom no mide, así que se mira la estructura.
+  // jsdom no mide, así que se mira la estructura: nada se desplaza salvo la fila de muestras, y las acciones no van ahí.
   test('LAS ACCIONES NO SE DESPLAZAN', async () => {
     h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
     await abrirTomaEnApp('008a7133')
     const visor = screen.getByTestId('reproductor-grabacion')
-    const arriba = within(visor).getByTestId('visor-arriba')
-    const acciones = visor.querySelector('.acciones-toma') as HTMLElement
-    expect(arriba.contains(acciones)).toBe(false)
-    expect(arriba.style.overflowY).toBe('auto')
-    expect(parseFloat(arriba.style.minHeight)).toBe(0)
-    expect(acciones.style.flexShrink).toBe('0')
-    const tarjeta = visor.firstElementChild as HTMLElement
-    expect(tarjeta.style.display).toBe('flex')
-    expect(tarjeta.style.flexDirection).toBe('column')
-    expect(tarjeta.style.maxHeight).toBe('100%')
-    // Lo de la 89 se conserva.
-    expect(visor.style.overflowY).toBe('auto')
-    expect(tarjeta.style.margin).toBe('auto')
-    expect(arriba.contains(within(visor).getByTestId('video-grabacion'))).toBe(true)
+    const acciones = within(visor).getByTestId('pv-acciones')
+    expect(visor.style.overflow).toBe('hidden')
+    expect(acciones.closest('.pv-muestras')).toBeNull()
+    expect(acciones.style.position).toBe('absolute')
+    expect(acciones.contains(within(visor).getByTestId('video-grabacion'))).toBe(false)
   })
 })
 

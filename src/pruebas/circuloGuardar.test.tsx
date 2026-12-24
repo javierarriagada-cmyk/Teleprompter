@@ -2,6 +2,11 @@
 // Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // Protege el indicador por el camino real de <App>, con el guardado pendiente y su avance controlado.
 // No fija posiciones ni tamaños: las variantes solo ejercitan las tres puertas del visor.
+// -la pantalla del video, 24-12-2026- El círculo dejó la pantalla del video: al guardar, la píldora de Guardar se llena de
+// izquierda a derecha con «Guardando… N%», también cuando se tocó Compartir. Lo que se cuida es lo mismo: el avance, que
+// solo cuenta el que se tocó, que lo demás no responde y que todo vuelve si falla. Las tres puertas son ahora las tres
+// formas: de pie, el panel -de lado con video vertical- y la columna -de lado con video horizontal-, por el tamaño de la
+// ventana. IndicadorGuardado sigue en DockListo y su prueba de movimiento queda igual.
 import React from 'react'
 import { beforeEach, afterEach, describe, expect, test, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
@@ -54,8 +59,18 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
+const VENTANA_ANTES = { ancho: window.innerWidth, alto: window.innerHeight }
+function ventana(ancho: number, alto: number) {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: ancho })
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: alto })
+}
+afterEach(() => ventana(VENTANA_ANTES.ancho, VENTANA_ANTES.alto))
+
 async function abrir(variante: string, conAvance = true) {
   h.layout = variante === 'de pie' ? 'tel-v' : 'tel-h'
+  // -la pantalla del video- De pie o de lado lo decide el tamaño de la ventana.
+  if (variante === 'de pie') ventana(412, 915)
+  else ventana(915, 411)
   h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
   await abrirTomaEnApp('008a7133')
   const v = screen.getByTestId('video-grabacion') as HTMLVideoElement
@@ -68,41 +83,80 @@ async function abrir(variante: string, conAvance = true) {
 
 const guardar = 'guardar-galeria-desde-reproductor'
 const compartir = 'btn-compartir-nueva'
-const casos = ['de pie', 'columna', 'tarjeta'].flatMap(variante => [guardar, compartir].map(boton => ({ variante, boton })))
+// -la pantalla del video, 24-12-2026- El círculo en el botón apretado pasó a la píldora de Guardar. Antes:
+// const casos = ['de pie', 'columna', 'tarjeta'].flatMap(variante => [guardar, compartir].map(boton => ({ variante, boton })))
+//
+// describe('Círculo al guardar por <App>', () => {
+//   test.each(casos)('$variante / $boton: carga, porcentaje, solo el apretado y recuperación tras fallo', async ({ variante, boton }) => {
+//     await abrir(variante)
+//     const otro = boton === guardar ? compartir : guardar
+//     const antes = screen.getByTestId(boton).querySelector('svg')!.outerHTML
+//     await act(async () => { fireEvent.click(screen.getByTestId(boton)) })
+//     const pulsado = screen.getByTestId(boton)
+//     expect(pulsado.getAttribute('aria-busy')).toBe('true')
+//     expect(within(pulsado).getByTestId('indicador-carga-expressive')).toBeTruthy()
+//     expect(within(pulsado).getByTestId('indicador-guardado').getAttribute('aria-hidden')).toBe('true')
+//     expect(pulsado.textContent).toContain('Guardando…')
+//     expect((screen.getByTestId(otro) as HTMLButtonElement).disabled).toBe(true)
+//     expect(within(screen.getByTestId(otro)).queryByTestId('indicador-guardado')).toBeNull()
+//     expect(h.avanzar).not.toBeNull()
+//     for (const [entrada, numero] of [[0, 0], [37, 37], [37.6, 38], [100, 100]]) {
+//       await act(async () => { h.avanzar!(entrada) })
+//       expect(within(pulsado).queryByTestId('indicador-carga-expressive')).toBeNull()
+//       expect(within(pulsado).getByTestId('circulo-avance-guardado').getAttribute('data-avance')).toBe(String(numero))
+//       expect(pulsado.textContent).toContain(`Guardando… ${numero}%`)
+//     }
+//     await act(async () => { h.terminar!(false) })
+//     expect(screen.queryByTestId('indicador-guardado')).toBeNull()
+//     expect(screen.getByTestId(boton).getAttribute('aria-busy')).toBe('false')
+//     expect(screen.getByTestId(boton).querySelector('svg')!.outerHTML).toBe(antes)
+//   })
+//
+//   test.each([guardar, compartir])('%s: sin recodificar mantiene la carga hasta completar y devuelve el ícono de Compartir', async boton => {
+//     await abrir('de pie', false)
+//     await act(async () => { fireEvent.click(screen.getByTestId(boton)) })
+//     expect(h.avanzar).toBeNull()
+//     expect(within(screen.getByTestId(boton)).getByTestId('indicador-carga-expressive')).toBeTruthy()
+//     await act(async () => { h.terminar!(true) })
+//     expect(screen.queryByTestId('indicador-guardado')).toBeNull()
+//     expect(screen.getByTestId('btn-compartir-toma').querySelector('svg')).not.toBeNull()
+//   })
+// })
+const casos = ['de pie', 'columna', 'panel'].flatMap(variante => [guardar, compartir].map(boton => ({ variante, boton })))
 
-describe('Círculo al guardar por <App>', () => {
+describe('La píldora al guardar por <App>', () => {
   test.each(casos)('$variante / $boton: carga, porcentaje, solo el apretado y recuperación tras fallo', async ({ variante, boton }) => {
     await abrir(variante)
     const otro = boton === guardar ? compartir : guardar
     const antes = screen.getByTestId(boton).querySelector('svg')!.outerHTML
     await act(async () => { fireEvent.click(screen.getByTestId(boton)) })
     const pulsado = screen.getByTestId(boton)
+    const pildora = screen.getByTestId(guardar)
     expect(pulsado.getAttribute('aria-busy')).toBe('true')
-    expect(within(pulsado).getByTestId('indicador-carga-expressive')).toBeTruthy()
-    expect(within(pulsado).getByTestId('indicador-guardado').getAttribute('aria-hidden')).toBe('true')
-    expect(pulsado.textContent).toContain('Guardando…')
+    expect(pildora.getAttribute('aria-busy')).toBe('true')
+    expect(pildora.textContent).toContain('Guardando…')
     expect((screen.getByTestId(otro) as HTMLButtonElement).disabled).toBe(true)
-    expect(within(screen.getByTestId(otro)).queryByTestId('indicador-guardado')).toBeNull()
+    if (boton === compartir) expect(screen.getByTestId(compartir).textContent).not.toContain('Guardando')
     expect(h.avanzar).not.toBeNull()
     for (const [entrada, numero] of [[0, 0], [37, 37], [37.6, 38], [100, 100]]) {
       await act(async () => { h.avanzar!(entrada) })
-      expect(within(pulsado).queryByTestId('indicador-carga-expressive')).toBeNull()
-      expect(within(pulsado).getByTestId('circulo-avance-guardado').getAttribute('data-avance')).toBe(String(numero))
-      expect(pulsado.textContent).toContain(`Guardando… ${numero}%`)
+      expect(within(pildora).getByTestId('avance-guardado').getAttribute('data-avance')).toBe(String(numero))
+      expect(pildora.textContent).toContain(`Guardando… ${numero}%`)
     }
     await act(async () => { h.terminar!(false) })
-    expect(screen.queryByTestId('indicador-guardado')).toBeNull()
+    expect(screen.queryByTestId('avance-guardado')).toBeNull()
     expect(screen.getByTestId(boton).getAttribute('aria-busy')).toBe('false')
+    expect(screen.getByTestId(guardar).textContent).toContain('Guardar')
     expect(screen.getByTestId(boton).querySelector('svg')!.outerHTML).toBe(antes)
   })
 
-  test.each([guardar, compartir])('%s: sin recodificar mantiene la carga hasta completar y devuelve el ícono de Compartir', async boton => {
+  test.each([guardar, compartir])('%s: sin recodificar mantiene «Guardando…» hasta completar y deja la píldora Compartir', async boton => {
     await abrir('de pie', false)
     await act(async () => { fireEvent.click(screen.getByTestId(boton)) })
     expect(h.avanzar).toBeNull()
-    expect(within(screen.getByTestId(boton)).getByTestId('indicador-carga-expressive')).toBeTruthy()
+    expect(screen.getByTestId(guardar).textContent).toContain('Guardando…')
     await act(async () => { h.terminar!(true) })
-    expect(screen.queryByTestId('indicador-guardado')).toBeNull()
+    expect(screen.queryByTestId('avance-guardado')).toBeNull()
     expect(screen.getByTestId('btn-compartir-toma').querySelector('svg')).not.toBeNull()
   })
 })

@@ -128,11 +128,18 @@ describe('Tarea 87, E1: Guardar y compartir', () => {
     await tocar('btn-compartir-nueva')
     await act(async () => { m.avanzar?.(37) })
     const apretado = screen.getByTestId('btn-compartir-nueva') as HTMLButtonElement
-    expect(apretado.textContent).toContain('Guardando… 37%')
+    // -la pantalla del video, 24-12-2026- El avance de Compartir va en la píldora de Guardar, que no se puede volver a
+    // tocar. Antes:
+    // expect(apretado.textContent).toContain('Guardando… 37%')
+    // expect(apretado.getAttribute('aria-busy')).toBe('true')
+    // const guardar = screen.getByTestId('guardar-galeria-desde-reproductor') as HTMLButtonElement
+    // expect(guardar.disabled).toBe(true)
+    // expect(guardar.textContent).not.toContain('Guardando')
     expect(apretado.getAttribute('aria-busy')).toBe('true')
+    expect(apretado.textContent).not.toContain('Guardando')
     const guardar = screen.getByTestId('guardar-galeria-desde-reproductor') as HTMLButtonElement
     expect(guardar.disabled).toBe(true)
-    expect(guardar.textContent).not.toContain('Guardando')
+    expect(guardar.textContent).toContain('Guardando… 37%')
     expect((screen.getByTestId('btn-repetir-toma') as HTMLButtonElement).disabled).toBe(true)
     expect((screen.getByTestId('borrar-desde-reproductor') as HTMLButtonElement).disabled).toBe(true)
     expect((screen.getByTestId('btn-subtitulos') as HTMLButtonElement).disabled).toBe(true)

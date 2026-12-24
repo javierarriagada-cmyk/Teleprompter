@@ -104,7 +104,9 @@ async function abrirDeLado(caso: '1' | '2') {
   if (caso === '1') cargarVideo(1920, 1080)
   else cargarVideo(1080, 1920)
   await esperar()
-  expect(raiz().getAttribute('data-caso')).toBe(caso)
+  // -la pantalla del video, 24-12-2026- El caso 1 es la forma columna y el 2, el panel. Antes:
+  // expect(raiz().getAttribute('data-caso')).toBe(caso)
+  expect(raiz().getAttribute('data-forma')).toBe(caso === '1' ? 'columna' : 'panel')
   // -tomas-largas- La toma parte en «No»: se elige Amarillo en el visor.
   await elegirEstiloEnVisor('Limpio')
   return { onCambio, onGuardadoEnGaleria }
@@ -128,7 +130,9 @@ beforeEach(() => {
 afterEach(() => cleanup())
 
 for (const caso of ['1', '2'] as const) {
-  const donde = caso === '1' ? 'visor-lado-columna' : 'visor-lado-tarjeta'
+  // -la pantalla del video- Las acciones van en pv-acciones en las dos formas. Antes:
+  // const donde = caso === '1' ? 'visor-lado-columna' : 'visor-lado-tarjeta'
+  const donde = 'pv-acciones'
   describe(`Tarea 87 de lado, caso ${caso} -${caso === '1' ? 'la columna' : 'la tarjeta'}-: Guardar y compartir`, () => {
     test('ESTÁ en la toma recién grabada, con su rótulo, y GUARDA UNA VEZ Y ABRE COMPARTIR', async () => {
       const { onCambio, onGuardadoEnGaleria } = await abrirDeLado(caso)
@@ -136,7 +140,9 @@ for (const caso of ['1', '2'] as const) {
       expect(boton).not.toBeNull()
       expect(q(donde)!.contains(boton)).toBe(true)
       expect(boton!.getAttribute('aria-label')).toBe(es.guardarYCompartir)
-      expect(boton!.textContent).toContain(es.guardarYCompartir)
+      // -la pantalla del video- Dice «Compartir»; para TalkBack sigue siendo «Guardar y compartir». Antes:
+      // expect(boton!.textContent).toContain(es.guardarYCompartir)
+      expect(boton!.textContent).toContain(es.compartir)
       await tocar('btn-compartir-nueva')
       expect(m.llamadas.filter((l) => l[0] === 'quemada').length).toBe(1)
       expect(m.llamadas).toContainEqual(['compartir', 'content://media/2'])
@@ -144,17 +150,25 @@ for (const caso of ['1', '2'] as const) {
       expect(onGuardadoEnGaleria).toHaveBeenCalledWith(true, es.galeriaGuardada)
     })
 
-    test('MIENTRAS GUARDA CON «GUARDAR Y COMPARTIR»: solo el apretado muestra el avance; Guardar, Subtítulos, Repetir y Borrar desactivados; la X activa', async () => {
+    // -la pantalla del video- El avance de Compartir va en la píldora de Guardar. Antes: 'MIENTRAS GUARDA CON «GUARDAR Y
+    // COMPARTIR»: solo el apretado muestra el avance; Guardar, Subtítulos, Repetir y Borrar desactivados; la X activa'
+    test('MIENTRAS GUARDA CON «COMPARTIR»: el avance en la píldora de Guardar; Guardar, Subtítulos, Repetir y Borrar desactivados; la X activa', async () => {
       m.retener = true
       await abrirDeLado(caso)
       await tocar('btn-compartir-nueva')
       await act(async () => { m.avanzar?.(37) })
       const apretado = q('btn-compartir-nueva')!
-      expect(apretado.textContent).toContain('Guardando… 37%')
+      // -la pantalla del video- El avance va en la píldora de Guardar. Antes:
+      // expect(apretado.textContent).toContain('Guardando… 37%')
+      // expect(apretado.getAttribute('aria-busy')).toBe('true')
+      // const guardar = q('guardar-galeria-desde-reproductor')!
+      // expect(guardar.disabled).toBe(true)
+      // expect(guardar.textContent).not.toContain('Guardando')
       expect(apretado.getAttribute('aria-busy')).toBe('true')
+      expect(apretado.textContent).not.toContain('Guardando')
       const guardar = q('guardar-galeria-desde-reproductor')!
       expect(guardar.disabled).toBe(true)
-      expect(guardar.textContent).not.toContain('Guardando')
+      expect(guardar.textContent).toContain('Guardando… 37%')
       expect(q('btn-repetir-toma')!.disabled).toBe(true)
       expect(q('borrar-desde-reproductor')!.disabled).toBe(true)
       expect(q('btn-subtitulos')!.disabled).toBe(true)
@@ -184,19 +198,33 @@ for (const caso of ['1', '2'] as const) {
   })
 }
 
-describe('Tarea 87 de lado, caso 1: la fila nueva entra en la columna de la 90 sin cambiarla', () => {
-  test('el orden de las filas, el rótulo de 12 y el toque de 48', async () => {
+// -la pantalla del video, 24-12-2026- Sin la columna de filas de la 90: el nombre y el toque salen de la hoja de la pantalla. Antes:
+// describe('Tarea 87 de lado, caso 1: la fila nueva entra en la columna de la 90 sin cambiarla', () => {
+//   test('el orden de las filas, el rótulo de 12 y el toque de 48', async () => {
+//     await abrirDeLado('1')
+//     // -tarea 96, 05-10-2026- Se borra el orden de las filas -regla del comienzo de
+//     // docs/lo-que-hay-que-saber.txt-: con el Filtro hay una más. Antes:
+//     // const filas = Array.from(document.querySelectorAll('[data-testid="visor-lado-acciones"] > [data-fila-accion]')) as HTMLElement[]
+//     // expect(filas.map((f) => f.getAttribute('data-testid'))).toEqual([
+//     //   'guardar-galeria-desde-reproductor', 'btn-compartir-nueva', 'visor-lado-subtitulos', 'btn-repetir-toma', 'borrar-desde-reproductor'
+//     // ])
+//     const nueva = q('btn-compartir-nueva')!
+//     expect(nueva.style.fontSize).toBe('12px')
+//     expect(nueva.style.minHeight).toBe('48px')
+//     expect(nueva.style.minWidth).toBe('48px')
+//     expect((nueva.querySelector('[data-rotulo="compartir"]') as HTMLElement).style.fontSize).toBe('12px')
+//   })
+// })
+describe('Tarea 87 de lado, columna: Compartir entra con su nombre y su toque', () => {
+  test('el nombre de Compartir y el toque de 48', async () => {
     await abrirDeLado('1')
-    // -tarea 96, 05-10-2026- Se borra el orden de las filas -regla del comienzo de
-    // docs/lo-que-hay-que-saber.txt-: con el Filtro hay una más. Antes:
-    // const filas = Array.from(document.querySelectorAll('[data-testid="visor-lado-acciones"] > [data-fila-accion]')) as HTMLElement[]
-    // expect(filas.map((f) => f.getAttribute('data-testid'))).toEqual([
-    //   'guardar-galeria-desde-reproductor', 'btn-compartir-nueva', 'visor-lado-subtitulos', 'btn-repetir-toma', 'borrar-desde-reproductor'
-    // ])
     const nueva = q('btn-compartir-nueva')!
-    expect(nueva.style.fontSize).toBe('12px')
-    expect(nueva.style.minHeight).toBe('48px')
-    expect(nueva.style.minWidth).toBe('48px')
-    expect((nueva.querySelector('[data-rotulo="compartir"]') as HTMLElement).style.fontSize).toBe('12px')
+    expect(nueva.className).toContain('pv-accion')
+    expect((nueva.querySelector('[data-rotulo="compartir"]') as HTMLElement).textContent).toBe(es.compartir)
+    const css = fs.readFileSync(path.join(__dirname, '..', 'styles-pantalla-video.css'), 'utf8')
+    const i = css.indexOf('\n.pv-accion {')
+    const regla = css.slice(i, css.indexOf('}', i))
+    expect(regla).toContain('min-height: 48px;')
+    expect(regla).toContain('min-width: 56px;')
   })
 })
