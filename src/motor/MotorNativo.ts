@@ -309,7 +309,7 @@ export class MotorNativo implements MotorDeVoz {
         const texto = textoDe(d.json, 'text')
         this.anotarLlegada(d, true)
         if (typeof d.rms === 'number') publicarNivelVoz(d.rms)
-        this.anotarPalabras(d.json, true)
+        this.anotarPalabras(d.json, true, d.desvios)
         if (texto.trim()) {
           // Vosk nativo no entrega marcas de tiempo por palabra salvo que se le pida
           // -setWords(true)-, y no se le pide: el motor de lectura no las usa. Se
@@ -371,8 +371,9 @@ export class MotorNativo implements MotorDeVoz {
   // Los parciales ya no traen palabras con tiempo: setPartialWords los retrasaba 1,4 s
   // -VoskNativoPlugin.java-. Solo los finales las traen.
   // -G1b, 08-12-2026- El cuerpo pasó a registroVoz.ts, común con la ventana flotante.
-  private anotarPalabras(json: string, final: boolean): void {
-    anotarPalabras(json, final, this.ceroAudioPerf)
+  // Antes: (json: string, final: boolean), sin los desvíos de la hora de captura -registroVoz.ts, desvioEn-.
+  private anotarPalabras(json: string, final: boolean, desvios?: Array<[number, number]>): void {
+    anotarPalabras(json, final, this.ceroAudioPerf, desvios)
   }
 
   // Antes -9-nov-2026, orden t160u, punto 3-:

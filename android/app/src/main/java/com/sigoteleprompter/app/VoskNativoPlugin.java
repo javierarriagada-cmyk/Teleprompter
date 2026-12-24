@@ -856,6 +856,9 @@ public class VoskNativoPlugin extends Plugin {
         final int factor;
         // Para el relevo: el cero del reloj del audio y como abrir otro microfono igual.
         final long inicioEpochMs;
+        // Solo lo toca el hilo que escucha, que es también el que entrega.
+        final DesvioDelMicrofono desvio = new DesvioDelMicrofono();
+        private static final long MS_ENTRE_HORAS = 100;
         final int fuente;
         final int frecuenciaMic;
         volatile boolean escuchando = true;
@@ -917,12 +920,18 @@ public class VoskNativoPlugin extends Plugin {
             int trozosSinEntregar = 0;
             double rmsMaximo = 0;
             long ultimoRelevoEpochMs = 0;
+            // -estilos y filtros, 24-12-2026- La hora de captura, para los subtítulos: ver DesvioDelMicrofono.
+            android.media.AudioTimestamp hora = new android.media.AudioTimestamp();
+            long leidasDeEste = 0;
+            long ultimaHoraEpochMs = 0;
+            boolean horaMalaDicha = false;
             try {
                 while (escuchando) {
                     int leidas = grabadora.read(crudo, 0, crudo.length);
                     long leido = System.currentTimeMillis();
                     if (leidas < 0) throw new IOException("error leyendo el microfono: " + leidas);
                     if (leidas == 0) continue;
+                    leidasDeEste += leidas;
                     // A 16 kHz: el promedio de cada grupo de 'factor' muestras. Es un
                     // filtro pobre -deja pasar algo sobre 8 kHz- y alcanza para medir la
                     // espera; si esta fuente gana, se pone uno bueno.
@@ -961,6 +970,19 @@ public class VoskNativoPlugin extends Plugin {
                         }
                         salida.write(bytes, 0, n * 2);
                     }
+                    // Antes de entregar, para que un FINAL salga con la última medida. En el trozo del cambio no: ahí n se
+                    // recorta y ya no es todo lo leído. Mientras el teléfono no tenga hora -recién abierto-, vale la anterior.
+                    if (!cambiar && leido - ultimaHoraEpochMs >= MS_ENTRE_HORAS
+                        && grabadora.getTimestamp(hora, android.media.AudioTimestamp.TIMEBASE_MONOTONIC) == AudioRecord.SUCCESS) {
+                        ultimaHoraEpochMs = leido;
+                        long audioMs = muestras * 1000L / (long) FRECUENCIA;
+                        long d = DesvioDelMicrofono.calcular(System.currentTimeMillis(), System.nanoTime(),
+                            hora.framePosition, hora.nanoTime, leidasDeEste, frecuenciaMic, inicioEpochMs + audioMs);
+                        if (!desvio.anotar(audioMs - n * 1000L / (long) FRECUENCIA, d) && !horaMalaDicha) {
+                            horaMalaDicha = true;
+                            android.util.Log.w("SigoOido", "hora de captura descartada: desvio de " + d + " ms");
+                        }
+                    }
                     boolean cerro = reconocedor.acceptWaveForm(trozo, n);
                     String json = cerro ? reconocedor.getResult() : reconocedor.getPartialResult();
                     long procesado = System.currentTimeMillis();
@@ -978,6 +1000,8 @@ public class VoskNativoPlugin extends Plugin {
                         grabadora = relevo;
                         relevo = null;
                         relevos++;
+                        leidasDeEste = 0;
+                        ultimaHoraEpochMs = 0;
                         ultimoRelevoEpochMs = System.currentTimeMillis();
                         trozosAtrasados = 0;
                         continue;
@@ -1040,6 +1064,12 @@ public class VoskNativoPlugin extends Plugin {
         d.put("rms", rms);
         Oido o = oido;
         if (o != null) d.put("relevos", o.relevos);
+        // -estilos y filtros, 24-12-2026- [desde qué ms del audio, cuántos ms más tarde se captó]. Ver DesvioDelMicrofono.
+        if (o != null && "final".equals(evento)) {
+            org.json.JSONArray desvios = new org.json.JSONArray();
+            for (long[] t : o.desvio.tramos()) desvios.put(new org.json.JSONArray().put(t[0]).put(t[1]));
+            d.put("desvios", desvios);
+        }
         notifyListeners(evento, d);
         // -G1b, 08-12-2026- La ventana recibe los mismos tiempos que la app, para dejar el mismo registro.
         // Antes: VentanaDePrueba.alOir(evento, hipotesis, rms, o != null ? o.relevos : 0, o != null ? o.grabadora.getAudioSessionId() : -1);

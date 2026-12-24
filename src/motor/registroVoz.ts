@@ -17,6 +17,21 @@ export type DatosResultadoVoz = {
   inicioEpochMs?: number
   rutaAudio?: string
   muestrasPorTrozo?: number
+  // Solo en el final: [desde qué ms del audio, cuántos ms más tarde se captó de verdad]. Ver desvioEn.
+  desvios?: Array<[number, number]>
+}
+
+// -estilos y filtros, 24-12-2026- LA HORA EN QUE SE CAPTÓ, PARA LOS SUBTÍTULOS. El micrófono entrega el primer sonido
+// después de abrirse, y distinto cada vez: el subtítulo quedaba de 30 a 250 ms adelante de la voz -moto g86, 12
+// tomas-. DesvioDelMicrofono.java lo mide y aquí se le suma a cada palabra lo de su momento. palabrasConTiempo, la del
+// modelo que sigue la lectura, no lo usa: ese está ajustado con los tiempos de siempre.
+export function desvioEn(desvios: Array<[number, number]> | undefined, audioMs: number): number {
+  let d = 0
+  for (const [desde, valor] of desvios ?? []) {
+    if (desde > audioMs) break
+    d = valor
+  }
+  return d
 }
 
 export function anotarOidoSiCorresponde(
@@ -83,21 +98,26 @@ export function palabrasConTiempo(
   }
 }
 
-export function anotarPalabras(json: string, final: boolean, ceroAudioPerf: number | null): void {
+export function anotarPalabras(json: string, final: boolean, ceroAudioPerf: number | null, desvios?: Array<[number, number]>): void {
   if (ceroAudioPerf === null) return
   try {
     const o = JSON.parse(json)
     const lista = final ? o.result : o.partial_result
     if (!Array.isArray(lista) || lista.length === 0) return
     const cero = ceroAudioPerf
+    // Al cambiar de micrófono el desvío puede bajar: una palabra nunca queda antes que la anterior.
+    let piso = -Infinity
     anotar({
       tipo: 'palabras',
       final,
-      palabras: lista.map((p: { word: string; start: number; end: number }) => ({
-        w: String(p.word),
-        ini: msDelRegistro(cero + p.start * 1000),
-        fin: msDelRegistro(cero + p.end * 1000)
-      }))
+      // Antes: ini: msDelRegistro(cero + p.start * 1000), fin: msDelRegistro(cero + p.end * 1000)
+      palabras: lista.map((p: { word: string; start: number; end: number }) => {
+        const d = desvioEn(desvios, p.start * 1000)
+        const ini = Math.max(piso, cero + p.start * 1000 + d)
+        const fin = Math.max(ini, cero + p.end * 1000 + d)
+        piso = ini
+        return { w: String(p.word), ini: msDelRegistro(ini), fin: msDelRegistro(fin) }
+      })
     })
   } catch {
     // Un JSON raro no puede tumbar la lectura: la vara es opcional.
