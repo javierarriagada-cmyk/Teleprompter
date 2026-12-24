@@ -114,7 +114,9 @@ export function CapaSubtitulos({
   }, [])
   const maquetas = React.useRef<{ clave: string; porSub: Map<Subtitulo, Maqueta> }>({ clave: '', porSub: new Map() })
   const lienzo = React.useRef<HTMLCanvasElement | null>(null)
-  const pintado = React.useRef('')
+  // El canvas va junto con la clave: al pasar por «No» o por un hueco sin subtítulo se desmonta, y el que vuelve está
+  // en blanco aunque la clave sea la misma. Antes: const pintado = React.useRef('')
+  const pintado = React.useRef<{ c: HTMLCanvasElement | null; clave: string }>({ c: null, clave: '' })
 
   const s = estilo === 'no' || !rect ? null : subtituloEn(subtitulos, ms)
   const medirCss = React.useMemo(() => medidorDeSubtitulos(), [])
@@ -137,7 +139,7 @@ export function CapaSubtitulos({
   React.useLayoutEffect(() => {
     const c = lienzo.current
     if (!c || !rect || !maqueta || estilo === 'no') return
-    if (pintado.current === claveDibujo) return
+    if (pintado.current.c === c && pintado.current.clave === claveDibujo) return
     let ctx: CanvasRenderingContext2D | null = null
     // jsdom no tiene canvas -como lib/medirTexto.ts-: ahí no se pinta.
     if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return
@@ -150,7 +152,7 @@ export function CapaSubtitulos({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, rect.w, rect.h)
     pintarPiezas(ctx, piezas, sombraDe(estilo, maqueta.letra), dpr)
-    pintado.current = claveDibujo
+    pintado.current = { c, clave: claveDibujo }
   })
 
   if (estilo === 'no' || !rect) return null

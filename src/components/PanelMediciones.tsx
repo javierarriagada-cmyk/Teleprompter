@@ -210,7 +210,8 @@ export function PanelMediciones({
         setAviso('El registro de esa toma no da subtítulos: no hay qué quemar.')
         return
       }
-      const res = await guardarEnGaleriaConSubtitulos(g.ruta, subs, 'amarillo', (p) => setAvance(p))
+      // -subtítulos y color, 24-12-2026- Antes: 'amarillo', que ya no existe.
+      const res = await guardarEnGaleriaConSubtitulos(g.ruta, subs, 'limpio', (p) => setAvance(p))
       if (res.ok && res.uri) {
         setCopias(anotarCopiaDeMedicion({ uri: res.uri, id: g.id, tMs: Date.now() }))
         setAviso('Listo. Quedó una copia en la galería: bórrala con "Borrar copias de medición".')
