@@ -14,7 +14,8 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #000;
+  /* -estilos y filtros, 24-12-2026- El filtro no debe teñir las franjas: el negro lo pone .visor-video. Antes: #000. */
+  background: transparent;
   display: block;
 }
 /* La barra de reproducción: 52 de alto -4 de aire arriba y el botón y el avance de 48-. */

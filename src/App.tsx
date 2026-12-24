@@ -3171,6 +3171,9 @@ export default function App({ motor, repoOverride }: AppProps) {
   // "Grabado" queda para una toma que no llego al reproductor. Era el mismo bloque copiado en
   // Salir y en Parar: ahora vive aca.
   function avisarFinDeToma(duracionMs: number | null) {
+    // -estilos y filtros, 24-12-2026- Parar en la cuenta, con cámara: la toma no partió y no se grabó nada. Sin duración es
+    // eso -tInicioLecturaMs se pone al terminar la cuenta-. Antes decía «Grabado».
+    if (conCamara && duracionMs === null) return
     // -como las mejores, bloque 0, 21-12-2026- En lectura, la tarjeta o la línea del cierre toman el lugar de este
     // aviso. Antes: el aviso salía siempre.
     if (cierreDijoFinRef.current) {

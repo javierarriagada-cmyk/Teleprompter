@@ -128,6 +128,8 @@ describe('Parte 3: la grabación se pide en el «1»', () => {
     expect(cortadas).toHaveLength(0)
     expect(screen.queryByTestId('reproductor-grabacion')).toBeNull()
     expect(enCurso).toBeNull()
+    // Ni dice que se grabó algo.
+    expect(screen.getByTestId('region-aviso').textContent).not.toMatch(/Grabado/)
     // Otra vez, al tiro, y ahora hasta el final.
     await waitFor(() => expect(screen.getByTestId('teleprompter-view-container').getAttribute('data-estado-toma')).toBe('listo'))
     await empezar()

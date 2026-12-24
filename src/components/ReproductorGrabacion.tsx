@@ -1128,7 +1128,9 @@ export default function ReproductorGrabacion({
           {/* -tarea 87, A4- El alto del video sale de usarAltoDelVideo; sin medir, el 70vh de antes.
               Antes: maxHeight: '70vh'. */}
           {/* -tarea 96- Con el filtro elegido -filtroVideo-, que no alcanza a los subtítulos. */}
-          <video ref={setVideo} data-testid="video-grabacion" src={srcServidor || undefined} playsInline poster={grabacion.rutaMiniatura ? srcDeRuta(grabacion.rutaMiniatura) : undefined} style={{ width: '100%', maxHeight: altoVideo ?? '70vh', background: '#000', display: 'block', filter: filtroVideo }} />
+          {/* -estilos y filtros, 24-12-2026- Sin fondo propio: el filtro teñía también las franjas de los lados -Película,
+              Cine y Drama aclaran el negro-. El negro lo pone .visor-video, que no lleva filtro. Antes: background: '#000'. */}
+          <video ref={setVideo} data-testid="video-grabacion" src={srcServidor || undefined} playsInline poster={grabacion.rutaMiniatura ? srcDeRuta(grabacion.rutaMiniatura) : undefined} style={{ width: '100%', maxHeight: altoVideo ?? '70vh', background: 'transparent', display: 'block', filter: filtroVideo }} />
           {/* -estilos y filtros, parte 2- La lista del estilo. Antes: subtitulos={subtitulos} */}
           {subtitulos.length > 0 && <CapaSubtitulos video={video} subtitulos={subtitulosDe(estiloVisible)} estilo={estiloVisible} cortes={cortes} />}
           {!reproduciendo && (

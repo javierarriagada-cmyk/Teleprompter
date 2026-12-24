@@ -360,13 +360,41 @@ final class CapaDeSubtitulos extends BitmapOverlay {
         // Lo que cambia la imagen: las piezas. Mientras nada se mueve, el mismo Bitmap.
         String k = indice + "|" + DibujoSubtitulo.claveDePiezas(piezas);
         if (actual != null && k.equals(claveActual)) return actual;
+        // -alfa directo, 24-12-2026- El de la vuelta anterior quedó sin premultiplicar, y Canvas solo dibuja en uno
+        // premultiplicado: se devuelve antes de borrarlo. Antes: else actual.eraseColor(Color.TRANSPARENT);
         if (actual == null) actual = Bitmap.createBitmap(anchoCuadro, altoCuadro, Bitmap.Config.ARGB_8888);
-        else actual.eraseColor(Color.TRANSPARENT);
+        else {
+            actual.setPremultiplied(true);
+            actual.eraseColor(Color.TRANSPARENT);
+        }
         DibujoSubtitulo.Sub s = subs.get(indice);
         dibujar(new Canvas(actual), maquetaDe(indice), s, piezas);
         if (anotador != null && renglonesMedidos.add(s.renglones.size())) medirCapa(actual);
+        aAlfaDirecto(actual);
         claveActual = k;
         return actual;
+    }
+
+    // -alfa directo, 24-12-2026- EL COLOR SIN MULTIPLICAR POR SU TRANSPARENCIA. Android guarda el bitmap con el color ya
+    // multiplicado por el alfa, y Media3 1.9.0 -insert_overlay_fragment_shader_methods.glsl, getMixColor- lo vuelve a
+    // multiplicar al mezclarlo con el video. Lo opaco y lo negro no cambian, pero lo blanco a medias se oscurece: en el
+    // moto g86 las palabras apagadas de Luz, blancas al 50 %, salían grises en el archivo y claras en el visor. Aquí se
+    // deja el color entero, que es lo que esa mezcla espera. Solo en la zona dibujada: el cuadro completo son dos
+    // millones de píxeles y se redibuja muchas veces por segundo.
+    private final RectF zonaDibujada = new RectF();
+    private int[] pixeles;
+
+    private void aAlfaDirecto(Bitmap b) {
+        int x = Math.max(0, (int) Math.floor(zonaDibujada.left));
+        int y = Math.max(0, (int) Math.floor(zonaDibujada.top));
+        int w = Math.min(b.getWidth(), (int) Math.ceil(zonaDibujada.right)) - x;
+        int h = Math.min(b.getHeight(), (int) Math.ceil(zonaDibujada.bottom)) - y;
+        if (w <= 0 || h <= 0) return;
+        if (pixeles == null || pixeles.length < w * h) pixeles = new int[w * h];
+        // getPixels entrega el color sin premultiplicar; con el bitmap marcado así, setPixels lo guarda tal cual.
+        b.getPixels(pixeles, 0, w, x, y, w, h);
+        b.setPremultiplied(false);
+        b.setPixels(pixeles, 0, w, x, y, w, h);
     }
 
     // El tamaño en que se ve la toma derecha: el cuadro, girado si viene de lado.
@@ -437,6 +465,10 @@ final class CapaDeSubtitulos extends BitmapOverlay {
             c.rotate(180);
         }
         float L = m.letra;
+        // -alfa directo- La zona que se pinta: el ancho entero y los renglones con 3 L de aire, donde caben la sombra más
+        // grande, el resplandor, la pastilla y lo que sube la clave de Editorial. En los píxeles del cuadro, ya girada.
+        zonaDibujada.set(0, m.arriba - 3 * L, W, m.abajo + 3 * L);
+        c.getMatrix().mapRect(zonaDibujada);
         // La sombra: negra al 72 %, con el desenfoque de una sombra de CSS llevado al radio de Android.
         // -estilos y filtros, 24-12-2026, parte 2- La del estilo -sombraDe-: Impacto lleva la suya. Antes:
         // float radioSombra = DibujoSubtitulo.radioDeSombra(DibujoSubtitulo.SOMBRA_DESENFOQUE * L);
