@@ -132,6 +132,12 @@ export const en: Textos = {
   guionBorrado: 'Script deleted',
   guionArchivado: 'Script archived',
   sinSubtitulos: 'This take has no captions.',
+  // -la pantalla del video, 24-12-2026- La pestaña de los filtros, los dos botones de «Ver completo» y el texto de las
+  // muestras de subtítulos -partido por el espacio, la última palabra es la clave-.
+  filtros: 'Filters',
+  verCompleto: 'View full screen',
+  volverAControles: 'Back to controls',
+  subtituloMuestra: 'your video',
   seccionAyuda: 'Help',
   ayuda: 'Help',
   enviarComentarios: 'Send feedback',

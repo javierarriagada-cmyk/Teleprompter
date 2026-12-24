@@ -14,12 +14,19 @@
 // WindowInsetsControllerCompat.hide(statusBars()) -SystemBars.java:302-324-. Sin plugin nuevo. Se
 // muestra con bar StatusBar y no con show() a secas, que mostraría también la de navegación: el visor
 // solo deshace lo que hizo.
+//
+// -la pantalla del video, 24-12-2026- La pantalla del video también las toma DE PIE, pero solo con el estilo oscuro:
+// de pie la barra de estado no se esconde -el video empieza detrás de ella-. De lado sigue como arriba. Al girar con
+// la pantalla abierta, tomarBarrasParaElVisor(esconder) esconde o muestra la barra de estado según el lado, sin soltar
+// el estilo; al cerrar, soltarBarrasDelVisor muestra la barra si estaba escondida y devuelve el estilo de la app.
 import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core'
 import { anotarVisorLado } from './registroVisorLado'
 
 let estiloDeLaApp: SystemBarsStyle | null = null
 let visorLasTiene = false
 let msDelHide = 0
+// -la pantalla del video- Si la barra de estado está escondida: de pie el visor tiene las barras -el estilo- sin esconderla.
+let escondida = false
 
 function nativo(): boolean {
   try {
@@ -48,25 +55,56 @@ export function visorDeLadoTieneLasBarras(): boolean {
 }
 
 export function msDesdeQueSeOculto(): number | null {
-  return visorLasTiene ? Math.round(performance.now() - msDelHide) : null
+  // -la pantalla del video- Solo con la barra escondida. Antes: return visorLasTiene ? Math.round(performance.now() - msDelHide) : null
+  return escondida ? Math.round(performance.now() - msDelHide) : null
 }
 
-export function tomarBarrasParaElVisor() {
-  if (visorLasTiene) return
+// -la pantalla del video, 24-12-2026- Con esconder: de lado true, de pie false. Antes:
+// export function tomarBarrasParaElVisor() {
+//   if (visorLasTiene) return
+//   visorLasTiene = true
+//   msDelHide = performance.now()
+//   anotarVisorLado('barras', { accion: 'hide', bar: 'StatusBar', estilo: 'Dark', nativo: nativo() })
+//   if (!nativo()) return
+//   SystemBars.hide({ bar: SystemBarType.StatusBar }).catch(() => {})
+//   aplicarEstilo(SystemBarsStyle.Dark)
+// }
+export function tomarBarrasParaElVisor(esconder = true) {
+  const primera = !visorLasTiene
   visorLasTiene = true
-  msDelHide = performance.now()
-  anotarVisorLado('barras', { accion: 'hide', bar: 'StatusBar', estilo: 'Dark', nativo: nativo() })
-  if (!nativo()) return
-  SystemBars.hide({ bar: SystemBarType.StatusBar }).catch(() => {})
-  aplicarEstilo(SystemBarsStyle.Dark)
+  if (esconder && !escondida) {
+    escondida = true
+    msDelHide = performance.now()
+    anotarVisorLado('barras', { accion: 'hide', bar: 'StatusBar', estilo: 'Dark', nativo: nativo() })
+    if (nativo()) SystemBars.hide({ bar: SystemBarType.StatusBar }).catch(() => {})
+  } else if (!esconder && escondida) {
+    escondida = false
+    anotarVisorLado('barras', { accion: 'show', bar: 'StatusBar', estilo: 'Dark', nativo: nativo() })
+    if (nativo()) SystemBars.show({ bar: SystemBarType.StatusBar }).catch(() => {})
+  } else if (primera) {
+    anotarVisorLado('barras', { accion: 'estilo', estilo: 'Dark', nativo: nativo() })
+  }
+  if (primera && nativo()) aplicarEstilo(SystemBarsStyle.Dark)
 }
 
+// -la pantalla del video- Muestra la barra solo si estaba escondida. Antes:
+// export function soltarBarrasDelVisor() {
+//   if (!visorLasTiene) return
+//   visorLasTiene = false
+//   const estilo = estiloDeLaApp ?? SystemBarsStyle.Dark
+//   anotarVisorLado('barras', { accion: 'show', bar: 'StatusBar', estilo: estilo === SystemBarsStyle.Dark ? 'Dark' : 'Light', nativo: nativo() })
+//   if (!nativo()) return
+//   SystemBars.show({ bar: SystemBarType.StatusBar }).catch(() => {})
+//   aplicarEstilo(estilo)
+// }
 export function soltarBarrasDelVisor() {
   if (!visorLasTiene) return
   visorLasTiene = false
+  const estabaEscondida = escondida
+  escondida = false
   const estilo = estiloDeLaApp ?? SystemBarsStyle.Dark
-  anotarVisorLado('barras', { accion: 'show', bar: 'StatusBar', estilo: estilo === SystemBarsStyle.Dark ? 'Dark' : 'Light', nativo: nativo() })
+  anotarVisorLado('barras', { accion: estabaEscondida ? 'show' : 'estilo', bar: 'StatusBar', estilo: estilo === SystemBarsStyle.Dark ? 'Dark' : 'Light', nativo: nativo() })
   if (!nativo()) return
-  SystemBars.show({ bar: SystemBarType.StatusBar }).catch(() => {})
+  if (estabaEscondida) SystemBars.show({ bar: SystemBarType.StatusBar }).catch(() => {})
   aplicarEstilo(estilo)
 }

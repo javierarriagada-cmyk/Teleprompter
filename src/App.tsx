@@ -728,6 +728,9 @@ export default function App({ motor, repoOverride }: AppProps) {
   // referencias: qué toma está abierta, y la última copia que el visor anotó en la galería -onCambio con galeriaUri, que
   // el visor llama siempre justo antes de avisar que guardó-.
   const grabacionAbiertaRef = useRef<ResumenGrabacion | null>(grabacionAbierta)
+  // -la pantalla del video, 24-12-2026- Lo que el atrás hace primero con la pantalla del video abierta: salir de «Ver
+  // completo» -ReproductorGrabacion la llena-. Devuelve true si salió.
+  const salirDeVerCompletoRef = useRef<(() => boolean) | null>(null)
   grabacionAbiertaRef.current = grabacionAbierta
   const ultimaCopiaGuardadaRef = useRef<{ id: string; uri: string } | null>(null)
   // -como las mejores, bloque 0, 21-12-2026- EL CIERRE DE LA ÚLTIMA TOMA. En lectura, la tarjeta -la primera- o la
@@ -3490,6 +3493,9 @@ export default function App({ motor, repoOverride }: AppProps) {
         return
       }
       if (grabacionAbierta) {
+        // -la pantalla del video, 24-12-2026- Con «Ver completo» abierto, el atrás vuelve a los controles y no cierra la
+        // pantalla. Antes: solo setGrabacionAbierta(null).
+        if (salirDeVerCompletoRef.current && salirDeVerCompletoRef.current()) return
         setGrabacionAbierta(null)
         return
       }
@@ -5484,6 +5490,8 @@ export default function App({ motor, repoOverride }: AppProps) {
           guiones={guionesResumen}
           // -como las mejores, bloque 0, 21-12-2026- El cierre de ESTA toma, si es la que se acaba de grabar.
           cierre={cierreGrabacion && cierreGrabacion.id === grabacionAbierta.id ? cierreGrabacion : null}
+          // -la pantalla del video, 24-12-2026- El atrás pasa primero por «Ver completo».
+          salirDeVerCompletoRef={salirDeVerCompletoRef}
           onCerrar={() => setGrabacionAbierta(null)}
           onRepetir={() => {
             setGrabacionAbierta(null)

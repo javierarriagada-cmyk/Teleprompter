@@ -145,6 +145,12 @@ export const es = {
   guionBorrado: 'Guion borrado',
   guionArchivado: 'Guion archivado',
   sinSubtitulos: 'Esta toma no tiene subtítulos.',
+  // -la pantalla del video, 24-12-2026- La pestaña de los filtros, los dos botones de «Ver completo» y el texto de las
+  // muestras de subtítulos -partido por el espacio, la última palabra es la clave-.
+  filtros: 'Filtros',
+  verCompleto: 'Ver completo',
+  volverAControles: 'Volver a los controles',
+  subtituloMuestra: 'tu video',
   seccionAyuda: 'Ayuda',
   ayuda: 'Ayuda',
   enviarComentarios: 'Enviar comentarios',

@@ -1,0 +1,608 @@
+/* LA PANTALLA DEL VIDEO -encargo «la pantalla del video», 24-12-2026, aprobado por Javier-. La que aparece al terminar
+   de grabar: el video grande y, a la vista, la cabecera, el avance, las pestañas con sus muestras y las acciones. Las
+   cajas las pone ReproductorGrabacion.tsx con lib/medidasVisor.ts; aquí van las letras, los colores y las
+   transparencias del dibujo. Siempre oscura -fondo #141211-, con la app en claro o en oscuro.
+   Sirve en la WebView 81: sin aspect-ratio, sin inset, sin :has y sin gap en flex -márgenes; gap solo en grid-. */
+
+.pantalla-video {
+  color: #fff;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pantalla-video button {
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* EL VIDEO, entero: la caja tiene su misma proporción y el video la llena sin recortarse. */
+.pv-video {
+  position: absolute;
+  overflow: hidden;
+  background: transparent;
+}
+.pv-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+}
+
+/* EL AMBIENTE: la miniatura quieta, cubriendo la pantalla, desenfocada y apagada -no es un segundo video-. */
+.pv-ambiente {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(40px) saturate(0.75);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+/* LOS DEGRADADOS, solo de pie. Arriba, para que el nombre y los círculos se lean sobre cualquier video; abajo, del
+   color del fondo: .42 al 30 %, .8 al 60 % y entero al final -donde termina el video o empiezan las acciones-. */
+.pv-degradado-arriba {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  background: linear-gradient(to bottom, rgba(10, 8, 7, 0.62), rgba(10, 8, 7, 0));
+  pointer-events: none;
+}
+.pv-degradado-abajo {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(to bottom, rgba(20, 18, 17, 0) 0%, rgba(20, 18, 17, 0.42) 30%, rgba(20, 18, 17, 0.8) 60%, #141211 100%);
+  pointer-events: none;
+}
+.pv-fondo-abajo {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  bottom: 0;
+  background: #141211;
+  pointer-events: none;
+}
+
+/* REPRODUCIR AL CENTRO, quieto: un círculo de 60. Tocar el video lo sigue -el toque va al video, no a esto-. */
+.pv-play-centro {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(20, 17, 16, 0.5);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.pv-play-centro svg {
+  margin-left: 3px;
+}
+
+/* Los controles van sobre el video: lo que no es un control deja pasar el toque al video. */
+.pv-controles {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pv-avance,
+.pv-pestanas,
+.pv-panel,
+.pv-acciones,
+.pv-circulo {
+  pointer-events: auto;
+}
+/* Mientras guarda: las pestañas, las muestras y las otras acciones al 38 % y sin responder. */
+.pv-apagado {
+  opacity: 0.38;
+}
+.pv-apagado,
+.pv-apagado * {
+  pointer-events: none !important;
+}
+
+/* LA CABECERA: el nombre de la toma -18, 800, con sombra- y debajo el dato -13, 600-. A la derecha, dos círculos. */
+.pv-cabecera {
+  pointer-events: none;
+}
+.pv-nombre {
+  position: absolute;
+  left: 20px;
+  right: 112px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.pv-nombre-toma {
+  font-size: var(--texto-titulo);
+  font-weight: 800;
+  line-height: 1.25;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pv-dato {
+  font-size: var(--texto-meta);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pv-dato-texto {
+  transition: opacity 200ms ease;
+}
+.pv-dato-texto.pv-se-va {
+  opacity: 0;
+}
+/* El toque mide 48; el círculo que se ve, 40. */
+.pv-circulo {
+  position: absolute;
+  top: 4px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pv-circulo-fondo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(20, 17, 16, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* EL AVANCE, sobre el video y sin caja: Reproducir, el tiempo, la línea de 3 con su punto de 12 y el total. */
+.pv-avance {
+  display: flex;
+  align-items: center;
+  padding-right: 20px;
+  box-sizing: border-box;
+}
+.pv-reproducir {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  margin-left: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pv-tiempo {
+  flex-shrink: 0;
+  font-size: var(--texto-meta);
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+.pv-reproducir + .pv-tiempo {
+  margin-left: -10px;
+}
+.pv-linea,
+.pv-intensidad input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  margin: 0 12px;
+  padding: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: none;
+}
+.pv-linea::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff var(--avance, 0%), rgba(255, 255, 255, 0.28) var(--avance, 0%));
+}
+.pv-linea::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+}
+.pv-linea::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff var(--avance, 0%), rgba(255, 255, 255, 0.28) var(--avance, 0%));
+}
+.pv-linea::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* LAS PESTAÑAS: 17 y 800, la activa blanca con su línea de 2,5; la otra #A39C98. */
+.pv-pestanas {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+.pv-lista-pestanas {
+  display: flex;
+  flex-shrink: 0;
+}
+.pv-pestana {
+  position: relative;
+  height: 48px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  font-size: calc(var(--texto-titulo) * 17 / 18);
+  font-weight: 800;
+  color: #A39C98;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pv-pestana.activa {
+  color: #fff;
+}
+.pv-pestana.activa::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #fff;
+}
+
+/* LA INTENSIDAD, en la fila de las pestañas, a la derecha: #F2B866 con su número. En la columna, bajo las muestras. */
+.pv-intensidad {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  margin-left: 28px;
+}
+.pv-intensidad input {
+  margin: 0;
+}
+.pv-intensidad input::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #F2B866 var(--avance, 0%), rgba(255, 255, 255, 0.28) var(--avance, 0%));
+}
+.pv-intensidad input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7.5px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.pv-intensidad input::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #F2B866 var(--avance, 0%), rgba(255, 255, 255, 0.28) var(--avance, 0%));
+}
+.pv-intensidad input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+}
+.pv-intensidad-valor {
+  flex-shrink: 0;
+  min-width: 22px;
+  margin-left: 12px;
+  text-align: right;
+  font-size: var(--texto-meta);
+  font-weight: 600;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.pv-intensidad-columna {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 44px;
+  margin: 0;
+}
+
+/* LAS MUESTRAS: una fila que se desliza, separadas 8, con 16 a los lados. Arriba 4 de aire para el borde de 2,5 de
+   la elegida -va por fuera-. En la columna, dos por fila -grid- y se desliza hacia abajo. */
+.pv-panel {
+  box-sizing: border-box;
+}
+.pv-muestras {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -4px;
+  bottom: 0;
+  display: flex;
+  align-items: flex-start;
+  padding: 4px 0 0 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.pv-muestras::-webkit-scrollbar {
+  display: none;
+}
+/* El final de la fila: 8 más después del margen de la última -16-. Un elemento y no padding-right, que la WebView 81
+   no cuenta al desplazar una fila flex. */
+.pv-muestras-fin {
+  flex-shrink: 0;
+  width: 8px;
+  height: 1px;
+}
+.pv-muestras-columna {
+  display: grid;
+  grid-column-gap: 10px;
+  column-gap: 10px;
+  grid-row-gap: 8px;
+  row-gap: 8px;
+  align-content: start;
+  justify-content: center;
+  padding: 4px 16px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.pv-muestra {
+  flex-shrink: 0;
+  margin: 0 8px 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+.pv-muestras-columna .pv-muestra {
+  margin: 0;
+}
+.pv-muestra-cuadro {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #2A2522;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.pv-muestra.activa .pv-muestra-cuadro {
+  box-shadow: 0 0 0 2.5px #fff;
+}
+.pv-muestra-lienzo {
+  display: block;
+}
+.pv-muestra-no {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #CAC5C2;
+  display: flex;
+}
+.pv-muestra-nombre {
+  display: block;
+  max-width: 100%;
+  height: 22px;
+  line-height: 22px;
+  font-size: var(--texto-meta);
+  font-weight: 600;
+  color: #CAC5C2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pv-muestra.activa .pv-muestra-nombre {
+  color: #fff;
+  font-weight: 800;
+}
+.pv-sin-subtitulos {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--texto-cuerpo);
+  color: #CAC5C2;
+}
+
+/* LAS ACCIONES: Repetir, Borrar y Compartir -ícono de 24, nombre de 13 debajo, mínimo 56, separados 4- y el resto del
+   ancho para Guardar. Si con letra grande Guardar bajara de 108, se cortan los tres nombres, no Guardar. */
+.pv-acciones {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+.pv-acciones-tres {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.pv-accion {
+  flex: 0 1 auto;
+  min-width: 56px;
+  min-height: 48px;
+  margin: 0 4px 0 0;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: #F4EEEA;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+.pv-accion-nombre {
+  display: block;
+  max-width: 100%;
+  margin-top: 3px;
+  font-size: var(--texto-meta);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #CAC5C2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pv-borrar.confirmando,
+.pv-borrar.confirmando .pv-accion-nombre {
+  color: #FF5A5A;
+}
+.pv-pildora {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 108px;
+  margin: 0 0 0 8px;
+  padding: 0 16px;
+  border: none;
+  background: #F4EEEA;
+  color: #151312;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pv-pildora:disabled {
+  cursor: default;
+}
+.pv-pildora-texto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--texto-titulo);
+  font-weight: 800;
+  color: #151312;
+  white-space: nowrap;
+}
+.pv-pildora-nombre {
+  margin-left: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* GUARDANDO: se llena de izquierda a derecha, #F4EEEA sobre #5B5552. La letra clara va sobre lo que falta y la oscura,
+   recortada, sobre lo lleno. */
+.pv-pildora.guardando {
+  background: #5B5552;
+  padding: 0;
+}
+.pv-pildora-texto-claro {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  color: #F4EEEA;
+}
+.pv-pildora-lleno {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #F4EEEA;
+  transition: width 200ms linear;
+}
+.pv-pildora-lleno .pv-pildora-texto {
+  height: 100%;
+  min-width: 100%;
+}
+/* En la columna: Guardar arriba, a todo el ancho, y las tres debajo. */
+.pv-acciones-columna {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 16px;
+}
+.pv-acciones-columna .pv-pildora {
+  flex: 0 0 auto;
+  margin: 0 0 4px;
+}
+.pv-acciones-columna .pv-acciones-tres {
+  justify-content: space-between;
+}
+.pv-acciones-columna .pv-accion {
+  margin: 0;
+  padding: 0;
+}
+
+/* VER COMPLETO: un toque en cualquier parte vuelve. */
+.pv-volver {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pv-circulo:focus-visible .pv-circulo-fondo,
+.pv-reproducir:focus-visible,
+.pv-pestana:focus-visible,
+.pv-accion:focus-visible,
+.pv-pildora:focus-visible,
+.pv-muestra:focus-visible .pv-muestra-cuadro {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-dato-texto,
+  .pv-pildora-lleno {
+    transition: none;
+  }
+}

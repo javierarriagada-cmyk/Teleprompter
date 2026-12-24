@@ -121,6 +121,12 @@ export const pt: Textos = {
   guionBorrado: 'Roteiro excluído',
   guionArchivado: 'Roteiro arquivado',
   sinSubtitulos: 'Este take não tem legendas.',
+  // -la pantalla del video, 24-12-2026- La pestaña de los filtros, los dos botones de «Ver completo» y el texto de las
+  // muestras de subtítulos -partido por el espacio, la última palabra es la clave-.
+  filtros: 'Filtros',
+  verCompleto: 'Ver em tela cheia',
+  volverAControles: 'Voltar aos controles',
+  subtituloMuestra: 'seu vídeo',
   seccionAyuda: 'Ajuda',
   ayuda: 'Ajuda',
   enviarComentarios: 'Enviar comentários',

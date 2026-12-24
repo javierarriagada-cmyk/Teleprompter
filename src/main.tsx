@@ -27,6 +27,8 @@ import './styles-horizontal.css'
 import './styles-tableta.css'
 // El visor de lado -tarea 90-: va después, porque viste piezas de styles.css dentro de .visor-lado.
 import './styles-visor-de-lado.css'
+// -la pantalla del video, 24-12-2026- La pantalla que aparece al terminar de grabar -ReproductorGrabacion.tsx-.
+import './styles-pantalla-video.css'
 
 import { instalarRecargaAlActualizar, sacarServiceWorkerEnNativo } from './lib/actualizacion'
 
