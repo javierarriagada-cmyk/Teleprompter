@@ -247,7 +247,11 @@ const CLAVE_ESTILO: Record<EstiloSubtitulo, ClaveTexto> = {
   limpio: 'subtitulosLimpio',
   palabra: 'subtitulosPalabra',
   caja: 'subtitulosCaja',
-  editorial: 'subtitulosEditorial'
+  editorial: 'subtitulosEditorial',
+  // -estilos y filtros, parte 2-
+  impacto: 'subtitulosImpacto',
+  luz: 'subtitulosLuz',
+  trazo: 'subtitulosTrazo'
 }
 function nombreDeEstilo(estilo: EstiloSubtitulo): string {
   const clave = CLAVE_ESTILO[estilo]
@@ -280,6 +284,14 @@ export function SelectorSubtitulos({
     onAbrir?.(nuevo)
   }
   const nombre = nombreDeEstilo(estilo)
+  // -estilos y filtros, 24-12-2026, parte 2- Ocho opciones no caben en una fila: se deslizan, como la tira de
+  // filtros, y al abrir se ve la elegida.
+  const filaRef = React.useRef<HTMLDivElement | null>(null)
+  React.useEffect(() => {
+    if (!abierto) return
+    const activa = filaRef.current?.querySelector('button[aria-pressed="true"]') as HTMLElement | null
+    try { activa?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }) } catch { /* sin desplazar no pasa nada */ }
+  }, [abierto])
   return (
     <div className="selector-subtitulos">
       <button
@@ -299,7 +311,7 @@ export function SelectorSubtitulos({
         </svg>
       </button>
       {abierto && (
-        <div className="opciones-subtitulos" role="group" aria-label={t('subtitulos')} data-testid="opciones-subtitulos">
+        <div className="opciones-subtitulos" role="group" aria-label={t('subtitulos')} data-testid="opciones-subtitulos" ref={filaRef}>
           {ESTILOS_SUBTITULO.map((e) => (
             <button
               key={e.valor}

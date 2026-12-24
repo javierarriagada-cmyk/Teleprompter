@@ -140,7 +140,10 @@ final class RecetaExportacion {
         // if (!"no".equals(estilo) && !"amarillo".equals(estilo) && !"rojo".equals(estilo) && !"formal".equals(estilo)) {
         //     throw new IllegalArgumentException("estilo desconocido");
         // }
-        if (!"no".equals(estilo) && !"limpio".equals(estilo) && !"palabra".equals(estilo) && !"caja".equals(estilo) && !"editorial".equals(estilo)) {
+        // -estilos y filtros, 24-12-2026, parte 2- Con Impacto, Luz y Trazo. Antes:
+        // if (!"no".equals(estilo) && !"limpio".equals(estilo) && !"palabra".equals(estilo) && !"caja".equals(estilo) && !"editorial".equals(estilo)) {
+        if (!"no".equals(estilo) && !"limpio".equals(estilo) && !"palabra".equals(estilo) && !"caja".equals(estilo) && !"editorial".equals(estilo)
+            && !"impacto".equals(estilo) && !"luz".equals(estilo) && !"trazo".equals(estilo)) {
             throw new IllegalArgumentException("estilo desconocido");
         }
         if (subtitulosJson == null || cantidad < 0) throw new IllegalArgumentException("subtítulos no es una lista");

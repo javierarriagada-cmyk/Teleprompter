@@ -189,7 +189,9 @@ export type ResumenGrabacion = {
   // Con que subtitulos quedo esa copia: el visor la muestra igual.
   // -subtítulos y color, 24-12-2026, parte 2- Con los estilos nuevos; los viejos siguen, porque una toma guardada
   // antes los trae así en el índice. Antes: estiloGaleria?: 'no' | 'amarillo' | 'rojo' | 'formal'
-  estiloGaleria?: 'no' | 'limpio' | 'palabra' | 'caja' | 'editorial' | 'amarillo' | 'rojo' | 'formal'
+  // -estilos y filtros, parte 2- Con Impacto, Luz y Trazo. Antes:
+  // estiloGaleria?: 'no' | 'limpio' | 'palabra' | 'caja' | 'editorial' | 'amarillo' | 'rojo' | 'formal'
+  estiloGaleria?: 'no' | 'limpio' | 'palabra' | 'caja' | 'editorial' | 'impacto' | 'luz' | 'trazo' | 'amarillo' | 'rojo' | 'formal'
   // -tarea 87, parte C, 04-10-2026- Cómo se VE la toma -lib/orientacion.ts-: un 1920x1080 con
   // rotación 90 es vertical. Sin el dato -toma vieja o APK viejo- el visor la analiza al abrirla.
   // Campo opcional: no se sube DB_VERSION.

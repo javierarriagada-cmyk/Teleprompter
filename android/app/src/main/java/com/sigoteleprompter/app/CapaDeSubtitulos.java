@@ -399,6 +399,12 @@ final class CapaDeSubtitulos extends BitmapOverlay {
         return medidor.measureText(texto);
     }
 
+    // -parte 2- Un color con el alfa dado -de 0 a 255-.
+    private static int conAlfa(int color, float alfa) {
+        int a = Math.round(Math.max(0f, Math.min(255f, alfa)));
+        return (a << 24) | (color & 0xFFFFFF);
+    }
+
     private static Path redondeado(float x, float y, float w, float h, float r) {
         Path p = new Path();
         float rr = Math.max(0, Math.min(r, Math.min(w / 2f, h / 2f)));
@@ -432,8 +438,13 @@ final class CapaDeSubtitulos extends BitmapOverlay {
         }
         float L = m.letra;
         // La sombra: negra al 72 %, con el desenfoque de una sombra de CSS llevado al radio de Android.
-        float radioSombra = DibujoSubtitulo.radioDeSombra(DibujoSubtitulo.SOMBRA_DESENFOQUE * L);
-        float abajoSombra = DibujoSubtitulo.SOMBRA_ABAJO * L;
+        // -estilos y filtros, 24-12-2026, parte 2- La del estilo -sombraDe-: Impacto lleva la suya. Antes:
+        // float radioSombra = DibujoSubtitulo.radioDeSombra(DibujoSubtitulo.SOMBRA_DESENFOQUE * L);
+        // float abajoSombra = DibujoSubtitulo.SOMBRA_ABAJO * L;
+        float[] sombraEstilo = DibujoSubtitulo.sombraDe(estilo, L);
+        float alfaSombra = sombraEstilo != null ? sombraEstilo[0] : 0f;
+        float radioSombra = DibujoSubtitulo.radioDeSombra(sombraEstilo != null ? sombraEstilo[1] : 0f);
+        float abajoSombra = sombraEstilo != null ? sombraEstilo[2] : 0f;
         Paint pintura = new Paint(Paint.ANTI_ALIAS_FLAG);
         for (DibujoSubtitulo.Pieza x : piezas) {
             int alfa = Math.round(Math.max(0f, Math.min(1f, x.alfa)) * 255);
@@ -445,6 +456,21 @@ final class CapaDeSubtitulos extends BitmapOverlay {
                 c.drawPath(redondeado(x.x, x.y, x.w, x.h, x.radio), pintura);
                 continue;
             }
+            if (x.tipo == DibujoSubtitulo.TRAZO) {
+                // -parte 2- La línea de Trazo: un camino relleno con su sombra.
+                final Path camino = new Path();
+                DibujoSubtitulo.caminoDeTrazo(x.x, x.y, x.n, x.g, new DibujoSubtitulo.Camino() {
+                    @Override public void mover(float a, float b) { camino.moveTo(a, b); }
+                    @Override public void curva(float a, float b, float cx, float cy) { camino.quadTo(a, b, cx, cy); }
+                });
+                camino.close();
+                pintura.setStyle(Paint.Style.FILL);
+                pintura.setColor(x.color);
+                pintura.setAlpha(alfa);
+                pintura.setShadowLayer(DibujoSubtitulo.radioDeSombra(x.sombraDesenfoque), 0, x.sombraAbajo, conAlfa(x.sombraColor, x.sombraAlfa * alfa));
+                c.drawPath(camino, pintura);
+                continue;
+            }
             int guardado = c.save();
             if (x.recorte) c.clipPath(redondeado(x.rx, x.ry, x.rw, x.rh, x.rradio));
             pintura.setTypeface(LetrasDeSubtitulos.de(x.fuente));
@@ -452,7 +478,13 @@ final class CapaDeSubtitulos extends BitmapOverlay {
             pintura.setColor(x.color);
             pintura.setAlpha(alfa);
             // La sombra con su propio alfa: el 72 % por la transparencia de la pieza, como globalAlpha en el canvas.
-            if (x.sombra) pintura.setShadowLayer(radioSombra, 0, abajoSombra, Color.argb(Math.round(DibujoSubtitulo.SOMBRA_ALFA * alfa), 0, 0, 0));
+            // -parte 2- Con la sombra del estilo, o la propia -el resplandor de Luz-. Antes:
+            // if (x.sombra) pintura.setShadowLayer(radioSombra, 0, abajoSombra, Color.argb(Math.round(DibujoSubtitulo.SOMBRA_ALFA * alfa), 0, 0, 0));
+            if (x.sombraPropia) {
+                pintura.setShadowLayer(DibujoSubtitulo.radioDeSombra(x.sombraDesenfoque), 0, x.sombraAbajo, conAlfa(x.sombraColor, x.sombraAlfa * alfa));
+            } else if (x.sombra && sombraEstilo != null) {
+                pintura.setShadowLayer(radioSombra, 0, abajoSombra, Color.argb(Math.round(alfaSombra * alfa), 0, 0, 0));
+            }
             c.drawText(x.texto, x.x, x.y, pintura);
             c.restoreToCount(guardado);
         }

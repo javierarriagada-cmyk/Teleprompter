@@ -2641,7 +2641,14 @@ button.boton-subtitulos:disabled {
 .opciones-subtitulos {
   display: grid;
   /* -parte 2- Cinco: No y los cuatro estilos. Antes: grid-template-columns: repeat(4, minmax(0, 1fr)); */
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* -estilos y filtros, 24-12-2026, parte 2- Ocho no caben en una fila: una fila que se desliza, como la tira de
+     filtros, con opciones de 72 px de mínimo y el mismo alto. Sin segunda fila: le quitaría alto al video.
+     Antes: grid-template-columns: repeat(5, minmax(0, 1fr)); */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(72px, 1fr);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
   gap: var(--aire-2);
   /* Antes: animation: subtitulosDespliega 180ms ease-out; */
   animation: subtitulosDespliega var(--ms-chico) var(--curva-entra);
@@ -2665,6 +2672,13 @@ button.opcion-subtitulos {
   font: inherit;
   font-size: var(--texto-label-chico); /* -escala de letra, 17-12-2026- Antes: font-size: 12px; */
   cursor: pointer;
+}
+.opciones-subtitulos::-webkit-scrollbar {
+  display: none;
+}
+button.opcion-subtitulos {
+  /* -estilos y filtros, parte 2- Cada opción se detiene en su borde al deslizar. */
+  scroll-snap-align: start;
 }
 button.btn-deformable.opcion-subtitulos:not(:active) {
   border-radius: var(--redondeo);
@@ -2701,10 +2715,14 @@ button.opcion-subtitulos.activa {
 }
 /* -subtítulos y color, 24-12-2026, parte 2- LA MUESTRA VIVA de los estilos nuevos: el mismo «Aa» en su tarjeta, con
    la letra, los colores y el movimiento de cada uno -los de dibujoSubtitulo.ts-, en una vuelta de 2,4 s. */
+/* -estilos y filtros, parte 2- Impacto, Luz y Trazo con la misma letra. Antes, la regla nombraba solo los cuatro. */
 .muestra-subtitulo[data-estilo="limpio"],
 .muestra-subtitulo[data-estilo="palabra"],
 .muestra-subtitulo[data-estilo="caja"],
-.muestra-subtitulo[data-estilo="editorial"] {
+.muestra-subtitulo[data-estilo="editorial"],
+.muestra-subtitulo[data-estilo="impacto"],
+.muestra-subtitulo[data-estilo="luz"],
+.muestra-subtitulo[data-estilo="trazo"] {
   font-family: "Sigo Subtitulos Sans", "Source Sans 3", system-ui, sans-serif;
   font-weight: 600;
   color: #FFFFFF;
@@ -2742,6 +2760,61 @@ button.opcion-subtitulos.activa {
   color: #FFDF9E;
   animation: muestraSube 2400ms var(--curva-entra) infinite;
 }
+/* -estilos y filtros, parte 2- LAS MUESTRAS VIVAS de Impacto, Luz y Trazo, con la letra, los colores y el movimiento
+   de cada uno -dibujoSubtitulo.ts-, en la misma vuelta de 2,4 s. Impacto: grande, la clave en #FFD27A, crece desde
+   el centro. Luz: la segunda letra apagada se enciende con su resplandor. Trazo: la línea avanza bajo la segunda. */
+.muestra-subtitulo[data-estilo="impacto"] {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 1.25em;
+  text-shadow: 0 0.13em 0.6em rgba(0, 0, 0, 0.86);
+  animation: muestraCrece 2400ms var(--curva-normal) infinite;
+}
+.muestra-subtitulo[data-estilo="impacto"] [data-estado="por-decir"] {
+  color: #FFD27A;
+}
+.muestra-subtitulo[data-estilo="luz"] {
+  font-weight: 800;
+  text-shadow: 0 0.07em 0.36em rgba(0, 0, 0, 0.72);
+}
+.muestra-subtitulo[data-estilo="luz"] [data-estado="por-decir"] {
+  animation: muestraEnciende 2400ms linear infinite;
+}
+.muestra-subtitulo[data-estilo="trazo"] {
+  text-shadow: 0 0.07em 0.36em rgba(0, 0, 0, 0.72);
+}
+.muestra-subtitulo[data-estilo="trazo"] [data-estado="por-decir"] {
+  position: relative;
+  display: inline-block;
+}
+.muestra-subtitulo[data-estilo="trazo"] [data-estado="por-decir"]::after {
+  content: "";
+  position: absolute;
+  left: -0.05em;
+  right: -0.05em;
+  bottom: -0.12em;
+  height: 0.12em;
+  border-radius: 0.1em;
+  background: #F2B866;
+  box-shadow: 0 0.07em 0.27em rgba(0, 0, 0, 0.5);
+  transform-origin: left center;
+  animation: muestraSubraya 2400ms var(--curva-normal) infinite;
+}
+@keyframes muestraCrece {
+  0%, 10% { opacity: 0; transform: scale(0.92); }
+  12% { opacity: 1; transform: scale(0.92); }
+  18%, 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes muestraEnciende {
+  0%, 30% { opacity: 0.5; text-shadow: 0 0.07em 0.36em rgba(0, 0, 0, 0.72); }
+  36%, 70% { opacity: 1; text-shadow: 0 0 0.73em #FFE2AD; }
+  76%, 90% { opacity: 1; text-shadow: 0 0.07em 0.36em rgba(0, 0, 0, 0.72); }
+  100% { opacity: 0.5; }
+}
+@keyframes muestraSubraya {
+  0%, 30% { transform: scaleX(0); }
+  44%, 100% { transform: scaleX(1); }
+}
 @keyframes muestraEntra {
   0%, 8% { opacity: 0; }
   14%, 88% { opacity: 1; }
@@ -2761,6 +2834,8 @@ button.opcion-subtitulos.activa {
   .boton-subtitulos-flecha { transition: none; }
   /* -parte 2- La muestra se queda quieta en su punto. */
   .muestra-subtitulo[data-estilo] , .muestra-subtitulo[data-estilo] [data-estado] { animation: none !important; }
+  /* -estilos y filtros, parte 2- La línea de Trazo, quieta y entera. */
+  .muestra-subtitulo[data-estilo="trazo"] [data-estado="por-decir"]::after { animation: none !important; }
 }
 
 /* EL FILTRO DE LA TOMA -tarea 96, 05-10-2026, SelectorFiltro.tsx-. El control es el mismo de

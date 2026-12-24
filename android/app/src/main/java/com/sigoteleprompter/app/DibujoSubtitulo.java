@@ -43,6 +43,10 @@ final class DibujoSubtitulo {
             case "palabra": return new Parametros(SANS_800, 1.3f, true, 1.5f);
             case "caja": return new Parametros(SANS_600, 1.1f, false, 1f);
             case "editorial": return new Parametros(SANS_600, 1.1f, true, 1f);
+            // -estilos y filtros, 24-12-2026, parte 2- Impacto, Luz y Trazo, como en dibujoSubtitulo.ts.
+            case "impacto": return new Parametros(SANS_800, 2.33f, true, 1.05f);
+            case "luz": return new Parametros(SANS_800, 1.33f, true, 1.05f);
+            case "trazo": return new Parametros(SANS_600, 1.37f, true, 1.25f);
             default: return null;
         }
     }
@@ -73,6 +77,28 @@ final class DibujoSubtitulo {
     static final float SUBE_DESTACADA = 0.47f;
     static final float ENTRA_MS = 110f;
     static final float SALE_MS = 70f;
+    // -estilos y filtros, parte 2- Impacto, Luz y Trazo: las mismas cifras de dibujoSubtitulo.ts.
+    static final int IMPACTO_CLAVE = 0xFFFFD27A;
+    static final float IMPACTO_SOMBRA_ALFA = 0.86f;
+    static final float IMPACTO_SOMBRA_DESENFOQUE = 0.6f;
+    static final float IMPACTO_SOMBRA_ABAJO = 0.13f;
+    static final float IMPACTO_ENTRA_MS = 50f;
+    static final float IMPACTO_CRECE_MS = 130f;
+    static final float IMPACTO_DESDE = 0.92f;
+    static final float LUZ_APAGADA = 0.5f;
+    static final long LUZ_ANTES_MS = 50;
+    static final float LUZ_SUBE_MS = 140f;
+    static final float LUZ_RESPLANDOR_ALFA = 0.55f;
+    static final int LUZ_RESPLANDOR_COLOR = 0xFFFFE2AD;
+    static final float LUZ_RESPLANDOR_DESENFOQUE = 0.73f;
+    static final float LUZ_APAGA_MS = 120f;
+    static final float TRAZO_ALTO_RENGLON = 1.42f;
+    static final int TRAZO_COLOR = 0xFFF2B866;
+    static final long TRAZO_ANTES_MS = 20;
+    static final float TRAZO_MS = 320f;
+    static final float TRAZO_SOMBRA_ALFA = 0.5f;
+    static final float TRAZO_SOMBRA_DESENFOQUE = 0.27f;
+    static final float TRAZO_SOMBRA_ABAJO = 0.07f;
     // Lo que el encargo no fijó -ver la cabecera de dibujoSubtitulo.ts-.
     static final float ALTO_RENGLON = 1.25f;
     static final float BASE_SOBRE_ABAJO = 0.3f;
@@ -104,6 +130,8 @@ final class DibujoSubtitulo {
     static final class PalabraMaquetada {
         String texto;
         long desde;
+        // -parte 2- Cuándo termina de decirse: el resplandor de Luz se apaga después.
+        long hasta;
         int renglon;
         float x, ancho, base, tamano;
         int fuente;
@@ -122,6 +150,8 @@ final class DibujoSubtitulo {
     // Una pieza: CAJA o TEXTO, como Pieza en dibujoSubtitulo.ts.
     static final int CAJA = 0;
     static final int TEXTO = 1;
+    // -estilos y filtros, parte 2- La línea de Trazo: x, y, n y g -caminoDeTrazo-.
+    static final int TRAZO = 2;
 
     static final class Pieza {
         int tipo;
@@ -134,6 +164,20 @@ final class DibujoSubtitulo {
         boolean sombra;
         boolean recorte;
         float rx, ry, rw, rh, rradio;
+        // -parte 2- La línea de Trazo -TRAZO- y la sombra propia: el resplandor de Luz y la sombra de la línea. El alfa
+        // de la sombra se multiplica por el de la pieza, como en el canvas.
+        float n, g;
+        boolean sombraPropia;
+        int sombraColor;
+        float sombraAlfa, sombraDesenfoque, sombraAbajo;
+    }
+
+    // -parte 2- La sombra del estilo: {alfa, desenfoque, abajo} en píxeles, o null. Impacto lleva la suya.
+    static float[] sombraDe(String estilo, float L) {
+        if ("impacto".equals(estilo)) return new float[] { IMPACTO_SOMBRA_ALFA, IMPACTO_SOMBRA_DESENFOQUE * L, IMPACTO_SOMBRA_ABAJO * L };
+        Parametros p = parametros(estilo);
+        if (p == null || !p.sombra) return null;
+        return new float[] { SOMBRA_ALFA, SOMBRA_DESENFOQUE * L, SOMBRA_ABAJO * L };
     }
 
     private static float sujetar(float v) {
@@ -171,10 +215,15 @@ final class DibujoSubtitulo {
             for (int j = 0; j < r.size(); j++) {
                 Medida m = new Medida();
                 m.w = r.get(j);
-                m.destacada = "editorial".equals(estilo) && s.destacada == k;
+                // -parte 2- Impacto y Trazo también usan la clave. Antes: m.destacada = "editorial".equals(estilo) && s.destacada == k;
+                m.destacada = ("editorial".equals(estilo) || "impacto".equals(estilo) || "trazo".equals(estilo)) && s.destacada == k;
+                boolean serif = m.destacada && "editorial".equals(estilo);
                 k++;
-                m.fuente = m.destacada ? SERIF : p.fuente;
-                m.tamano = (m.destacada ? DESTACADA_TAMANO : p.tamano) * L;
+                // -parte 2- La serif, solo Editorial. Antes:
+                // m.fuente = m.destacada ? SERIF : p.fuente;
+                // m.tamano = (m.destacada ? DESTACADA_TAMANO : p.tamano) * L;
+                m.fuente = serif ? SERIF : p.fuente;
+                m.tamano = (serif ? DESTACADA_TAMANO : p.tamano) * L;
                 m.ancho = medir.medir(m.w.texto, m.fuente, m.tamano);
                 if (j > 0) ancho += a.espacio;
                 ancho += m.ancho;
@@ -204,7 +253,8 @@ final class DibujoSubtitulo {
             List<Medida> r = a.renglones.get(i);
             float mayor = 0;
             for (Medida q : r) mayor = Math.max(mayor, q.tamano);
-            float alto = ("caja".equals(estilo) ? CAJA_ALTO_RENGLON : ALTO_RENGLON) * mayor;
+            // -parte 2- Trazo, 1,42. Antes: float alto = ("caja".equals(estilo) ? CAJA_ALTO_RENGLON : ALTO_RENGLON) * mayor;
+            float alto = ("caja".equals(estilo) ? CAJA_ALTO_RENGLON : "trazo".equals(estilo) ? TRAZO_ALTO_RENGLON : ALTO_RENGLON) * mayor;
             float base = y - BASE_SOBRE_ABAJO * mayor;
             float x = (W - a.anchoRenglon.get(i)) / 2f;
             List<PalabraMaquetada> fila = new ArrayList<>();
@@ -212,6 +262,7 @@ final class DibujoSubtitulo {
                 PalabraMaquetada w = new PalabraMaquetada();
                 w.texto = q.w.texto;
                 w.desde = q.w.desde;
+                w.hasta = q.w.hasta;
                 w.renglon = i;
                 w.x = x;
                 w.ancho = q.ancho;
@@ -232,6 +283,51 @@ final class DibujoSubtitulo {
 
     static float alfaDelSubtitulo(Sub s, long ms) {
         return sujetar(Math.min((ms - s.desde) / ENTRA_MS, (s.hasta - ms) / SALE_MS));
+    }
+
+    // -parte 2- Impacto: entra en 50 ms y sale de golpe; crece de 0,92 a 1 en 130 ms.
+    static float alfaDeImpacto(Sub s, long ms) {
+        if (ms >= s.hasta) return 0;
+        return sujetar((ms - s.desde) / IMPACTO_ENTRA_MS);
+    }
+    static float escalaDeImpacto(Sub s, long ms) {
+        return IMPACTO_DESDE + (1 - IMPACTO_DESDE) * frenar((ms - s.desde) / IMPACTO_CRECE_MS);
+    }
+    // -parte 2- Luz: la rampa de 140 ms desde 50 ms antes de la palabra; la palabra va de 0,5 a 1 y el resplandor de 0
+    // a 0,55, y se apaga en los 120 ms que siguen a su fin.
+    static float rampaDeLuz(long desde, long ms) {
+        return sujetar((ms - (desde - LUZ_ANTES_MS)) / LUZ_SUBE_MS);
+    }
+    static float alfaDeLuz(long desde, long ms) {
+        return LUZ_APAGADA + (1 - LUZ_APAGADA) * rampaDeLuz(desde, ms);
+    }
+    static float resplandorDeLuz(long desde, long hasta, long ms) {
+        return LUZ_RESPLANDOR_ALFA * rampaDeLuz(desde, ms) * (1 - sujetar((ms - hasta) / LUZ_APAGA_MS));
+    }
+    // -parte 2- Trazo: cuánto avanzó la línea.
+    static float avanceDeTrazo(long desde, long ms) {
+        return frenar((ms - (desde - TRAZO_ANTES_MS)) / TRAZO_MS);
+    }
+    // -parte 2- El color de la clave en cada estilo; Trazo la deja blanca.
+    private static int colorDe(String estilo, boolean destacada) {
+        if (!destacada) return BLANCO;
+        if ("editorial".equals(estilo)) return DESTACADA_COLOR;
+        if ("impacto".equals(estilo)) return IMPACTO_CLAVE;
+        return BLANCO;
+    }
+
+    // -parte 2- La línea de Trazo, con g = 0,15 T: cuatro curvas cuadráticas -Path.quadTo-, como caminoDeTrazo en
+    // dibujoSubtitulo.ts.
+    interface Camino {
+        void mover(float x, float y);
+        void curva(float cx, float cy, float x, float y);
+    }
+    static void caminoDeTrazo(float x, float y, float n, float g, Camino c) {
+        c.mover(x, y + 0.35f * g);
+        c.curva(x + 0.45f * n, y - 0.55f * g, x + n, y - 0.1f * g);
+        c.curva(x + n + 0.5f * g, y + 0.25f * g, x + n - 0.2f * g, y + 0.5f * g);
+        c.curva(x + 0.5f * n, y + 0.35f * g, x + 0.2f * g, y + 0.95f * g);
+        c.curva(x - 0.4f * g, y + 0.7f * g, x, y + 0.35f * g);
     }
 
     private static Pieza texto(PalabraMaquetada w, float alfa, float y, boolean sombra) {
@@ -270,10 +366,75 @@ final class DibujoSubtitulo {
 
     static List<Pieza> piezasEn(Maqueta m, Sub s, String estilo, long ms) {
         List<Pieza> piezas = new ArrayList<>();
-        float g = alfaDelSubtitulo(s, ms);
+        // -parte 2- Impacto entra y sale a su manera. Antes: float g = alfaDelSubtitulo(s, ms);
+        float g = "impacto".equals(estilo) ? alfaDeImpacto(s, ms) : alfaDelSubtitulo(s, ms);
         if (g <= 0) return piezas;
         float L = m.letra;
         Parametros p = parametros(estilo);
+        if ("impacto".equals(estilo)) {
+            float k = escalaDeImpacto(s, ms);
+            float izq = Float.POSITIVE_INFINITY;
+            float der = Float.NEGATIVE_INFINITY;
+            for (PalabraMaquetada w : m.palabras) {
+                izq = Math.min(izq, w.x);
+                der = Math.max(der, w.x + w.ancho);
+            }
+            float cx = (izq + der) / 2f;
+            float cy = (m.arriba + m.abajo) / 2f;
+            for (PalabraMaquetada w : m.palabras) {
+                Pieza t = texto(w, g, cy + (w.base - cy) * k, p.sombra);
+                t.color = colorDe(estilo, w.destacada);
+                t.x = cx + (w.x - cx) * k;
+                t.tamano = w.tamano * k;
+                piezas.add(t);
+            }
+            return piezas;
+        }
+        if ("luz".equals(estilo)) {
+            List<Pieza> resplandores = new ArrayList<>();
+            for (PalabraMaquetada w : m.palabras) {
+                piezas.add(texto(w, g * alfaDeLuz(w.desde, ms), w.base, p.sombra));
+                float r = resplandorDeLuz(w.desde, w.hasta, ms);
+                if (r > 0) {
+                    Pieza t = texto(w, g * r, w.base, false);
+                    t.sombraPropia = true;
+                    t.sombraColor = LUZ_RESPLANDOR_COLOR;
+                    t.sombraAlfa = 1f;
+                    t.sombraDesenfoque = LUZ_RESPLANDOR_DESENFOQUE * L;
+                    t.sombraAbajo = 0;
+                    resplandores.add(t);
+                }
+            }
+            piezas.addAll(resplandores);
+            return piezas;
+        }
+        if ("trazo".equals(estilo)) {
+            PalabraMaquetada clave = null;
+            for (PalabraMaquetada w : m.palabras) if (w.destacada) { clave = w; break; }
+            float avance = clave != null ? avanceDeTrazo(clave.desde, ms) : 0;
+            if (clave != null && avance > 0) {
+                Pieza l = new Pieza();
+                l.tipo = TRAZO;
+                l.x = clave.x - 0.1f * L;
+                l.y = clave.base + 0.2f * clave.tamano;
+                l.n = (clave.ancho + 0.2f * L) * avance;
+                l.g = 0.15f * clave.tamano;
+                l.color = TRAZO_COLOR;
+                l.alfa = g;
+                l.sombraPropia = true;
+                l.sombraColor = 0xFF000000;
+                l.sombraAlfa = TRAZO_SOMBRA_ALFA;
+                l.sombraDesenfoque = TRAZO_SOMBRA_DESENFOQUE * L;
+                l.sombraAbajo = TRAZO_SOMBRA_ABAJO * L;
+                piezas.add(l);
+            }
+            for (PalabraMaquetada w : m.palabras) {
+                Pieza t = texto(w, g, w.base, p.sombra);
+                t.color = colorDe(estilo, w.destacada);
+                piezas.add(t);
+            }
+            return piezas;
+        }
         if ("caja".equals(estilo)) {
             float izq = Float.POSITIVE_INFINITY;
             float der = Float.NEGATIVE_INFINITY;
@@ -334,12 +495,17 @@ final class DibujoSubtitulo {
         for (int i = 0; i < piezas.size(); i++) {
             Pieza x = piezas.get(i);
             if (i > 0) b.append(';');
+            // -estilos y filtros, parte 2- Con el tamaño de la letra, la línea de Trazo y el resplandor, como en
+            // dibujoSubtitulo.ts. Antes, el texto iba sin tamaño: 't' texto | x , y , color , alfa.
             if (x.tipo == CAJA) {
                 b.append('c').append(d(x.x)).append(',').append(d(x.y)).append(',').append(d(x.w)).append(',').append(d(x.h)).append(',').append(a(x.alfa));
+            } else if (x.tipo == TRAZO) {
+                b.append('l').append(d(x.x)).append(',').append(d(x.y)).append(',').append(d(x.n)).append(',').append(d(x.g)).append(',').append(a(x.alfa));
             } else {
-                b.append('t').append(x.texto).append('|').append(d(x.x)).append(',').append(d(x.y)).append(',')
+                b.append('t').append(x.texto).append('|').append(d(x.x)).append(',').append(d(x.y)).append(',').append(d(x.tamano)).append(',')
                     .append(String.format(Locale.ROOT, "#%06X", x.color & 0xFFFFFF)).append(',').append(a(x.alfa));
                 if (x.recorte) b.append('|').append(d(x.rx)).append(',').append(d(x.rw));
+                if (x.sombraPropia) b.append("|r");
             }
         }
         return b.toString();

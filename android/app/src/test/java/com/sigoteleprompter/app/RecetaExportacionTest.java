@@ -27,6 +27,23 @@ public class RecetaExportacionTest {
         assertEquals(2, r.cantidadSubtitulos);
     }
 
+    // -estilos y filtros, 24-12-2026, parte 2- Impacto, Luz y Trazo se aceptan, con su dibujo -DibujoSubtitulo-.
+    @Test
+    public void aceptaImpactoLuzYTrazo() {
+        for (String e : new String[] { "impacto", "luz", "trazo" }) {
+            RecetaExportacion r = RecetaExportacion.desdeValores(1, e, DOS_SUBS, 2, null, null, null);
+            assertEquals(e, r.estilo);
+            assertFalse(r.esCopia());
+            assertTrue(DibujoSubtitulo.parametros(e) != null);
+        }
+        try {
+            RecetaExportacion.desdeValores(1, "brillo", DOS_SUBS, 2, null, null, null);
+            org.junit.Assert.fail("aceptó un estilo que no existe");
+        } catch (IllegalArgumentException esperado) {
+            // bien
+        }
+    }
+
     @Test
     public void desdeJsonSinTramosEsNull() {
         RecetaExportacion r = RecetaExportacion.desdeValores(1, "palabra", DOS_SUBS, 2, null, null, null);

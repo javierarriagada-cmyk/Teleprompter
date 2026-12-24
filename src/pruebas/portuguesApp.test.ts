@@ -21,6 +21,9 @@ const IGUALES_PERMITIDOS: Record<string, string> = {
   // -subtítulos y color, 24-12-2026, parte 2- Formal ya no existe; Editorial se escribe igual en los tres. Antes:
   // subtitulosFormal: '«Formal» se escribe igual en los tres',
   subtitulosEditorial: '«Editorial» se escribe igual en los tres',
+  // -estilos y filtros, parte 2- Impacto y Luz.
+  subtitulosImpacto: '«Impacto» se escribe igual en portugues',
+  subtitulosLuz: '«Luz» se escribe igual en portugues',
   filtro: '«Filtro» se escribe igual en portugues',
   filtroNatural: '«Natural» se escribe igual en los tres',
   // -subtítulos y color, parte 3- Suave ya no está: lo reemplaza Luminoso. Antes:

@@ -111,6 +111,10 @@ export const es = {
   subtitulosPalabra: 'Palabra',
   subtitulosCaja: 'Caja',
   subtitulosEditorial: 'Editorial',
+  // -estilos y filtros, 24-12-2026, parte 2- Tres estilos más.
+  subtitulosImpacto: 'Impacto',
+  subtitulosLuz: 'Luz',
+  subtitulosTrazo: 'Trazo',
   // -tarea 96, 05-10-2026- Los filtros de la toma, en el visor. "Filtro" y no "Tono": Javier, es el
   // nombre más reconocido.
   filtro: 'Filtro',

@@ -24,6 +24,15 @@
 //   - la caja de Caja lleva el aire de la muestra que aprobó Javier: renglones de 1,5 veces la letra, y 0,46 L
 //     arriba y 0,4 L abajo. Antes: «cubre los renglones de arriba abajo, sin aire extra», y la letra tocaba el borde;
 //   - el freno de la pastilla y la subida de Editorial son la misma curva: 1 - (1 - p)³.
+//
+// -estilos y filtros, 24-12-2026, parte 2- TRES ESTILOS MÁS: Impacto, Luz y Trazo. Los cuatro de arriba no cambian.
+// Impacto dibuja los trozos de trozosDeImpacto -subtitulos.ts-, de un renglón cada uno; Luz enciende cada palabra
+// cuando se dice, con un resplandor; Trazo subraya la palabra clave -la destacada- con una línea a mano. Lo que el
+// encargo no fijó y se decidió aquí:
+//   - Impacto crece desde el centro del renglón: el punto medio entre la primera y la última letra, a media altura
+//     del renglón -entre su borde de arriba y el de abajo-;
+//   - la sombra de Impacto no crece con el trozo -solo la letra y su lugar-;
+//   - el resplandor de Luz entra con la misma rampa de la palabra -140 ms desde 50 ms antes de decirse-, hasta 55 %.
 import type { EstiloSubtitulo, Subtitulo } from './subtitulos'
 
 export type Fuente = 'sans600' | 'sans800' | 'serif'
@@ -39,6 +48,12 @@ export function fuenteCss(f: Fuente, tamano: number): string {
 // L -letraSubtitulo, la de UbicacionSubtitulos.letra, que no cambia- por cada medida.
 type Parametros = { fuente: Fuente; tamano: number; sombra: boolean; espacio: number }
 export const PARAMETROS: Record<Exclude<EstiloSubtitulo, 'no'>, Parametros> = {
+  // -estilos y filtros, parte 2- Impacto: Source Sans 800 de 2,33 L, espacio de 1,05, con su propia sombra
+  // -sombraDe-. Luz: Source Sans 800 de 1,33 L, espacio de 1,05, sombra de Limpio. Trazo: Source Sans 600 de 1,37 L,
+  // espacio de 1,25, sombra de Limpio.
+  impacto: { fuente: 'sans800', tamano: 2.33, sombra: true, espacio: 1.05 },
+  luz: { fuente: 'sans800', tamano: 1.33, sombra: true, espacio: 1.05 },
+  trazo: { fuente: 'sans600', tamano: 1.37, sombra: true, espacio: 1.25 },
   // Limpio: Source Sans 600 de 1,2 L, blanca, con sombra.
   limpio: { fuente: 'sans600', tamano: 1.2, sombra: true, espacio: 1 },
   // Palabra: Source Sans 800 de 1,3 L, blanca con la misma sombra, espacio entre palabras de 1,5 veces el normal.
@@ -81,6 +96,33 @@ export const SUBE_DESTACADA = 0.47
 // El subtítulo entra en 110 ms y sale en 70 ms, solo con transparencia.
 export const ENTRA_MS = 110
 export const SALE_MS = 70
+// -estilos y filtros, parte 2- IMPACTO: la clave en #FFD27A; sombra negra al 86 %, desenfoque de 0,6 L y 0,13 L
+// hacia abajo. Cada trozo entra en 50 ms de transparencia y crece de 0,92 a 1 en 130 ms; sale sin transición.
+export const IMPACTO_CLAVE = '#FFD27A'
+export const IMPACTO_SOMBRA_ALFA = 0.86
+export const IMPACTO_SOMBRA_DESENFOQUE = 0.6
+export const IMPACTO_SOMBRA_ABAJO = 0.13
+export const IMPACTO_ENTRA_MS = 50
+export const IMPACTO_CRECE_MS = 130
+export const IMPACTO_DESDE = 0.92
+// LUZ: cada palabra al 50 %, sube a 100 % en 140 ms desde 50 ms antes de decirse. El resplandor: la misma palabra
+// encima, blanca al 55 %, con sombra #FFE2AD de 0,73 L y sin corrimiento; se apaga en los 120 ms que siguen a su fin.
+export const LUZ_APAGADA = 0.5
+export const LUZ_ANTES_MS = 50
+export const LUZ_SUBE_MS = 140
+export const LUZ_RESPLANDOR_ALFA = 0.55
+export const LUZ_RESPLANDOR_COLOR = '#FFE2AD'
+export const LUZ_RESPLANDOR_DESENFOQUE = 0.73
+export const LUZ_APAGA_MS = 120
+// TRAZO: renglones de 1,42 veces la letra. La línea #F2B866 avanza en 320 ms desde 20 ms antes de la palabra clave,
+// con sombra negra al 50 %, desenfoque de 0,27 L y 0,07 L hacia abajo.
+export const TRAZO_ALTO_RENGLON = 1.42
+export const TRAZO_COLOR = '#F2B866'
+export const TRAZO_ANTES_MS = 20
+export const TRAZO_MS = 320
+export const TRAZO_SOMBRA_ALFA = 0.5
+export const TRAZO_SOMBRA_DESENFOQUE = 0.27
+export const TRAZO_SOMBRA_ABAJO = 0.07
 // Las decisiones de arriba -LO QUE EL ENCARGO NO FIJÓ-.
 export const ALTO_RENGLON = 1.25
 export const BASE_SOBRE_ABAJO = 0.3
@@ -99,6 +141,8 @@ export type Medidor = (texto: string, fuente: Fuente, tamano: number) => number
 export type PalabraMaquetada = {
   texto: string
   desdeMs: number
+  // -parte 2- Cuándo termina de decirse: el resplandor de Luz se apaga después.
+  hastaMs: number
   renglon: number
   x: number
   ancho: number
@@ -115,8 +159,14 @@ export type Maqueta = {
   masAncho: number // el renglón más ancho, a la letra L
 }
 
+// -estilos y filtros, parte 2- La sombra de una pieza que no usa la del estilo: el resplandor de Luz y la línea de
+// Trazo. color en #RRGGBB y alfa de la sombra, que se multiplica por el de la pieza.
+export type SombraPropia = { color: string; alfa: number; desenfoque: number; abajo: number }
+
 export type Pieza =
   | { tipo: 'caja'; x: number; y: number; w: number; h: number; radio: number; color: string; alfa: number }
+  // -parte 2- La línea de Trazo: x, y, n y g del encargo -caminoDeTrazo-.
+  | { tipo: 'trazo'; x: number; y: number; n: number; g: number; color: string; alfa: number; sombraPropia: SombraPropia }
   | {
       tipo: 'texto'
       texto: string
@@ -129,6 +179,8 @@ export type Pieza =
       sombra: boolean
       // Solo se ve dentro de este rectángulo redondeado: la letra oscura bajo la pastilla.
       recorte?: { x: number; y: number; w: number; h: number; radio: number }
+      // -parte 2- En vez de la sombra del estilo -el resplandor de Luz-.
+      sombraPropia?: SombraPropia
     }
 
 export type Sombra = { alfa: number; desenfoque: number; abajo: number }
@@ -142,13 +194,17 @@ function letraDe(estilo: Exclude<EstiloSubtitulo, 'no'>, destacada: boolean): { 
   return { fuente: PARAMETROS[estilo].fuente, tamano: PARAMETROS[estilo].tamano }
 }
 
+// -parte 2- Los estilos que usan la palabra clave: Editorial la agranda, Impacto la pinta y Trazo la subraya.
+const CON_CLAVE: Array<Exclude<EstiloSubtitulo, 'no'>> = ['editorial', 'impacto', 'trazo']
+
 function anchosDe(s: Subtitulo, estilo: Exclude<EstiloSubtitulo, 'no'>, L: number, medir: Medidor) {
   const p = PARAMETROS[estilo]
   const espacio = medir(' ', p.fuente, p.tamano * L) * p.espacio
   let k = 0
   const renglones = s.renglones.map((r) => {
     const ws = r.map((w) => {
-      const destacada = estilo === 'editorial' && s.destacada === k
+      // -parte 2- Antes: const destacada = estilo === 'editorial' && s.destacada === k
+      const destacada = CON_CLAVE.includes(estilo) && s.destacada === k
       k++
       const f = letraDe(estilo, destacada)
       return { w, destacada, fuente: f.fuente, tamano: f.tamano * L, ancho: medir(w.texto, f.fuente, f.tamano * L) }
@@ -180,12 +236,13 @@ export function maquetar(
   for (let i = m.renglones.length - 1; i >= 0; i--) {
     const r = m.renglones[i]
     const mayor = r.ws.reduce((t, x) => Math.max(t, x.tamano), 0)
-    const alto = (estilo === 'caja' ? CAJA_ALTO_RENGLON : ALTO_RENGLON) * mayor
+    // -parte 2- Trazo, 1,42. Antes: const alto = (estilo === 'caja' ? CAJA_ALTO_RENGLON : ALTO_RENGLON) * mayor
+    const alto = (estilo === 'caja' ? CAJA_ALTO_RENGLON : estilo === 'trazo' ? TRAZO_ALTO_RENGLON : ALTO_RENGLON) * mayor
     const base = y - BASE_SOBRE_ABAJO * mayor
     let x = (W - r.ancho) / 2
     const fila: PalabraMaquetada[] = []
     for (const q of r.ws) {
-      fila.push({ texto: q.w.texto, desdeMs: q.w.desdeMs, renglon: i, x, ancho: q.ancho, base, fuente: q.fuente, tamano: q.tamano, destacada: q.destacada })
+      fila.push({ texto: q.w.texto, desdeMs: q.w.desdeMs, hastaMs: q.w.hastaMs, renglon: i, x, ancho: q.ancho, base, fuente: q.fuente, tamano: q.tamano, destacada: q.destacada })
       x += q.ancho + m.espacio
     }
     porRenglon[i] = fila
@@ -201,6 +258,8 @@ export function alfaDelSubtitulo(s: { desdeMs: number; hastaMs: number }, ms: nu
 }
 
 export function sombraDe(estilo: Exclude<EstiloSubtitulo, 'no'>, L: number): Sombra | null {
+  // -parte 2- Impacto lleva la suya, más fuerte y más abajo.
+  if (estilo === 'impacto') return { alfa: IMPACTO_SOMBRA_ALFA, desenfoque: IMPACTO_SOMBRA_DESENFOQUE * L, abajo: IMPACTO_SOMBRA_ABAJO * L }
   return PARAMETROS[estilo].sombra ? { alfa: SOMBRA_ALFA, desenfoque: SOMBRA_DESENFOQUE * L, abajo: SOMBRA_ABAJO * L } : null
 }
 
@@ -211,17 +270,91 @@ function rectPastilla(w: PalabraMaquetada, L: number): Rect {
   return { x: w.x - PASTILLA_LADO * L, y: cy - h / 2, w: w.ancho + 2 * PASTILLA_LADO * L, h }
 }
 
+// -parte 2- El color de la palabra clave en cada estilo: Trazo la deja blanca -la marca es la línea-.
+function colorDe(estilo: Exclude<EstiloSubtitulo, 'no'>, destacada: boolean): string {
+  if (!destacada) return BLANCO
+  return estilo === 'editorial' ? DESTACADA_COLOR : estilo === 'impacto' ? IMPACTO_CLAVE : BLANCO
+}
+
+// -parte 2- Impacto: la transparencia del trozo -entra en 50 ms y sale de golpe- y cuánto creció.
+export function alfaDeImpacto(s: { desdeMs: number; hastaMs: number }, ms: number): number {
+  if (ms >= s.hastaMs) return 0
+  return sujetar((ms - s.desdeMs) / IMPACTO_ENTRA_MS)
+}
+export function escalaDeImpacto(s: { desdeMs: number }, ms: number): number {
+  return IMPACTO_DESDE + (1 - IMPACTO_DESDE) * frenar((ms - s.desdeMs) / IMPACTO_CRECE_MS)
+}
+
+// -parte 2- Luz: la transparencia de una palabra -de 0,5 a 1- y la de su resplandor -de 0 a 0,55 y vuelta a 0-.
+export function rampaDeLuz(w: { desdeMs: number }, ms: number): number {
+  return sujetar((ms - (w.desdeMs - LUZ_ANTES_MS)) / LUZ_SUBE_MS)
+}
+export function alfaDeLuz(w: { desdeMs: number }, ms: number): number {
+  return LUZ_APAGADA + (1 - LUZ_APAGADA) * rampaDeLuz(w, ms)
+}
+export function resplandorDeLuz(w: { desdeMs: number; hastaMs: number }, ms: number): number {
+  return LUZ_RESPLANDOR_ALFA * rampaDeLuz(w, ms) * (1 - sujetar((ms - w.hastaMs) / LUZ_APAGA_MS))
+}
+
+// -parte 2- Trazo: cuánto avanzó la línea, de 0 a 1.
+export function avanceDeTrazo(w: { desdeMs: number }, ms: number): number {
+  return frenar((ms - (w.desdeMs - TRAZO_ANTES_MS)) / TRAZO_MS)
+}
+
 // Lo que se dibuja a la hora ms, en el reloj de los subtítulos. Vacío si no se ve nada.
 export function piezasEn(m: Maqueta, s: Subtitulo, estilo: Exclude<EstiloSubtitulo, 'no'>, ms: number): Pieza[] {
-  const g = alfaDelSubtitulo(s, ms)
+  // -parte 2- Impacto entra y sale a su manera. Antes: const g = alfaDelSubtitulo(s, ms)
+  const g = estilo === 'impacto' ? alfaDeImpacto(s, ms) : alfaDelSubtitulo(s, ms)
   if (g <= 0) return []
   const L = m.letra
   const p = PARAMETROS[estilo]
   const piezas: Pieza[] = []
+  // -parte 2- Con el color de la clave de cada estilo. Antes: color: w.destacada ? DESTACADA_COLOR : BLANCO
   const texto = (w: PalabraMaquetada, alfa: number, y = w.base): Pieza => ({
     tipo: 'texto', texto: w.texto, x: w.x, y, fuente: w.fuente, tamano: w.tamano,
-    color: w.destacada ? DESTACADA_COLOR : BLANCO, alfa, sombra: p.sombra
+    color: colorDe(estilo, w.destacada), alfa, sombra: p.sombra
   })
+  if (estilo === 'impacto') {
+    // Crece desde el centro del renglón: el lugar y el tamaño de cada palabra, por la escala.
+    const k = escalaDeImpacto(s, ms)
+    const izq = m.palabras.reduce((t, w) => Math.min(t, w.x), Infinity)
+    const der = m.palabras.reduce((t, w) => Math.max(t, w.x + w.ancho), -Infinity)
+    const cx = (izq + der) / 2
+    const cy = (m.arriba + m.abajo) / 2
+    for (const w of m.palabras) {
+      piezas.push({ ...texto(w, g), x: cx + (w.x - cx) * k, y: cy + (w.base - cy) * k, tamano: w.tamano * k } as Pieza)
+    }
+    return piezas
+  }
+  if (estilo === 'luz') {
+    const resplandores: Pieza[] = []
+    for (const w of m.palabras) {
+      piezas.push(texto(w, g * alfaDeLuz(w, ms)))
+      const r = resplandorDeLuz(w, ms)
+      if (r > 0) {
+        resplandores.push({
+          ...texto(w, g * r), sombra: false,
+          sombraPropia: { color: LUZ_RESPLANDOR_COLOR, alfa: 1, desenfoque: LUZ_RESPLANDOR_DESENFOQUE * L, abajo: 0 }
+        } as Pieza)
+      }
+    }
+    // El resplandor va encima de todo el texto.
+    return piezas.concat(resplandores)
+  }
+  if (estilo === 'trazo') {
+    // La línea bajo la clave, detrás de todo el texto. Sin clave, no hay línea.
+    const w = m.palabras.find((x) => x.destacada)
+    const avance = w ? avanceDeTrazo(w, ms) : 0
+    if (w && avance > 0) {
+      piezas.push({
+        tipo: 'trazo', x: w.x - 0.1 * L, y: w.base + 0.2 * w.tamano, n: (w.ancho + 0.2 * L) * avance, g: 0.15 * w.tamano,
+        color: TRAZO_COLOR, alfa: g,
+        sombraPropia: { color: '#000000', alfa: TRAZO_SOMBRA_ALFA, desenfoque: TRAZO_SOMBRA_DESENFOQUE * L, abajo: TRAZO_SOMBRA_ABAJO * L }
+      })
+    }
+    for (const v of m.palabras) piezas.push(texto(v, g))
+    return piezas
+  }
   if (estilo === 'caja') {
     // Una sola caja para los dos renglones, centrada en el renglón más largo.
     const izq = m.palabras.reduce((t, w) => Math.min(t, w.x), Infinity)
@@ -272,12 +405,39 @@ export function piezasEn(m: Maqueta, s: Subtitulo, estilo: Exclude<EstiloSubtitu
 
 // La clave de lo que se ve: si no cambió, no se vuelve a dibujar -en Java, se devuelve el mismo Bitmap-. Las
 // posiciones a la décima de píxel y la transparencia en pasos de 1/255, lo que se alcanza a ver.
+// -estilos y filtros, parte 2- Con el tamaño de la letra -Impacto crece-, la línea de Trazo y el resplandor de Luz.
+// Antes:
+// return piezas.map((x) => x.tipo === 'caja'
+//   ? `c${n(x.x)},${n(x.y)},${n(x.w)},${n(x.h)},${a(x.alfa)}`
+//   : `t${x.texto}|${n(x.x)},${n(x.y)},${x.color},${a(x.alfa)}${x.recorte ? `|${n(x.recorte.x)},${n(x.recorte.w)}` : ''}`).join(';')
 export function claveDePiezas(piezas: Pieza[]): string {
   const n = (v: number) => Math.round(v * 10)
   const a = (v: number) => Math.round(v * 255)
   return piezas.map((x) => x.tipo === 'caja'
     ? `c${n(x.x)},${n(x.y)},${n(x.w)},${n(x.h)},${a(x.alfa)}`
-    : `t${x.texto}|${n(x.x)},${n(x.y)},${x.color},${a(x.alfa)}${x.recorte ? `|${n(x.recorte.x)},${n(x.recorte.w)}` : ''}`).join(';')
+    : x.tipo === 'trazo'
+    ? `l${n(x.x)},${n(x.y)},${n(x.n)},${n(x.g)},${a(x.alfa)}`
+    : `t${x.texto}|${n(x.x)},${n(x.y)},${n(x.tamano)},${x.color},${a(x.alfa)}${x.recorte ? `|${n(x.recorte.x)},${n(x.recorte.w)}` : ''}${x.sombraPropia ? '|r' : ''}`).join(';')
+}
+
+// -parte 2- La línea de Trazo, con T = tamaño de la letra y g = 0,15 T: cuatro curvas cuadráticas, como en el
+// encargo. Recibe quien dibuja -quadraticCurveTo del canvas; Path.quadTo en Java-.
+export function caminoDeTrazo(
+  x: number, y: number, n: number, g: number,
+  mover: (x: number, y: number) => void,
+  curva: (cx: number, cy: number, x: number, y: number) => void
+): void {
+  mover(x, y + 0.35 * g)
+  curva(x + 0.45 * n, y - 0.55 * g, x + n, y - 0.1 * g)
+  curva(x + n + 0.5 * g, y + 0.25 * g, x + n - 0.2 * g, y + 0.5 * g)
+  curva(x + 0.5 * n, y + 0.35 * g, x + 0.2 * g, y + 0.95 * g)
+  curva(x - 0.4 * g, y + 0.7 * g, x, y + 0.35 * g)
+}
+
+// Un color #RRGGBB con su alfa, para shadowColor.
+function rgba(hex: string, alfa: number): string {
+  const v = parseInt(hex.slice(1), 16)
+  return `rgba(${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}, ${alfa})`
 }
 
 // El rectángulo redondeado como camino, sin roundRect -que el WebView 81 no tiene-.
@@ -306,6 +466,17 @@ export function pintarPiezas(ctx: CanvasRenderingContext2D, piezas: Pieza[], som
       caminoRedondeado(ctx, x.x, x.y, x.w, x.h, x.radio)
       ctx.fillStyle = x.color
       ctx.fill()
+    } else if (x.tipo === 'trazo') {
+      // -parte 2- La línea de Trazo: un camino relleno con su sombra.
+      ctx.beginPath()
+      caminoDeTrazo(x.x, x.y, x.n, x.g, (a, b) => ctx.moveTo(a, b), (a, b, c, d) => ctx.quadraticCurveTo(a, b, c, d))
+      ctx.closePath()
+      ctx.fillStyle = x.color
+      ctx.shadowColor = rgba(x.sombraPropia.color, x.sombraPropia.alfa)
+      ctx.shadowBlur = x.sombraPropia.desenfoque * escala
+      ctx.shadowOffsetX = 0
+      ctx.shadowOffsetY = x.sombraPropia.abajo * escala
+      ctx.fill()
     } else {
       if (x.recorte) {
         caminoRedondeado(ctx, x.recorte.x, x.recorte.y, x.recorte.w, x.recorte.h, x.recorte.radio)
@@ -315,7 +486,13 @@ export function pintarPiezas(ctx: CanvasRenderingContext2D, piezas: Pieza[], som
       ctx.textBaseline = 'alphabetic'
       ctx.textAlign = 'left'
       ctx.fillStyle = x.color
-      if (x.sombra && sombra) {
+      if (x.sombraPropia) {
+        // -parte 2- El resplandor de Luz.
+        ctx.shadowColor = rgba(x.sombraPropia.color, x.sombraPropia.alfa)
+        ctx.shadowBlur = x.sombraPropia.desenfoque * escala
+        ctx.shadowOffsetX = 0
+        ctx.shadowOffsetY = x.sombraPropia.abajo * escala
+      } else if (x.sombra && sombra) {
         ctx.shadowColor = `rgba(0, 0, 0, ${sombra.alfa})`
         ctx.shadowBlur = sombra.desenfoque * escala
         ctx.shadowOffsetX = 0

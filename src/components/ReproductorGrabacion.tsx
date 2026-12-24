@@ -14,7 +14,8 @@ import { orientacionDeToma } from '../lib/orientacion'
 import { anotar87, medirBordesSeguros, anotarOrientacion } from '../lib/medicionesTarea87'
 // -tomas-largas- Antes: import { subtitulosConCortes, estiloSubtituloGuardado, guardarEstiloSubtitulo, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
 // -subtítulos y color, 24-12-2026, parte 2- Con conDestacadas. Antes: import { subtitulosConCortes, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
-import { subtitulosConCortes, conDestacadas, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
+// -estilos y filtros, parte 2- Con trozosDeImpacto. Antes: import { subtitulosConCortes, conDestacadas, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
+import { subtitulosConCortes, conDestacadas, trozosDeImpacto, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
 import { CapaSubtitulos, SelectorSubtitulos } from './SubtitulosVisor'
 import { MarcaGuia } from './MarcaGuia'
 // -pistas una vez, 21-12-2026- Sin registrarCierreAfuera, que se retiró, y con liberarMarcaEnSesion. Antes:
@@ -454,6 +455,17 @@ export default function ReproductorGrabacion({
       return []
     }
   }, [registroMotor, formaCuadro, cortes])
+  // -estilos y filtros, 24-12-2026, parte 2- Impacto parte los subtítulos en trozos de un renglón -trozosDeImpacto,
+  // después de conDestacadas-. El visor y la receta usan esta misma lista; los demás estilos, la de siempre.
+  const subtitulosImpacto = React.useMemo<Subtitulo[]>(() => {
+    if (!registroMotor || subtitulos.length === 0) return subtitulos
+    try {
+      return trozosDeImpacto(subtitulos, registroMotor)
+    } catch (e) {
+      return subtitulos
+    }
+  }, [subtitulos, registroMotor])
+  const subtitulosDe = (e: EstiloSubtitulo): Subtitulo[] => (e === 'impacto' ? subtitulosImpacto : subtitulos)
   // -guia-sigo- La marca de subtítulos: la primera vez que hay subtítulos para elegir y la toma no se guardó.
   React.useEffect(() => {
     const puede = debeMostrarMarcaSubtitulos({
@@ -591,12 +603,15 @@ export default function ReproductorGrabacion({
       // -orden 2, punto 7- La marca solo aplica en el export nativo -CapaDeMarca-. En web no hay OverlayEffect.
       const marca = Capacitor.isNativePlatform() && !tieneSuscripcion()
       // Antes: const camino = caminoDeGuardado({ estilo, subtitulos, tramos, filtro })
-      const camino = caminoDeGuardado({ estilo, subtitulos, tramos, filtro, marca })
+      // -estilos y filtros, parte 2- Con la lista del estilo. Antes: const camino = caminoDeGuardado({ estilo, subtitulos, tramos, filtro, marca })
+      const camino = caminoDeGuardado({ estilo, subtitulos: subtitulosDe(estilo), tramos, filtro, marca })
       const res = camino === 'receta'
         // Antes: recetaDe({ estilo, subtitulos: ..., tramos, filtro })
-        ? await exportarAGaleria(grabacion.ruta, recetaDe({ estilo, subtitulos: conSubtitulos ? subtitulos : [], tramos, filtro, marca }), (pct) => setAvance(pct))
+        // -parte 2- Antes: recetaDe({ estilo, subtitulos: conSubtitulos ? subtitulos : [], tramos, filtro, marca })
+        ? await exportarAGaleria(grabacion.ruta, recetaDe({ estilo, subtitulos: conSubtitulos ? subtitulosDe(estilo) : [], tramos, filtro, marca }), (pct) => setAvance(pct))
         : camino === 'subtitulos'
-        ? await guardarEnGaleriaConSubtitulos(grabacion.ruta, subtitulos, estilo, (pct) => setAvance(pct))
+        // -parte 2- Antes: guardarEnGaleriaConSubtitulos(grabacion.ruta, subtitulos, estilo, ...)
+        ? await guardarEnGaleriaConSubtitulos(grabacion.ruta, subtitulosDe(estilo), estilo, (pct) => setAvance(pct))
         : await guardarEnGaleria(grabacion.ruta)
       if (res && res.ok && res.uri) {
         // UNA SOLA COPIA POR TOMA -24-09-2026-. Javier: "si se guarda con
@@ -878,7 +893,8 @@ export default function ReproductorGrabacion({
         {/* -tarea 96- El filtro elegido, sobre el video y no sobre los subtítulos -van encima, como en el
             archivo-. Antes: sin style. */}
         <video ref={setVideo} data-testid="video-grabacion" src={srcServidor || undefined} playsInline poster={grabacion.rutaMiniatura ? srcDeRuta(grabacion.rutaMiniatura) : undefined} style={{ filter: filtroVideo }} />
-        {subtitulos.length > 0 && <CapaSubtitulos video={video} subtitulos={subtitulos} estilo={estiloVisible} cortes={cortes} />}
+        {/* -estilos y filtros, parte 2- La lista del estilo. Antes: subtitulos={subtitulos} */}
+        {subtitulos.length > 0 && <CapaSubtitulos video={video} subtitulos={subtitulosDe(estiloVisible)} estilo={estiloVisible} cortes={cortes} />}
         {!reproduciendo && (
           <span className="play-visor" aria-hidden="true">
             <IconoEmpezar tamano={30} />
@@ -1113,7 +1129,8 @@ export default function ReproductorGrabacion({
               Antes: maxHeight: '70vh'. */}
           {/* -tarea 96- Con el filtro elegido -filtroVideo-, que no alcanza a los subtítulos. */}
           <video ref={setVideo} data-testid="video-grabacion" src={srcServidor || undefined} playsInline poster={grabacion.rutaMiniatura ? srcDeRuta(grabacion.rutaMiniatura) : undefined} style={{ width: '100%', maxHeight: altoVideo ?? '70vh', background: '#000', display: 'block', filter: filtroVideo }} />
-          {subtitulos.length > 0 && <CapaSubtitulos video={video} subtitulos={subtitulos} estilo={estiloVisible} cortes={cortes} />}
+          {/* -estilos y filtros, parte 2- La lista del estilo. Antes: subtitulos={subtitulos} */}
+          {subtitulos.length > 0 && <CapaSubtitulos video={video} subtitulos={subtitulosDe(estiloVisible)} estilo={estiloVisible} cortes={cortes} />}
           {!reproduciendo && (
             <span className="play-visor" aria-hidden="true">
               <IconoEmpezar tamano={30} />

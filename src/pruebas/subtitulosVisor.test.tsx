@@ -60,7 +60,7 @@ describe('Los subtitulos en el visor de la toma', () => {
   })
 
   // -subtítulos y color, parte 2- Cinco opciones: No y los cuatro estilos. Antes: '... abre cuatro opciones ...' y toBe(4).
-  test('UN BOTON QUE SE DESPLIEGA: dice lo elegido, abre cinco opciones y se cierra solo al elegir', async () => {
+  test('UN BOTON QUE SE DESPLIEGA: dice lo elegido, abre ocho opciones -cinco antes de «estilos y filtros»- y se cierra solo al elegir', async () => {
     await abrirVisor()
     const boton = screen.getByTestId('btn-subtitulos')
     expect(boton.textContent).toContain('No')
@@ -68,7 +68,8 @@ describe('Los subtitulos en el visor de la toma', () => {
 
     await act(async () => { fireEvent.click(boton) })
     const opciones = screen.getByTestId('opciones-subtitulos')
-    expect(opciones.querySelectorAll('button').length).toBe(5)
+    // -estilos y filtros, parte 2- Ocho: No y los siete estilos. Antes: expect(opciones.querySelectorAll('button').length).toBe(5)
+    expect(opciones.querySelectorAll('button').length).toBe(8)
 
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Palabra' })) })
     expect(screen.queryByTestId('opciones-subtitulos')).toBeNull()

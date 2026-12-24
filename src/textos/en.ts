@@ -99,6 +99,10 @@ export const en: Textos = {
   subtitulosPalabra: 'Word',
   subtitulosCaja: 'Box',
   subtitulosEditorial: 'Editorial',
+  // -estilos y filtros, 24-12-2026, parte 2- Tres estilos más.
+  subtitulosImpacto: 'Impact',
+  subtitulosLuz: 'Glow',
+  subtitulosTrazo: 'Underline',
   // -tarea 96, 05-10-2026- The take's filters, in the viewer.
   filtro: 'Filter',
   filtroNatural: 'Natural',

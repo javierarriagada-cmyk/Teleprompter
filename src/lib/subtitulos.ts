@@ -58,6 +58,7 @@ export type Subtitulo = {
   renglones: PalabraSubtitulo[][]   // uno o dos
   // -subtítulos y color, 24-12-2026, parte 2- La palabra que Editorial destaca, contada de corrido en los dos
   // renglones desde 0 -palabraDestacada, abajo-. Sin ella, ninguna. Los demás estilos no la usan.
+  // -estilos y filtros, parte 2- Impacto la pinta y Trazo la subraya.
   destacada?: number
 }
 
@@ -417,13 +418,25 @@ export function subtitulosConCortes(
 //   { valor: 'rojo', nombre: 'Rojo' },
 //   { valor: 'formal', nombre: 'Formal' }
 // ]
-export type EstiloSubtitulo = 'no' | 'limpio' | 'palabra' | 'caja' | 'editorial'
+// -estilos y filtros, 24-12-2026, parte 2- Tres más: Impacto, Luz y Trazo. Antes:
+// export type EstiloSubtitulo = 'no' | 'limpio' | 'palabra' | 'caja' | 'editorial'
+// export const ESTILOS_SUBTITULO: Array<{ valor: EstiloSubtitulo; nombre: string }> = [
+//   { valor: 'no', nombre: 'No' },
+//   { valor: 'limpio', nombre: 'Limpio' },
+//   { valor: 'palabra', nombre: 'Palabra' },
+//   { valor: 'caja', nombre: 'Caja' },
+//   { valor: 'editorial', nombre: 'Editorial' }
+// ]
+export type EstiloSubtitulo = 'no' | 'limpio' | 'palabra' | 'caja' | 'editorial' | 'impacto' | 'luz' | 'trazo'
 export const ESTILOS_SUBTITULO: Array<{ valor: EstiloSubtitulo; nombre: string }> = [
   { valor: 'no', nombre: 'No' },
   { valor: 'limpio', nombre: 'Limpio' },
   { valor: 'palabra', nombre: 'Palabra' },
   { valor: 'caja', nombre: 'Caja' },
-  { valor: 'editorial', nombre: 'Editorial' }
+  { valor: 'editorial', nombre: 'Editorial' },
+  { valor: 'impacto', nombre: 'Impacto' },
+  { valor: 'luz', nombre: 'Luz' },
+  { valor: 'trazo', nombre: 'Trazo' }
 ]
 export function esEstiloSubtitulo(v: unknown): v is EstiloSubtitulo {
   return typeof v === 'string' && ESTILOS_SUBTITULO.some((e) => e.valor === v)
@@ -452,6 +465,56 @@ export function conDestacadas(subs: Subtitulo[], registro: string): Subtitulo[] 
     const k = palabraDestacada(s.renglones.flat().map((w) => w.texto), idioma)
     return k < 0 ? s : { ...s, destacada: k }
   })
+}
+
+// -estilos y filtros, 24-12-2026, parte 2- LOS TROZOS DE IMPACTO, tal como llegaron en trozosDeImpacto.ts -probada con
+// tres tomas reales-. Se aplica después de conDestacadas, solo con el estilo Impacto, y la misma lista va al visor y
+// a la receta -ReproductorGrabacion-. Los demás estilos reciben la de siempre.
+// IMPACTO: cada subtítulo se parte en trozos de un renglón, de 1 a 3 palabras y hasta 14 letras contando espacios. Un
+// trozo evita terminar en una palabra atada -«de», «la»-, evita durar menos de 350 ms y no sigue después de un signo.
+// Dura hasta que empieza el siguiente; el último, hasta el fin del subtítulo. Va después de conDestacadas.
+export const IMPACTO_PALABRAS = 3
+export const IMPACTO_LETRAS = 14
+export const IMPACTO_MINIMO_MS = 350
+export function trozosDeImpacto(subs: Subtitulo[], registro: string): Subtitulo[] {
+  const atadas = atadasDe(idiomaDelRegistro(registro))
+  const salida: Subtitulo[] = []
+  for (const s of subs) {
+    // Lo que se dijo antes del primer cuadro queda con hora anterior a 0: no se ve en ningún estilo.
+    if (s.hastaMs <= s.desdeMs) continue
+    const ws = s.renglones.flat()
+    const largo = (a: number, b: number) => ws.slice(a, b).reduce((t, w) => t + w.texto.length, 0) + (b - a - 1)
+    const hasta = (b: number) => (b < ws.length ? Math.max(s.desdeMs, ws[b].desdeMs) : s.hastaMs)
+    const desde = (a: number) => (a === 0 ? s.desdeMs : Math.max(s.desdeMs, ws[a].desdeMs))
+    // Se busca la partición más barata del subtítulo entero.
+    const costo = (a: number, b: number): number => {
+      let c = 1
+      if (b < ws.length && atadas.has(norm(ws[b - 1].texto))) c += 6
+      const dura = hasta(b) - desde(a)
+      if (dura <= 0) c += 1000
+      else if (dura < IMPACTO_MINIMO_MS) c += 4
+      for (let i = a; i < b - 1; i++) if (/[.,;:!?…]["'»”)]*$/.test(ws[i].texto)) c += 8
+      return c
+    }
+    const mejor: number[] = [0]
+    const previo: number[] = [0]
+    for (let b = 1; b <= ws.length; b++) {
+      mejor[b] = Infinity
+      for (let a = Math.max(0, b - IMPACTO_PALABRAS); a < b; a++) {
+        if (b - a > 1 && largo(a, b) > IMPACTO_LETRAS) continue
+        const c = mejor[a] + costo(a, b)
+        if (c < mejor[b]) { mejor[b] = c; previo[b] = a }
+      }
+    }
+    const trozos: Subtitulo[] = []
+    for (let b = ws.length; b > 0; b = previo[b]) {
+      const a = previo[b]
+      const k = s.destacada ?? -1
+      trozos.unshift({ desdeMs: desde(a), hastaMs: hasta(b), renglones: [ws.slice(a, b)], ...(k >= a && k < b ? { destacada: k - a } : {}) })
+    }
+    salida.push(...trozos)
+  }
+  return salida
 }
 
 // -tomas-largas, 15-10-2026, decisión de Javier- Los subtítulos se eligen SOLO en el visor y cada toma

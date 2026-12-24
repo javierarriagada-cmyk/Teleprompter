@@ -93,7 +93,9 @@ export function validarReceta(r: RecetaExportacion): string | null {
   if (!r || r.version !== 1) return 'versión desconocida'
   // -subtítulos y color, 24-12-2026, parte 2- Los estilos nuevos, como RecetaExportacion.java. Antes:
   // if (!['no', 'amarillo', 'rojo', 'formal'].includes(r.estilo)) return 'estilo desconocido'
-  if (!['no', 'limpio', 'palabra', 'caja', 'editorial'].includes(r.estilo)) return 'estilo desconocido'
+  // -estilos y filtros, parte 2- Con Impacto, Luz y Trazo. Antes:
+  // if (!['no', 'limpio', 'palabra', 'caja', 'editorial'].includes(r.estilo)) return 'estilo desconocido'
+  if (!['no', 'limpio', 'palabra', 'caja', 'editorial', 'impacto', 'luz', 'trazo'].includes(r.estilo)) return 'estilo desconocido'
   if (!Array.isArray(r.subtitulos)) return 'subtítulos no es una lista'
   if (r.tramos !== null) {
     if (!Array.isArray(r.tramos)) return 'tramos no es una lista'

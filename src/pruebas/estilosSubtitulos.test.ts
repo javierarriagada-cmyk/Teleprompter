@@ -82,8 +82,10 @@ describe('La palabra que destaca Editorial', () => {
 })
 
 describe('Los estilos en la receta', () => {
-  test('No, Limpio, Palabra, Caja y Editorial; los viejos ya no pasan, en TypeScript ni en Java', () => {
-    expect(ESTILOS_SUBTITULO.map((e) => e.valor)).toEqual(['no', 'limpio', 'palabra', 'caja', 'editorial'])
+  test('No, Limpio, Palabra, Caja, Editorial, Impacto, Luz y Trazo; los viejos ya no pasan, en TypeScript ni en Java', () => {
+    // -estilos y filtros, 24-12-2026, parte 2- Con Impacto, Luz y Trazo al final. Antes:
+    // expect(ESTILOS_SUBTITULO.map((e) => e.valor)).toEqual(['no', 'limpio', 'palabra', 'caja', 'editorial'])
+    expect(ESTILOS_SUBTITULO.map((e) => e.valor)).toEqual(['no', 'limpio', 'palabra', 'caja', 'editorial', 'impacto', 'luz', 'trazo'])
     for (const e of ESTILOS_SUBTITULO) {
       expect(validarReceta(recetaDe({ estilo: e.valor, subtitulos: [] }))).toBeNull()
       expect(JAVA('RecetaExportacion.java')).toContain(`"${e.valor}".equals(estilo)`)

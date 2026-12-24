@@ -92,6 +92,10 @@ export const pt: Textos = {
   subtitulosPalabra: 'Palavra',
   subtitulosCaja: 'Caixa',
   subtitulosEditorial: 'Editorial',
+  // -estilos y filtros, 24-12-2026, parte 2- Tres estilos más.
+  subtitulosImpacto: 'Impacto',
+  subtitulosLuz: 'Luz',
+  subtitulosTrazo: 'Traço',
   filtro: 'Filtro',
   filtroNatural: 'Natural',
   filtroCalido: 'Quente',

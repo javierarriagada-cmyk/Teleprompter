@@ -281,7 +281,7 @@ describe('Tarea 90: las medidas de cada caso -915x411 y 800x360, giro 90 y 270-'
     // expect(document.querySelectorAll('[data-fila-accion]').length).toBe(4)
   })
 
-  test('Subtítulos abierto: el panel de las cuatro opciones sale desde la fila de la columna', async () => {
+  test('Subtítulos abierto: el panel de las opciones -ocho desde «estilos y filtros»- sale desde la fila de la columna', async () => {
     registro.texto = fs.readFileSync(path.join(__dirname, 'corpus', 'toma-008a7133-palabras.motor.txt'), 'utf8')
     ponerVentana(915, 411, 90)
     await abrir()
@@ -297,7 +297,8 @@ describe('Tarea 90: las medidas de cada caso -915x411 y 800x360, giro 90 y 270-'
     const op = document.querySelector('[data-testid="opciones-subtitulos"]')!
     expect(op.closest('[data-testid="visor-lado-subtitulos"]')).toBeTruthy()
     // -subtítulos y color, parte 2- Cinco: No y los cuatro estilos. Antes: toBe(4)
-    expect(op.querySelectorAll('button').length).toBe(5)
+    // -estilos y filtros, parte 2- Ocho: No y los siete estilos. Antes: expect(op.querySelectorAll('button').length).toBe(5)
+    expect(op.querySelectorAll('button').length).toBe(8)
     // El rótulo del estilo elegido en 12, heredado de la fila.
     expect(px((document.querySelector('[data-testid="visor-lado-subtitulos"]') as HTMLElement).style.fontSize)).toBeGreaterThanOrEqual(12)
     const css = fuente('styles-visor-de-lado.css')
