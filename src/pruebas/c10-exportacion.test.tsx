@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // C10, 01-12-2026: si el plugin rechaza con el código «exportacion», el {detalle} de
 // galeriaNoSeGuardoPorque sale de galeriaDetalleExportacion, en los tres idiomas. El
 // mensaje nativo no se muestra. <ReproductorGrabacion> solo, con vi.mock de
@@ -52,7 +54,7 @@ async function abrirYGuardar() {
   render(<ReproductorGrabacion grabacion={toma()} onCerrar={() => {}} onBorrar={() => {}} onRepetir={() => {}} onGuardadoEnGaleria={onGuardadoEnGaleria} />)
   await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
   // El aria-label del estilo sigue al idioma de la app: Amarillo, Yellow, Amarelo.
-  await elegirEstiloEnVisor(t('subtitulosAmarillo'))
+  await elegirEstiloEnVisor(t('subtitulosLimpio'))
   await act(async () => {
     fireEvent.click(screen.getByTestId('guardar-galeria-desde-reproductor'))
     await new Promise((r) => setTimeout(r, 20))

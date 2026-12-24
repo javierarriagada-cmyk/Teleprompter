@@ -15,7 +15,16 @@ package com.sigoteleprompter.app;
 // y quedó solo la posición única.
 final class UbicacionSubtitulos {
     // 1/6 del alto de la imagen, desde abajo.
+    // -subtítulos y color, 24-12-2026, parte 2- Sigue así en horizontal. En vertical el subtítulo termina a 0,79 del
+    // alto -FIN_VERTICAL-: ver fin(). Las mismas cifras de finDelSubtitulo en src/lib/dibujoSubtitulo.ts.
     static final float MARGEN_ABAJO = 1f / 6f;
+    static final float FIN_VERTICAL = 0.79f;
+    static final float FIN_HORIZONTAL = 1f - MARGEN_ABAJO;
+
+    // Dónde termina el subtítulo -el borde de abajo del último renglón-, desde arriba. Cuadrado cuenta como vertical.
+    static float fin(float W, float H) {
+        return H * (W > H ? FIN_HORIZONTAL : FIN_VERTICAL);
+    }
 
     private UbicacionSubtitulos() {}
 
@@ -24,8 +33,10 @@ final class UbicacionSubtitulos {
     // MISMA constante de LETRAS_POR_RENGLON en src/lib/subtitulos.ts: los renglones los arma la app
     // -partirEnRenglones- y llegan hechos en el JSON; aquí la cifra queda para la línea evento=capa y
     // para las pruebas. Cuadrado cuenta como vertical.
-    static final int LETRAS_VERTICAL = 32;
-    static final int LETRAS_HORIZONTAL = 47;
+    // -subtítulos y color, 24-12-2026, parte 2- 18 y 30 letras, para los estilos nuevos de letra más grande.
+    // Antes: LETRAS_VERTICAL = 32 y LETRAS_HORIZONTAL = 47.
+    static final int LETRAS_VERTICAL = 18;
+    static final int LETRAS_HORIZONTAL = 30;
 
     static int letrasPorRenglon(float W, float H) {
         return W > H ? LETRAS_HORIZONTAL : LETRAS_VERTICAL;

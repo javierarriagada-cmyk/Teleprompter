@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 import React from 'react'
 import { elegirEstiloEnVisor } from './ayudaEstiloVisor'
 import { describe, expect, test, vi, beforeEach } from 'vitest'
@@ -57,7 +59,8 @@ describe('Los subtitulos en el visor de la toma', () => {
     compartirFalla = null
   })
 
-  test('UN BOTON QUE SE DESPLIEGA: dice lo elegido, abre cuatro opciones y se cierra solo al elegir', async () => {
+  // -subtítulos y color, parte 2- Cinco opciones: No y los cuatro estilos. Antes: '... abre cuatro opciones ...' y toBe(4).
+  test('UN BOTON QUE SE DESPLIEGA: dice lo elegido, abre cinco opciones y se cierra solo al elegir', async () => {
     await abrirVisor()
     const boton = screen.getByTestId('btn-subtitulos')
     expect(boton.textContent).toContain('No')
@@ -65,48 +68,49 @@ describe('Los subtitulos en el visor de la toma', () => {
 
     await act(async () => { fireEvent.click(boton) })
     const opciones = screen.getByTestId('opciones-subtitulos')
-    expect(opciones.querySelectorAll('button').length).toBe(4)
+    expect(opciones.querySelectorAll('button').length).toBe(5)
 
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Rojo' })) })
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Palabra' })) })
     expect(screen.queryByTestId('opciones-subtitulos')).toBeNull()
-    expect(screen.getByTestId('btn-subtitulos').textContent).toContain('Rojo')
+    expect(screen.getByTestId('btn-subtitulos').textContent).toContain('Palabra')
   })
 
   // -tomas-largas, 15-10-2026, decisión de Javier- Cada toma parte en «No»; lo elegido es solo de esa toma. Antes:
   // test('SE RECUERDA LA ULTIMA ELECCION: la toma siguiente ya la trae', async () => {
   //   await abrirVisor()
   //   await act(async () => { fireEvent.click(screen.getByTestId('btn-subtitulos')) })
-  //   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Formal' })) })
+  //   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Caja' })) })
   //   document.body.innerHTML = ''
   //   await abrirVisor()
-  //   expect(screen.getByTestId('btn-subtitulos').textContent).toContain('Formal')
+  //   expect(screen.getByTestId('btn-subtitulos').textContent).toContain('Caja')
   // })
   test('CADA TOMA PARTE EN «NO»: lo elegido en una no pasa a la siguiente, ni lo guardado antes con Amarillo', async () => {
     // Lo que dejaba la versión anterior -o Ajustes y LISTO, que siguen escribiendo esta clave-.
     // -tomas-largas, segunda vuelta- Ajustes y LISTO ya tampoco la escriben: queda solo lo de versiones anteriores.
-    localStorage.setItem('sigo_subtitulos_estilo', 'amarillo')
+    localStorage.setItem('sigo_subtitulos_estilo', 'limpio')
     await abrirVisor()
     expect(screen.getByTestId('btn-subtitulos').textContent).toContain('No')
     expect(screen.queryByTestId('capa-subtitulos')).toBeNull()
-    await elegirEstiloEnVisor('Formal')
-    expect(screen.getByTestId('btn-subtitulos').textContent).toContain('Formal')
+    await elegirEstiloEnVisor('Caja')
+    expect(screen.getByTestId('btn-subtitulos').textContent).toContain('Caja')
     // Elegir en el visor ya no se recuerda.
-    expect(localStorage.getItem('sigo_subtitulos_estilo')).toBe('amarillo')
+    expect(localStorage.getItem('sigo_subtitulos_estilo')).toBe('limpio')
     document.body.innerHTML = ''
     await abrirVisor()
     expect(screen.getByTestId('btn-subtitulos').textContent).toContain('No')
-    expect(screen.getByTestId('btn-subtitulos').textContent).not.toContain('Formal')
+    expect(screen.getByTestId('btn-subtitulos').textContent).not.toContain('Caja')
   })
 
   test('SOBRE EL VIDEO se ve el subtitulo de ese instante, con la palabra en su estado; con "No", nada', async () => {
-    // -tomas-largas- Cada toma parte en «No»: se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'amarillo')
+    // -tomas-largas- Cada toma parte en «No»: se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'limpio')
     await abrirVisor()
-    await elegirEstiloEnVisor('Amarillo')
+    await elegirEstiloEnVisor('Limpio')
     // A los 8,3 s dice "No dice solo que a veces / somos egoistas o crueles" y
     // va por "veces": "somos" empieza a los 8,655 s.
     await act(async () => { darImagenAlVideo(8300) })
     const capa = screen.getByTestId('capa-subtitulos')
-    expect(capa.textContent).toContain('No dice solo que a veces')
+    // -parte 2- Con 18 letras el renglón corta después de «que». Antes: expect(capa.textContent).toContain('No dice solo que a veces')
+    expect(Array.from(capa.querySelectorAll('.subtitulo-renglon')).map((r) => r.textContent)).toEqual(['No dice solo que', 'a veces somos'])
     const somos = Array.from(capa.querySelectorAll('.subtitulo-palabra')).find((e) => e.textContent === 'somos')!
     const no = Array.from(capa.querySelectorAll('.subtitulo-palabra')).find((e) => e.textContent === 'No')!
     expect(no.getAttribute('data-estado')).toBe('dicha')
@@ -125,17 +129,17 @@ describe('Los subtitulos en el visor de la toma', () => {
   })
 
   test('SE GUARDA LO QUE SE VE: con un estilo elegido va la copia quemada, y la toma queda anotada como guardada con ese estilo', async () => {
-    // -tomas-largas- Cada toma parte en «No»: se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'rojo')
+    // -tomas-largas- Cada toma parte en «No»: se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'palabra')
     const cambios: any[] = []
     render(<ReproductorGrabacion grabacion={toma} onCerrar={() => {}} onBorrar={() => {}} onCambio={(g) => cambios.push(g)} />)
     await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
-    await elegirEstiloEnVisor('Rojo')
+    await elegirEstiloEnVisor('Palabra')
     await act(async () => { fireEvent.click(screen.getByTestId('guardar-galeria-desde-reproductor')) })
     expect(llamadas[0][0]).toBe('quemada')
     expect(llamadas[0][2]).toBeGreaterThan(20)
-    expect(llamadas[0][3]).toBe('rojo')
+    expect(llamadas[0][3]).toBe('palabra')
     expect(cambios[0].galeriaUri).toBe('content://media/2')
-    expect(cambios[0].estiloGaleria).toBe('rojo')
+    expect(cambios[0].estiloGaleria).toBe('palabra')
     // Una sola copia: la de Sigo se borra y la toma apunta a la de la galeria.
     expect(llamadas).toContainEqual(['borrar', '/grabaciones/008a7133.mp4'])
     expect(cambios[0].ruta).toBe('content://media/2')
@@ -151,7 +155,7 @@ describe('Los subtitulos en el visor de la toma', () => {
   })
 
   test('UNA TOMA YA GUARDADA ofrece Compartir y Borrar, y nada mas', async () => {
-    const guardada = { ...toma, galeriaUri: 'content://media/2', estiloGaleria: 'amarillo' as const }
+    const guardada = { ...toma, galeriaUri: 'content://media/2', estiloGaleria: 'limpio' as const }
     render(<ReproductorGrabacion grabacion={guardada} onCerrar={() => {}} onBorrar={() => {}} onRepetir={() => {}} />)
     await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
     expect(screen.getByTestId('btn-compartir-toma')).toBeTruthy()
@@ -167,7 +171,7 @@ describe('Los subtitulos en el visor de la toma', () => {
     compartirFalla = 'no existe'
     const borradas: string[] = []
     const avisos: any[] = []
-    const guardada = { ...toma, galeriaUri: 'content://media/2', estiloGaleria: 'amarillo' as const }
+    const guardada = { ...toma, galeriaUri: 'content://media/2', estiloGaleria: 'limpio' as const }
     render(<ReproductorGrabacion grabacion={guardada} onCerrar={() => {}} onBorrar={(id) => borradas.push(id)} onGuardadoEnGaleria={(...a) => avisos.push(a)} />)
     await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
     await act(async () => { fireEvent.click(screen.getByTestId('btn-compartir-toma')) })

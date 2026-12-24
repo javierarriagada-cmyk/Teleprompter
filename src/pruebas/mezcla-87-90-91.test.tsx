@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // LA MEZCLA DE LA TAREA 87 SIMPLIFICADA CON LA 90 Y LA 91 -04-10-2026-. main avanzó a 900a982 con el
 // visor de lado -#68- y la orientación fija mientras dura la toma -#69-, y se mezcló en
 // tarea87-implementacion. Estas pruebas fijan lo que la mezcla tiene que cuidar:
@@ -91,7 +93,7 @@ async function abrir(extra: any = {}, props: any = {}) {
   const r = render(<ReproductorGrabacion grabacion={toma(extra)} onCerrar={() => {}} onBorrar={() => {}} onRepetir={() => {}} {...props} />)
   await esperar()
   // -tomas-largas- La toma parte en «No»: se elige Amarillo en el visor, lo que antes traía lo recordado.
-  await elegirEstiloEnVisor('Amarillo')
+  await elegirEstiloEnVisor('Limpio')
   return r
 }
 const raiz = () => document.querySelector('[data-testid="reproductor-grabacion"]') as HTMLElement
@@ -102,7 +104,7 @@ beforeEach(() => {
   h.analisis = null
   h.analizadas = 0
   localStorage.clear()
-  // -tomas-largas- Cada toma parte en «No»: el estilo se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'amarillo')
+  // -tomas-largas- Cada toma parte en «No»: el estilo se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'limpio')
   oyentes.clear()
   limpiarRegistroOrientacion()
 })
@@ -151,7 +153,9 @@ describe('Mezcla 87 + 90: el subtítulo a 1/6 también de lado', () => {
     expect(parseFloat(s!.style.marginBottom)).toBeCloseTo(alto / 6, 3)
   })
 
-  test('DE LADO, CASO 2 -9:16-: marginBottom = alto de la imagen / 6', async () => {
+  // -subtítulos y color, parte 2- Una toma vertical: 0,21 del alto. Antes: '... = alto de la imagen / 6' y
+  // toBeCloseTo(alto / 6, 3).
+  test('DE LADO, CASO 2 -9:16-: marginBottom = 0,21 del alto de la imagen', async () => {
     ponerVentana(915, 411)
     await abrir()
     const alto = cargarVideo(1080, 1920, 203, 411)
@@ -159,7 +163,7 @@ describe('Mezcla 87 + 90: el subtítulo a 1/6 también de lado', () => {
     expect(raiz().getAttribute('data-caso')).toBe('2')
     const s = subtitulo()
     expect(s).not.toBeNull()
-    expect(parseFloat(s!.style.marginBottom)).toBeCloseTo(alto / 6, 3)
+    expect(parseFloat(s!.style.marginBottom)).toBeCloseTo(alto * 0.21, 3)
   })
 })
 

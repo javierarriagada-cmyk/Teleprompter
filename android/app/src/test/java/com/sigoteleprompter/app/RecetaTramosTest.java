@@ -14,6 +14,7 @@ import org.junit.Test;
 // RecetaExportacion.desdeValores -tarea 87-: estas son guardianas de lo que ahora se usa de verdad. La
 // cuenta de los inicios en la salida -ExportadorDeTomas.iniciosEnSalidaUs, la de la línea Sigo88 de la
 // capa- es nueva.
+// -subtítulos y color, 24-12-2026, parte 2- El estilo de estas pruebas pasó de «amarillo» a «limpio».
 public class RecetaTramosTest {
 
     private static RecetaExportacion receta(String estilo, long[][] tramos) {
@@ -22,7 +23,7 @@ public class RecetaTramosTest {
 
     @Test
     public void tramosValidosSeLeen() {
-        RecetaExportacion r = receta("amarillo", new long[][]{{0, 4000}, {9000, 30000}});
+        RecetaExportacion r = receta("limpio", new long[][]{{0, 4000}, {9000, 30000}});
         assertNotNull(r.tramosMs);
         assertEquals(2, r.tramosMs.length);
         assertArrayEquals(new long[]{9000, 30000}, r.tramosMs[1]);
@@ -52,7 +53,7 @@ public class RecetaTramosTest {
 
     @Test
     public void sinTramosEsNull() {
-        assertNull(receta("amarillo", null).tramosMs);
+        assertNull(receta("limpio", null).tramosMs);
     }
 
     @Test

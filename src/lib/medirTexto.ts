@@ -27,3 +27,31 @@ export function anchoDelRenglonMasAncho(renglones: string[], letra: number, negr
   for (const r of renglones) max = Math.max(max, c.measureText(r).width)
   return max
 }
+
+// -subtítulos y color, 24-12-2026, parte 2- EL MEDIDOR DE LOS ESTILOS NUEVOS: con la letra que viaja en la app
+// -fuenteCss de dibujoSubtitulo.ts, las familias de @font-face en styles.css-, la misma que mide Android con
+// Paint.measureText -CapaDeSubtitulos.medir-. null si no hay canvas, como arriba: sin medida, el visor no dibuja.
+export function medidorDeSubtitulos(): ((texto: string, fuente: string) => number) | null {
+  const c = contexto()
+  if (!c) return null
+  return (texto: string, fuente: string) => {
+    c.font = fuente
+    return c.measureText(texto).width
+  }
+}
+
+// -parte 2- LA LETRA SE CARGA ANTES DE MEDIR. Un canvas que mide antes de que llegue la letra mide con otra, y
+// el renglón queda armado con anchos que no son los del archivo. Una sola vez; true cuando las tres están.
+let cargando: Promise<boolean> | null = null
+export function cargarLetrasDeSubtitulos(fuentes: string[]): Promise<boolean> {
+  if (cargando) return cargando
+  const f = typeof document !== 'undefined' ? (document as Document & { fonts?: FontFaceSet }).fonts : undefined
+  if (!f || typeof f.load !== 'function') return (cargando = Promise.resolve(false))
+  cargando = Promise.all(fuentes.map((x) => f.load(x)))
+    .then((r) => r.every((caras) => caras.length > 0))
+    .catch((e) => {
+      console.warn('[subtítulos] no se pudo cargar la letra de los subtítulos:', e)
+      return false
+    })
+  return cargando
+}

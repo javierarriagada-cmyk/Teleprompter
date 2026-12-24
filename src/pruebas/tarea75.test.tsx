@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 import React from 'react'
 import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react'
@@ -245,7 +247,7 @@ describe('Tarea 75 - la app en espanol e ingles', () => {
     fireEvent.click(screen.getByTestId('borrar-desde-reproductor'))
     revisar('visor de la toma')
     cleanup()
-    render(<SelectorSubtitulos estilo="amarillo" onCambiar={() => {}} />)
+    render(<SelectorSubtitulos estilo="limpio" onCambiar={() => {}} />)
     fireEvent.click(screen.getByTestId('btn-subtitulos'))
     revisar('subtitulos')
     expect(escapados).toEqual([])

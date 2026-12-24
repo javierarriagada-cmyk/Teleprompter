@@ -28,7 +28,9 @@ describe('Subtitulos armados con el guion y la hora de cada palabra', () => {
     const subs = armarSubtitulos(TOMA)
     const palabras = subs.flatMap((s) => s.renglones.flat())
     expect(palabras.length).toBe(157)
-    expect(texto(subs[0])).toBe('Hay una idea antigua')
+    // -subtítulos y color, 24-12-2026, parte 2- Con 18 letras por renglón la primera frase va en dos. Antes:
+    // expect(texto(subs[0])).toBe('Hay una idea antigua')
+    expect(texto(subs[0])).toBe('Hay una idea / antigua')
     // Vosk oyo "diga" por "dice": el subtitulo dice lo que dice el guion.
     expect(palabras.map((w) => w.texto)).not.toContain('diga')
     for (let q = 0; q < subs.length; q++) {

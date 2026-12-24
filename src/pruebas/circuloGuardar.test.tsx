@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // Protege el indicador por el camino real de <App>, con el guardado pendiente y su avance controlado.
 // No fija posiciones ni tamaños: las variantes solo ejercitan las tres puertas del visor.
 import React from 'react'
@@ -61,7 +63,7 @@ async function abrir(variante: string, conAvance = true) {
   Object.defineProperty(v, 'videoWidth', { configurable: true, value: horizontal ? 1920 : 1080 })
   Object.defineProperty(v, 'videoHeight', { configurable: true, value: horizontal ? 1080 : 1920 })
   await act(async () => { fireEvent(v, new Event('loadedmetadata')) })
-  if (conAvance) await elegirEstilo('Amarillo')
+  if (conAvance) await elegirEstilo('Limpio')
 }
 
 const guardar = 'guardar-galeria-desde-reproductor'

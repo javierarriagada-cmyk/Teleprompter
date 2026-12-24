@@ -1,9 +1,13 @@
 import React from 'react'
 import { hapticaSeleccion } from '../haptica'
-import { ESTILOS_SUBTITULO, EstiloSubtitulo, Subtitulo, subtituloEn, MARGEN_ABAJO_SUBTITULOS, letraSubtitulo, letraQueCabe } from '../lib/subtitulos'
+// -subtítulos y color, 24-12-2026, parte 2- Antes:
+// import { ESTILOS_SUBTITULO, EstiloSubtitulo, Subtitulo, subtituloEn, MARGEN_ABAJO_SUBTITULOS, letraSubtitulo, letraQueCabe } from '../lib/subtitulos'
+// import { anchoDelRenglonMasAncho } from '../lib/medirTexto'
+import { ESTILOS_SUBTITULO, EstiloSubtitulo, Subtitulo, subtituloEn, letraSubtitulo, letraQueCabe } from '../lib/subtitulos'
 import { aSalida } from '../lib/tramos'
 import type { TramoMs } from '../lib/recetaExportacion'
-import { anchoDelRenglonMasAncho } from '../lib/medirTexto'
+import { medidorDeSubtitulos, cargarLetrasDeSubtitulos } from '../lib/medirTexto'
+import { maquetar, piezasEn, claveDePiezas, pintarPiezas, sombraDe, fuenteCss, finDelSubtitulo, type Maqueta, type Medidor } from '../lib/dibujoSubtitulo'
 import { t, useTextos, ClaveTexto } from '../textos'
 import { IconoSubtitulos } from './IconosApp'
 
@@ -95,15 +99,70 @@ export function CapaSubtitulos({
     }
   }, [video, estilo, cortes])
 
+  // -subtítulos y color, 24-12-2026, parte 2- LOS ESTILOS NUEVOS SE DIBUJAN EN UN CANVAS, con la misma cuenta que el
+  // archivo -dibujoSubtitulo.ts y DibujoSubtitulo.java- y la misma letra -los .ttf de public/fuentes-. El texto de
+  // siempre sigue debajo, invisible -.subtitulo-texto-: dice qué subtítulo y en qué estado va cada palabra. Sin canvas
+  // -jsdom- no se dibuja nada y la letra queda sin ajuste.
+  // La letra se espera: medir antes de que llegue arma renglones con otros anchos. Cuando llega, se vuelve a armar.
+  const [letras, setLetras] = React.useState(0)
+  React.useEffect(() => {
+    let vivo = true
+    // Sin la letra -o sin canvas para medir- no hay nada que volver a armar.
+    if (!medidorDeSubtitulos()) return
+    void cargarLetrasDeSubtitulos(['sans600', 'sans800', 'serif'].map((f) => fuenteCss(f as 'sans600', 20))).then((ok) => { if (vivo && ok) setLetras((n) => n + 1) })
+    return () => { vivo = false }
+  }, [])
+  const maquetas = React.useRef<{ clave: string; porSub: Map<Subtitulo, Maqueta> }>({ clave: '', porSub: new Map() })
+  const lienzo = React.useRef<HTMLCanvasElement | null>(null)
+  const pintado = React.useRef('')
+
+  const s = estilo === 'no' || !rect ? null : subtituloEn(subtitulos, ms)
+  const medirCss = React.useMemo(() => medidorDeSubtitulos(), [])
+  const medir: Medidor | null = medirCss ? (texto, f, tamano) => medirCss(texto, fuenteCss(f, tamano)) : null
+  let maqueta: Maqueta | null = null
+  if (s && rect && medir && estilo !== 'no') {
+    const clave = `${estilo}|${rect.w}|${rect.h}|${letras}`
+    if (maquetas.current.clave !== clave) maquetas.current = { clave, porSub: new Map() }
+    maqueta = maquetas.current.porSub.get(s) || null
+    if (!maqueta) {
+      maqueta = maquetar(s, estilo, rect.w, rect.h, medir, letraSubtitulo, letraQueCabe)
+      maquetas.current.porSub.set(s, maqueta)
+    }
+  }
+  const dpr = typeof window !== 'undefined' && window.devicePixelRatio ? window.devicePixelRatio : 1
+  const piezas = maqueta && s && estilo !== 'no' ? piezasEn(maqueta, s, estilo, ms) : []
+  const claveDibujo = maqueta && rect ? `${rect.w}|${rect.h}|${dpr}|${claveDePiezas(piezas)}` : ''
+
+  // Se redibuja solo cuando algo cambia, como el Bitmap del archivo.
+  React.useLayoutEffect(() => {
+    const c = lienzo.current
+    if (!c || !rect || !maqueta || estilo === 'no') return
+    if (pintado.current === claveDibujo) return
+    let ctx: CanvasRenderingContext2D | null = null
+    // jsdom no tiene canvas -como lib/medirTexto.ts-: ahí no se pinta.
+    if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return
+    try { ctx = c.getContext('2d') } catch { ctx = null }
+    if (!ctx) return
+    const w = Math.max(1, Math.round(rect.w * dpr))
+    const h = Math.max(1, Math.round(rect.h * dpr))
+    if (c.width !== w) c.width = w
+    if (c.height !== h) c.height = h
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, rect.w, rect.h)
+    pintarPiezas(ctx, piezas, sombraDe(estilo, maqueta.letra), dpr)
+    pintado.current = claveDibujo
+  })
+
   if (estilo === 'no' || !rect) return null
-  const s = subtituloEn(subtitulos, ms)
   if (!s) return null
   // -tarea 87, 04-10-2026, aprobado por Javier- La letra del cuadro y, si el renglón más ancho no cabe
   // en el 88 % de la imagen, la misma letra achicada que tendrá quemada -letraQueCabe, la cuenta de
   // UbicacionSubtitulos.java-. Medido con canvas y Roboto -lib/medirTexto.ts-; sin medida, sin ajuste.
+  // -parte 2- Ahora la mide maquetar con la letra del estilo. Antes:
+  // const masAncho = anchoDelRenglonMasAncho(s.renglones.map((r) => r.map((w) => w.texto).join(' ')), letraBase, estilo !== 'formal')
+  // const letra = masAncho === null ? letraBase : letraQueCabe(letraBase, masAncho, rect.w)
   const letraBase = letraSubtitulo(rect.w, rect.h)
-  const masAncho = anchoDelRenglonMasAncho(s.renglones.map((r) => r.map((w) => w.texto).join(' ')), letraBase, estilo !== 'formal')
-  const letra = masAncho === null ? letraBase : letraQueCabe(letraBase, masAncho, rect.w)
+  const letra = maqueta ? maqueta.letra : letraBase
 
   return (
     <div
@@ -126,10 +185,13 @@ export function CapaSubtitulos({
         fontSize: letra
       }}
     >
+      <canvas ref={lienzo} className="capa-subtitulos-lienzo" data-testid="lienzo-subtitulos" style={{ width: rect.w, height: rect.h }} />
       {/* -tarea 87, 04-10-2026- Un sexto del alto de la imagen, en vertical y en horizontal: la
           constante compartida de lib/subtitulos.ts, la misma cifra del archivo guardado. Antes:
           marginBottom: rect.h * 0.125. */}
-      <div className="subtitulo" style={{ marginBottom: rect.h * MARGEN_ABAJO_SUBTITULOS }}>
+      {/* -parte 2- Lo que queda bajo el final del subtítulo -finDelSubtitulo-: 1/6 en horizontal y 0,21 en vertical.
+          Antes: marginBottom: rect.h * MARGEN_ABAJO_SUBTITULOS. */}
+      <div className="subtitulo subtitulo-texto" style={{ marginBottom: rect.h - finDelSubtitulo(rect.w, rect.h) }}>
         {s.renglones.map((r, i) => (
           <div key={i} className="subtitulo-renglon">
             {r.map((w, j) => {
@@ -150,6 +212,16 @@ export function CapaSubtitulos({
 
 // La muestra de cada opcion: su "Aa" dibujado como se vera el subtitulo, como
 // las parejas del cajon Aa. Se reconoce sin leer el nombre.
+// -subtítulos y color, 24-12-2026, parte 2- UNA MUESTRA VIVA de cada estilo, con el mismo aspecto de hoy -el «Aa»
+// en su tarjeta-: la letra, los colores, la pastilla, la caja y la destacada de cada uno, andando -styles.css,
+// .muestra-subtitulo-. Antes:
+// function Muestra({ estilo }: { estilo: EstiloSubtitulo }) {
+//   return (
+//     <span className="muestra-subtitulo" data-estilo={estilo}>
+//       <span data-estado="dicha">A</span><span data-estado={estilo === 'no' ? 'dicha' : 'por-decir'}>a</span>
+//     </span>
+//   )
+// }
 function Muestra({ estilo }: { estilo: EstiloSubtitulo }) {
   return (
     <span className="muestra-subtitulo" data-estilo={estilo}>
@@ -161,11 +233,19 @@ function Muestra({ estilo }: { estilo: EstiloSubtitulo }) {
 // Los nombres de los estilos, por idioma. ESTILOS_SUBTITULO -lib/subtitulos.ts- sigue siendo
 // la lista de estilos y el orden; su campo nombre es el espanol de siempre y no se toca desde
 // aca -subtitulos.ts lo trabaja Claude en el telefono-. Lo que se muestra sale de t().
+// -parte 2- Antes:
+// const CLAVE_ESTILO: Record<EstiloSubtitulo, ClaveTexto> = {
+//   no: 'subtitulosNo',
+//   amarillo: 'subtitulosAmarillo',
+//   rojo: 'subtitulosRojo',
+//   formal: 'subtitulosFormal'
+// }
 const CLAVE_ESTILO: Record<EstiloSubtitulo, ClaveTexto> = {
   no: 'subtitulosNo',
-  amarillo: 'subtitulosAmarillo',
-  rojo: 'subtitulosRojo',
-  formal: 'subtitulosFormal'
+  limpio: 'subtitulosLimpio',
+  palabra: 'subtitulosPalabra',
+  caja: 'subtitulosCaja',
+  editorial: 'subtitulosEditorial'
 }
 function nombreDeEstilo(estilo: EstiloSubtitulo): string {
   const clave = CLAVE_ESTILO[estilo]

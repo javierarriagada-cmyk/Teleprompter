@@ -467,7 +467,8 @@ public class CamaraNativaPlugin extends Plugin {
     public void guardarConSubtitulos(PluginCall call) {
         String ruta = call.getString("ruta");
         String subtitulos = call.getString("subtitulos");
-        String estilo = call.getString("estilo", "amarillo");
+        // -subtítulos y color, 24-12-2026, parte 2- Antes: String estilo = call.getString("estilo", "amarillo");
+        String estilo = call.getString("estilo", "limpio");
         // Medición -tarea 87, paso 0-: msGuardado va desde que entra la llamada hasta que la copia
         // está en la galería. Es EL dato que pide el encargo.
         final long nanoInicio = System.nanoTime();
@@ -490,6 +491,8 @@ public class CamaraNativaPlugin extends Plugin {
             try { mmr.release(); } catch (Exception ignorada) {}
         }
         final CapaDeSubtitulos capa;
+        // -parte 2- La letra de los subtítulos, desde los assets -LetrasDeSubtitulos-, una sola vez.
+        LetrasDeSubtitulos.preparar(getContext());
         try {
             capa = new CapaDeSubtitulos(subtitulos, estilo, rotacion);
         } catch (Exception e) {
@@ -676,6 +679,8 @@ public class CamaraNativaPlugin extends Plugin {
         }
 
         final CapaDeSubtitulos capa;
+        // -parte 2- La letra de los subtítulos, desde los assets -LetrasDeSubtitulos-, una sola vez.
+        LetrasDeSubtitulos.preparar(getContext());
         try {
             capa = ExportadorDeTomas.capaDe(receta, rotacion);
         } catch (Exception e) {

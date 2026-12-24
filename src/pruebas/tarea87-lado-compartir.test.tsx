@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // TAREA 87 DE LADO -04-10-2026, pedido de Javier en el #71-: «Guardar y compartir» va también en el
 // visor de lado de la 90 -caso 1 en la columna, caso 2 en la tarjeta-, con la misma acción y el mismo
 // comportamiento que de pie: mientras se guarda, solo el botón apretado muestra el avance y los demás
@@ -104,7 +106,7 @@ async function abrirDeLado(caso: '1' | '2') {
   await esperar()
   expect(raiz().getAttribute('data-caso')).toBe(caso)
   // -tomas-largas- La toma parte en «No»: se elige Amarillo en el visor.
-  await elegirEstiloEnVisor('Amarillo')
+  await elegirEstiloEnVisor('Limpio')
   return { onCambio, onGuardadoEnGaleria }
 }
 async function tocar(id: string) {
@@ -121,7 +123,7 @@ beforeEach(() => {
   m.soltar.length = 0
   m.avanzar = null
   localStorage.clear()
-  // -tomas-largas- Cada toma parte en «No»: el estilo se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'amarillo')
+  // -tomas-largas- Cada toma parte en «No»: el estilo se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'limpio')
 })
 afterEach(() => cleanup())
 
@@ -138,7 +140,7 @@ for (const caso of ['1', '2'] as const) {
       await tocar('btn-compartir-nueva')
       expect(m.llamadas.filter((l) => l[0] === 'quemada').length).toBe(1)
       expect(m.llamadas).toContainEqual(['compartir', 'content://media/2'])
-      expect(onCambio).toHaveBeenCalledWith(expect.objectContaining({ galeriaUri: 'content://media/2', estiloGaleria: 'amarillo' }))
+      expect(onCambio).toHaveBeenCalledWith(expect.objectContaining({ galeriaUri: 'content://media/2', estiloGaleria: 'limpio' }))
       expect(onGuardadoEnGaleria).toHaveBeenCalledWith(true, es.galeriaGuardada)
     })
 

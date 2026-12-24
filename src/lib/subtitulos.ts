@@ -41,6 +41,9 @@ import { desfaseDelRegistro } from './desfaseCamara'
 // -MARGEN_ABAJO-, que usa CapaDeSubtitulos.java para el archivo guardado: si se cambia una, se
 // cambia la otra. Antes: un octavo -0,125, "160 sobre 1280" del prototipo-, escrito a mano en los
 // dos lados.
+// -subtítulos y color, 24-12-2026, parte 2- En horizontal sigue en 1/6 desde abajo -5/6 desde arriba-; en vertical
+// el subtítulo termina a 0,79 del alto. La cuenta de las dos está en dibujoSubtitulo.ts -finDelSubtitulo- y en
+// UbicacionSubtitulos.fin de Java. Esta constante queda con su nombre para lo que la cita: es la de horizontal.
 export const MARGEN_ABAJO_SUBTITULOS = 1 / 6
 
 export type PalabraSubtitulo = {
@@ -53,6 +56,9 @@ export type Subtitulo = {
   desdeMs: number
   hastaMs: number
   renglones: PalabraSubtitulo[][]   // uno o dos
+  // -subtítulos y color, 24-12-2026, parte 2- La palabra que Editorial destaca, contada de corrido en los dos
+  // renglones desde 0 -palabraDestacada, abajo-. Sin ella, ninguna. Los demás estilos no la usan.
+  destacada?: number
 }
 
 // Renglones de hasta 32 letras, dos como maximo. Una frase de 57 letras
@@ -63,8 +69,11 @@ export type Subtitulo = {
 // horizontal, que con la letra medida contra el lado corto ocupan lo mismo del ancho. UNA constante,
 // la misma de UbicacionSubtitulos.java -LETRAS_VERTICAL y LETRAS_HORIZONTAL-: si se cambia una, se
 // cambia la otra. Cuadrado cuenta como vertical. Antes: MAX_LETRAS_RENGLON = 32, para todo.
+// -subtítulos y color, 24-12-2026, parte 2- Renglones de hasta 18 letras en vertical y 30 en horizontal, dos como
+// máximo, para los estilos nuevos de letra más grande. Las mismas cifras en UbicacionSubtitulos.java.
+// Antes: export const LETRAS_POR_RENGLON: Readonly<Record<FormaCuadro, number>> = { vertical: 32, horizontal: 47 }
 export type FormaCuadro = 'vertical' | 'horizontal'
-export const LETRAS_POR_RENGLON: Readonly<Record<FormaCuadro, number>> = { vertical: 32, horizontal: 47 }
+export const LETRAS_POR_RENGLON: Readonly<Record<FormaCuadro, number>> = { vertical: 18, horizontal: 30 }
 // La de la vertical, con su nombre de siempre.
 export const MAX_LETRAS_RENGLON = LETRAS_POR_RENGLON.vertical
 export function formaDelCuadro(ancho: number, alto: number): FormaCuadro {
@@ -398,13 +407,52 @@ export function subtitulosConCortes(
 // uno rojo y uno formal, negro. Mas "no". Paquetes cerrados que se ven andando
 // sobre la toma, no diez controles sueltos -como los paquetes de Canva y como
 // el cajon Aa-.
-export type EstiloSubtitulo = 'no' | 'amarillo' | 'rojo' | 'formal'
+// -subtítulos y color, 24-12-2026, parte 2- CUATRO ESTILOS NUEVOS: Limpio, Palabra, Caja y Editorial, más «No».
+// Reemplazan a Amarillo, Rojo y Formal. Siguen siendo paquetes cerrados; cómo se dibuja cada uno, en
+// dibujoSubtitulo.ts y DibujoSubtitulo.java. Antes:
+// export type EstiloSubtitulo = 'no' | 'amarillo' | 'rojo' | 'formal'
+// export const ESTILOS_SUBTITULO: Array<{ valor: EstiloSubtitulo; nombre: string }> = [
+//   { valor: 'no', nombre: 'No' },
+//   { valor: 'amarillo', nombre: 'Amarillo' },
+//   { valor: 'rojo', nombre: 'Rojo' },
+//   { valor: 'formal', nombre: 'Formal' }
+// ]
+export type EstiloSubtitulo = 'no' | 'limpio' | 'palabra' | 'caja' | 'editorial'
 export const ESTILOS_SUBTITULO: Array<{ valor: EstiloSubtitulo; nombre: string }> = [
   { valor: 'no', nombre: 'No' },
-  { valor: 'amarillo', nombre: 'Amarillo' },
-  { valor: 'rojo', nombre: 'Rojo' },
-  { valor: 'formal', nombre: 'Formal' }
+  { valor: 'limpio', nombre: 'Limpio' },
+  { valor: 'palabra', nombre: 'Palabra' },
+  { valor: 'caja', nombre: 'Caja' },
+  { valor: 'editorial', nombre: 'Editorial' }
 ]
+export function esEstiloSubtitulo(v: unknown): v is EstiloSubtitulo {
+  return typeof v === 'string' && ESTILOS_SUBTITULO.some((e) => e.valor === v)
+}
+
+// LA PALABRA QUE DESTACA EDITORIAL -parte 2-: una por subtítulo, la más larga que no esté en las atadas y tenga 5
+// letras o más; si empatan, la última; si no hay, ninguna. Las letras se cuentan sin la puntuación. Las atadas son
+// las del idioma del guion de la toma -atadasDe-. Devuelve su lugar contado de corrido en los renglones, o -1.
+const LETRAS_DESTACADA = 5
+export function palabraDestacada(textos: string[], idioma?: string): number {
+  const atadas = atadasDe(idioma)
+  let mejor = -1
+  let largoMejor = 0
+  textos.forEach((t, i) => {
+    const letras = (t.match(/\p{L}/gu) || []).length
+    if (letras < LETRAS_DESTACADA || atadas.has(norm(t))) return
+    if (letras >= largoMejor) { mejor = i; largoMejor = letras }
+  })
+  return mejor
+}
+
+// Los subtítulos con su palabra destacada, según el idioma del registro. No cambia nada más.
+export function conDestacadas(subs: Subtitulo[], registro: string): Subtitulo[] {
+  const idioma = idiomaDelRegistro(registro)
+  return subs.map((s) => {
+    const k = palabraDestacada(s.renglones.flat().map((w) => w.texto), idioma)
+    return k < 0 ? s : { ...s, destacada: k }
+  })
+}
 
 // -tomas-largas, 15-10-2026, decisión de Javier- Los subtítulos se eligen SOLO en el visor y cada toma
 // parte en «No»: nadie lee ni escribe ya 'sigo_subtitulos_estilo'. Antes:

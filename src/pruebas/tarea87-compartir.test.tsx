@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // TAREA 87, PARTE E1 -04-10-2026-: "Guardar y compartir". <ReproductorGrabacion> solo, con
 // vi.mock de '../lib/archivosNativos' como en subtitulosVisor.test.tsx.
 import React from 'react'
@@ -48,7 +50,7 @@ const toma = (extra: Partial<ResumenGrabacion> = {}) =>
   grabacionNueva({ id: '008a7133', tituloGuion: 'Hola', duracionMs: 66000, ruta: '/grabaciones/008a7133.mp4', orientacion: 'vertical', ...extra })
 
 // -tomas-largas- El estilo que la persona elige en el visor; null: lo deja en «No».
-let estiloAElegir: string | null = 'Amarillo'
+let estiloAElegir: string | null = 'Limpio'
 async function abrir(g: ResumenGrabacion, props: Record<string, unknown> = {}) {
   const onCambio = vi.fn()
   const onGuardadoEnGaleria = vi.fn()
@@ -70,8 +72,8 @@ describe('Tarea 87, E1: Guardar y compartir', () => {
   beforeEach(() => {
     cleanup()
     localStorage.clear()
-    // -tomas-largas- Cada toma parte en «No»: el estilo se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'amarillo')
-    estiloAElegir = 'Amarillo'
+    // -tomas-largas- Cada toma parte en «No»: el estilo se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'limpio')
+    estiloAElegir = 'Limpio'
     m.llamadas.length = 0
     m.guardadoOk = true
     m.compartirFalla = null
@@ -82,7 +84,7 @@ describe('Tarea 87, E1: Guardar y compartir', () => {
   test('GUARDAR Y COMPARTIR: si el guardado sale bien, compartir recibe esa uri', async () => {
     const { onCambio } = await abrir(toma())
     await tocar('btn-compartir-nueva')
-    expect(m.llamadas[0].slice(0, 4)).toEqual(['quemada', '/grabaciones/008a7133.mp4', expect.any(Number), 'amarillo'])
+    expect(m.llamadas[0].slice(0, 4)).toEqual(['quemada', '/grabaciones/008a7133.mp4', expect.any(Number), 'limpio'])
     expect(m.llamadas).toContainEqual(['compartir', 'content://media/2'])
     // Una sola copia: el original se borra como al guardar.
     expect(m.llamadas).toContainEqual(['borrar', '/grabaciones/008a7133.mp4'])

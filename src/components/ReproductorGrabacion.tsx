@@ -13,7 +13,8 @@ import { msDeMiniatura } from '../lib/tomaVideo'
 import { orientacionDeToma } from '../lib/orientacion'
 import { anotar87, medirBordesSeguros, anotarOrientacion } from '../lib/medicionesTarea87'
 // -tomas-largas- Antes: import { subtitulosConCortes, estiloSubtituloGuardado, guardarEstiloSubtitulo, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
-import { subtitulosConCortes, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
+// -subtítulos y color, 24-12-2026, parte 2- Con conDestacadas. Antes: import { subtitulosConCortes, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
+import { subtitulosConCortes, conDestacadas, EstiloSubtitulo, Subtitulo, FormaCuadro } from '../lib/subtitulos'
 import { CapaSubtitulos, SelectorSubtitulos } from './SubtitulosVisor'
 import { MarcaGuia } from './MarcaGuia'
 // -pistas una vez, 21-12-2026- Sin registrarCierreAfuera, que se retiró, y con liberarMarcaEnSesion. Antes:
@@ -439,7 +440,9 @@ export default function ReproductorGrabacion({
     try {
       // -tarea 88- Con los cortes: los mismos subtítulos que lleva la receta, en el reloj de la salida.
       // Sin cortes es armarSubtitulos, como antes. Antes: armarSubtitulos(registroMotor, formaCuadro).
-      return subtitulosConCortes(registroMotor, formaCuadro, cortes)
+      // -subtítulos y color, parte 2- Con la palabra que destaca Editorial, la misma en el visor y en el archivo.
+      // Antes: return subtitulosConCortes(registroMotor, formaCuadro, cortes)
+      return conDestacadas(subtitulosConCortes(registroMotor, formaCuadro, cortes), registroMotor)
     } catch (e) {
       return []
     }

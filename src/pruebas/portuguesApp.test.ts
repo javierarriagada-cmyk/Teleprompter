@@ -18,7 +18,9 @@ const IGUALES_PERMITIDOS: Record<string, string> = {
   tema: '«Tema» se escribe igual en portugues',
   temaClaro: '«Claro» se escribe igual en portugues',
   duracionAproximada: 'solo un simbolo, una variable y «min»',
-  subtitulosFormal: '«Formal» se escribe igual en los tres',
+  // -subtítulos y color, 24-12-2026, parte 2- Formal ya no existe; Editorial se escribe igual en los tres. Antes:
+  // subtitulosFormal: '«Formal» se escribe igual en los tres',
+  subtitulosEditorial: '«Editorial» se escribe igual en los tres',
   filtro: '«Filtro» se escribe igual en portugues',
   filtroNatural: '«Natural» se escribe igual en los tres',
   filtroSuave: '«Suave» se escribe igual en portugues',

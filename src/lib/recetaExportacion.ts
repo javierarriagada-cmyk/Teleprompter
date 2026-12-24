@@ -78,7 +78,9 @@ export function caminoDeGuardado(o: { estilo: EstiloSubtitulo; subtitulos: Subti
 // null si sirve; si no, por qué no. Los tramos, si vienen, van ordenados y sin encimarse.
 export function validarReceta(r: RecetaExportacion): string | null {
   if (!r || r.version !== 1) return 'versión desconocida'
-  if (!['no', 'amarillo', 'rojo', 'formal'].includes(r.estilo)) return 'estilo desconocido'
+  // -subtítulos y color, 24-12-2026, parte 2- Los estilos nuevos, como RecetaExportacion.java. Antes:
+  // if (!['no', 'amarillo', 'rojo', 'formal'].includes(r.estilo)) return 'estilo desconocido'
+  if (!['no', 'limpio', 'palabra', 'caja', 'editorial'].includes(r.estilo)) return 'estilo desconocido'
   if (!Array.isArray(r.subtitulos)) return 'subtítulos no es una lista'
   if (r.tramos !== null) {
     if (!Array.isArray(r.tramos)) return 'tramos no es una lista'

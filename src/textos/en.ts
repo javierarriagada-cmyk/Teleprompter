@@ -91,9 +91,14 @@ export const en: Textos = {
   avanceDelVideo: 'Video progress',
   subtitulos: 'Captions',
   subtitulosNo: 'Off',
-  subtitulosAmarillo: 'Yellow',
-  subtitulosRojo: 'Red',
-  subtitulosFormal: 'Formal',
+  // -subtítulos y color, 24-12-2026, parte 2- Los cuatro estilos nuevos. Antes:
+  // subtitulosAmarillo: 'Yellow',
+  // subtitulosRojo: 'Red',
+  // subtitulosFormal: 'Formal',
+  subtitulosLimpio: 'Clean',
+  subtitulosPalabra: 'Word',
+  subtitulosCaja: 'Box',
+  subtitulosEditorial: 'Editorial',
   // -tarea 96, 05-10-2026- The take's filters, in the viewer.
   filtro: 'Filter',
   filtroNatural: 'Natural',

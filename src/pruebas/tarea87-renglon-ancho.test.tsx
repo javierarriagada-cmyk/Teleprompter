@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // EL RENGLÓN ANCHO EN EL VISOR Y LA LETRA MENOR -tarea 87, 04-10-2026, aprobado por Javier en el #71-:
 //   (1) el visor achica como el archivo: si el renglón más ancho pasa del 88 % de la imagen, la letra de
 //       ese subtítulo baja con la misma cuenta que UbicacionSubtitulos.letraQueCabe;
@@ -14,9 +16,18 @@ import { render, act, fireEvent, cleanup } from '@testing-library/react'
 
 const EM: Record<string, number> = { M: 1793 / 2048, W: 1792 / 2048, ' ': 509 / 2048 }
 const enEm = (t: string) => [...t].reduce((s, c) => s + (EM[c] ?? 0.55), 0)
+// -subtítulos y color, 24-12-2026, parte 2- El visor ya no mide con anchoDelRenglonMasAncho sino con el medidor de
+// los estilos nuevos, a la letra de cada estilo -Limpio: 1,2 L-. Los mismos avances, por el tamaño de la fuente. Antes:
+// vi.mock('../lib/medirTexto', () => ({
+//   anchoDelRenglonMasAncho: (renglones: string[], letra: number) => Math.max(...renglones.map((r) => enEm(r) * letra))
+// }))
 vi.mock('../lib/medirTexto', () => ({
-  anchoDelRenglonMasAncho: (renglones: string[], letra: number) => Math.max(...renglones.map((r) => enEm(r) * letra))
+  anchoDelRenglonMasAncho: (renglones: string[], letra: number) => Math.max(...renglones.map((r) => enEm(r) * letra)),
+  medidorDeSubtitulos: () => (texto: string, fuente: string) => enEm(texto) * parseFloat((fuente.match(/([\d.]+)px/) || ['', '0'])[1]),
+  cargarLetrasDeSubtitulos: async () => false
 }))
+// Limpio dibuja a 1,2 L.
+const LIMPIO = 1.2
 
 import * as S from '../lib/subtitulos'
 import { CapaSubtitulos } from '../components/SubtitulosVisor'
@@ -34,7 +45,7 @@ function capa(subs: S.Subtitulo[], ancho: number, alto: number, cajaAncho: numbe
   Object.defineProperty(v, 'clientHeight', { configurable: true, value: cajaAlto })
   Object.defineProperty(v, 'currentTime', { configurable: true, writable: true, value: 1 })
   document.body.appendChild(v)
-  render(<CapaSubtitulos video={v} subtitulos={subs} estilo="amarillo" />)
+  render(<CapaSubtitulos video={v} subtitulos={subs} estilo="limpio" />)
   return v
 }
 const esperar = () => act(async () => { await new Promise((r) => setTimeout(r, 20)) })
@@ -74,7 +85,8 @@ describe('(1) El visor achica el renglón ancho como el archivo', () => {
       expect(enEm(MW47) * letra).toBeLessThanOrEqual(w * 0.88 + 1e-6)
       expect(letra).toBeLessThan(S.letraSubtitulo(w, parseFloat(c.style.height)))
       // La misma letra que el archivo de 1920×1080, en proporción a la imagen.
-      const archivo = S.letraQueCabe(60, enEm(MW47) * 60, 1920)
+      // -parte 2- Medido a la letra de Limpio. Antes: const archivo = S.letraQueCabe(60, enEm(MW47) * 60, 1920)
+      const archivo = S.letraQueCabe(60, enEm(MW47) * LIMPIO * 60, 1920)
       expect(letra * (1920 / w)).toBeCloseTo(archivo, 3)
     })
   }

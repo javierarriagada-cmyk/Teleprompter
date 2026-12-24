@@ -22,14 +22,23 @@ public class UbicacionSubtitulosTest {
         return em * letra;
     }
 
+    // -subtítulos y color, 24-12-2026, parte 2- 30 en horizontal y 18 en vertical. Antes:
+    // public void enHorizontalElRenglonEsDe47YEnVerticalDe32() {
+    //     assertEquals(47, UbicacionSubtitulos.letrasPorRenglon(1920, 1080));
+    //     assertEquals(47, UbicacionSubtitulos.letrasPorRenglon(1280, 720));
+    //     assertEquals(32, UbicacionSubtitulos.letrasPorRenglon(1080, 1920));
+    //     assertEquals(32, UbicacionSubtitulos.letrasPorRenglon(720, 1280));
+    //     // Cuadrado, como vertical.
+    //     assertEquals(32, UbicacionSubtitulos.letrasPorRenglon(1080, 1080));
+    // }
     @Test
-    public void enHorizontalElRenglonEsDe47YEnVerticalDe32() {
-        assertEquals(47, UbicacionSubtitulos.letrasPorRenglon(1920, 1080));
-        assertEquals(47, UbicacionSubtitulos.letrasPorRenglon(1280, 720));
-        assertEquals(32, UbicacionSubtitulos.letrasPorRenglon(1080, 1920));
-        assertEquals(32, UbicacionSubtitulos.letrasPorRenglon(720, 1280));
+    public void enHorizontalElRenglonEsDe30YEnVerticalDe18() {
+        assertEquals(30, UbicacionSubtitulos.letrasPorRenglon(1920, 1080));
+        assertEquals(30, UbicacionSubtitulos.letrasPorRenglon(1280, 720));
+        assertEquals(18, UbicacionSubtitulos.letrasPorRenglon(1080, 1920));
+        assertEquals(18, UbicacionSubtitulos.letrasPorRenglon(720, 1280));
         // Cuadrado, como vertical.
-        assertEquals(32, UbicacionSubtitulos.letrasPorRenglon(1080, 1080));
+        assertEquals(18, UbicacionSubtitulos.letrasPorRenglon(1080, 1080));
     }
 
     @Test
@@ -51,7 +60,8 @@ public class UbicacionSubtitulosTest {
         assertEquals(1920f / 32f, UbicacionSubtitulos.letra(1080, 1920), 0f);
         assertEquals(60f, UbicacionSubtitulos.letra(1080, 1920), 0f);
         assertEquals(1280f / 32f, UbicacionSubtitulos.letra(720, 1280), 0f);
-        assertEquals(32, UbicacionSubtitulos.LETRAS_VERTICAL);
+        // -subtítulos y color, parte 2- Antes: assertEquals(32, UbicacionSubtitulos.LETRAS_VERTICAL);
+        assertEquals(18, UbicacionSubtitulos.LETRAS_VERTICAL);
     }
 
     // El renglón de 47 «MW» a 60 px mide 2468 px y el útil de 1920 es 1689,6: no cabe. El ajuste

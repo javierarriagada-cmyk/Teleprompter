@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // TAREA 87, A4 -04-10-2026-: las acciones fijas abajo, el panel de Subtítulos y el subtítulo a 1/6 del
 // alto de la imagen. De trayectoria a través de <App> -como tarea87-receta.test.tsx-, salvo las de
 // CapaSubtitulos sola, con el tamaño de la imagen fingido como en subtitulosVisor.test.tsx.
@@ -80,7 +82,7 @@ describe('Tarea 87: el subtítulo del visor a 1/6 del alto de la imagen', () => 
     const v = document.createElement('video')
     document.body.appendChild(v)
     darImagen(v, SUBS[0].desdeMs + 10, horizontal)
-    render(<CapaSubtitulos video={v} subtitulos={SUBS} estilo="amarillo" />)
+    render(<CapaSubtitulos video={v} subtitulos={SUBS} estilo="limpio" />)
     return screen.getByTestId('capa-subtitulos').querySelector('.subtitulo') as HTMLElement
   }
 
@@ -88,9 +90,11 @@ describe('Tarea 87: el subtítulo del visor a 1/6 del alto de la imagen', () => 
     expect(MARGEN_ABAJO_SUBTITULOS).toBeCloseTo(1 / 6, 12)
   })
 
-  test('VERTICAL: marginBottom = alto de la imagen / 6 -640 / 6-', () => {
+  // -subtítulos y color, 24-12-2026, parte 2- En vertical el subtítulo termina a 0,79 del alto: abajo queda 0,21.
+  // Antes: 'VERTICAL: marginBottom = alto de la imagen / 6 -640 / 6-' y toBeCloseTo(640 / 6, 3).
+  test('VERTICAL: marginBottom = 0,21 del alto de la imagen -640 × 0,21-', () => {
     const sub = montarCapa(false)
-    expect(parseFloat(sub.style.marginBottom)).toBeCloseTo(640 / 6, 3)
+    expect(parseFloat(sub.style.marginBottom)).toBeCloseTo(640 * 0.21, 3)
     // La letra no cambia: 1/32 del alto de la imagen.
     expect(parseFloat((sub.parentElement as HTMLElement).style.fontSize)).toBeCloseTo(20, 5)
   })
@@ -104,20 +108,21 @@ describe('Tarea 87: el subtítulo del visor a 1/6 del alto de la imagen', () => 
 describe('Tarea 87, A4: el visor', () => {
   beforeEach(reiniciar)
 
-  test('EN EL VISOR, POR <App>: el subtítulo queda a 1/6 en una toma vertical', async () => {
+  // -parte 2- Antes: '... queda a 1/6 en una toma vertical' y toBeCloseTo(640 / 6, 3).
+  test('EN EL VISOR, POR <App>: el subtítulo queda a 0,21 del alto en una toma vertical', async () => {
     h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
     await abrirTomaEnApp('008a7133')
-    await elegirEstilo('Amarillo')
+    await elegirEstilo('Limpio')
     const v = screen.getByTestId('video-grabacion') as HTMLVideoElement
     await act(async () => { darImagen(v, SUBS[0].desdeMs + 10) })
     const sub = screen.getByTestId('capa-subtitulos').querySelector('.subtitulo') as HTMLElement
-    expect(parseFloat(sub.style.marginBottom)).toBeCloseTo(640 / 6, 3)
+    expect(parseFloat(sub.style.marginBottom)).toBeCloseTo(640 * 0.21, 3)
   })
 
   test('EN EL VISOR, POR <App>: el subtítulo queda a 1/6 en una toma horizontal', async () => {
     h.tomas.push(tomaDePrueba({ orientacion: 'horizontal' }))
     await abrirTomaEnApp('008a7133')
-    await elegirEstilo('Amarillo')
+    await elegirEstilo('Limpio')
     const v = screen.getByTestId('video-grabacion') as HTMLVideoElement
     await act(async () => { darImagen(v, SUBS[0].desdeMs + 10, true) })
     const sub = screen.getByTestId('capa-subtitulos').querySelector('.subtitulo') as HTMLElement
@@ -142,7 +147,7 @@ describe('Tarea 87, A4: el visor', () => {
     expect(within(visor).getByText('Larralde')).not.toBeNull()
     await abrirPanel()
     expect(within(visor).queryByText('Larralde')).toBeNull()
-    await act(async () => { fireEvent.click(screen.getByLabelText('Rojo')) })
+    await act(async () => { fireEvent.click(screen.getByLabelText('Palabra')) })
     expect(screen.queryByTestId('opciones-subtitulos')).toBeNull()
     expect(within(visor).getByText('Larralde')).not.toBeNull()
   })
@@ -178,7 +183,7 @@ describe('Tarea 87: GUARDIANA, ya no hay Posición ni tiempo estimado', () => {
     h.tomas.push(tomaDePrueba({ orientacion: 'vertical', duracionMs: 300_000 }))
     localStorage.setItem('sigo_subtitulos_posicion', 'redes')
     await abrirTomaEnApp('008a7133')
-    await elegirEstilo('Amarillo')
+    await elegirEstilo('Limpio')
     const visor = screen.getByTestId('reproductor-grabacion')
     expect(screen.queryByTestId('tiempo-estimado-guardado')).toBeNull()
     expect(visor.textContent).not.toMatch(/Guardar tarda|alrededor de/)

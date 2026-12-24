@@ -103,9 +103,14 @@ export const es = {
   avanceDelVideo: 'Avance del video',
   subtitulos: 'Subtítulos',
   subtitulosNo: 'No',
-  subtitulosAmarillo: 'Amarillo',
-  subtitulosRojo: 'Rojo',
-  subtitulosFormal: 'Formal',
+  // -subtítulos y color, 24-12-2026, parte 2- Los cuatro estilos nuevos. Antes:
+  // subtitulosAmarillo: 'Amarillo',
+  // subtitulosRojo: 'Rojo',
+  // subtitulosFormal: 'Formal',
+  subtitulosLimpio: 'Limpio',
+  subtitulosPalabra: 'Palabra',
+  subtitulosCaja: 'Caja',
+  subtitulosEditorial: 'Editorial',
   // -tarea 96, 05-10-2026- Los filtros de la toma, en el visor. "Filtro" y no "Tono": Javier, es el
   // nombre más reconocido.
   filtro: 'Filtro',

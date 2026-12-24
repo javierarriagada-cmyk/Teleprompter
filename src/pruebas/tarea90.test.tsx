@@ -296,7 +296,8 @@ describe('Tarea 90: las medidas de cada caso -915x411 y 800x360, giro 90 y 270-'
     fireEvent.click(document.querySelector('[data-testid="btn-subtitulos"]')!)
     const op = document.querySelector('[data-testid="opciones-subtitulos"]')!
     expect(op.closest('[data-testid="visor-lado-subtitulos"]')).toBeTruthy()
-    expect(op.querySelectorAll('button').length).toBe(4)
+    // -subtítulos y color, parte 2- Cinco: No y los cuatro estilos. Antes: toBe(4)
+    expect(op.querySelectorAll('button').length).toBe(5)
     // El rótulo del estilo elegido en 12, heredado de la fila.
     expect(px((document.querySelector('[data-testid="visor-lado-subtitulos"]') as HTMLElement).style.fontSize)).toBeGreaterThanOrEqual(12)
     const css = fuente('styles-visor-de-lado.css')

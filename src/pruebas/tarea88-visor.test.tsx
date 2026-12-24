@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // TAREA 88 -04-10-2026-: el visor de una toma con pausas. <ReproductorGrabacion> solo, con vi.mock de
 // '../lib/archivosNativos' como en tarea87-compartir.test.tsx. La toma del corpus dura 66 s y tiene
 // una pausa por botón de 10 s a 20 s: queda un corte [10000, 20000] y la toma final dura 56 s.
@@ -28,7 +30,7 @@ vi.mock('../lib/archivosNativos', async (importOriginal) => {
 
 import ReproductorGrabacion from '../components/ReproductorGrabacion'
 import { grabacionNueva, ResumenGrabacion } from '../datos/modelo'
-import { subtitulosConCortes } from '../lib/subtitulos'
+import { subtitulosConCortes, conDestacadas } from '../lib/subtitulos'
 
 const toma = (extra: Partial<ResumenGrabacion> = {}) =>
   grabacionNueva({
@@ -38,7 +40,7 @@ const toma = (extra: Partial<ResumenGrabacion> = {}) =>
   })
 
 // -tomas-largas- El estilo que la persona elige en el visor; null: lo deja en «No».
-let estiloAElegir: string | null = 'Amarillo'
+let estiloAElegir: string | null = 'Limpio'
 async function abrir(g: ResumenGrabacion) {
   const onCambio = vi.fn()
   render(<ReproductorGrabacion grabacion={g} onCerrar={() => {}} onBorrar={() => {}} onRepetir={() => {}} onCambio={onCambio} onGuardadoEnGaleria={() => {}} />)
@@ -64,8 +66,8 @@ describe('Tarea 88: el visor de una toma con pausas', () => {
   beforeEach(() => {
     cleanup()
     localStorage.clear()
-    // -tomas-largas- Cada toma parte en «No»: el estilo se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'amarillo')
-    estiloAElegir = 'Amarillo'
+    // -tomas-largas- Cada toma parte en «No»: el estilo se elige en el visor. Antes: localStorage.setItem('sigo_subtitulos_estilo', 'limpio')
+    estiloAElegir = 'Limpio'
     m.llamadas.length = 0
   })
 
@@ -109,7 +111,9 @@ describe('Tarea 88: el visor de una toma con pausas', () => {
     const receta = m.llamadas.find((l) => l[0] === 'receta')?.[2]
     expect(receta).toBeTruthy()
     expect(receta.tramos).toEqual([{ desdeMs: 0, hastaMs: 10000 }, { desdeMs: 20000, hastaMs: 66000 }])
-    expect(receta.subtitulos).toEqual(subtitulosConCortes(TOMA, 'vertical', [{ desdeMs: 10000, hastaMs: 20000 }]))
+    // -subtítulos y color, parte 2- Con la palabra que destaca Editorial. Antes:
+    // expect(receta.subtitulos).toEqual(subtitulosConCortes(TOMA, 'vertical', [{ desdeMs: 10000, hastaMs: 20000 }]))
+    expect(receta.subtitulos).toEqual(conDestacadas(subtitulosConCortes(TOMA, 'vertical', [{ desdeMs: 10000, hastaMs: 20000 }]), TOMA))
     expect(receta.subtitulos.length).toBeGreaterThan(0)
     // Ninguno cae en el corte llevado a la salida: todos terminan antes de los 56 s.
     expect(receta.subtitulos.every((s: any) => s.hastaMs <= 56000)).toBe(true)

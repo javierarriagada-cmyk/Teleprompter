@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // TAREA 87 -04-10-2026-: LA X MIENTRAS SE GUARDA NO CANCELA, y los registros para el moto g86. A
 // través de <App>, como tarea87-receta.test.tsx. Respuesta de Claude del 04-10: el guardado sigue y
 // al terminar aparece el aviso de guardado, aunque el visor esté cerrado. Antes del arreglo, onCambio
@@ -64,7 +66,7 @@ describe('Tarea 87: cerrar mientras se guarda', () => {
     h.estado.retenerGuardado = true
     h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
     await abrirTomaEnApp('008a7133')
-    await elegirEstilo('Amarillo')
+    await elegirEstilo('Limpio')
     await act(async () => { fireEvent.click(screen.getByTestId('btn-compartir-nueva')) })
     await esperar(30)
     expect(h.estado.soltar.length).toBe(1)

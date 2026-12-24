@@ -11,6 +11,7 @@ import org.junit.Test;
 // TAREA 96 -05-10-2026-: EL FILTRO EN LA RECETA, del lado de Java. Como en RecetaExportacionTest, se
 // prueba desdeValores -Java puro- y no desdeJson -org.json es un esqueleto en JUnit-. Las reglas son
 // las de validarReceta en TypeScript: un tono que es texto y 16 números finitos.
+// -subtítulos y color, 24-12-2026, parte 2- El estilo de estas pruebas pasó de «amarillo» a «limpio».
 public class RecetaFiltroTest {
     // Cálido por columnas, como lo arma lib/filtros.ts -matrizParaMedia3-.
     private static final float[] CALIDO = {
@@ -80,7 +81,7 @@ public class RecetaFiltroTest {
 
     private static void rechaza(String motivo, String tono, float[] matriz) {
         try {
-            RecetaExportacion.desdeValores(1, "amarillo", "[]", 0, null, tono, matriz);
+            RecetaExportacion.desdeValores(1, "limpio", "[]", 0, null, tono, matriz);
             fail("aceptó un filtro inválido: " + motivo);
         } catch (IllegalArgumentException e) {
             assertEquals(motivo, e.getMessage());

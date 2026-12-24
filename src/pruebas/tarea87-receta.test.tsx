@@ -1,3 +1,5 @@
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos viejos de estas pruebas pasaron a los nuevos: Amarillo es
+// Limpio, Rojo es Palabra y Formal es Caja. Lo que cada prueba comprueba no cambió, salvo donde se dice.
 // TAREA 87, PARTE B -04-10-2026-: LA RECETA COMÚN LLEGA AL NATIVO. De trayectoria, a través de <App>:
 // se abre la toma desde la banda del guion, como la persona, y se mira lo que recibe CamaraNativa
 // -fingido con registerPlugin de @capacitor/core, como en corteVideo.test.ts se finge lo nativo-.
@@ -7,7 +9,7 @@ import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { screen, fireEvent, act, cleanup } from '@testing-library/react'
 import 'fake-indexeddb/auto'
 import type { ResumenGrabacion } from '../datos/modelo'
-import { armarSubtitulos } from '../lib/subtitulos'
+import { armarSubtitulos, conDestacadas } from '../lib/subtitulos'
 
 const h = vi.hoisted(() => ({ tomas: [] as ResumenGrabacion[], estado: null as any }))
 
@@ -57,7 +59,7 @@ describe('Tarea 87, parte B: la receta común', () => {
   test('GUARDAR CON SUBTÍTULOS PASA LA RECETA AL NATIVO', async () => {
     h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
     await abrirTomaEnApp('008a7133')
-    await elegirEstilo('Amarillo')
+    await elegirEstilo('Limpio')
     await act(async () => {
       fireEvent.click(screen.getByTestId('guardar-galeria-desde-reproductor'))
     })
@@ -65,14 +67,16 @@ describe('Tarea 87, parte B: la receta común', () => {
     const receta = recetaQueLlego(h.estado)
     expect(receta).not.toBeNull()
     expect(receta.version).toBe(1)
-    expect(receta.estilo).toBe('amarillo')
+    expect(receta.estilo).toBe('limpio')
     // -04-10-2026, Javier simplifica la 87- La receta ya no lleva la altura: el nativo pone el
     // subtítulo a 1/6. Antes: expect(receta.margenAbajo).toBe(0.125).
     expect('margenAbajo' in receta).toBe(false)
     expect(receta.tramos).toBeNull()
     expect(receta.filtro).toBeNull()
     // TODOS los subtítulos de armarSubtitulos, tal cual.
-    expect(receta.subtitulos).toEqual(JSON.parse(JSON.stringify(armarSubtitulos(TOMA_REGISTRO))))
+    // -subtítulos y color, parte 2- Con la palabra que destaca Editorial. Antes:
+    // expect(receta.subtitulos).toEqual(JSON.parse(JSON.stringify(armarSubtitulos(TOMA_REGISTRO))))
+    expect(receta.subtitulos).toEqual(JSON.parse(JSON.stringify(conDestacadas(armarSubtitulos(TOMA_REGISTRO), TOMA_REGISTRO))))
     expect(h.estado.llamadas.some(([n]: [string]) => n === 'guardarConSubtitulos')).toBe(false)
   })
 
@@ -93,14 +97,14 @@ describe('Tarea 87, parte B: la receta común', () => {
     h.estado.apkViejo = true
     h.tomas.push(tomaDePrueba({ orientacion: 'vertical' }))
     await abrirTomaEnApp('008a7133')
-    await elegirEstilo('Amarillo')
+    await elegirEstilo('Limpio')
     await act(async () => {
       fireEvent.click(screen.getByTestId('guardar-galeria-desde-reproductor'))
     })
     await esperar(50)
     const vieja = h.estado.llamadas.find(([n]: [string]) => n === 'guardarConSubtitulos')
     expect(vieja).toBeTruthy()
-    expect(vieja[1].estilo).toBe('amarillo')
+    expect(vieja[1].estilo).toBe('limpio')
     expect(JSON.parse(vieja[1].subtitulos).length).toBe(armarSubtitulos(TOMA_REGISTRO).length)
     // La toma igual quedó guardada: el visor cambia a Compartir.
     expect(await screen.findByTestId('btn-compartir-toma')).not.toBeNull()

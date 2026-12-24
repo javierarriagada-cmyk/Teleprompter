@@ -12,6 +12,8 @@ import org.junit.Test;
 // es un esqueleto que lanza "Method ... not mocked": por eso se prueba desdeValores -Java puro, lo
 // que valida y decide- y no desdeJson, que solo saca los valores del JSONObject. Los nombres son los
 // del encargo. Sin dependencias nuevas: el junit ya declarado en build.gradle.
+// -subtítulos y color, 24-12-2026, parte 2- Los estilos de estas pruebas pasaron a los nuevos: «amarillo» es
+// «limpio» y «rojo» es «palabra». Lo que se prueba no cambió.
 public class RecetaExportacionTest {
     private static final String DOS_SUBS = "[{\"desdeMs\":0,\"hastaMs\":900,\"renglones\":[]},{\"desdeMs\":900,\"hastaMs\":1800,\"renglones\":[]}]";
 
@@ -19,15 +21,15 @@ public class RecetaExportacionTest {
     // desdeJsonLeeEstiloYMargen, con 0,35 -"Para redes"- y 0,125 -"Normal"-.
     @Test
     public void desdeJsonLeeEstilo() {
-        RecetaExportacion r = RecetaExportacion.desdeValores(1, "amarillo", DOS_SUBS, 2, null, null, null);
-        assertEquals("amarillo", r.estilo);
+        RecetaExportacion r = RecetaExportacion.desdeValores(1, "limpio", DOS_SUBS, 2, null, null, null);
+        assertEquals("limpio", r.estilo);
         assertEquals(DOS_SUBS, r.subtitulosJson);
         assertEquals(2, r.cantidadSubtitulos);
     }
 
     @Test
     public void desdeJsonSinTramosEsNull() {
-        RecetaExportacion r = RecetaExportacion.desdeValores(1, "rojo", DOS_SUBS, 2, null, null, null);
+        RecetaExportacion r = RecetaExportacion.desdeValores(1, "palabra", DOS_SUBS, 2, null, null, null);
         assertNull(r.tramosMs);
         // -tarea 96- El filtro ya tiene forma: sin él, tono y matriz en null. Antes: assertNull(r.filtro).
         assertNull(r.filtroMatriz);
@@ -38,8 +40,8 @@ public class RecetaExportacionTest {
     @Test
     public void esCopiaSinSubtitulos() {
         assertTrue(RecetaExportacion.desdeValores(1, "no", "[]", 0, null, null, null).esCopia());
-        assertTrue(RecetaExportacion.desdeValores(1, "amarillo", "[]", 0, null, null, null).esCopia());
-        assertFalse(RecetaExportacion.desdeValores(1, "amarillo", DOS_SUBS, 2, null, null, null).esCopia());
+        assertTrue(RecetaExportacion.desdeValores(1, "limpio", "[]", 0, null, null, null).esCopia());
+        assertFalse(RecetaExportacion.desdeValores(1, "limpio", DOS_SUBS, 2, null, null, null).esCopia());
     }
 
     // -orden 2, punto 7, 26-10-2026- Con marca NUNCA es copia.
@@ -53,7 +55,7 @@ public class RecetaExportacionTest {
     @Test
     public void rechazaTramosDesordenados() {
         try {
-            RecetaExportacion.desdeValores(1, "amarillo", DOS_SUBS, 2, new long[][] { { 5000, 9000 }, { 1000, 2000 } }, null, null);
+            RecetaExportacion.desdeValores(1, "limpio", DOS_SUBS, 2, new long[][] { { 5000, 9000 }, { 1000, 2000 } }, null, null);
             fail("aceptó tramos desordenados");
         } catch (IllegalArgumentException e) {
             assertEquals("tramos desordenados", e.getMessage());

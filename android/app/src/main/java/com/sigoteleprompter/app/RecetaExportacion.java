@@ -104,7 +104,11 @@ final class RecetaExportacion {
     static RecetaExportacion desdeValores(int version, String estilo, String subtitulosJson, int cantidad,
                                           long[][] tramos, String filtroTono, float[] filtroMatriz, boolean marca) {
         if (version != 1) throw new IllegalArgumentException("versión desconocida");
-        if (!"no".equals(estilo) && !"amarillo".equals(estilo) && !"rojo".equals(estilo) && !"formal".equals(estilo)) {
+        // -subtítulos y color, 24-12-2026, parte 2- Los estilos nuevos, como validarReceta. Antes:
+        // if (!"no".equals(estilo) && !"amarillo".equals(estilo) && !"rojo".equals(estilo) && !"formal".equals(estilo)) {
+        //     throw new IllegalArgumentException("estilo desconocido");
+        // }
+        if (!"no".equals(estilo) && !"limpio".equals(estilo) && !"palabra".equals(estilo) && !"caja".equals(estilo) && !"editorial".equals(estilo)) {
             throw new IllegalArgumentException("estilo desconocido");
         }
         if (subtitulosJson == null || cantidad < 0) throw new IllegalArgumentException("subtítulos no es una lista");

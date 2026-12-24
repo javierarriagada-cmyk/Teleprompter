@@ -47,10 +47,12 @@ describe('Tarea 88: subtítulos con cortes', () => {
     expect(quedan.length).toBe(ps.length - 1)
     expect(quedan.map((x) => x.texto)).toEqual(ps.filter((_, k) => k !== 40).map((x) => x.texto))
   })
-  test('en horizontal sigue usando 47 letras', () => {
+  // -subtítulos y color, 24-12-2026, parte 2- Ahora 30 en horizontal y 18 en vertical. Antes: 'en horizontal sigue
+  // usando 47 letras', con toBeGreaterThan(32) y toBeLessThanOrEqual(47).
+  test('en horizontal sigue usando su largo: 30 letras', () => {
     const subs = subtitulosConCortes(TOMA, 'horizontal', [CORTE])
     const largos = subs.flatMap((s) => s.renglones.filter((r) => r.length > 1).map((r) => r.map((w) => w.texto).join(' ').length))
-    expect(Math.max(...largos)).toBeGreaterThan(32)
-    expect(Math.max(...largos)).toBeLessThanOrEqual(47)
+    expect(Math.max(...largos)).toBeGreaterThan(18)
+    expect(Math.max(...largos)).toBeLessThanOrEqual(30)
   })
 })
