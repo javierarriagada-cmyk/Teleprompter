@@ -22,12 +22,19 @@ import { caminoDeGuardado, esCopia, recetaDe, validarReceta, type RecetaExportac
 
 const RAIZ = resolve(__dirname, '../..')
 const JAVA = readFileSync(resolve(RAIZ, 'android/app/src/test/java/com/sigoteleprompter/app/CuboDeColorTest.java'), 'utf8')
-const FILAS = [...JAVA.matchAll(/\{ "(\w+)", "(\d+)", "(\d+)", "(\d+)", "(\d+)", "([\d.]+)", "([\d.]+)", "([\d.]+)" \}/g)]
+// -estilos y filtros, parte 1- Solo las filas vivas: las de Vivo de antes quedaron comentadas en el Java. Antes:
+// const FILAS = [...JAVA.matchAll(/\{ "(\w+)", "(\d+)", "(\d+)", "(\d+)", "(\d+)", "([\d.]+)", "([\d.]+)", "([\d.]+)" \}/g)]
+const FILAS = [...JAVA.matchAll(/^\s*\{ "(\w+)", "(\d+)", "(\d+)", "(\d+)", "(\d+)", "([\d.]+)", "([\d.]+)", "([\d.]+)" \}/gm)]
 
 describe('parte 3: el color de TypeScript es el de la tabla que Java compara con su cubo', () => {
-  test('50 colores, con los cinco tonos y varias intensidades', () => {
-    expect(FILAS).toHaveLength(50)
-    expect(new Set(FILAS.map((f) => f[1]))).toEqual(new Set(['luminoso', 'calido', 'cine', 'vivo', 'bn']))
+  // -estilos y filtros, 24-12-2026, parte 1- 80 colores y ocho tonos. Antes:
+  // test('50 colores, con los cinco tonos y varias intensidades', () => {
+  //   expect(FILAS).toHaveLength(50)
+  //   expect(new Set(FILAS.map((f) => f[1]))).toEqual(new Set(['luminoso', 'calido', 'cine', 'vivo', 'bn']))
+  test('80 colores, con los ocho tonos y varias intensidades', () => {
+    expect(FILAS).toHaveLength(80)
+    expect(new Set(FILAS.map((f) => f[1]))).toEqual(new Set(['luminoso', 'fresco', 'calido', 'vivo', 'cine', 'pelicula', 'drama', 'bn']))
+    for (const t of ['fresco', 'pelicula', 'drama']) expect(FILAS.filter((f) => f[1] === t)).toHaveLength(10)
   })
 
   test('colorConTono da cada fila con menos de medio centésimo de 255', () => {

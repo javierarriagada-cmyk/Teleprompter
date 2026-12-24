@@ -102,6 +102,10 @@ export const pt: Textos = {
   filtroLuminoso: 'Luminoso',
   // -parte 3- La barra que aparece debajo de la tira con un tono puesto.
   filtroIntensidad: 'Intensidade',
+  // -estilos y filtros, 24-12-2026, parte 1- Tres tonos nuevos.
+  filtroFresco: 'Fresco',
+  filtroPelicula: 'Filme',
+  filtroDrama: 'Drama',
   filtroBN: 'P&B',
   guardarYCompartir: 'Salvar e compartilhar',
   compartirTrasGuardar: 'Ficou salvo, mas não deu para compartilhar',

@@ -27,6 +27,9 @@ const IGUALES_PERMITIDOS: Record<string, string> = {
   // filtroSuave: '«Suave» se escribe igual en portugues',
   filtroLuminoso: '«Luminoso» se escribe igual en portugues',
   filtroCine: '«Cinema» se escribe igual en inglés y portugués',
+  // -estilos y filtros, parte 1- Fresco y Drama.
+  filtroFresco: '«Fresco» se escribe igual en portugues',
+  filtroDrama: '«Drama» se escribe igual en los tres',
   cancelar: '«Cancelar» es el boton de Android en pt-BR',
   letraNegrita: 'N de Negrito, como la N de Negrita',
   verde: '«Verde» se escribe igual en portugues',

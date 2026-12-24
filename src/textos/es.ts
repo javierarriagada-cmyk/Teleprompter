@@ -123,6 +123,10 @@ export const es = {
   filtroLuminoso: 'Luminoso',
   // -parte 3- La barra que aparece debajo de la tira con un tono puesto.
   filtroIntensidad: 'Intensidad',
+  // -estilos y filtros, 24-12-2026, parte 1- Tres tonos nuevos.
+  filtroFresco: 'Fresco',
+  filtroPelicula: 'Película',
+  filtroDrama: 'Drama',
   filtroBN: 'B/N',
   // -tarea 87, 04-10-2026- Guardar y compartir -E1-. La posición de los subtítulos y el tiempo
   // estimado se sacaron el mismo día -Javier simplifica la 87-.

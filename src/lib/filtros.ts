@@ -41,19 +41,33 @@ import TONOS_JSON from './tonos.json'
 //   { valor: 'suave', clave: 'filtroSuave' },
 //   { valor: 'bn', clave: 'filtroBN' }
 // ]
-export type TonoFiltro = 'natural' | 'luminoso' | 'calido' | 'cine' | 'vivo' | 'bn'
+// -estilos y filtros, 24-12-2026, parte 1- Se suman Fresco, Película y Drama. Antes:
+// export type TonoFiltro = 'natural' | 'luminoso' | 'calido' | 'cine' | 'vivo' | 'bn'
+export type TonoFiltro = 'natural' | 'luminoso' | 'fresco' | 'calido' | 'vivo' | 'cine' | 'pelicula' | 'drama' | 'bn'
 // La intensidad, de 0 a 100 de 5 en 5 -la barra del visor-. Cada tono parte en 75.
 export type FiltroToma = { version: 1; tono: TonoFiltro; intensidad: number }
 export const INTENSIDAD_INICIAL = 75
 export const PASO_INTENSIDAD = 5
 
 // El orden es el de la tira del visor.
+// -estilos y filtros, parte 1- Nueve, en este orden. Antes:
+// export const TONOS: Array<{ valor: TonoFiltro; clave: ClaveTexto }> = [
+//   { valor: 'natural', clave: 'filtroNatural' },
+//   { valor: 'luminoso', clave: 'filtroLuminoso' },
+//   { valor: 'calido', clave: 'filtroCalido' },
+//   { valor: 'cine', clave: 'filtroCine' },
+//   { valor: 'vivo', clave: 'filtroVivo' },
+//   { valor: 'bn', clave: 'filtroBN' }
+// ]
 export const TONOS: Array<{ valor: TonoFiltro; clave: ClaveTexto }> = [
   { valor: 'natural', clave: 'filtroNatural' },
   { valor: 'luminoso', clave: 'filtroLuminoso' },
+  { valor: 'fresco', clave: 'filtroFresco' },
   { valor: 'calido', clave: 'filtroCalido' },
-  { valor: 'cine', clave: 'filtroCine' },
   { valor: 'vivo', clave: 'filtroVivo' },
+  { valor: 'cine', clave: 'filtroCine' },
+  { valor: 'pelicula', clave: 'filtroPelicula' },
+  { valor: 'drama', clave: 'filtroDrama' },
   { valor: 'bn', clave: 'filtroBN' }
 ]
 

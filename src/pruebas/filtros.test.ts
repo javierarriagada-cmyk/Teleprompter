@@ -209,8 +209,12 @@ const DIEZ_COLORES = [
 ]
 
 describe('Tarea 96 y parte 3: las matrices de los tonos', () => {
-  test('los seis tonos, en orden, sin Suave ni Frío', () => {
-    expect(TONOS.map((t) => t.valor)).toEqual(['natural', 'luminoso', 'calido', 'cine', 'vivo', 'bn'])
+  // -estilos y filtros, 24-12-2026, parte 1- Nueve, con Fresco, Película y Drama. Antes:
+  // test('los seis tonos, en orden, sin Suave ni Frío', () => {
+  //   expect(TONOS.map((t) => t.valor)).toEqual(['natural', 'luminoso', 'calido', 'cine', 'vivo', 'bn'])
+  // })
+  test('los nueve tonos, en el orden de la tira, sin Suave ni Frío', () => {
+    expect(TONOS.map((t) => t.valor)).toEqual(['natural', 'luminoso', 'fresco', 'calido', 'vivo', 'cine', 'pelicula', 'drama', 'bn'])
   })
 
   test('Natural es la identidad exacta', () => {
@@ -256,7 +260,7 @@ describe('Tarea 96 y parte 3: las matrices de los tonos', () => {
     }
   })
 
-  test('matrizParaMedia3 sigue dando el mismo color que el visor con los seis tonos', () => {
+  test('matrizParaMedia3 sigue dando el mismo color que el visor con todos los tonos', () => {
     for (const t of TONOS) {
       const m = matrizDeTono(t.valor)
       const m16 = matrizParaMedia3(m)

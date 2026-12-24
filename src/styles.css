@@ -2805,7 +2805,9 @@ button.boton-subtitulos.con-filtro {
 .tira-filtros {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(50px, 1fr);
+  /* -estilos y filtros, 24-12-2026, parte 1- Con nueve tonos, 58 de mínimo para que «Película» y «Luminoso»
+     no salgan cortados; la tira ya se desliza. Antes: grid-auto-columns: minmax(50px, 1fr); */
+  grid-auto-columns: minmax(58px, 1fr);
   gap: var(--aire-2);
   /* El aire de arriba y de los lados deja ver entero el anillo de la elegida. */
   padding: var(--aire-1) var(--aire-1) 0;

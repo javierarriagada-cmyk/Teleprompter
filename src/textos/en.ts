@@ -110,6 +110,10 @@ export const en: Textos = {
   filtroLuminoso: 'Bright',
   // -parte 3- La barra que aparece debajo de la tira con un tono puesto.
   filtroIntensidad: 'Intensity',
+  // -estilos y filtros, 24-12-2026, parte 1- Tres tonos nuevos.
+  filtroFresco: 'Fresh',
+  filtroPelicula: 'Film',
+  filtroDrama: 'Drama',
   filtroBN: 'B&W',
   // -tarea 87, 04-10-2026- Save and share. The caption position and the estimated time were
   // removed the same day.
