@@ -62,6 +62,10 @@ final class DibujoSubtitulo {
     static final float CAJA_ALFA = 0.82f;
     static final float CAJA_RADIO = 0.6f;
     static final float CAJA_LADO = 0.87f;
+    // El aire de la muestra aprobada -ver la cabecera de dibujoSubtitulo.ts-.
+    static final float CAJA_ARRIBA = 0.46f;
+    static final float CAJA_ABAJO = 0.4f;
+    static final float CAJA_ALTO_RENGLON = 1.5f;
     static final float DESTACADA_TAMANO = 1.8f;
     static final int DESTACADA_COLOR = 0xFFFFDF9E;
     static final float APARECE_MS = 170f;
@@ -200,7 +204,7 @@ final class DibujoSubtitulo {
             List<Medida> r = a.renglones.get(i);
             float mayor = 0;
             for (Medida q : r) mayor = Math.max(mayor, q.tamano);
-            float alto = ALTO_RENGLON * mayor;
+            float alto = ("caja".equals(estilo) ? CAJA_ALTO_RENGLON : ALTO_RENGLON) * mayor;
             float base = y - BASE_SOBRE_ABAJO * mayor;
             float x = (W - a.anchoRenglon.get(i)) / 2f;
             List<PalabraMaquetada> fila = new ArrayList<>();
@@ -277,7 +281,7 @@ final class DibujoSubtitulo {
                 izq = Math.min(izq, w.x);
                 der = Math.max(der, w.x + w.ancho);
             }
-            piezas.add(caja(izq - CAJA_LADO * L, m.arriba, der - izq + 2 * CAJA_LADO * L, m.abajo - m.arriba, CAJA_RADIO * L, CAJA_COLOR, CAJA_ALFA * g));
+            piezas.add(caja(izq - CAJA_LADO * L, m.arriba - CAJA_ARRIBA * L, der - izq + 2 * CAJA_LADO * L, m.abajo - m.arriba + (CAJA_ARRIBA + CAJA_ABAJO) * L, CAJA_RADIO * L, CAJA_COLOR, CAJA_ALFA * g));
             for (PalabraMaquetada w : m.palabras) piezas.add(texto(w, g, w.base, p.sombra));
             return piezas;
         }

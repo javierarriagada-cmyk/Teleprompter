@@ -21,7 +21,8 @@
 //   - la línea de base va a 0,3 de esa letra sobre el borde de abajo del renglón -antes se usaba el descent de cada
 //     letra, que el canvas del WebView 81 no entrega-;
 //   - la pastilla se centra a 0,33 de la letra sobre la línea de base -la mitad de una mayúscula-;
-//   - la caja de Caja cubre los renglones de arriba abajo, sin aire extra;
+//   - la caja de Caja lleva el aire de la muestra que aprobó Javier: renglones de 1,5 veces la letra, y 0,46 L
+//     arriba y 0,4 L abajo. Antes: «cubre los renglones de arriba abajo, sin aire extra», y la letra tocaba el borde;
 //   - el freno de la pastilla y la subida de Editorial son la misma curva: 1 - (1 - p)³.
 import type { EstiloSubtitulo, Subtitulo } from './subtitulos'
 
@@ -67,6 +68,9 @@ export const CAJA_COLOR = '#0C0A09'
 export const CAJA_ALFA = 0.82
 export const CAJA_RADIO = 0.6
 export const CAJA_LADO = 0.87
+export const CAJA_ARRIBA = 0.46
+export const CAJA_ABAJO = 0.4
+export const CAJA_ALTO_RENGLON = 1.5
 // Editorial: la destacada en Noto Serif de 1,8 L, #FFDF9E. Cada palabra aparece en 170 ms subiendo 0,2 L; la
 // destacada, 0,47 L.
 export const DESTACADA_TAMANO = 1.8
@@ -176,7 +180,7 @@ export function maquetar(
   for (let i = m.renglones.length - 1; i >= 0; i--) {
     const r = m.renglones[i]
     const mayor = r.ws.reduce((t, x) => Math.max(t, x.tamano), 0)
-    const alto = ALTO_RENGLON * mayor
+    const alto = (estilo === 'caja' ? CAJA_ALTO_RENGLON : ALTO_RENGLON) * mayor
     const base = y - BASE_SOBRE_ABAJO * mayor
     let x = (W - r.ancho) / 2
     const fila: PalabraMaquetada[] = []
@@ -222,7 +226,7 @@ export function piezasEn(m: Maqueta, s: Subtitulo, estilo: Exclude<EstiloSubtitu
     // Una sola caja para los dos renglones, centrada en el renglón más largo.
     const izq = m.palabras.reduce((t, w) => Math.min(t, w.x), Infinity)
     const der = m.palabras.reduce((t, w) => Math.max(t, w.x + w.ancho), -Infinity)
-    piezas.push({ tipo: 'caja', x: izq - CAJA_LADO * L, y: m.arriba, w: der - izq + 2 * CAJA_LADO * L, h: m.abajo - m.arriba, radio: CAJA_RADIO * L, color: CAJA_COLOR, alfa: CAJA_ALFA * g })
+    piezas.push({ tipo: 'caja', x: izq - CAJA_LADO * L, y: m.arriba - CAJA_ARRIBA * L, w: der - izq + 2 * CAJA_LADO * L, h: m.abajo - m.arriba + (CAJA_ARRIBA + CAJA_ABAJO) * L, radio: CAJA_RADIO * L, color: CAJA_COLOR, alfa: CAJA_ALFA * g })
     for (const w of m.palabras) piezas.push(texto(w, g))
     return piezas
   }
