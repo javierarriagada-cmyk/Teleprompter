@@ -112,6 +112,9 @@ import type { Editor } from '@tiptap/react'
 import {
   iniciarTomaVideo,
   cortarTomaVideo,
+  // -estilos y filtros, parte 3- La toma pedida en el «1» que se cancela con la cuenta.
+  descartarTomaVideo,
+  idTomaEnCurso,
   recuperarTomasPendientes,
   quitarTomasSinVideo,
   // -apertura, 22-12-2026- La revisión de tomas va después de abrir -ver revisarTomasAlAbrir-.
@@ -1605,6 +1608,17 @@ export default function App({ motor, repoOverride }: AppProps) {
   // al terminar la cuenta -handleStart- y handleStopUnaVez la lee y la baja: toma_terminada solo cuenta las
   // tomas que partieron -lib/analitica.ts, decidirTomaTerminada-. La cuenta de la pausa no la toca.
   const tomaPartioRef = useRef(false)
+  // -estilos y filtros, 24-12-2026, parte 3- LA GRABACIÓN SE PIDE EN EL «1». La cámara tarda en partir -en tres tomas
+  // del moto g86, de 0,57 a 0,75 s- y la primera palabra dicha apenas terminaba la cuenta se perdía. Se pide un
+  // segundo antes; todo lo demás -grabando en pantalla, límites, tInicioLecturaMs, tomaPartioRef, Velocidad fija- sigue
+  // partiendo al terminar la cuenta. Si la cuenta se cancela antes, la toma no existe: se espera a que parta, se corta y
+  // se borra -descartarTomaAdelantada-. La hora de los subtítulos ya la corrige el desfase de la cámara -desfaseCamara.ts-:
+  // el cero del registro es el pedido, y el desfase es la distancia de ese pedido al primer cuadro.
+  const tomaAdelantadaRef = useRef<{ id: string; pedido: Promise<boolean>; cancelada: boolean } | null>(null)
+  // El descarte que va a medias: la toma siguiente lo espera antes de pedir la suya.
+  const descarteAdelantadoRef = useRef<Promise<void> | null>(null)
+  // Las tomas que se están descartando: ningún otro corte las guarda.
+  const idsDescartandoRef = useRef(new Set<string>())
   const pendienteAvisosPortadaRef = useRef(false)
   // -tarea 88, 04-10-2026- LA PAUSA ES UNA MÁQUINA -lib/pausaToma.ts-: el botón, el tacho y los gestos
   // entran por despachar() -más abajo- y App ejecuta lo que devuelve. enPausa y confirmandoDescarte se
@@ -1674,19 +1688,42 @@ export default function App({ motor, repoOverride }: AppProps) {
     }, 200)
   }
 
+  // -estilos y filtros, parte 3- La toma pedida en el «1» y no confirmada se descarta: se espera a que la cámara parta
+  // -o falle-, se corta y se borra todo lo suyo. No va al índice, no abre la revisión ni cuenta como toma.
+  const descartarTomaAdelantada = useCallback((motivo: string) => {
+    const a = tomaAdelantadaRef.current
+    if (!a) return
+    tomaAdelantadaRef.current = null
+    a.cancelada = true
+    idsDescartandoRef.current.add(a.id)
+    console.info('[toma]', `la cuenta se canceló con la grabación pedida -${motivo}-: se descarta ${a.id}`)
+    const anterior = descarteAdelantadoRef.current || Promise.resolve()
+    const descarte: Promise<void> = anterior
+      .then(() => a.pedido)
+      .then(() => descartarTomaVideo(a.id))
+      .catch((e) => console.warn('[toma] no se pudo descartar la toma pedida en el «1»:', e))
+      .finally(() => {
+        idsDescartandoRef.current.delete(a.id)
+        if (descarteAdelantadoRef.current === descarte) descarteAdelantadoRef.current = null
+      })
+    descarteAdelantadoRef.current = descarte
+  }, [])
+
   const cancelarCuentaRegresiva = useCallback(() => {
     if (timerCuentaRef.current !== null) {
       clearInterval(timerCuentaRef.current)
       timerCuentaRef.current = null
     }
     setCuentaRegresiva(null)
+    // -estilos y filtros, parte 3- Cancelar la cuenta con la grabación ya pedida la descarta. La de la pausa no pide.
+    descartarTomaAdelantada('cuenta cancelada')
     // -cuenta-321- Si se cancela la cuenta, el círculo y la máscara se van al instante. Antes, sin esto.
     if (timerSalidaCuentaRef.current !== null) {
       clearTimeout(timerSalidaCuentaRef.current)
       timerSalidaCuentaRef.current = null
     }
     setSalidaCuenta(null)
-  }, [])
+  }, [descartarTomaAdelantada])
 
   useEffect(() => {
     return () => {
@@ -2177,11 +2214,48 @@ export default function App({ motor, repoOverride }: AppProps) {
     setCuentaRegresiva(3)
     if (sesionFlotanteRef.current !== null) cuentaFlotanteInicioRef.current = performance.now()
 
+    // -estilos y filtros, parte 3- Lo que se le pasa a la cámara: igual que antes, se arma en el momento del pedido.
+    const opcionesDeToma = (idToma: string) => ({
+      id: idToma,
+      guionId: guionActual ? guionActual.id : undefined,
+      tituloGuion: guionActual ? guionActual.titulo : '(sin guion)',
+      calidad: calidadVideo,
+      // Para leer el registro del motor despues -tomaVideo.ts-: con que motor,
+      // que letra, que ancho y que guion se leyo.
+      cabeceraMotor: cabeceraMotor({
+        engine,
+        fontSize,
+        tipoFuente,
+        columnaAngosta,
+        marginPercent,
+        anclajeZona,
+        layout,
+        idioma: guionActual ? guionActual.idioma : '?',
+        guionTexto: guionActual ? guionActual.bloques.map((b) => b.texto).join('\n') : ''
+      }),
+    })
+    // -estilos y filtros, parte 3- EL PEDIDO EN EL «1», sin await: si la cámara demora más de un segundo, la cuenta no
+    // espera. Si una toma anterior se está descartando, se espera a que termine -volver a empezar al tiro funciona-.
+    // Pedida en esta cuenta: si después se descartó -la app fue atrás-, al terminar no se pide otra.
+    let pedidaEnEstaCuenta = false
+    const pedirTomaAdelantada = () => {
+      if (tomaAdelantadaRef.current || !camaraEncendida()) return
+      pedidaEnEstaCuenta = true
+      const a: { id: string; pedido: Promise<boolean>; cancelada: boolean } = { id: generarUuid(), pedido: Promise.resolve(false), cancelada: false }
+      const anterior = descarteAdelantadoRef.current || Promise.resolve()
+      a.pedido = anterior
+        .then(() => (a.cancelada ? false : iniciarTomaVideo(opcionesDeToma(a.id))))
+        .catch(() => false)
+      tomaAdelantadaRef.current = a
+    }
+
     let c = 3
     timerCuentaRef.current = setInterval(() => {
       c -= 1
       if (c > 0) {
         setCuentaRegresiva(c)
+        // -estilos y filtros, parte 3- Con el «1», la cámara.
+        if (c === 1) pedirTomaAdelantada()
       } else {
         if (timerCuentaRef.current !== null) {
           clearInterval(timerCuentaRef.current)
@@ -2214,27 +2288,45 @@ export default function App({ motor, repoOverride }: AppProps) {
         // entrar a lectura: si arranca antes, los primeros segundos
         // son una cara quieta esperando. Y VA SIN await: si el
         // grabador falla, la lectura sigue. La voz manda sobre el video.
-        if (camaraEncendida()) {
-          const idToma = generarUuid()
-          iniciarTomaVideo({
-            id: idToma,
-            guionId: guionActual ? guionActual.id : undefined,
-            tituloGuion: guionActual ? guionActual.titulo : '(sin guion)',
-            calidad: calidadVideo,
-            // Para leer el registro del motor despues -tomaVideo.ts-: con que motor,
-            // que letra, que ancho y que guion se leyo.
-            cabeceraMotor: cabeceraMotor({
-              engine,
-              fontSize,
-              tipoFuente,
-              columnaAngosta,
-              marginPercent,
-              anclajeZona,
-              layout,
-              idioma: guionActual ? guionActual.idioma : '?',
-              guionTexto: guionActual ? guionActual.bloques.map((b) => b.texto).join('\n') : ''
-            }),
-          }).then((ok) => {
+        // -estilos y filtros, parte 3- La grabación ya se pidió en el «1»: aquí se confirma y se espera su respuesta, sin
+        // await. Si en el «1» la cámara no estaba, se pide ahora, como antes. Antes:
+        // if (camaraEncendida()) {
+        //   const idToma = generarUuid()
+        //   iniciarTomaVideo({
+        //     id: idToma,
+        //     guionId: guionActual ? guionActual.id : undefined,
+        //     tituloGuion: guionActual ? guionActual.titulo : '(sin guion)',
+        //     calidad: calidadVideo,
+        //     // Para leer el registro del motor despues -tomaVideo.ts-: con que motor,
+        //     // que letra, que ancho y que guion se leyo.
+        //     cabeceraMotor: cabeceraMotor({
+        //       engine,
+        //       fontSize,
+        //       tipoFuente,
+        //       columnaAngosta,
+        //       marginPercent,
+        //       anclajeZona,
+        //       layout,
+        //       idioma: guionActual ? guionActual.idioma : '?',
+        //       guionTexto: guionActual ? guionActual.bloques.map((b) => b.texto).join('\n') : ''
+        //     }),
+        //   }).then((ok) => {
+        //     grabandoVideoRef.current = ok
+        //     setGrabandoVideo(ok)
+        //   }).catch(() => {
+        //     grabandoVideoRef.current = false
+        //     setGrabandoVideo(false)
+        //   })
+        // }
+        const adelantada = tomaAdelantadaRef.current
+        tomaAdelantadaRef.current = null
+        const pedido = adelantada
+          ? adelantada.pedido
+          : !pedidaEnEstaCuenta && camaraEncendida()
+          ? iniciarTomaVideo(opcionesDeToma(generarUuid()))
+          : null
+        if (pedido) {
+          pedido.then((ok) => {
             grabandoVideoRef.current = ok
             setGrabandoVideo(ok)
           }).catch(() => {
@@ -2974,6 +3066,10 @@ export default function App({ motor, repoOverride }: AppProps) {
 
   async function cortarTomaSiHay(incompleta = false): Promise<ResumenGrabacion | null> {
     if (!tomaEnCurso() && !grabandoVideoRef.current) return null
+    // -estilos y filtros, parte 3- La toma pedida en el «1» que se está descartando no se guarda por ningún camino:
+    // la corta y la borra descartarTomaAdelantada.
+    const enCurso = idTomaEnCurso()
+    if (enCurso && idsDescartandoRef.current.has(enCurso)) return null
     try {
       const resumen = await cortarTomaVideo({ incompleta })
       await persistirResumenToma(resumen)
@@ -3127,7 +3223,9 @@ export default function App({ motor, repoOverride }: AppProps) {
   // guarda única de cortarTomaVideo-. Quien llama no avisa nada. Antes: Promise<ResumenGrabacion | null>.
   async function handleStop(): Promise<ResumenGrabacion | null | undefined> {
     if (guardandoToma()) return undefined
-    const conToma = tomaEnCurso()
+    // -estilos y filtros, parte 3- Parar en la cuenta, con la grabación pedida en el «1», no guarda nada: no se dice
+    // «Guardando la toma…». Antes: const conToma = tomaEnCurso()
+    const conToma = tomaEnCurso() && !tomaAdelantadaRef.current && !idsDescartandoRef.current.has(idTomaEnCurso() || '')
     if (conToma) setGuardandoTomaVisible(true)
     try {
       return await handleStopUnaVez()
@@ -3241,6 +3339,10 @@ export default function App({ motor, repoOverride }: AppProps) {
   // incompleta lo que haya quedado.
   useEffect(() => {
     const sub: any = CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+      // -estilos y filtros, parte 3- Mandar la app atrás durante la cuenta, con la grabación pedida en el «1», la
+      // descarta: esa toma no partió. La cuenta sigue como hoy -la ventana flotante la usa-; al terminar no hay video,
+      // como cuando la cámara no logra partir.
+      if (!isActive && tomaAdelantadaRef.current) descartarTomaAdelantada('segundo plano')
       if (!isActive && (tomaEnCurso() || grabandoVideoRef.current)) {
         cortarTomaSiHay(true)
       }
@@ -3284,7 +3386,13 @@ export default function App({ motor, repoOverride }: AppProps) {
 
   useEffect(() => {
     return () => {
-      if (tomaEnCurso()) {
+      // -estilos y filtros, parte 3- La que estaba pedida en el «1» se descarta, no se guarda incompleta.
+      if (tomaAdelantadaRef.current) {
+        descartarTomaAdelantada('desmontar')
+        return
+      }
+      // Antes: if (tomaEnCurso()) {
+      if (tomaEnCurso() && !idsDescartandoRef.current.has(idTomaEnCurso() || '')) {
         cortarTomaVideo({ incompleta: true }).catch(() => {})
       }
     }

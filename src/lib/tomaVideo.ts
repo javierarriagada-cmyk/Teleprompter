@@ -316,6 +316,19 @@ export async function cortarTomaVideo(opts?: {
   }
 }
 
+// -estilos y filtros, 24-12-2026, parte 3- DESCARTAR UNA TOMA QUE NO LLEGÓ A PARTIR. La grabación se pide en el «1» de
+// la cuenta -App.tsx, pedirTomaAdelantada-; si la cuenta se cancela antes de terminar, la toma no existe para nadie: se
+// corta -esperando a que termine un corte a medias- y se borra todo lo suyo -video, sidecar, registros y miniatura-.
+// No pasa por el índice, así que no queda en la lista ni abre la revisión; sin sidecar, el arranque no la recupera.
+// Sirve también si la cámara no alcanzó a partir: borra el sidecar incompleto que dejó iniciarTomaVideo.
+export async function descartarTomaVideo(id: string): Promise<void> {
+  while (corteEnCurso) await new Promise((r) => setTimeout(r, 50))
+  let resumen: ResumenGrabacion | null = null
+  if (sesion && sesion.sidecar.id === id) resumen = await cortarTomaVideo({ incompleta: false })
+  const restos = resumen || ({ id, ruta: '', rutaMiniatura: '' } as unknown as ResumenGrabacion)
+  await borrarGrabacionEnDisco(restos)
+}
+
 // -parar-largo, punto 4- ¿Ya está el video completo de la toma en su lugar? Sin grabación en curso, un
 // .mp4 con bytes en la carpeta de la toma -o donde la cámara lo dejó, rutaPlugin/rutaMp4 del sidecar-
 // es un video terminado: no se renombra a .part ni se marca incompleta.

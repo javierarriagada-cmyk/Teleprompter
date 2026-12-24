@@ -12,7 +12,10 @@ const h = vi.hoisted(() => ({
   lado: 'frontal' as 'frontal' | 'trasera',
   encendida: false,
   grabadorFalla: false,
-  duracionMs: 20_000
+  duracionMs: 20_000,
+  // -estilos y filtros, 24-12-2026, parte 3- Lo que tarda la cámara en partir. 0 en todas las pruebas, menos en la del
+  // punto 9: la grabación ya se pide en el «1».
+  demoraCamaraMs: 0
 }))
 const gestos = vi.hoisted(() => ({ fake: null as any }))
 
@@ -36,7 +39,11 @@ vi.mock('../lib/camara', async (importOriginal) => {
     ladoActual: () => h.lado,
     encenderCamara: async (lado: 'frontal' | 'trasera') => { h.lado = lado; h.encendida = true },
     apagarCamara: async () => { h.encendida = false },
-    empezarGrabacionVideo: async () => { if (h.grabadorFalla) throw new Error('sin grabador') },
+    // -parte 3- Con la demora de la cámara. Antes: empezarGrabacionVideo: async () => { if (h.grabadorFalla) throw new Error('sin grabador') },
+    empezarGrabacionVideo: async () => {
+      if (h.demoraCamaraMs > 0) await new Promise((r) => setTimeout(r, h.demoraCamaraMs))
+      if (h.grabadorFalla) throw new Error('sin grabador')
+    },
     grabacionNativaEnCurso: () => true,
     cortarGrabacionVideo: async () => 'file:///plugin/video_1.mp4',
     errorDelUltimoCorte: () => null
@@ -129,6 +136,7 @@ describe('Tarea 88: la pausa con cortes y los gestos, a través de <App>', () =>
     h.encendida = false
     h.grabadorFalla = false
     h.duracionMs = 20_000
+    h.demoraCamaraMs = 0
     gestos.fake?.reiniciar()
     vi.spyOn(console, 'info').mockImplementation(() => {})
   })
@@ -312,6 +320,11 @@ describe('Tarea 88: la pausa con cortes y los gestos, a través de <App>', () =>
   }, 20000)
 
   test('SI QUEDA MENOS DE 1 S, NO SE ABRE EL VISOR', async () => {
+    // -estilos y filtros, 24-12-2026, parte 3- La grabación se pide en el «1»: el video empieza antes que la lectura y ese
+    // tramo cuenta. Se cambian solo los tiempos: la cámara tarda 650 ms en partir -en el moto g86, de 570 a 750-, así
+    // que quedan unos 350 ms de video antes de la lectura, y la pausa llega antes de completar 1 s. La comprobación es
+    // la misma: con pausa y menos de 1 s, la toma se borra y el visor no se abre.
+    h.demoraCamaraMs = 650
     await abrirGrabar()
     await empezar()
     await mostrarControles()
