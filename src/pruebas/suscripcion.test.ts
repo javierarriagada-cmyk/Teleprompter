@@ -17,6 +17,9 @@ const sim = vi.hoisted(() => ({
   logIn: vi.fn(),
   logOut: vi.fn(),
   isAnonymous: vi.fn(),
+  // -Sigo+ para siempre, 25-12-2026- Para restaurar una compra para siempre y leer las ofertas.
+  restorePurchases: vi.fn(),
+  getOfferings: vi.fn(),
   then: vi.fn()
 }))
 
@@ -35,7 +38,9 @@ vi.mock('@revenuecat/purchases-capacitor', () => ({
     removeCustomerInfoUpdateListener: sim.removeCustomerInfoUpdateListener,
     logIn: sim.logIn,
     logOut: sim.logOut,
-    isAnonymous: sim.isAnonymous
+    isAnonymous: sim.isAnonymous,
+    restorePurchases: sim.restorePurchases,
+    getOfferings: sim.getOfferings
   }
 }))
 vi.mock('../lib/cuenta', () => ({
@@ -49,8 +54,19 @@ vi.mock('../lib/cuenta', () => ({
 
 const ID = 'sigo_teleprompter_pro'
 // -orden 2- periodType y requestDate van en el derecho / customerInfo.
-const conDerecho = (vence: string | null, periodType: string | null = null, requestDate: string | null = '2026-10-01T00:00:00Z') => ({
-  entitlements: { active: { [ID]: { identifier: ID, expirationDate: vence, periodType } }, all: {} },
+// -Sigo+ para siempre, 25-12-2026- Con el plan del producto y las suscripciones que se cobran, si se dan. Antes:
+// const conDerecho = (vence: string | null, periodType: string | null = null, requestDate: string | null = '2026-10-01T00:00:00Z') => ({
+//   entitlements: { active: { [ID]: { identifier: ID, expirationDate: vence, periodType } }, all: {} },
+//   requestDate
+// })
+const conDerecho = (
+  vence: string | null,
+  periodType: string | null = null,
+  requestDate: string | null = '2026-10-01T00:00:00Z',
+  extra: { plan?: string | null; activas?: string[] } = {}
+) => ({
+  entitlements: { active: { [ID]: { identifier: ID, expirationDate: vence, periodType, productPlanIdentifier: extra.plan ?? null } }, all: {} },
+  ...(extra.activas ? { activeSubscriptions: extra.activas } : {}),
   requestDate
 })
 const sinDerecho = (requestDate: string | null = '2026-10-01T00:00:00Z') => ({ entitlements: { active: { otro: { identifier: 'otro', expirationDate: null } }, all: {} }, requestDate })
@@ -139,7 +155,8 @@ describe('suscripcion: el estado sale de entitlements.active', () => {
     const s = await cargar()
     s.vigilarSuscripcion()
     await esperar()
-    expect(s.estadoSuscripcion()).toEqual({ tipo: 'conSuscripcion', vence: '2026-11-26T00:00:00Z', periodo: null, pedidoEn: '2026-10-01T00:00:00Z' })
+    // -Sigo+ para siempre, 25-12-2026- Y el plan -sin plan del producto, 'otro'- y si se cobra. Antes, sin plan ni seCobra.
+    expect(s.estadoSuscripcion()).toEqual({ tipo: 'conSuscripcion', vence: '2026-11-26T00:00:00Z', periodo: null, pedidoEn: '2026-10-01T00:00:00Z', plan: 'otro', seCobra: false })
     expect(s.tieneSuscripcion()).toBe(true)
   })
   it("con ID_DERECHO activo y sin expirationDate, vence es null", async () => {
@@ -147,7 +164,8 @@ describe('suscripcion: el estado sale de entitlements.active', () => {
     const s = await cargar()
     s.vigilarSuscripcion()
     await esperar()
-    expect(s.estadoSuscripcion()).toEqual({ tipo: 'conSuscripcion', vence: null, periodo: null, pedidoEn: '2026-10-01T00:00:00Z' })
+    // -Sigo+ para siempre- Sin vencimiento es para siempre. Antes, sin plan ni seCobra.
+    expect(s.estadoSuscripcion()).toEqual({ tipo: 'conSuscripcion', vence: null, periodo: null, pedidoEn: '2026-10-01T00:00:00Z', plan: 'para_siempre', seCobra: false })
   })
   // -tres videos sin marca, 25-12-2026- isSandbox del derecho: se guarda si viene; ausente es compra real.
   it('con isSandbox en el derecho, queda en el estado; sin él, no aparece', async () => {
@@ -157,7 +175,8 @@ describe('suscripcion: el estado sale de entitlements.active', () => {
     const s = await cargar()
     s.vigilarSuscripcion()
     await esperar()
-    expect(s.estadoSuscripcion()).toEqual({ tipo: 'conSuscripcion', vence: null, periodo: 'TRIAL', pedidoEn: '2026-10-01T00:00:00Z', isSandbox: true })
+    // -Sigo+ para siempre- Antes, sin plan ni seCobra.
+    expect(s.estadoSuscripcion()).toEqual({ tipo: 'conSuscripcion', vence: null, periodo: 'TRIAL', pedidoEn: '2026-10-01T00:00:00Z', isSandbox: true, plan: 'para_siempre', seCobra: false })
   })
   it("sin ID_DERECHO activo, 'sinSuscripcion'", async () => {
     const s = await cargar()
@@ -177,7 +196,8 @@ describe('suscripcion: el oyente de RevenueCat', () => {
     await esperar()
     aviso.mockClear()
     sim.oyenteRC!(conDerecho('2027-01-01T00:00:00Z'))
-    expect(s.estadoSuscripcion()).toEqual({ tipo: 'conSuscripcion', vence: '2027-01-01T00:00:00Z', periodo: null, pedidoEn: '2026-10-01T00:00:00Z' })
+    // -Sigo+ para siempre- Antes, sin plan ni seCobra.
+    expect(s.estadoSuscripcion()).toEqual({ tipo: 'conSuscripcion', vence: '2027-01-01T00:00:00Z', periodo: null, pedidoEn: '2026-10-01T00:00:00Z', plan: 'otro', seCobra: false })
     expect(aviso).toHaveBeenCalled()
   })
   it('al dejar de vigilar se quita el oyente', async () => {
@@ -275,11 +295,77 @@ describe('suscripcion: prueba por terminar y sin verificar -orden 2-', () => {
     expect(s.pruebaPorTerminar(Date.parse('2026-10-26T12:00:00Z'))).toBeNull()
   })
   it('suscripcionSinVerificar: >3 dias desde requestDate', async () => {
-    sim.getCustomerInfo.mockResolvedValue({ customerInfo: conDerecho(null, 'NORMAL', '2026-10-20T00:00:00Z') })
+    // -Sigo+ para siempre, 25-12-2026- Sin vencimiento ahora es para siempre, que no se verifica -abajo-: aquí, una
+    // suscripción mensual. Antes: conDerecho(null, 'NORMAL', '2026-10-20T00:00:00Z')
+    sim.getCustomerInfo.mockResolvedValue({ customerInfo: conDerecho('2026-11-20T00:00:00Z', 'NORMAL', '2026-10-20T00:00:00Z', { plan: 'mensual', activas: ['suscripcion-de-prueba'] }) })
     const s = await cargar()
     s.vigilarSuscripcion()
     await esperar()
     expect(s.suscripcionSinVerificar(Date.parse('2026-10-24T00:00:01Z'))).toBe(true)
     expect(s.suscripcionSinVerificar(Date.parse('2026-10-22T00:00:00Z'))).toBe(false)
+  })
+})
+
+// -Sigo+ para siempre, 25-12-2026- Qué compró la persona: el plan del derecho y si además se le cobra una suscripción.
+// esParaSiempre decide las pantallas: sin vencimiento y sin ningún cobro vivo. Con las dos cosas, manda la suscripción.
+describe('Sigo+ para siempre: el plan y esParaSiempre', () => {
+  async function con(info: any) {
+    sim.getCustomerInfo.mockResolvedValue({ customerInfo: info })
+    const s = await cargar()
+    s.vigilarSuscripcion()
+    await esperar()
+    return s
+  }
+  const vence = '2027-01-25T00:00:00Z'
+  it('sin vencimiento: para siempre', async () => {
+    const s = await con(conDerecho(null, 'NORMAL'))
+    expect(s.estadoSuscripcion()).toMatchObject({ tipo: 'conSuscripcion', vence: null, plan: 'para_siempre', seCobra: false })
+    expect(s.esParaSiempre(s.estadoSuscripcion())).toBe(true)
+    expect(s.tieneSuscripcion()).toBe(true)
+  })
+  it.each(['mensual', 'anual'] as const)('%s: su plan, y no es para siempre', async (plan) => {
+    const s = await con(conDerecho(vence, 'NORMAL', undefined, { plan, activas: ['suscripcion-de-prueba'] }))
+    expect(s.estadoSuscripcion()).toMatchObject({ plan, seCobra: true })
+    expect(s.esParaSiempre(s.estadoSuscripcion())).toBe(false)
+    expect(console.warn).not.toHaveBeenCalled()
+  })
+  it('plan desconocido: otro, dicho en la consola, y no es para siempre', async () => {
+    const s = await con(conDerecho(vence, 'NORMAL', undefined, { plan: 'semanal', activas: ['suscripcion-de-prueba'] }))
+    expect(s.estadoSuscripcion()).toMatchObject({ plan: 'otro' })
+    expect(console.warn).toHaveBeenCalledWith('[suscripcion]', expect.stringContaining('semanal'))
+    expect(s.esParaSiempre(s.estadoSuscripcion())).toBe(false)
+  })
+  it('compra para siempre con una suscripción viva: se ve lo de la suscripción', async () => {
+    const s = await con(conDerecho(null, 'NORMAL', undefined, { activas: ['suscripcion-de-prueba'] }))
+    expect(s.estadoSuscripcion()).toMatchObject({ vence: null, plan: 'para_siempre', seCobra: true })
+    expect(s.esParaSiempre(s.estadoSuscripcion())).toBe(false)
+  })
+  it('prueba gratis: no es para siempre', async () => {
+    const s = await con(conDerecho(vence, 'TRIAL', undefined, { plan: 'mensual', activas: ['suscripcion-de-prueba'] }))
+    expect(s.estadoSuscripcion()).toMatchObject({ periodo: 'TRIAL', plan: 'mensual' })
+    expect(s.esParaSiempre(s.estadoSuscripcion())).toBe(false)
+  })
+  it('sin el derecho: no es para siempre', async () => {
+    const s = await con(sinDerecho())
+    expect(s.estadoSuscripcion()).toEqual({ tipo: 'sinSuscripcion' })
+    expect(s.esParaSiempre(s.estadoSuscripcion())).toBe(false)
+    expect(s.esParaSiempre({ tipo: 'sinDatos' })).toBe(false)
+  })
+  it('para siempre nunca pide verificar sin conexión, aunque pasen más de 3 días', async () => {
+    const s = await con(conDerecho(null, 'NORMAL', '2026-10-20T00:00:00Z'))
+    expect(s.suscripcionSinVerificar(Date.parse('2026-12-24T00:00:00Z'))).toBe(false)
+  })
+  it('pruebaPorTerminar y ofertaTraePruebaGratis con un plan sin vencimiento y sin defaultOption', async () => {
+    const s = await con(conDerecho(null, 'TRIAL'))
+    expect(s.pruebaPorTerminar(Date.parse('2026-10-02T00:00:00Z'))).toBeNull()
+    sim.getOfferings.mockResolvedValue({ current: { availablePackages: [{ product: { identifier: 'producto-de-prueba' } }, { product: {} }, {}] } })
+    expect(await s.ofertaTraePruebaGratis()).toBe(false)
+    expect(console.warn).not.toHaveBeenCalled()
+  })
+  it('restaurar una compra para siempre deja Sigo+ activo', async () => {
+    const s = await con(sinDerecho())
+    sim.restorePurchases.mockResolvedValue({ customerInfo: conDerecho(null, 'NORMAL') })
+    expect(await s.restaurarCompras()).toBe(true)
+    expect(s.esParaSiempre(s.estadoSuscripcion())).toBe(true)
   })
 })

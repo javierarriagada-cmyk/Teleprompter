@@ -12,7 +12,8 @@ const m = vi.hoisted(() => ({
   falla: false,
   retener: false,
   soltar: [] as Array<(bien?: boolean) => void>,
-  resultadoOferta: 'cerrada' as 'activo' | 'cerrada' | 'fallo' | 'porConfirmar',
+  // -Sigo+ para siempre, 25-12-2026- Y 'noCompletada'. Antes: 'cerrada' as 'activo' | 'cerrada' | 'fallo' | 'porConfirmar',
+  resultadoOferta: 'cerrada' as 'activo' | 'cerrada' | 'fallo' | 'porConfirmar' | 'noCompletada',
   esperarOferta: null as null | Promise<void>
 }))
 const espias = vi.hoisted(() => ({
@@ -20,8 +21,21 @@ const espias = vi.hoisted(() => ({
   compartido: vi.fn(),
   pregunta: vi.fn(),
   oferta: vi.fn(),
-  ofertaSimple: vi.fn(async () => true)
+  ofertaSimple: vi.fn(async () => true),
+  // -Sigo+ para siempre, 25-12-2026- Lo último que la pantalla le pasó a la pregunta: para llamar «Guardar con marca»
+  // aunque el botón estuviera activo por error.
+  propsPregunta: null as null | { onGuardarConMarca: () => void }
 }))
+vi.mock('../components/DialogoMarca', async (importOriginal) => {
+  const actual: any = await importOriginal()
+  return {
+    ...actual,
+    DialogoMarca: (props: any) => {
+      espias.propsPregunta = props
+      return actual.DialogoMarca(props)
+    }
+  }
+})
 vi.mock('@capacitor/core', async (importOriginal) => {
   const actual: any = await importOriginal()
   return { ...actual, Capacitor: { ...actual.Capacitor, isNativePlatform: () => true, convertFileSrc: (r: string) => r, getPlatform: () => 'android' } }
@@ -111,7 +125,9 @@ beforeEach(() => {
   m.soltar = []
   m.resultadoOferta = 'cerrada'
   m.esperarOferta = null
-  Object.values(espias).forEach((f) => f.mockClear())
+  // -Sigo+ para siempre- propsPregunta no es un espía. Antes: Object.values(espias).forEach((f) => f.mockClear())
+  Object.values(espias).forEach((f: any) => f && typeof f.mockClear === 'function' && f.mockClear())
+  espias.propsPregunta = null
 })
 afterEach(() => cleanup())
 
@@ -261,7 +277,8 @@ describe('tres videos sin marca: la pregunta', () => {
     expect(espias.compartido).toHaveBeenCalledWith('visor')
   })
 
-  test.each(['cerrada', 'fallo', 'porConfirmar'] as const)('si la oferta vuelve %s, no se guarda y la pregunta sigue', async (r) => {
+  // -Sigo+ para siempre, 25-12-2026- Y 'noCompletada', como 'fallo' pero con su aviso, 6 s. Antes: ['cerrada', 'fallo', 'porConfirmar']
+  test.each(['cerrada', 'fallo', 'porConfirmar', 'noCompletada'] as const)('si la oferta vuelve %s, no se guarda y la pregunta sigue', async (r) => {
     m.resultadoOferta = r
     const v = abrir(toma('o-' + r))
     await esperar()
@@ -272,6 +289,10 @@ describe('tres videos sin marca: la pregunta', () => {
     expect(guardados()).toHaveLength(0)
     if (r === 'fallo') expect(v.mostrarAviso).toHaveBeenCalledWith(es.ofertaNoAbrio, expect.anything())
     if (r === 'porConfirmar') expect(v.mostrarAviso).toHaveBeenCalledWith(es.marcaPorConfirmar, expect.anything())
+    if (r === 'noCompletada') {
+      expect(v.mostrarAviso).toHaveBeenCalledWith(es.ofertaNoCompletada, { duracionMs: 6000 })
+      expect(v.mostrarAviso).not.toHaveBeenCalledWith(es.ofertaNoAbrio, expect.anything())
+    }
     const conMarca = document.querySelector('[data-testid="btn-marca-guardar"]') as HTMLButtonElement
     expect(conMarca.disabled).toBe(r === 'porConfirmar')
   })
@@ -289,6 +310,38 @@ describe('tres videos sin marca: la pregunta', () => {
     await esperar(50)
     expect(pregunta()).toBeNull()
     expect(guardados().map((l) => l[0])).toEqual(['limpio'])
+  })
+
+  // -Sigo+ para siempre, 25-12-2026- Una oferta que no se completó deja guardar con marca, como un fallo.
+  test('no completada: la pregunta sigue y «Guardar con marca» guarda con marca', async () => {
+    m.resultadoOferta = 'noCompletada'
+    abrir(toma('nc'))
+    await esperar()
+    await tocar('guardar-galeria-desde-reproductor')
+    await tocar('btn-marca-probar')
+    await esperar(50)
+    expect(pregunta()).not.toBeNull()
+    await tocar('btn-marca-guardar')
+    expect(pregunta()).toBeNull()
+    expect(guardados().map((l) => l[0])).toEqual(['conMarca'])
+  })
+
+  // -Sigo+ para siempre, 25-12-2026- Faltaba de la cuarta parte. Con la pregunta por confirmar, «Guardar con marca» no
+  // guarda aunque el botón no estuviera desactivado: se llama directo, saltándose el botón. La protege la línea
+  // `if (!p || p.esperando || p.porConfirmar) return` de guardarConMarcaDesdePregunta.
+  test('por confirmar: llamar «Guardar con marca» directo, sin el botón, tampoco guarda', async () => {
+    m.resultadoOferta = 'porConfirmar'
+    abrir(toma('pd'))
+    await esperar()
+    await tocar('guardar-galeria-desde-reproductor')
+    await tocar('btn-marca-probar')
+    await esperar(50)
+    expect(espias.propsPregunta).not.toBeNull()
+    await act(async () => { espias.propsPregunta!.onGuardarConMarca() })
+    await esperar(50)
+    expect(guardados()).toHaveLength(0)
+    expect(pregunta()).not.toBeNull()
+    expect(espias.pregunta.mock.calls.map((c) => c[0])).not.toContain('conMarca')
   })
 
   test('mientras se espera la oferta, los botones no responden y el atrás se consume sin cerrar nada', async () => {
@@ -371,6 +424,23 @@ describe('tres videos sin marca: guardados a la vez', () => {
     expect(tomasSinMarca()).toEqual(['x1'])
     expect(v.onGuardadoEnGaleria).toHaveBeenCalledWith(true, es.galeriaGuardada, { quedan: 2 })
     expect(espias.guardado).toHaveBeenCalledTimes(1)
+  })
+
+  // -Sigo+ para siempre, 25-12-2026- Faltaba de la cuarta parte. Si Sigo+ llega mientras se guarda un video limpio,
+  // ese video no cuenta. La protege `!conSuscripcionAlVolver` en `const cuenta = reservado && !conSuscripcionAlVolver ? ...`.
+  test('si Sigo+ se activa mientras se guarda un video limpio, ese video no cuenta', async () => {
+    localStorage.setItem(CLAVE_VIDEOS_SIN_MARCA, JSON.stringify(['a', 'b']))
+    m.retener = true
+    const v = abrir(toma('s1'))
+    await esperar()
+    await tocar('guardar-galeria-desde-reproductor')
+    expect(guardados().map((l) => l[0])).toEqual(['limpio'])
+    await act(async () => { fijarSuscripcionParaPruebas({ tipo: 'conSuscripcion', vence: null, periodo: 'NORMAL', pedidoEn: null, plan: 'para_siempre', seCobra: false }) })
+    await act(async () => { m.soltar.forEach((f) => f()) })
+    await esperar(50)
+    expect(tomasSinMarca()).toEqual(['a', 'b'])
+    expect(v.onGuardadoEnGaleria).toHaveBeenCalledWith(true, es.galeriaGuardada)
+    expect(espias.guardado).toHaveBeenCalledWith(expect.objectContaining({ conMarca: false }))
   })
 
   test('dos tomas a la vez con un solo video disponible: sale una limpia, y si esa falla, el lugar se libera', async () => {

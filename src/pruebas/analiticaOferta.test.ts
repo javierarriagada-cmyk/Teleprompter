@@ -30,6 +30,8 @@ vi.mock('@capacitor-firebase/analytics', () => ({
 }))
 vi.mock('../lib/suscripcion', () => ({
   tieneSuscripcion: () => sim.estado.tipo === 'conSuscripcion',
+  // -Sigo+ para siempre, 25-12-2026- La bienvenida lo pregunta; la misma regla de suscripcion.ts.
+  esParaSiempre: (e: any) => e.tipo === 'conSuscripcion' && !e.vence && e.seCobra !== true,
   estadoSuscripcion: () => sim.estado,
   suscribirSuscripcion: (f: () => void) => { sim.oyentes.add(f); return () => sim.oyentes.delete(f) },
   asegurarConfigurado: async () => true,
@@ -108,7 +110,9 @@ describe('los eventos de la oferta', () => {
     const o = await cargar()
     await o.abrirOferta('marca')
     await vi.waitFor(() => expect(nombres()).toContain('compra_hecha'))
-    expect(sim.logEvent).toHaveBeenCalledWith({ name: 'compra_hecha', params: { lugar: 'marca' } })
+    // -Sigo+ para siempre, 25-12-2026- Y el plan del estado: este estado fingido no trae plan, así que 'otro'. Antes:
+    // expect(sim.logEvent).toHaveBeenCalledWith({ name: 'compra_hecha', params: { lugar: 'marca' } })
+    expect(sim.logEvent).toHaveBeenCalledWith({ name: 'compra_hecha', params: { lugar: 'marca', plan: 'otro' } })
     expect(nombres()).not.toContain('prueba_iniciada')
   })
 

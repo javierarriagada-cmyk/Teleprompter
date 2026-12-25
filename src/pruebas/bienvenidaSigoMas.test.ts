@@ -223,3 +223,39 @@ describe('textos de la bienvenida', () => {
     }
   })
 })
+
+// -Sigo+ para siempre, 25-12-2026- Quien compró para siempre ve «Es tuyo para siempre.» en lugar de «Suscripción
+// activada.». Con una suscripción viva además de la compra, lo de la suscripción. La regla es esParaSiempre.
+describe('bienvenida de Sigo+ para siempre', () => {
+  const PARA_SIEMPRE = { tipo: 'conSuscripcion' as const, vence: null, periodo: 'NORMAL', pedidoEn: null, plan: 'para_siempre' as const, seCobra: false }
+  it('compra para siempre: «Es tuyo para siempre.»', async () => {
+    const m = await cargar()
+    m.suscripcion.fijarSuscripcionParaPruebas(PARA_SIEMPRE)
+    await m.bienvenida.anunciarCompra('marca', 'PURCHASED')
+    const b = m.bienvenida.estadoBienvenidaSigoMas()!
+    expect(b.paraSiempre).toBe(true)
+    expect(m.bienvenida.textosBienvenida(b, 'es')).toEqual({ titulo: 'bienvenidaSigoTituloActivo', cuerpo: 'bienvenidaSigoCuerpoMarca', detalle: { clave: 'bienvenidaSigoDetalleParaSiempre' } })
+  })
+  it('suscripción: «Suscripción activada.», como hoy', async () => {
+    const m = await cargar()
+    m.suscripcion.fijarSuscripcionParaPruebas({ ...SIN_PRUEBA, plan: 'mensual', seCobra: true })
+    await m.bienvenida.anunciarCompra('marca', 'PURCHASED')
+    const b = m.bienvenida.estadoBienvenidaSigoMas()!
+    expect(b.paraSiempre).toBeUndefined()
+    expect(m.bienvenida.textosBienvenida(b, 'es').detalle).toEqual({ clave: 'bienvenidaSigoDetalleActivada' })
+  })
+  it('las dos cosas: lo de la suscripción', async () => {
+    const m = await cargar()
+    m.suscripcion.fijarSuscripcionParaPruebas({ ...PARA_SIEMPRE, seCobra: true })
+    await m.bienvenida.anunciarCompra('ajustes', 'PURCHASED')
+    const b = m.bienvenida.estadoBienvenidaSigoMas()!
+    expect(b.paraSiempre).toBeUndefined()
+    expect(m.bienvenida.textosBienvenida(b, 'es').detalle).toEqual({ clave: 'bienvenidaSigoDetalleActivada' })
+  })
+  it('restaurar una compra para siempre no trae bienvenida', async () => {
+    const m = await cargar()
+    m.suscripcion.fijarSuscripcionParaPruebas(PARA_SIEMPRE)
+    expect(await m.bienvenida.anunciarCompra('ajustes', 'RESTORED')).toBe(false)
+    expect(m.bienvenida.estadoBienvenidaSigoMas()).toBeNull()
+  })
+})

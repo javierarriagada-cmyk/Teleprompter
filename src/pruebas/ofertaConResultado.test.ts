@@ -8,7 +8,8 @@ const sim = vi.hoisted(() => ({
   estado: { tipo: 'sinSuscripcion' } as any,
   oyentes: new Set<() => void>(),
   // Lo que deja la compra en el estado de RevenueCat al volver de la oferta; null: el derecho no llega.
-  derechoTrasCompra: null as null | { periodo: string; isSandbox?: boolean },
+  // -Sigo+ para siempre, 25-12-2026- Y el plan del derecho. Antes: null as null | { periodo: string; isSandbox?: boolean },
+  derechoTrasCompra: null as null | { periodo: string; isSandbox?: boolean; plan?: string },
   plugin: true,
   configurado: true,
   presentPaywall: vi.fn(),
@@ -29,6 +30,8 @@ vi.mock('@capacitor-firebase/analytics', () => ({
 }))
 vi.mock('../lib/suscripcion', () => ({
   tieneSuscripcion: () => sim.estado.tipo === 'conSuscripcion',
+  // -Sigo+ para siempre, 25-12-2026- La bienvenida lo pregunta; la misma regla de suscripcion.ts.
+  esParaSiempre: (e: any) => e.tipo === 'conSuscripcion' && !e.vence && e.seCobra !== true,
   estadoSuscripcion: () => sim.estado,
   suscribirSuscripcion: (f: () => void) => { sim.oyentes.add(f); return () => sim.oyentes.delete(f) },
   asegurarConfigurado: async () => sim.configurado,
@@ -49,7 +52,8 @@ const nombres = () => sim.logEvent.mock.calls.map((c) => c[0].name)
 function oferta(result: string) {
   sim.presentPaywall.mockImplementation(async () => {
     const d = sim.derechoTrasCompra
-    if (d) setTimeout(() => fijar({ tipo: 'conSuscripcion', vence: null, periodo: d.periodo, pedidoEn: null, ...(d.isSandbox !== undefined ? { isSandbox: d.isSandbox } : {}) }), 5)
+    // -Sigo+ para siempre- Con plan, si lo trae. Antes, sin la última parte.
+    if (d) setTimeout(() => fijar({ tipo: 'conSuscripcion', vence: null, periodo: d.periodo, pedidoEn: null, ...(d.isSandbox !== undefined ? { isSandbox: d.isSandbox } : {}), ...(d.plan ? { plan: d.plan } : {}) }), 5)
     return { result }
   })
 }
@@ -88,6 +92,19 @@ describe('abrirOfertaConResultado', () => {
     expect(b.estadoBienvenidaSigoMas()).toBeNull()
   })
 
+  // -Sigo+ para siempre, 25-12-2026- Restaurar una compra para siempre: Sigo+ activo, sin bienvenida ni compra_hecha.
+  it('activo: RESTORED de una compra para siempre, sin bienvenida ni compra_hecha', async () => {
+    sim.derechoTrasCompra = { periodo: 'NORMAL', plan: 'para_siempre' }
+    oferta('RESTORED')
+    const o = await cargar()
+    expect(await o.abrirOfertaConResultado('ajustes')).toBe('activo')
+    await new Promise((r) => setTimeout(r, 30))
+    const b = await import('../lib/bienvenidaSigoMas')
+    expect(b.estadoBienvenidaSigoMas()).toBeNull()
+    expect(nombres()).not.toContain('compra_hecha')
+    expect(nombres()).not.toContain('prueba_iniciada')
+  })
+
   it('activo: con el derecho ya activo al volver, sea cual sea el resultado', async () => {
     sim.presentPaywall.mockImplementation(async () => {
       sim.estado = { tipo: 'conSuscripcion', vence: null, periodo: 'NORMAL', pedidoEn: null }
@@ -114,8 +131,11 @@ describe('abrirOfertaConResultado', () => {
     expect(await o.abrirOfertaConResultado('guardarMarca')).toBe('cerrada')
   })
 
-  it('fallo: ERROR, NOT_PRESENTED, sin plugin, sin configurar o una excepción, cada uno con su aviso', async () => {
-    for (const result of ['ERROR', 'NOT_PRESENTED']) {
+  // -Sigo+ para siempre, 25-12-2026- ERROR con la oferta presentada pasó a 'noCompletada' -abajo-. Antes:
+  // it('fallo: ERROR, NOT_PRESENTED, sin plugin, sin configurar o una excepción, cada uno con su aviso', async () => {
+  //   for (const result of ['ERROR', 'NOT_PRESENTED']) {
+  it('fallo: NOT_PRESENTED, sin plugin, sin configurar o una excepción, cada uno con su aviso', async () => {
+    for (const result of ['NOT_PRESENTED']) {
       oferta(result)
       const o = await cargar()
       expect(await o.abrirOfertaConResultado('guardarMarca')).toBe('fallo')
@@ -128,7 +148,18 @@ describe('abrirOfertaConResultado', () => {
     sim.configurado = true
     sim.presentPaywall.mockRejectedValue(new Error('se cayó'))
     expect(await (await cargar()).abrirOfertaConResultado('guardarMarca')).toBe('fallo')
-    expect((console.warn as any).mock.calls.filter((c: any[]) => c[0] === '[oferta]').length).toBeGreaterThanOrEqual(5)
+    // -Sigo+ para siempre- Un caso menos -ERROR-. Antes: toBeGreaterThanOrEqual(5)
+    expect((console.warn as any).mock.calls.filter((c: any[]) => c[0] === '[oferta]').length).toBeGreaterThanOrEqual(4)
+  })
+
+  // -Sigo+ para siempre, 25-12-2026- La oferta se presentó y volvió con ERROR: un pago pudo quedar pendiente. No es
+  // 'fallo' -no se abrió-, es 'noCompletada', y queda dicho en la consola.
+  it('noCompletada: ERROR con la oferta presentada', async () => {
+    oferta('ERROR')
+    const o = await cargar()
+    expect(await o.abrirOfertaConResultado('guardarMarca')).toBe('noCompletada')
+    expect(sim.presentPaywall).toHaveBeenCalledTimes(1)
+    expect(console.warn).toHaveBeenCalledWith('[oferta]', expect.stringContaining('ERROR'))
   })
 
   it('los eventos de la oferta salen una sola vez, como con abrirOferta', async () => {
@@ -163,6 +194,28 @@ describe('abrirOferta responde lo de hoy', () => {
     sim.plugin = true
     sim.presentPaywall.mockRejectedValue(new Error('se cayó'))
     expect(await (await cargar()).abrirOferta('ajustes')).toBe(false)
+  })
+})
+
+// -Sigo+ para siempre, 25-12-2026- compra_hecha lleva el plan que dejó la compra: los cuatro de la lista cerrada. Sin
+// plan en el estado, 'otro'. Ni precio, ni moneda, ni identificador.
+describe('compra_hecha con el plan', () => {
+  it.each(['mensual', 'anual', 'para_siempre', 'otro'])('plan %s', async (plan) => {
+    sim.derechoTrasCompra = { periodo: 'NORMAL', plan }
+    oferta('PURCHASED')
+    await (await cargar()).abrirOferta('marca')
+    await vi.waitFor(() => expect(nombres()).toContain('compra_hecha'))
+    expect(sim.logEvent).toHaveBeenCalledWith({ name: 'compra_hecha', params: { lugar: 'marca', plan } })
+  })
+  it('con isSandbox, ninguna, sea cual sea el plan', async () => {
+    for (const plan of ['mensual', 'anual', 'para_siempre', 'otro']) {
+      sim.estado = { tipo: 'sinSuscripcion' }
+      sim.derechoTrasCompra = { periodo: 'NORMAL', isSandbox: true, plan }
+      oferta('PURCHASED')
+      await (await cargar()).abrirOferta('marca')
+      await new Promise((r) => setTimeout(r, 30))
+    }
+    expect(nombres()).not.toContain('compra_hecha')
   })
 })
 

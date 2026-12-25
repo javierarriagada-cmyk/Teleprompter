@@ -110,7 +110,8 @@ describe('los textos nuevos, en los tres idiomas', () => {
     expect(pt.marcaTexto).toBe("Você já usou seus {n} vídeos grátis sem marca\u00a0d'água. Com o Sigo+, você salva este e todos os próximos sem marca e grava sem limite de tempo.")
     expect([es.marcaProbar, en.marcaProbar, pt.marcaProbar]).toEqual(['Probar Sigo+', 'Try Sigo+', 'Testar o Sigo+'])
     expect([es.marcaPorConfirmar, en.ofertaNoAbrio, pt.marcaConfirmando]).toEqual([
-      'Tu suscripción se está confirmando. Inténtalo en un momento.', 'Couldn’t open Sigo+. Check your connection.', 'Um momento…'
+      // -Sigo+ para siempre, 25-12-2026- «compra». Antes: 'Tu suscripción se está confirmando. Inténtalo en un momento.'
+      'Tu compra se está confirmando. Inténtalo en un momento.', 'Couldn’t open Sigo+. Check your connection.', 'Um momento…'
     ])
   })
   test('«de agua» y «marca d\'água» no se parten: espacio duro', () => {

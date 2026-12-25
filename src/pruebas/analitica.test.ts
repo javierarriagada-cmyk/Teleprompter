@@ -54,7 +54,8 @@ describe('analitica: en la web y sin el plugin no hace nada', () => {
   it('sin el plugin, registrar e idInstancia no hacen nada y no lanzan', async () => {
     sim.plugin = false
     const a = await cargar()
-    await expect(a.registrar('compra_hecha', { lugar: 'marca' })).resolves.toBeUndefined()
+    // -Sigo+ para siempre, 25-12-2026- compra_hecha lleva el plan. Antes: { lugar: 'marca' }
+    await expect(a.registrar('compra_hecha', { lugar: 'marca', plan: 'anual' })).resolves.toBeUndefined()
     await expect(a.idInstancia()).resolves.toBeNull()
     expect(sim.logEvent).not.toHaveBeenCalled()
   })
@@ -79,14 +80,15 @@ describe('analitica: cada evento con su nombre y solo sus parámetros', () => {
     await a.registrar('oferta_vista', { lugar: 'limiteLectura' })
     await a.registrar('oferta_resultado', { lugar: 'limiteLectura', resultado: 'CANCELLED' })
     await a.registrar('prueba_iniciada', { lugar: 'antesDeGrabar' })
-    await a.registrar('compra_hecha', { lugar: 'inicial' })
+    // -Sigo+ para siempre- Con plan. Antes: { lugar: 'inicial' }
+    await a.registrar('compra_hecha', { lugar: 'inicial', plan: 'para_siempre' })
     expect(sim.logEvent.mock.calls.map((c) => c[0])).toEqual([
       { name: 'microfono_permiso', params: { concedido: 'no' } },
       { name: 'toma_terminada', params: { tipo: 'grabacion', primera: 'si', origen: 'plantilla', duracion: 'de15a30' } },
       { name: 'oferta_vista', params: { lugar: 'limiteLectura' } },
       { name: 'oferta_resultado', params: { lugar: 'limiteLectura', resultado: 'CANCELLED' } },
       { name: 'prueba_iniciada', params: { lugar: 'antesDeGrabar' } },
-      { name: 'compra_hecha', params: { lugar: 'inicial' } }
+      { name: 'compra_hecha', params: { lugar: 'inicial', plan: 'para_siempre' } }
     ])
   })
 
