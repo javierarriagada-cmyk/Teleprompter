@@ -22,7 +22,10 @@ export type EstadoSuscripcion =
   | { tipo: 'sinSuscripcion' }
   // -orden 2, punto 8- periodo: periodType del derecho -TRIAL, NORMAL…-; pedidoEn: requestDate
   // de customerInfo, para el aviso sin conexión. Antes: { tipo: 'conSuscripcion'; vence: string | null }
-  | { tipo: 'conSuscripcion'; vence: string | null; periodo: string | null; pedidoEn: string | null }
+  // -tres videos sin marca, 25-12-2026- isSandbox: RevenueCat marca así una compra de prueba -de la tienda de prueba-.
+  // Opcional: ausente cuenta como compra real. Con true no se mide prueba_iniciada ni compra_hecha -oferta.ts-. Antes:
+  // | { tipo: 'conSuscripcion'; vence: string | null; periodo: string | null; pedidoEn: string | null }
+  | { tipo: 'conSuscripcion'; vence: string | null; periodo: string | null; pedidoEn: string | null; isSandbox?: boolean }
 
 // EL ESTADO, para useSyncExternalStore -como estadoCuenta y suscribirCuenta en cuenta.ts-.
 // 'sinDatos' mientras RevenueCat no responde.
@@ -71,7 +74,9 @@ function leerRespuesta(info: CustomerInfo | undefined) {
         tipo: 'conSuscripcion',
         vence: derecho.expirationDate ?? null,
         periodo: derecho.periodType ?? null,
-        pedidoEn: info.requestDate ?? null
+        pedidoEn: info.requestDate ?? null,
+        // -tres videos sin marca- Solo si viene: ausente es compra real.
+        ...(typeof derecho.isSandbox === 'boolean' ? { isSandbox: derecho.isSandbox } : {})
       }
     : { tipo: 'sinSuscripcion' })
   // También sin derecho: el requestDate sirve para saber cuándo fue la última respuesta.

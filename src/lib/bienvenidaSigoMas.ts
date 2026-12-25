@@ -117,7 +117,9 @@ const CUERPO: Record<LugarOferta, ClaveTexto> = {
   // -como las mejores, bloque 0, 21-12-2026- La tarjeta del cierre, con el cuerpo general; el guardado con marca de
   // agua, con el de la marca: viene de ella. Antes: terminaba en cartelPortada.
   cierre: 'bienvenidaSigoCuerpoGeneral',
-  guardarMarca: 'bienvenidaSigoCuerpoMarca'
+  guardarMarca: 'bienvenidaSigoCuerpoMarca',
+  // -tres videos sin marca, 25-12-2026- «Ver Sigo+» de la píldora del último video sin marca.
+  ultimoSinMarca: 'bienvenidaSigoCuerpoMarca'
 }
 export function claveCuerpoBienvenida(lugar: LugarOferta): ClaveTexto {
   return CUERPO[lugar]

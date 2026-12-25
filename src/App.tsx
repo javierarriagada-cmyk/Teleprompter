@@ -92,7 +92,9 @@ import { abrirOferta, decidirOfertaAlLimite } from './lib/oferta'
 // Antes: import { registrarPermisoMicrofono, registrarTomaTerminada } from './lib/analitica'
 // -como las mejores, bloque 0, 21-12-2026- y registrar, para cierre_accion. Antes:
 // import { registrarPermisoMicrofono, registrarTomaTerminada, decidirTomaTerminada } from './lib/analitica'
-import { registrarPermisoMicrofono, registrarTomaTerminada, decidirTomaTerminada, registrar } from './lib/analitica'
+// -tres videos sin marca, 25-12-2026- registrarVideoCompartido. Antes:
+// import { registrarPermisoMicrofono, registrarTomaTerminada, decidirTomaTerminada, registrar } from './lib/analitica'
+import { registrarPermisoMicrofono, registrarTomaTerminada, decidirTomaTerminada, registrar, registrarVideoCompartido } from './lib/analitica'
 // -como las mejores, bloque 0, 21-12-2026- EL CIERRE AL TERMINAR LA TOMA -lib/cierreToma.ts, CierreToma.tsx-.
 import { decidirCierre, marcasDeCierre, marcarCierreVisto, datosDelCierre, type DatosCierre, type FormaCierre } from './lib/cierreToma'
 import { tokenizarGuion } from './lib/tokensGuion'
@@ -3151,6 +3153,8 @@ export default function App({ motor, repoOverride }: AppProps) {
     }
     try {
       await compartirDeGaleria(g.uri)
+      // -tres videos sin marca, 25-12-2026- El menú de Android se abrió -no se sabe si después se envió-.
+      registrarVideoCompartido('aviso')
     } catch (e: any) {
       if (String(e?.message || e).includes('no existe') && g.idToma) await quitarToma(g.idToma)
       else mostrarAviso(t('noSeCompartio'))
@@ -3278,7 +3282,9 @@ export default function App({ motor, repoOverride }: AppProps) {
     // gratis sí cuenta y la de menos de 1 s que se borró no. Sin await: no retrasa el cierre de la toma.
     // -te-ayudo-a-empezar, 21-12-2026- Y si el guion salió de «¿Te ayudo a empezar?» -Guion.plantilla-. Antes:
     // registrarTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara })
-    registrarTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara, deLaAyuda: !!guionActualRef.current?.plantilla })
+    // -tres videos sin marca, 25-12-2026- Con lo que duró, sin pausas -duracionCierreMs, arriba-. Antes:
+    // registrarTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara, deLaAyuda: !!guionActualRef.current?.plantilla })
+    registrarTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara, deLaAyuda: !!guionActualRef.current?.plantilla, duracionMs: duracionCierreMs })
     // -portada y editor, 16-12-2026- La marca propia de la primera toma -sigo_toma_hecha-, con la misma regla del
     // evento: desde aquí la portada deja de ser la de primera vez. Se escribe aunque Analytics esté apagado.
     const tipoTerminada = decidirTomaTerminada({ partio: tomaPartio, cortaBorrada: tomaCortaBorrada, conCamara })

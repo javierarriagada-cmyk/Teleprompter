@@ -705,6 +705,52 @@
   background: var(--empezar-fondo);
   color: var(--empezar-icono);
 }
+/* -tres videos sin marca, 25-12-2026- LA PREGUNTA ANTES DE GUARDAR EL CUARTO VIDEO -DialogoMarca.tsx-. Las mismas piezas
+   que el diálogo del límite gratis -capa, .dialogo-ajustes, .botones-dialogo-. La capa va por portal a document.body:
+   por encima de la pantalla del video -400- y por debajo de los avisos -999-; los demás diálogos siguen en 300. Con el
+   tema de la app: en claro, blanca. Con letra grande en 360x640, y de lado, la capa se desplaza: el diálogo va arriba
+   con margen automático -centrado si cabe, y si no, desde arriba y sin cortarse-. Sin gap en flexbox: márgenes
+   -WebView 81-. */
+.capa-dialogo-marca {
+  z-index: 500;
+  align-items: flex-start;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+.dialogo-marca {
+  flex-shrink: 0;
+  margin-top: auto;
+  margin-bottom: auto;
+  box-sizing: border-box;
+}
+/* La línea de la prueba: en el color del texto y peso 600, a 8 del texto. */
+.dialogo-marca .linea-prueba-marca {
+  margin-top: 8px;
+  color: var(--color-texto);
+  font-weight: 600;
+}
+/* Si los dos botones no caben en una fila, bajan, cada uno en su renglón, a la derecha. */
+.botones-dialogo.botones-dialogo-marca {
+  gap: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 16px;
+}
+.botones-dialogo-marca .boton-dialogo {
+  height: auto;
+  min-height: 40px;
+  margin-top: 8px;
+  margin-left: 8px;
+  max-width: 100%;
+  white-space: normal;
+}
+.botones-dialogo-marca .boton-dialogo:disabled {
+  cursor: default;
+}
+.botones-dialogo-marca .boton-dialogo:disabled:not(.lleno) {
+  opacity: 0.38;
+}
 /* -orden «Consentimiento en Europa», 01-12-2026- EL AVISO DE CONSENTIMIENTO -AvisoConsentimiento.tsx-. «Rechazar» y
    «Aceptar» con el mismo tamaño y el mismo peso: los dos .par, con el mismo fondo de fila y el borde de la app,
    ninguno lleno -un botón más visible empuja la respuesta, y las autoridades europeas lo miran-. Cada uno ocupa la

@@ -1,6 +1,8 @@
 import { Capacitor } from '@capacitor/core'
 import type { LugarOferta } from './oferta'
 import type { IdIdea } from '../textos/ayudaEmpezar'
+// -tres videos sin marca, 25-12-2026-
+import type { CuentaSinMarca } from './videosSinMarca'
 
 // LA ANALÍTICA DEL EMBUDO -orden «Sigo mide su embudo», 30-11-2026, decisión de Javier-. Google Ads decía que
 // Sigo no convierte: RevenueCat no le podía pasar las pruebas y las compras sin el ID de instancia de Firebase, y
@@ -31,7 +33,9 @@ export type ParametrosDe = {
   microfono_permiso: { concedido: SiNo }
   // -te-ayudo-a-empezar, 21-12-2026- Y origen: si el guion salió de «¿Te ayudo a empezar?». Antes:
   // toma_terminada: { tipo: 'lectura' | 'grabacion'; primera: SiNo }
-  toma_terminada: { tipo: 'lectura' | 'grabacion'; primera: SiNo; origen: OrigenGuion }
+  // -tres videos sin marca, 25-12-2026- Y duracion: cuánto duró, sin pausas, en tramos. Antes:
+  // toma_terminada: { tipo: 'lectura' | 'grabacion'; primera: SiNo; origen: OrigenGuion }
+  toma_terminada: { tipo: 'lectura' | 'grabacion'; primera: SiNo; origen: OrigenGuion; duracion: DuracionToma }
   oferta_vista: { lugar: LugarOferta }
   oferta_resultado: { lugar: LugarOferta; resultado: ResultadoOferta }
   prueba_iniciada: { lugar: LugarOferta }
@@ -50,6 +54,16 @@ export type ParametrosDe = {
   // -completa 'no' es que se saltó alguna-. Nunca el texto de la persona. Antes: terminaba en cierre_accion.
   ayuda_idea: { idea: IdIdea }
   ayuda_lista: { idea: IdIdea; completa: SiNo }
+  // -tres videos sin marca, 25-12-2026- Antes: terminaba en ayuda_lista.
+  // video_guardado: un video que quedó en la galería -solo Android, tras guardar bien-. marca: si salió con marca de
+  // agua. cuenta: qué número de video limpio fue -1, 2, 3-; con marca, o del cuarto en adelante, 'despues'; con Sigo+,
+  // 'sigomas'. duracion: la del video final, ya cortado.
+  video_guardado: { marca: SiNo; cuenta: CuentaSinMarca; duracion: DuracionToma }
+  // video_compartido: el menú de compartir de Android se abrió sin error -no se sabe si después se envió-. lugar: el
+  // Compartir de la pantalla del video o el de la píldora «Video guardado».
+  video_compartido: { lugar: LugarCompartido }
+  // marca_pregunta: la pregunta antes de guardar el cuarto video -DialogoMarca.tsx-: que se vio y qué se eligió.
+  marca_pregunta: { accion: AccionMarca }
 }
 // -te-ayudo-a-empezar, 21-12-2026- De dónde salió el guion de la toma: 'plantilla' si lo armó «¿Te ayudo a empezar?»
 // -Guion.plantilla-, 'otro' si no.
@@ -61,6 +75,12 @@ export type AccionCartel = 'visto' | 'probar' | 'cerrar'
 // -como las mejores, bloque 0, 21-12-2026- Las acciones del cierre de la primera toma -CierreToma.tsx y el visor-:
 // 'vista' al aparecer, y lo que se tocó. Lista cerrada, como las demás.
 export type AccionCierre = 'vista' | 'escribir' | 'grabar' | 'cerrar' | 'probar'
+// -tres videos sin marca, 25-12-2026- Los tramos de duración, en segundos y sin pausas -duracionDe-, los lugares del
+// compartir y las acciones de la pregunta de la marca. Listas cerradas, como las demás. CuentaSinMarca vive en
+// videosSinMarca.ts.
+export type DuracionToma = 'hasta15' | 'de15a30' | 'de30a60' | 'de60a120' | 'mas120'
+export type LugarCompartido = 'visor' | 'aviso'
+export type AccionMarca = 'vista' | 'probar' | 'conMarca' | 'cerrar'
 export type EventoAnalitica = keyof ParametrosDe
 
 // Los lugares de la oferta, en tiempo de ejecución. Es una COPIA de LugarOferta -oferta.ts-: el Record obliga a
@@ -78,7 +98,9 @@ const LUGARES: Record<LugarOferta, true> = {
   // -como las mejores, bloque 0, 21-12-2026- La tarjeta del cierre y el guardado con marca de agua. Antes: terminaba
   // en cartelPortada.
   cierre: true,
-  guardarMarca: true
+  // -tres videos sin marca, 25-12-2026- «Ver Sigo+» del último video sin marca. Antes: terminaba en guardarMarca.
+  guardarMarca: true,
+  ultimoSinMarca: true
 }
 const SI_NO: readonly string[] = ['si', 'no']
 const RESULTADOS: readonly ResultadoOferta[] = ['PURCHASED', 'CANCELLED', 'RESTORED', 'ERROR', 'NOT_PRESENTED']
@@ -93,6 +115,11 @@ const ACCIONES_CIERRE: readonly AccionCierre[] = ['vista', 'escribir', 'grabar',
 const IDEAS_AYUDA_REGISTRO: Record<IdIdea, true> = { presentarme: true, producto: true, clase: true, historia: true }
 const IDEAS_AYUDA: readonly string[] = Object.keys(IDEAS_AYUDA_REGISTRO)
 const ORIGENES: readonly OrigenGuion[] = ['plantilla', 'otro']
+// -tres videos sin marca, 25-12-2026- En tiempo de ejecución.
+const DURACIONES: readonly DuracionToma[] = ['hasta15', 'de15a30', 'de30a60', 'de60a120', 'mas120']
+const CUENTAS: readonly CuentaSinMarca[] = ['1', '2', '3', 'despues', 'sigomas']
+const LUGARES_COMPARTIDO: readonly LugarCompartido[] = ['visor', 'aviso']
+const ACCIONES_MARCA: readonly AccionMarca[] = ['vista', 'probar', 'conMarca', 'cerrar']
 // -G7, 10-12-2026- accion, para cartel_prueba. Antes: sin accion -resultado era el último-.
 const VALORES = {
   concedido: SI_NO,
@@ -104,14 +131,19 @@ const VALORES = {
   // -te-ayudo-a-empezar, 21-12-2026- Antes: terminaba en accion.
   idea: IDEAS_AYUDA,
   completa: SI_NO,
-  origen: ORIGENES
+  // -tres videos sin marca, 25-12-2026- Antes: terminaba en origen.
+  origen: ORIGENES,
+  duracion: DURACIONES,
+  marca: SI_NO,
+  cuenta: CUENTAS
 } as const
 
 // Los parámetros de cada evento: ninguno más.
 export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[E] & keyof typeof VALORES)[] } = {
   microfono_permiso: ['concedido'],
   // -te-ayudo-a-empezar, 21-12-2026- Y origen. Antes: toma_terminada: ['tipo', 'primera'],
-  toma_terminada: ['tipo', 'primera', 'origen'],
+  // -tres videos sin marca, 25-12-2026- Y duracion. Antes: toma_terminada: ['tipo', 'primera', 'origen'],
+  toma_terminada: ['tipo', 'primera', 'origen', 'duracion'],
   oferta_vista: ['lugar'],
   oferta_resultado: ['lugar', 'resultado'],
   prueba_iniciada: ['lugar'],
@@ -125,7 +157,11 @@ export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[
   cierre_accion: ['tipo', 'accion'],
   // -te-ayudo-a-empezar, 21-12-2026- Antes: terminaba en cierre_accion.
   ayuda_idea: ['idea'],
-  ayuda_lista: ['idea', 'completa']
+  ayuda_lista: ['idea', 'completa'],
+  // -tres videos sin marca, 25-12-2026- Antes: terminaba en ayuda_lista.
+  video_guardado: ['marca', 'cuenta', 'duracion'],
+  video_compartido: ['lugar'],
+  marca_pregunta: ['accion']
 }
 
 // -portada y editor, 16-12-2026- UN PARÁMETRO CON OTRA LISTA EN UN EVENTO. «lugar» es el de la oferta en los eventos
@@ -135,7 +171,11 @@ const VALORES_DEL_EVENTO: { [E in EventoAnalitica]?: Partial<Record<keyof typeof
   leer_tocado: { lugar: LUGARES_BOTON },
   grabar_tocado: { lugar: LUGARES_BOTON },
   // -como las mejores, bloque 0, 21-12-2026- accion es la del cierre, no la del cartel. Antes: terminaba en grabar_tocado.
-  cierre_accion: { accion: ACCIONES_CIERRE }
+  cierre_accion: { accion: ACCIONES_CIERRE },
+  // -tres videos sin marca, 25-12-2026- lugar es el del compartir, no el de la oferta; accion, la de la pregunta de la
+  // marca. Antes: terminaba en cierre_accion.
+  video_compartido: { lugar: LUGARES_COMPARTIDO },
+  marca_pregunta: { accion: ACCIONES_MARCA }
 }
 
 function avisar(...cosas: unknown[]) {
@@ -272,10 +312,39 @@ export function decidirTomaTerminada(t: { partio: boolean; cortaBorrada: boolean
 // -te-ayudo-a-empezar, 21-12-2026- Con el origen del guion: 'plantilla' si lo armó «¿Te ayudo a empezar?». Opcional para
 // no tocar a quien no lo sabe: sin él, 'otro'. tipo y primera no cambian. Antes, la firma sin plantilla y:
 // void registrar('toma_terminada', { tipo, primera: primeraVez(CLAVE_PRIMERA_TOMA) ? 'si' : 'no' })
-export function registrarTomaTerminada(t: { partio: boolean; cortaBorrada: boolean; conCamara: boolean; deLaAyuda?: boolean }): void {
+// -tres videos sin marca, 25-12-2026- Con duracionMs, obligatorio: lo que duró sin pausas -duracionCierreMs, App.tsx-.
+// Sin él el evento no saldría -limpiarParametros descarta el evento entero si falta un parámetro-. Antes:
+// export function registrarTomaTerminada(t: { partio: boolean; cortaBorrada: boolean; conCamara: boolean; deLaAyuda?: boolean }): void {
+//   const tipo = decidirTomaTerminada(t)
+//   if (!tipo) return
+//   void registrar('toma_terminada', { tipo, primera: primeraVez(CLAVE_PRIMERA_TOMA) ? 'si' : 'no', origen: t.deLaAyuda ? 'plantilla' : 'otro' })
+// }
+export function registrarTomaTerminada(t: { partio: boolean; cortaBorrada: boolean; conCamara: boolean; deLaAyuda?: boolean; duracionMs: number }): void {
   const tipo = decidirTomaTerminada(t)
   if (!tipo) return
-  void registrar('toma_terminada', { tipo, primera: primeraVez(CLAVE_PRIMERA_TOMA) ? 'si' : 'no', origen: t.deLaAyuda ? 'plantilla' : 'otro' })
+  void registrar('toma_terminada', { tipo, primera: primeraVez(CLAVE_PRIMERA_TOMA) ? 'si' : 'no', origen: t.deLaAyuda ? 'plantilla' : 'otro', duracion: duracionDe(t.duracionMs) })
+}
+
+// LOS TRAMOS DE DURACIÓN -tres videos sin marca, 25-12-2026-. En segundos enteros -como formatoDuracion los muestra- y
+// sin pausas. Cada tramo incluye su tope: 15 s es hasta15, 30 s es de15a30.
+export function duracionDe(ms: number): DuracionToma {
+  const seg = Math.floor(Math.max(0, Number.isFinite(ms) ? ms : 0) / 1000)
+  if (seg <= 15) return 'hasta15'
+  if (seg <= 30) return 'de15a30'
+  if (seg <= 60) return 'de30a60'
+  if (seg <= 120) return 'de60a120'
+  return 'mas120'
+}
+
+// -tres videos sin marca, 25-12-2026- Los tres eventos nuevos. Nunca títulos, texto, rutas ni id de tomas.
+export function registrarVideoGuardado(v: { conMarca: boolean; cuenta: CuentaSinMarca; duracionMs: number }): void {
+  void registrar('video_guardado', { marca: v.conMarca ? 'si' : 'no', cuenta: v.cuenta, duracion: duracionDe(v.duracionMs) })
+}
+export function registrarVideoCompartido(lugar: LugarCompartido): void {
+  void registrar('video_compartido', { lugar })
+}
+export function registrarMarcaPregunta(accion: AccionMarca): void {
+  void registrar('marca_pregunta', { accion })
 }
 
 // -te-ayudo-a-empezar, 21-12-2026- ayuda_idea al tocar una tarjeta y ayuda_lista al terminar. Solo valores de la lista.

@@ -1,9 +1,13 @@
 import { Capacitor } from '@capacitor/core'
 // -analytics-embudo, 30-11-2026- estadoSuscripcion: el periodo del derecho -TRIAL o no- para prueba_iniciada o
 // compra_hecha. Antes: import { tieneSuscripcion, asegurarConfigurado, sincronizarLocaleUiPurchases } from './suscripcion'
-import { tieneSuscripcion, asegurarConfigurado, sincronizarLocaleUiPurchases, estadoSuscripcion } from './suscripcion'
+// -tres videos sin marca, 25-12-2026- suscribirSuscripcion y PLAZO_DERECHO_MS: la espera del derecho de
+// abrirOfertaConResultado. Antes:
+// import { tieneSuscripcion, asegurarConfigurado, sincronizarLocaleUiPurchases, estadoSuscripcion } from './suscripcion'
+import { tieneSuscripcion, asegurarConfigurado, sincronizarLocaleUiPurchases, estadoSuscripcion, suscribirSuscripcion } from './suscripcion'
 // -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar -bienvenidaSigoMas.ts-.
-import { anunciarCompra } from './bienvenidaSigoMas'
+// Antes: import { anunciarCompra } from './bienvenidaSigoMas'
+import { anunciarCompra, PLAZO_DERECHO_MS } from './bienvenidaSigoMas'
 // -analytics-embudo, 30-11-2026- Los eventos de la oferta -lib/analitica.ts-.
 import { registrar, type ResultadoOferta } from './analitica'
 
@@ -26,7 +30,11 @@ import { registrar, type ResultadoOferta } from './analitica'
 // -como las mejores, bloque 0, 21-12-2026- 'cierre': «Prueba Sigo+ 7 días gratis» de la tarjeta del cierre de la primera
 // lectura. 'guardarMarca': la oferta que se abre sola al guardar un video con marca de agua, una vez por sesión. Antes:
 // export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer' | 'cartelPortada'
-export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer' | 'cartelPortada' | 'cierre' | 'guardarMarca'
+// -tres videos sin marca, 25-12-2026- 'guardarMarca' pasa a ser «Probar Sigo+» de la pregunta antes de guardar el cuarto
+// video -DialogoMarca.tsx-: la oferta ya no se abre sola. 'ultimoSinMarca': «Ver Sigo+» de la píldora «Video guardado»
+// cuando era el último video sin marca -AvisoVideoGuardado.tsx-. Antes:
+// export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer' | 'cartelPortada' | 'cierre' | 'guardarMarca'
+export type LugarOferta = 'inicial' | 'limiteLectura' | 'limiteGrabacion' | 'marca' | 'ajustes' | 'antesDeGrabar' | 'antesDeLeer' | 'cartelPortada' | 'cierre' | 'guardarMarca' | 'ultimoSinMarca'
 
 // -pasada teléfono PR 157, 27-10-2026- Al llegar al límite, la oferta se pide SOLA una vez.
 // Antes: aviso tocable (limiteLectura / limiteGrabacion) y abrirOferta solo al tocar.
@@ -75,19 +83,28 @@ function avisar(e: unknown) {
   console.warn('[oferta]', e)
 }
 
-// Abre la oferta. Devuelve true si se presentó; false si no -con suscripción, sin plugin, o error-.
-// -«Sigo+ se nota», 22-11-2026- La firma y lo que devuelve no cambian; adentro, el resultado de la compra
-// deja pendiente la bienvenida de Sigo+ -ver abajo-.
-export async function abrirOferta(lugar: LugarOferta): Promise<boolean> {
+// -tres videos sin marca, 25-12-2026- LO QUE ERA abrirOferta PASA A SER presentarOferta, la función común de
+// abrirOferta y de abrirOfertaConResultado -abajo-: abre la oferta y devuelve si se presentó y el «result» tal cual.
+// Los eventos y anunciarCompra salen una sola vez, aquí. Antes era la cabeza de abrirOferta:
+// // Abre la oferta. Devuelve true si se presentó; false si no -con suscripción, sin plugin, o error-.
+// // -«Sigo+ se nota», 22-11-2026- La firma y lo que devuelve no cambian; adentro, el resultado de la compra
+// // deja pendiente la bienvenida de Sigo+ -ver abajo-.
+// export async function abrirOferta(lugar: LugarOferta): Promise<boolean> {
+type OfertaPresentada =
+  | { presentada: true; resultado: string | undefined }
+  | { presentada: false; motivo: 'conSuscripcion' | 'sinConfigurar' | 'sinPlugin' | 'excepcion' }
+async function presentarOferta(lugar: LugarOferta): Promise<OfertaPresentada> {
   console.info('[oferta]', lugar)
-  if (tieneSuscripcion()) return false
+  // Antes: if (tieneSuscripcion()) return false
+  if (tieneSuscripcion()) return { presentada: false, motivo: 'conSuscripcion' }
   try {
     // Antes: presentPaywall sin esperar Purchases.configure() — en el teléfono:
     // «Purchases is not configured» y {"result":"ERROR"}. 27-10-2026: asegurar primero.
     const listo = await asegurarConfigurado()
     if (!listo) {
       console.warn('[oferta]', 'Purchases no configurado; no se abre la oferta')
-      return false
+      // Antes: return false
+      return { presentada: false, motivo: 'sinConfigurar' }
     }
     // Se extrae tras await: cargarPluginUI devuelve una caja, no el proxy thenable.
     // Antes: const ui = await cargarPluginUI()
@@ -95,7 +112,8 @@ export async function abrirOferta(lugar: LugarOferta): Promise<boolean> {
     const ui = cargado?.plugin
     // -G7, 10-12-2026, parte 3- Un return mudo: sin el plugin RevenueCatUI la oferta no se abría y no quedaba ni un
     // aviso -Purchases no configurado sí lo decía-. Antes: if (!ui) return false
-    if (!ui) { console.warn('[oferta]', 'sin el plugin RevenueCatUI; no se abre la oferta'); return false }
+    // -tres videos sin marca- Antes: if (!ui) { console.warn(...); return false }
+    if (!ui) { console.warn('[oferta]', 'sin el plugin RevenueCatUI; no se abre la oferta'); return { presentada: false, motivo: 'sinPlugin' } }
     // -idioma RevenueCat UI, 2026-10-29- Locale de la app antes de abrir, por si el SDK
     // aún no lo aplicó. Await: no abrir con el idioma anterior.
     await sincronizarLocaleUiPurchases()
@@ -114,19 +132,95 @@ export async function abrirOferta(lugar: LugarOferta): Promise<boolean> {
     // prueba_iniciada si el periodo es TRIAL, compra_hecha si no. Con RESTORED, CANCELLED, ERROR, NOT_PRESENTED o
     // sin derecho a tiempo, anunciarCompra da false y no sale ninguno: una restauración no es una compra.
     // Antes: void anunciarCompra(lugar, respuesta?.result).catch(avisar)
+    // -tres videos sin marca, 25-12-2026- UNA COMPRA DE PRUEBA NO ES UNA VENTA: con isSandbox en el derecho
+    // -suscripcion.ts- no salen prueba_iniciada ni compra_hecha, y queda dicho en la consola. La bienvenida sí. Antes:
+    // .then((confirmada) => {
+    //   if (!confirmada) return
+    //   const e = estadoSuscripcion()
+    //   const prueba = e.tipo === 'conSuscripcion' && e.periodo === 'TRIAL'
+    //   void registrar(prueba ? 'prueba_iniciada' : 'compra_hecha', { lugar })
+    // })
     void anunciarCompra(lugar, respuesta?.result)
       .then((confirmada) => {
         if (!confirmada) return
         const e = estadoSuscripcion()
+        if (e.tipo === 'conSuscripcion' && e.isSandbox === true) {
+          console.info('[oferta]', 'compra de prueba -isSandbox-: no se mide prueba_iniciada ni compra_hecha')
+          return
+        }
         const prueba = e.tipo === 'conSuscripcion' && e.periodo === 'TRIAL'
         void registrar(prueba ? 'prueba_iniciada' : 'compra_hecha', { lugar })
       })
       .catch(avisar)
-    return true
+    // Antes: return true
+    return { presentada: true, resultado: respuesta?.result }
   } catch (e) {
     avisar(e)
-    return false
+    // Antes: return false
+    return { presentada: false, motivo: 'excepcion' }
   }
+}
+
+// Abre la oferta. Devuelve true si se presentó -aunque vuelva con ERROR o CANCELLED-; false si no -con suscripción,
+// sin configurar, sin plugin o con una excepción-. Responde al tiro, apenas vuelve la oferta: no espera el derecho.
+// -tres videos sin marca, 25-12-2026- Lo de hoy, sobre presentarOferta.
+export async function abrirOferta(lugar: LugarOferta): Promise<boolean> {
+  const r = await presentarOferta(lugar)
+  return r.presentada
+}
+
+// PARA SABER CÓMO VOLVIÓ LA OFERTA -tres videos sin marca, 25-12-2026-. abrirOferta devuelve true aunque se cancele o
+// falle; la pregunta antes de guardar el cuarto video -DialogoMarca- necesita saber si quedó con Sigo+ para guardar
+// ese mismo video limpio.
+// - 'activo': tieneSuscripcion() es true al volver, sea cual sea el resultado, o llega dentro de PLAZO_DERECHO_MS
+//   después de PURCHASED o RESTORED.
+// - 'porConfirmar': PURCHASED o RESTORED sin el derecho en ese plazo.
+// - 'cerrada': CANCELLED.
+// - 'fallo': ERROR, NOT_PRESENTED, sin plugin, sin configurar o una excepción.
+// La espera del derecho es aparte de anunciarCompra -que da false al tiro con RESTORED- y no deja bienvenida: la
+// bienvenida sigue saliendo solo donde sale hoy.
+export type ResultadoConOferta = 'activo' | 'cerrada' | 'fallo' | 'porConfirmar'
+export async function abrirOfertaConResultado(lugar: LugarOferta, plazoMs: number = PLAZO_DERECHO_MS): Promise<ResultadoConOferta> {
+  const r = await presentarOferta(lugar)
+  if (tieneSuscripcion()) return 'activo'
+  if (!r.presentada) {
+    console.warn('[oferta]', `no se presentó -${r.motivo}-: fallo`)
+    return 'fallo'
+  }
+  if (r.resultado === 'PURCHASED' || r.resultado === 'RESTORED') {
+    const llego = await esperarDerecho(plazoMs)
+    if (!llego) console.warn('[oferta]', `${r.resultado} sin derecho activo tras ${plazoMs} ms: por confirmar`)
+    return llego ? 'activo' : 'porConfirmar'
+  }
+  if (r.resultado === 'CANCELLED') return 'cerrada'
+  console.warn('[oferta]', `la oferta volvió con ${String(r.resultado)}: fallo`)
+  return 'fallo'
+}
+
+function esperarDerecho(plazoMs: number): Promise<boolean> {
+  if (tieneSuscripcion()) return Promise.resolve(true)
+  return new Promise<boolean>((resolver) => {
+    let listo = false
+    let quitar: (() => void) | null = null
+    const terminar = (ok: boolean) => {
+      if (listo) return
+      listo = true
+      clearTimeout(reloj)
+      if (quitar) quitar()
+      resolver(ok)
+    }
+    const reloj = setTimeout(() => terminar(false), plazoMs)
+    try {
+      quitar = suscribirSuscripcion(() => {
+        if (tieneSuscripcion()) terminar(true)
+      })
+    } catch (e) {
+      avisar(e)
+      terminar(false)
+      return
+    }
+    if (tieneSuscripcion()) terminar(true)
+  })
 }
 
 // 'inicial': UNA sola vez en la instalación, al terminar la primera lectura o toma, ya de vuelta

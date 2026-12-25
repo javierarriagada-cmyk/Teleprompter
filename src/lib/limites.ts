@@ -58,8 +58,31 @@ export function limitesActuales(): Limites {
 // Para las pruebas: vuelve a los de omisión.
 // -consentimiento-ue, 01-12-2026- También olvida consentimiento_requerido y vuelve a permitir la carga.
 // Antes: solo limites = LIMITES_POR_OMISION.
+// LOS VIDEOS SIN MARCA DE AGUA -tres videos sin marca, 25-12-2026-. Cuántos videos se guardan limpios sin Sigo+
+// -videosSinMarca.ts-. Viene de Firebase con la misma carga, en un número aparte de Limites: por omisión 3, entero de
+// 1 a 20; otro valor, el de omisión. Sin red vale 3, como los otros límites valen su omisión.
+export const CLAVE_VIDEOS_SIN_MARCA_REMOTA = 'videos_sin_marca'
+export const VIDEOS_SIN_MARCA_POR_OMISION = 3
+export function videosSinMarcaValido(v: unknown): v is number {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 20
+}
+export function armarVideosSinMarca(remoto: number | null | undefined): number {
+  return videosSinMarcaValido(remoto) ? remoto : VIDEOS_SIN_MARCA_POR_OMISION
+}
+let videosSinMarca = VIDEOS_SIN_MARCA_POR_OMISION
+export function limiteSinMarca(): number {
+  return videosSinMarca
+}
+
+// -tres videos sin marca- También reinicia el número de videos sin marca. Antes:
+// export function olvidarLimites() {
+//   limites = LIMITES_POR_OMISION
+//   requerido = null
+//   cargando = null
+// }
 export function olvidarLimites() {
   limites = LIMITES_POR_OMISION
+  videosSinMarca = VIDEOS_SIN_MARCA_POR_OMISION
   requerido = null
   cargando = null
 }
@@ -117,7 +140,9 @@ export function cargarLimites(): Promise<void> {
         [CLAVES_REMOTAS.lectura]: LIMITES_POR_OMISION.lecturaSeg,
         [CLAVES_REMOTAS.grabacion]: LIMITES_POR_OMISION.grabacionSeg,
         [CLAVES_REMOTAS.aviso]: LIMITES_POR_OMISION.avisoAntesSeg,
-        [CLAVE_CONSENTIMIENTO_REMOTA]: false
+        [CLAVE_CONSENTIMIENTO_REMOTA]: false,
+        // -tres videos sin marca, 25-12-2026-
+        [CLAVE_VIDEOS_SIN_MARCA_REMOTA]: VIDEOS_SIN_MARCA_POR_OMISION
       }
       try {
         await rc.fetchAndActivate(config)
@@ -133,6 +158,8 @@ export function cargarLimites(): Promise<void> {
         return v.getSource() === 'remote' ? v.asNumber() : null
       }
       limites = armarLimites({ lectura: leer(CLAVES_REMOTAS.lectura), grabacion: leer(CLAVES_REMOTAS.grabacion), aviso: leer(CLAVES_REMOTAS.aviso) })
+      // -tres videos sin marca, 25-12-2026-
+      videosSinMarca = armarVideosSinMarca(leer(CLAVE_VIDEOS_SIN_MARCA_REMOTA))
       const consentimiento = rc.getValue(config, CLAVE_CONSENTIMIENTO_REMOTA)
       if (consentimiento.getSource() === 'remote') {
         requerido = consentimiento.asBoolean()

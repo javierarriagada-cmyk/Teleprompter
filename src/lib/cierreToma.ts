@@ -121,16 +121,19 @@ export function formatoDuracion(ms: number): string {
   return `${Math.floor(totalSeg / 60)}:${String(totalSeg % 60).padStart(2, '0')}`
 }
 
-// LA OFERTA AL GUARDAR CON MARCA DE AGUA -decisión de Javier, 21-12-2026-: una vez por SESIÓN, no en cada guardado.
-// La sesión es la vida del proceso: no se guarda en el disco. Nunca impide guardar: quien llama guarda igual.
-let ofertaMarcaEnSesion = false
-export function decidirOfertaAlGuardarConMarca(e: { conMarca: boolean; conSuscripcion: boolean }): boolean {
-  if (!e.conMarca || e.conSuscripcion) return false
-  if (ofertaMarcaEnSesion) return false
-  ofertaMarcaEnSesion = true
-  return true
-}
-// Para las pruebas.
-export function reiniciarOfertaMarcaParaPruebas(): void {
-  ofertaMarcaEnSesion = false
-}
+// -tres videos sin marca, 25-12-2026- La oferta ya no se abre sola después de guardar con marca: al cuarto video se
+// pregunta ANTES de guardar -videosSinMarca.ts, DialogoMarca.tsx-. Lo que se elige en la sesión vive en
+// videosSinMarca.ts. Antes:
+// // LA OFERTA AL GUARDAR CON MARCA DE AGUA -decisión de Javier, 21-12-2026-: una vez por SESIÓN, no en cada guardado.
+// // La sesión es la vida del proceso: no se guarda en el disco. Nunca impide guardar: quien llama guarda igual.
+// let ofertaMarcaEnSesion = false
+// export function decidirOfertaAlGuardarConMarca(e: { conMarca: boolean; conSuscripcion: boolean }): boolean {
+//   if (!e.conMarca || e.conSuscripcion) return false
+//   if (ofertaMarcaEnSesion) return false
+//   ofertaMarcaEnSesion = true
+//   return true
+// }
+// // Para las pruebas.
+// export function reiniciarOfertaMarcaParaPruebas(): void {
+//   ofertaMarcaEnSesion = false
+// }

@@ -29,10 +29,25 @@ import { FILTRO_NATURAL, filtroCss, esNeutro, FiltroToma, TonoFiltro, INTENSIDAD
 import { cortesDe, aSalidaCercana, aArchivo, duracionFinal, duracionVisible, tramosQueQuedan } from '../lib/tramos'
 // -tomas-largas- Antes: import { recetaDe, TramoMs } from '../lib/recetaExportacion'
 import { recetaDe, caminoDeGuardado, TramoMs } from '../lib/recetaExportacion'
-import { tieneSuscripcion } from '../lib/suscripcion'
-import { abrirOferta } from '../lib/oferta'
+// -tres videos sin marca, 25-12-2026- estadoSuscripcion: la espera de sinDatos -videosSinMarca.ts-. Antes:
+// import { tieneSuscripcion } from '../lib/suscripcion'
+import { tieneSuscripcion, suscribirSuscripcion } from '../lib/suscripcion'
+// -tres videos sin marca- abrirOfertaConResultado: «Probar Sigo+» de la pregunta antes de guardar. Antes:
+// import { abrirOferta } from '../lib/oferta'
+import { abrirOferta, abrirOfertaConResultado } from '../lib/oferta'
+// -tres videos sin marca, 25-12-2026- Los tres primeros videos sin marca de agua, la pregunta al cuarto y la medición.
+import {
+  decidirGuardado, quedanParaReservar, reservarSinMarca, soltarReservaSinMarca, anotarSinMarca, yaContadaSinMarca,
+  numeroSinMarca, yaEligioConMarca, anotarEligioConMarca, anotarPorConfirmar, cuentaDelGuardado, esperarEstadoSuscripcion,
+  empezarGuardadoDeToma, terminarGuardadoDeToma, tomaGuardandose, suscribirGuardados
+} from '../lib/videosSinMarca'
+import { limiteSinMarca } from '../lib/limites'
+import { registrarVideoGuardado, registrarVideoCompartido, registrarMarcaPregunta } from '../lib/analitica'
+import { DialogoMarca } from './DialogoMarca'
 // -como las mejores, bloque 0, 21-12-2026- La oferta al guardar con marca de agua, una vez por sesión.
-import { decidirOfertaAlGuardarConMarca, formatoDuracion } from '../lib/cierreToma'
+// -tres videos sin marca- decidirOfertaAlGuardarConMarca se reemplaza por videosSinMarca. Antes:
+// import { decidirOfertaAlGuardarConMarca, formatoDuracion } from '../lib/cierreToma'
+import { formatoDuracion } from '../lib/cierreToma'
 import { t, useTextos } from '../textos'
 // -la pantalla del video, 24-12-2026- Con las cuatro esquinas de «Ver completo». Antes:
 // import { IconoGuardar, IconoCompartir, IconoRepetir, IconoCerrar, IconoTacho, IconoEmpezar, IconoPausa } from './IconosApp'
@@ -123,7 +138,9 @@ export default function ReproductorGrabacion({
   onCerrar: () => void
   onBorrar: (id: string) => void
   onRepetir?: () => void
-  onGuardadoEnGaleria?: (ok: boolean, detalle?: string) => void
+  // -tres videos sin marca, 25-12-2026- cuenta: cuántos videos sin marca quedan tras gastar uno -la segunda línea de
+  // «Video guardado»-; sin cuenta, la píldora como hoy. Antes: onGuardadoEnGaleria?: (ok: boolean, detalle?: string) => void
+  onGuardadoEnGaleria?: (ok: boolean, detalle?: string, cuenta?: { quedan: number }) => void
   // La toma cambio -se guardo en la galeria, o su copia ya no esta-: App la
   // anota en el indice.
   onCambio?: (g: ResumenGrabacion) => void
@@ -141,7 +158,13 @@ export default function ReproductorGrabacion({
   // reproductor se desmonta todo.
   useTextos()
   const [confirmando, setConfirmando] = React.useState(false)
-  const [guardando, setGuardando] = React.useState(false)
+  // -tres videos sin marca, 25-12-2026- UNA TOMA SE GUARDA UNA SOLA VEZ A LA VEZ, aunque se cierre y se vuelva a abrir
+  // su pantalla: el candado vive fuera del componente -videosSinMarca.ts-. guardandoAqui es el de esta pantalla -con su
+  // avance-; guardando, el que se ve: también si la toma se sigue guardando desde una pantalla que ya se cerró. Antes:
+  // const [guardando, setGuardando] = React.useState(false)
+  const [guardandoAqui, setGuardando] = React.useState(false)
+  const guardandoFuera = React.useSyncExternalStore(suscribirGuardados, () => tomaGuardandose(grabacion.id))
+  const guardando = guardandoAqui || guardandoFuera
 
   // LOS SUBTITULOS -24-09-2026-. Se arman con el registro del motor que la toma
   // guardo a su lado -<id>.motor.txt-. Una toma sin registro -anterior al
@@ -603,8 +626,93 @@ export default function ReproductorGrabacion({
   // quemados -Media3, CapaDeSubtitulos.java-; con "No", va la toma tal cual.
   // -tarea 87, E1- UNA sola función que guarda, para Guardar y para Guardar y compartir: devuelve
   // lo que dio el guardado -null si falló-. Antes era el cuerpo de handleGuardar; no se copia.
-  const guardarToma = async (boton: 'guardar' | 'compartir'): Promise<{ ok: boolean; uri?: string } | null> => {
-    if (guardando) return null
+  // LA PREGUNTA ANTES DE GUARDAR EL CUARTO VIDEO -tres videos sin marca, 25-12-2026-. Cuando ya no quedan videos sin
+  // marca y en esta sesión no se eligió «Guardar con marca», guardarToma no guarda: abre la pregunta -DialogoMarca-.
+  // Se guarda el botón que se tocó -Guardar o Compartir- para seguir con él. Al abrirse, el video se pausa; lo elegido
+  // -estilo, filtro, intensidad, cortes- queda como está.
+  type EstadoPregunta = { boton: 'guardar' | 'compartir'; esperando: boolean; porConfirmar: boolean }
+  const [pregunta, setPregunta] = React.useState<EstadoPregunta | null>(null)
+  const preguntaRef = React.useRef<EstadoPregunta | null>(pregunta)
+  const fijarPregunta = (p: EstadoPregunta | null) => {
+    preguntaRef.current = p
+    setPregunta(p)
+  }
+  const abrirPregunta = (boton: 'guardar' | 'compartir') => {
+    if (cerrado.current) return
+    fijarPregunta({ boton, esperando: false, porConfirmar: false })
+    try { if (video && !video.paused) video.pause() } catch { /* sin video */ }
+    registrarMarcaPregunta('vista')
+  }
+  // Tocar afuera, Escape o el atrás: cierra sin guardar y sin contar como elección. Mientras se espera la oferta, nada.
+  // 'cerrar' sale una sola vez: después de cerrar ya no hay pregunta.
+  const cerrarPregunta = () => {
+    const p = preguntaRef.current
+    if (!p || p.esperando) return
+    fijarPregunta(null)
+    registrarMarcaPregunta('cerrar')
+  }
+  const cerrarPreguntaRef = React.useRef(cerrarPregunta)
+  cerrarPreguntaRef.current = cerrarPregunta
+  // «Guardar con marca»: cierra y guarda con marca. Queda anotado por esta sesión. Por confirmar: no responde -el
+  // guardado borra el original y no hay vuelta atrás-.
+  const guardarConMarcaDesdePregunta = () => {
+    const p = preguntaRef.current
+    if (!p || p.esperando || p.porConfirmar) return
+    fijarPregunta(null)
+    registrarMarcaPregunta('conMarca')
+    anotarEligioConMarca()
+    void ejecutarRef.current(p.boton, { desdePregunta: true })
+  }
+  // «Probar Sigo+»: la oferta, con la pregunta abierta detrás. Si quedó con Sigo+, se guarda ESE mismo video, limpio,
+  // con el botón que se había tocado. Si la pantalla se desmontó mientras tanto, lo que llegue no guarda ni comparte.
+  const probarDesdePregunta = async () => {
+    const p = preguntaRef.current
+    if (!p || p.esperando) return
+    registrarMarcaPregunta('probar')
+    fijarPregunta({ ...p, esperando: true })
+    let r: Awaited<ReturnType<typeof abrirOfertaConResultado>>
+    try {
+      r = await abrirOfertaConResultado('guardarMarca')
+    } catch (e) {
+      console.warn('[marca]', 'la oferta no volvió:', e)
+      r = 'fallo'
+    }
+    if (cerrado.current) return
+    const actual = preguntaRef.current
+    if (!actual) return
+    if (r === 'activo') {
+      fijarPregunta(null)
+      void ejecutarRef.current(actual.boton)
+      return
+    }
+    fijarPregunta({ ...actual, esperando: false, porConfirmar: actual.porConfirmar || r === 'porConfirmar' })
+    if (r === 'fallo') mostrarAviso?.(t('ofertaNoAbrio'), { duracionMs: 4000 })
+    if (r === 'porConfirmar') {
+      anotarPorConfirmar()
+      mostrarAviso?.(t('marcaPorConfirmar'), { duracionMs: 4000 })
+    }
+  }
+  // Si la confirmación llega con la pregunta abierta, se trata como «quedó con Sigo+». Mientras se espera la oferta lo
+  // decide probarDesdePregunta.
+  const hayPregunta = pregunta !== null
+  React.useEffect(() => {
+    if (!hayPregunta) return
+    return suscribirSuscripcion(() => {
+      const p = preguntaRef.current
+      if (!p || p.esperando || cerrado.current || !tieneSuscripcion()) return
+      fijarPregunta(null)
+      void ejecutarRef.current(p.boton)
+    })
+  }, [hayPregunta])
+
+  // -tres videos sin marca, 25-12-2026- Con opciones: desdePregunta -«Guardar con marca» de la pregunta-. La firma de
+  // antes: const guardarToma = async (boton: 'guardar' | 'compartir'): Promise<...> => {
+  //   if (guardando) return null
+  const guardarToma = async (boton: 'guardar' | 'compartir', opciones?: { desdePregunta?: boolean }): Promise<{ ok: boolean; uri?: string } | null> => {
+    const id = grabacion.id
+    if (guardando || tomaGuardandose(id)) return null
+    if (!empezarGuardadoDeToma(id)) return null
+    let reservado = false
     setGuardando(true)
     setApretado(boton)
     setPanelAbierto(false)
@@ -627,7 +735,34 @@ export default function ReproductorGrabacion({
       // Antes: const res = tramos || conFiltro ? await exportarAGaleria(...) : conSubtitulos ? ... : ...
       // -orden 2, punto 7- marca true sin Sigo+ al guardar. Con Sigo+, como hoy.
       // -orden 2, punto 7- La marca solo aplica en el export nativo -CapaDeMarca-. En web no hay OverlayEffect.
-      const marca = Capacitor.isNativePlatform() && !tieneSuscripcion()
+      // -tres videos sin marca, 25-12-2026- LA REGLA -videosSinMarca.ts-: solo en Android y sin Sigo+. Mientras queden
+      // videos sin marca, limpio; si no quedan, la pregunta -sin guardar todavía-, o con marca si ya se eligió en esta
+      // sesión. Recién abierta la app la suscripción puede estar en sinDatos: se espera su primer estado, hasta 3 s, con
+      // el botón ya en «guardando»; si no llega, sigue como sin Sigo+. Un guardado limpio que gasta reserva su lugar
+      // antes de empezar: dos tomas a la vez con un solo video disponible no salen las dos limpias. Antes:
+      // const marca = Capacitor.isNativePlatform() && !tieneSuscripcion()
+      const nativa = Capacitor.isNativePlatform()
+      if (nativa && !(await esperarEstadoSuscripcion())) {
+        console.warn('[marca]', 'la suscripción no respondió en 3 s: sigue como sin Sigo+')
+      }
+      const conSuscripcion = tieneSuscripcion()
+      const yaContada = yaContadaSinMarca(id)
+      let decision = decidirGuardado({ nativa, conSuscripcion, quedan: quedanParaReservar(id), yaContada, yaEligioConMarca: yaEligioConMarca() })
+      // Lo eligió recién en la pregunta: con marca, aunque una confirmación pendiente haga preguntar a los siguientes.
+      if (decision === 'preguntar' && opciones?.desdePregunta) decision = 'conMarca'
+      if (decision === 'preguntar') {
+        abrirPregunta(boton)
+        return null
+      }
+      const gasta = nativa && !conSuscripcion && decision === 'limpio' && !yaContada
+      if (gasta) {
+        reservado = reservarSinMarca(id)
+        if (!reservado) {
+          abrirPregunta(boton)
+          return null
+        }
+      }
+      const marca = nativa && decision === 'conMarca'
       // Antes: const camino = caminoDeGuardado({ estilo, subtitulos, tramos, filtro })
       // -estilos y filtros, parte 2- Con la lista del estilo. Antes: const camino = caminoDeGuardado({ estilo, subtitulos, tramos, filtro, marca })
       const camino = caminoDeGuardado({ estilo, subtitulos: subtitulosDe(estilo), tramos, filtro, marca })
@@ -640,6 +775,18 @@ export default function ReproductorGrabacion({
         ? await guardarEnGaleriaConSubtitulos(grabacion.ruta, subtitulosDe(estilo), estilo, (pct) => setAvance(pct))
         : await guardarEnGaleria(grabacion.ruta)
       if (res && res.ok && res.uri) {
+        // -tres videos sin marca, 25-12-2026- LA CUENTA SUBE apenas vuelve bien, antes de lo demás: si algo de abajo
+        // falla, el video ya está guardado y limpio. Si llegó Sigo+ mientras guardaba, no gasta. Y la medición:
+        // video_guardado, solo en Android.
+        const conSuscripcionAlVolver = tieneSuscripcion()
+        const cuenta = reservado && !conSuscripcionAlVolver ? { quedan: anotarSinMarca(id) } : undefined
+        if (nativa) {
+          registrarVideoGuardado({
+            conMarca: marca,
+            cuenta: cuentaDelGuardado({ conSuscripcion: conSuscripcionAlVolver, conMarca: marca, numero: numeroSinMarca(id) }),
+            duracionMs: tramos ? duracionFinal(cortes, grabacion.duracionMs) : grabacion.duracionMs
+          })
+        }
         // UNA SOLA COPIA POR TOMA -24-09-2026-. Javier: "si se guarda con
         // subtitulos, la otra se borre, asi no saturamos el telefono". La de Sigo
         // se borra y la toma queda apuntando a la de la galeria: se sigue viendo
@@ -693,9 +840,15 @@ export default function ReproductorGrabacion({
         // SOLA, una vez por sesión, y nunca impide guardar: aquí el video ya está guardado, con su marca, aunque se
         // cierre la oferta. Las veces siguientes de la sesión queda el aviso que se toca, como hasta hoy.
         // Antes: if (marca) { -el aviso que se toca, siempre- }
-        if (marca && decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: tieneSuscripcion() })) {
+        // -tres videos sin marca, 25-12-2026- La oferta ya no se abre sola. Con marca elegida recién en la pregunta: solo
+        // «Video guardado», sin insistir. Con marca porque ya se eligió en la sesión: el aviso que se toca, como hoy. Limpio
+        // y gastando uno: «Video guardado» con la cuenta. Antes:
+        // if (marca && decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: tieneSuscripcion() })) {
+        //   onGuardadoEnGaleria?.(true, t('galeriaGuardada'))
+        //   void abrirOferta('guardarMarca')
+        // } else if (marca) {
+        if (marca && opciones?.desdePregunta) {
           onGuardadoEnGaleria?.(true, t('galeriaGuardada'))
-          void abrirOferta('guardarMarca')
         } else if (marca) {
           // -orden 2, punto 7- Aviso tocable de la lámina 5A, 8 s. El padre recibe ok sin
           // texto para la haptica, sin duplicar el aviso de «galeriaGuardada».
@@ -708,7 +861,10 @@ export default function ReproductorGrabacion({
             alTocar: () => { void abrirOferta('marca') }
           })
         } else {
-          onGuardadoEnGaleria?.(true, t('galeriaGuardada'))
+          // -tres videos sin marca- Con la cuenta, si gastó uno. Antes: onGuardadoEnGaleria?.(true, t('galeriaGuardada'))
+          // Sin cuenta, la misma llamada de dos argumentos de antes.
+          if (cuenta) onGuardadoEnGaleria?.(true, t('galeriaGuardada'), cuenta)
+          else onGuardadoEnGaleria?.(true, t('galeriaGuardada'))
         }
         return res
       } else {
@@ -726,13 +882,30 @@ export default function ReproductorGrabacion({
       onGuardadoEnGaleria?.(false, t('galeriaNoSeGuardoPorque', { detalle }))
       return null
     } finally {
+      // -tres videos sin marca- Suelta la reserva -ya contada, o el guardado falló- y el candado de la toma.
+      if (reservado) soltarReservaSinMarca(id)
+      terminarGuardadoDeToma(id)
       setGuardando(false)
       setApretado(null)
       setAvance(null)
     }
   }
+  // -tres videos sin marca, 25-12-2026- Guardar y Compartir pasan por ejecutarBoton, que la pregunta usa para seguir con el
+  // botón que se había tocado. Antes:
+  // const handleGuardar = async () => {
+  //   await guardarToma('guardar')
+  // }
+  const ejecutarBoton = async (boton: 'guardar' | 'compartir', opciones?: { desdePregunta?: boolean }) => {
+    if (boton === 'guardar') {
+      await guardarToma('guardar', opciones)
+      return
+    }
+    await guardarYCompartir(opciones)
+  }
+  const ejecutarRef = React.useRef(ejecutarBoton)
+  ejecutarRef.current = ejecutarBoton
   const handleGuardar = async () => {
-    await guardarToma('guardar')
+    await ejecutarBoton('guardar')
   }
 
   // GUARDAR Y COMPARTIR -tarea 87, E1-. La misma función que guarda y, si salió bien, el menú de
@@ -741,14 +914,29 @@ export default function ReproductorGrabacion({
   // onCambio con galeriaUri- y se dice; el visor queda como toma guardada, con su Compartir de
   // siempre para reintentar. Si el visor se cerró mientras guardaba, no se abre el menú: queda el
   // aviso de guardado.
-  const handleGuardarYCompartir = async () => {
-    const res = await guardarToma('compartir')
+  // -tres videos sin marca, 25-12-2026- El cuerpo pasó a guardarYCompartir -con las opciones de la pregunta- y, si el menú
+  // de Android se abrió sin error, video_compartido -no se sabe si después se envió-. Antes:
+  // const handleGuardarYCompartir = async () => {
+  //   const res = await guardarToma('compartir')
+  //   if (!res || !res.ok || !res.uri || cerrado.current) return
+  //   try {
+  //     await compartirDeGaleria(res.uri)
+  //   } catch {
+  //     onGuardadoEnGaleria?.(false, t('compartirTrasGuardar'))
+  //   }
+  // }
+  const guardarYCompartir = async (opciones?: { desdePregunta?: boolean }) => {
+    const res = await guardarToma('compartir', opciones)
     if (!res || !res.ok || !res.uri || cerrado.current) return
     try {
       await compartirDeGaleria(res.uri)
+      registrarVideoCompartido('visor')
     } catch {
       onGuardadoEnGaleria?.(false, t('compartirTrasGuardar'))
     }
+  }
+  const handleGuardarYCompartir = async () => {
+    await ejecutarBoton('compartir')
   }
 
   // Si la copia se borro desde la galeria, la toma vuelve a ofrecer Guardar.
@@ -756,6 +944,8 @@ export default function ReproductorGrabacion({
     if (!grabacion.galeriaUri) return
     try {
       await compartirDeGaleria(grabacion.galeriaUri)
+      // -tres videos sin marca- El menú de Android se abrió.
+      registrarVideoCompartido('visor')
     } catch (e: any) {
       if (String(e?.message || e).includes('no existe')) {
         // Era la unica copia: sin ella la toma ya no tiene video, y "solo no
@@ -979,6 +1169,12 @@ export default function ReproductorGrabacion({
   React.useEffect(() => {
     if (!salirDeVerCompletoRef) return
     salirDeVerCompletoRef.current = () => {
+      // -tres videos sin marca, 25-12-2026- El atrás cierra primero la pregunta, no la pantalla. Mientras se espera la
+      // oferta, se consume y no hace nada.
+      if (preguntaRef.current) {
+        cerrarPreguntaRef.current()
+        return true
+      }
       if (!verCompletoRef.current) return false
       setVerCompleto(false)
       return true
@@ -1869,6 +2065,17 @@ export default function ReproductorGrabacion({
       </div>
       {verCompleto && (
         <button type="button" className="pv-volver" data-testid="btn-volver-a-controles" aria-label={t('volverAControles')} onClick={() => setVerCompleto(false)} style={toque} />
+      )}
+      {/* -tres videos sin marca, 25-12-2026- La pregunta antes de guardar el cuarto video: va por portal a document.body. */}
+      {pregunta && (
+        <DialogoMarca
+          limite={limiteSinMarca()}
+          esperando={pregunta.esperando}
+          porConfirmar={pregunta.porConfirmar}
+          onGuardarConMarca={guardarConMarcaDesdePregunta}
+          onProbar={() => { void probarDesdePregunta() }}
+          onCerrar={cerrarPregunta}
+        />
       )}
     </div>
   )

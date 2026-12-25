@@ -487,6 +487,21 @@ export const es = {
   administrarSuscripcion: 'Administrar suscripción',
   sigoEstadoActiva: 'Activa',
   avisoGuardarSinMarca: 'Con Sigo+, tus videos sin marca de agua.',
+  // -tres videos sin marca, 25-12-2026- La píldora «Video guardado» con la cuenta, y la pregunta antes de guardar el
+  // cuarto video -DialogoMarca.tsx-. {n}: el límite vigente -limiteSinMarca-; con 1, marcaTextoUno. Espacio duro
+  // -\u00a0- entre «de» y «agua» -en pt, entre «marca» y «d'água»-: no se parten.
+  quedanSinMarca: 'Te quedan {n} videos sin marca de\u00a0agua',
+  quedaUnoSinMarca: 'Te queda 1 video sin marca de\u00a0agua',
+  ultimoSinMarca: 'Era el último sin marca de\u00a0agua',
+  marcaTitulo: '¿Guardar sin marca de\u00a0agua?',
+  marcaTexto: 'Ya usaste tus {n} videos gratis sin marca de\u00a0agua. Con Sigo+ guardas este y todos los que vengan sin marca, y grabas sin límite de tiempo.',
+  marcaTextoUno: 'Ya usaste tu video gratis sin marca de\u00a0agua. Con Sigo+ guardas este y todos los que vengan sin marca, y grabas sin límite de tiempo.',
+  marcaPrueba: 'Los primeros 7 días son gratis.',
+  marcaGuardarCon: 'Guardar con marca',
+  marcaProbar: 'Probar Sigo+',
+  marcaConfirmando: 'Un momento…',
+  ofertaNoAbrio: 'No se pudo abrir Sigo+. Revisa tu conexión.',
+  marcaPorConfirmar: 'Tu suscripción se está confirmando. Inténtalo en un momento.',
   avisoFinPrueba: 'Tu prueba termina el {fecha}.',
   sinConexionVerificar: 'Conéctate un momento para verificar Sigo+.',
   // Arreglos chicos de uso -estudio 1-.
