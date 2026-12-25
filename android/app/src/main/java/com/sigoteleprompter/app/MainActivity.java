@@ -461,6 +461,9 @@ public class MainActivity extends BridgeActivity {
             WindowCompat.enableEdgeToEdge(getWindow());
         }
 
+        // -25-12-2026- Las barras de la oferta de Sigo+, oscuras también con el teléfono en modo claro -BarrasDeLaOferta.java-.
+        BarrasDeLaOferta.vigilar(getApplication());
+
         // Los plugins se registran ANTES de super.onCreate: despues el puente ya esta
         // armado y no los toma. Es el orden que pide Capacitor.
         registerPlugin(ArranquePlugin.class);
