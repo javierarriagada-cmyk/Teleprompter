@@ -33,7 +33,9 @@ export interface AvisoInfo {
   // -avisos de guardado, B, 22-12-2026- «VIDEO GUARDADO»: la toma -idToma- y la copia recién guardada en la galería -uri-.
   // Con esto el aviso sabe si el visor está abierto en ESA toma -va sobre el video- y qué comparte su botón. compartible
   // se decide al aparecer: con el visor cerrado y en la portada lleva Compartir -AvisoBreve, AvisoVideoGuardado-.
-  guardado?: { idToma: string | null; uri: string | null; compartible: boolean }
+  // -tres videos sin marca, 25-12-2026- quedan: cuántos videos sin marca de agua quedan -la segunda línea de «Video
+  // guardado»-; null o ausente, sin segunda línea. Antes: guardado?: { idToma: string | null; uri: string | null; compartible: boolean }
+  guardado?: { idToma: string | null; uri: string | null; compartible: boolean; quedan?: number | null }
   // Los 200 ms en que «Video guardado» se va -baja 12 y se apaga-. Los demás avisos se van de golpe, como siempre.
   saliendo?: boolean
   // Cuál aviso es: cambia con cada mostrarAviso. AvisoBreve lo usa de key para que un aviso nuevo empiece su entrada.
@@ -46,6 +48,13 @@ export const MS_SALE_VIDEO_GUARDADO = 200
 // avisos del propio Android -SnackbarHost de Material 3: SnackbarDuration.Short y Long-.
 export const MS_AVISO_CORTO = 4000
 export const MS_AVISO_LARGO = 10000
+// -tres videos sin marca, 25-12-2026- «Video guardado» con la cuenta de videos sin marca y sin botón: 6 s.
+export const MS_AVISO_CUENTA = 6000
+// Lo que dura «Video guardado»: 10 s si lleva botón -Compartir en la portada o «Ver Sigo+»-; 6 s con la cuenta y sin
+// botón; 4 s sin cuenta ni botón.
+export function msVideoGuardado(o: { conBoton: boolean; conCuenta: boolean }): number {
+  return o.conBoton ? MS_AVISO_LARGO : o.conCuenta ? MS_AVISO_CUENTA : MS_AVISO_CORTO
+}
 
 // El color de la acción del aviso, solo con variables que ya existen: --color-texto es el del texto del
 // aviso -AvisoBreve-, --aviso-accion el rojo de borrar.

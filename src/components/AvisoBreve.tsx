@@ -27,10 +27,14 @@ interface AvisoBreveProps {
   formaGuardado?: FormaVideoGuardado
   textoCompartirGuardado?: string
   alCompartirGuardado?: (guardado: NonNullable<AvisoInfo['guardado']>) => void
+  // -tres videos sin marca, 25-12-2026- «Ver Sigo+» de la píldora del último video sin marca.
+  alVerSigoGuardado?: () => void
 }
 
 // Antes: export function AvisoBreve({ avisoInfo, enLectura, cerrarAviso, columnaHorizontal = null, sobreDock = false }: AvisoBreveProps) {
-export function AvisoBreve({ avisoInfo, enLectura, cerrarAviso, columnaHorizontal = null, sobreDock = false, formaGuardado = 'comun', textoCompartirGuardado = '', alCompartirGuardado }: AvisoBreveProps) {
+// -tres videos sin marca, 25-12-2026- Con alVerSigoGuardado. Antes:
+// export function AvisoBreve({ avisoInfo, enLectura, cerrarAviso, columnaHorizontal = null, sobreDock = false, formaGuardado = 'comun', textoCompartirGuardado = '', alCompartirGuardado }: AvisoBreveProps) {
+export function AvisoBreve({ avisoInfo, enLectura, cerrarAviso, columnaHorizontal = null, sobreDock = false, formaGuardado = 'comun', textoCompartirGuardado = '', alCompartirGuardado, alVerSigoGuardado }: AvisoBreveProps) {
   const enRieles = enLectura && !!columnaHorizontal
   // -mejoras-claridad, 21-10-2026- EL AVISO CON ACCIÓN -«Guion borrado · Deshacer»- EN EL TELÉFONO DE PIE, FUERA DE LA LECTURA:
   // más arriba -encima de los botones y barras de abajo, como pone Material 3 sus avisos, y no pegado al
@@ -74,6 +78,12 @@ export function AvisoBreve({ avisoInfo, enLectura, cerrarAviso, columnaHorizonta
             cerrarAviso()
             if (alCompartirGuardado) alCompartirGuardado(guardado)
           }}
+          // -tres videos sin marca- La segunda línea y «Ver Sigo+»: al tocarlo se cierra el aviso y se abre la oferta.
+          quedan={avisoInfo.guardado.quedan ?? null}
+          onVerSigo={alVerSigoGuardado ? () => {
+            cerrarAviso()
+            alVerSigoGuardado()
+          } : undefined}
         />
       )}
       {/* Toast / Aviso Breve */}

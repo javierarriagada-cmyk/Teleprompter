@@ -3372,6 +3372,60 @@ button.btn-deformable.miniatura-banda:not(:active) {
 .aviso-video-guardado.con-accion .texto-video-guardado {
   margin-right: 16px;
 }
+/* -tres videos sin marca, 25-12-2026- LA SEGUNDA LÍNEA: cuántos videos sin marca de agua quedan -AvisoVideoGuardado-.
+   El título, igual que hoy -16 y peso 600-; debajo, a 2, la cuenta. Aire 12 arriba y abajo, 14 a la izquierda y 24 a la
+   derecha. Con botón -«Ver Sigo+» con el último, o Compartir en la portada-, 10, 8, 10 y 14, y si con letra grande no
+   caben texto y botón, el botón baja a su fila, a la derecha, a 10 del texto -.boton-abajo lo pone el componente al
+   medir-: el texto tiene un ancho mínimo, así nunca queda una palabra por renglón. Radio, canto, sombra, visto y
+   movimiento, los de hoy. Sin gap en flexbox: márgenes -WebView 81-. */
+.aviso-video-guardado .textos-video-guardado {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.aviso-video-guardado .cuenta-sin-marca {
+  margin-top: 2px;
+  font-size: var(--texto-label);
+  font-weight: 400;
+  line-height: 1.35;
+  color: #D5CDC8;
+}
+.aviso-video-guardado.con-cuenta {
+  padding: 12px 24px 12px 14px;
+}
+.aviso-video-guardado.con-cuenta.con-accion {
+  padding: 10px 8px 10px 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.aviso-video-guardado.con-cuenta.con-accion .textos-video-guardado {
+  flex: 1 1 0;
+  min-width: 6.5em;
+}
+.aviso-video-guardado.con-cuenta.con-accion .texto-video-guardado {
+  margin-right: 0;
+}
+.aviso-video-guardado.con-cuenta .btn-compartir-aviso-guardado {
+  margin-left: 12px;
+}
+.btn-ver-sigo-aviso-guardado {
+  flex-shrink: 0;
+  min-height: 48px;
+  margin-left: 12px;
+  padding: 0 20px;
+  border-radius: 24px;
+  border: 0;
+  background: #F4EEEA;
+  color: #1D1916;
+  font: inherit;
+  font-size: var(--texto-label);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aviso-video-guardado .boton-abajo {
+  margin-top: 10px;
+}
 .btn-compartir-aviso-guardado {
   flex-shrink: 0;
   min-height: 48px;

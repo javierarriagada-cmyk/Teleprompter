@@ -165,7 +165,8 @@ import type { FondoToma } from './lib/fondoToma'
 // -recuadro-arrastre- Antes: import { GUION_VACIO, sanitizarColores, sanitizarEngine, cargarAjustesGuardados, ajustarFuenteValida } from './app/ajustesIniciales'
 import { GUION_VACIO, sanitizarColores, sanitizarEngine, cargarAjustesGuardados, ajustarFuenteValida, corregirRecuadroEnCero } from './app/ajustesIniciales'
 // -avisos de guardado, B, 22-12-2026- Suma lo que dura «Video guardado». Antes: import { useAviso } from './hooks/useAviso'
-import { useAviso, MS_AVISO_CORTO, MS_AVISO_LARGO } from './hooks/useAviso'
+// -tres videos sin marca, 25-12-2026- MS_AVISO_CUENTA. Antes: import { useAviso, MS_AVISO_CORTO, MS_AVISO_LARGO } from './hooks/useAviso'
+import { useAviso, MS_AVISO_CORTO, MS_AVISO_LARGO, msVideoGuardado } from './hooks/useAviso'
 import { pasoRachaGuardado } from './lib/rachaGuardado'
 import { AvisoBreve } from './components/AvisoBreve'
 // -avisos de guardado, A, 22-12-2026- «Guardando la toma…», ahora en su propio componente.
@@ -3123,15 +3124,22 @@ export default function App({ motor, repoOverride }: AppProps) {
   // botón -Compartir ya está abajo-; con el visor cerrado y en la portada, 10 s y con Compartir; en cualquier otra
   // pantalla, o con otra toma abierta, 4 s sin botón. Todo se lee de referencias: llega desde el visor, que puede estar
   // cerrado y tener la flecha de un render viejo. Si llega otro aviso, lo reemplaza como siempre -useAviso-.
-  function avisarVideoGuardado() {
+  // -tres videos sin marca, 25-12-2026- Con la cuenta de videos sin marca -cuenta.quedan-, que va siempre. Lo que dura:
+  // 10 s si lleva botón -Compartir en la portada, o «Ver Sigo+» con el último y la pantalla de esa toma abierta-; 6 s
+  // con la cuenta y sin botón; 4 s sin cuenta ni botón. Antes:
+  // function avisarVideoGuardado() {
+  //   ...lo mismo, con duracionMs: compartible ? MS_AVISO_LARGO : MS_AVISO_CORTO, y guardado sin quedan
+  function avisarVideoGuardado(cuenta?: { quedan: number }) {
     const copia = ultimaCopiaGuardadaRef.current
     const abierta = grabacionAbiertaRef.current
     const enEsaToma = !!copia && !!abierta && abierta.id === copia.id
     const enPortada = !abierta && vistaRef.current === 'biblioteca' && !ajustesAbiertosRef.current
     const compartible = !enEsaToma && enPortada && !!copia
+    const quedan = cuenta ? cuenta.quedan : null
+    const conVerSigo = quedan === 0 && enEsaToma
     mostrarAviso(t('galeriaGuardada'), {
-      duracionMs: compartible ? MS_AVISO_LARGO : MS_AVISO_CORTO,
-      guardado: { idToma: copia ? copia.id : null, uri: copia ? copia.uri : null, compartible }
+      duracionMs: msVideoGuardado({ conBoton: compartible || conVerSigo, conCuenta: quedan !== null }),
+      guardado: { idToma: copia ? copia.id : null, uri: copia ? copia.uri : null, compartible, quedan }
     })
   }
   // Dónde va mientras está: se mira en cada render.
@@ -5504,7 +5512,8 @@ export default function App({ motor, repoOverride }: AppProps) {
             handleEmpezarDesdeListo()
           }}
           mostrarAviso={mostrarAviso}
-          onGuardadoEnGaleria={(ok, detalle) => {
+          // -tres videos sin marca- Con la cuenta de videos sin marca. Antes: onGuardadoEnGaleria={(ok, detalle) => {
+          onGuardadoEnGaleria={(ok, detalle, cuenta) => {
             if (ok) {
               hapticaToqueMedio()
               // -orden 2- detalle '' = guardó con marca: el aviso tocable lo pone el visor.
@@ -5513,7 +5522,8 @@ export default function App({ motor, repoOverride }: AppProps) {
               // if (detalle !== '') mostrarAviso(detalle || t('galeriaGuardada'))
               if (detalle !== '') {
                 const texto = detalle || t('galeriaGuardada')
-                if (texto === t('galeriaGuardada')) avisarVideoGuardado()
+                // -tres videos sin marca- Antes: if (texto === t('galeriaGuardada')) avisarVideoGuardado()
+                if (texto === t('galeriaGuardada')) avisarVideoGuardado(cuenta)
                 else mostrarAviso(texto)
               }
             } else {
@@ -5912,6 +5922,8 @@ export default function App({ motor, repoOverride }: AppProps) {
         formaGuardado={formaVideoGuardado()}
         textoCompartirGuardado={t('compartir')}
         alCompartirGuardado={(g) => { void compartirCopiaGuardada(g) }}
+        // -tres videos sin marca, 25-12-2026- «Ver Sigo+» del último video sin marca.
+        alVerSigoGuardado={() => { void abrirOferta('ultimoSinMarca') }}
       />
     </div>
   )
