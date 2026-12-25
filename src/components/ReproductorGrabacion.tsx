@@ -942,7 +942,9 @@ export default function ReproductorGrabacion({
   }, [datoFuera])
   React.useEffect(() => { if (guardada) setDatoFuera(false) }, [guardada])
   const recienGrabada = !guardada && !!cierre && cierre.palabras > 0 && (franja || lineaCierre)
-  const dato = recienGrabada
+  // En la columna -de lado, video horizontal- la frase no cabe y salía cortada, «0:06 · Sigo...»: ahí va solo la
+  // duración. Antes: const dato = recienGrabada
+  const dato = recienGrabada && m.forma !== 'columna'
     ? (cierre!.palabras === 1
       ? t('cierreDatoTomaUna', { duracion: formatoDuracion(duracionVisible(grabacion)) })
       : t('cierreDatoToma', { duracion: formatoDuracion(duracionVisible(grabacion)), n: cierre!.palabras }))
@@ -1048,6 +1050,8 @@ export default function ReproductorGrabacion({
     cambiarFiltro(tono)
   }
 
+  // La letra del sistema agranda la de esta pantalla hasta 1,3; más arriba no cabe en cajas de alto fijo.
+  const letraVisor = bordes.letra > LETRA_MAXIMA ? LETRA_MAXIMA / bordes.letra : 1
   const W = bordes.ancho
   const H = bordes.alto
   const b = bordes.usados
@@ -1826,7 +1830,7 @@ export default function ReproductorGrabacion({
       data-forma={m.forma}
       data-ver-completo={verCompleto ? 'si' : 'no'}
       className="pantalla-video"
-      style={{ position: 'fixed', left: 0, top: 0, width: '100%', height: '100%', zIndex: 400, overflow: 'hidden', background: '#141211' }}
+      style={{ position: 'fixed', left: 0, top: 0, width: '100%', height: '100%', zIndex: 400, overflow: 'hidden', background: '#141211', ['--pv-letra' as any]: letraVisor, ['--pv-renglon' as any]: 1 / (bordes.letra || 1) }}
     >
       {/* Los filtros SVG del video y de las muestras, montados mientras el video lleve filtro -toma sin guardar-. */}
       {!guardada && <FiltrosSvg tono={filtro.tono} intensidad={filtro.intensidad} />}
@@ -1871,6 +1875,8 @@ export default function ReproductorGrabacion({
 }
 
 // El nombre de cada estilo de subtítulo, en el idioma de la app.
+const LETRA_MAXIMA = 1.3
+
 const CLAVE_ESTILO: Record<EstiloSubtitulo, ClaveTexto> = {
   no: 'subtitulosNo',
   limpio: 'subtitulosLimpio',

@@ -4,6 +4,7 @@
 import { describe, test, expect } from 'vitest'
 import { medidasVisor, type Bordes, type Caja } from '../lib/medidasVisor'
 import { FIN_VERTICAL } from '../lib/dibujoSubtitulo'
+import { medidaExacta } from '../hooks/useBordesSeguros'
 
 // Los bordes de cada tamaño: arriba la barra de estado -de lado escondida-, abajo o a un lado la barra de tres botones.
 const TAMANOS: Array<{ ancho: number; alto: number; bordes: Bordes }> = [
@@ -83,5 +84,15 @@ describe('medidasVisor: la forma de cada caso', () => {
     const sin = medidasVisor({ ancho: 434, alto: 964, bordes: b, proporcion: null, guardada: false })
     const con = medidasVisor({ ancho: 434, alto: 964, bordes: b, proporcion: 9 / 16, guardada: false })
     expect(sin).toEqual(con)
+  })
+})
+
+describe('medidaExacta: el ancho sin redondear', () => {
+  test('completa el píxel que falta y no cree otra medida', () => {
+    expect(medidaExacta(433, 433.7778)).toBe(433.7778)
+    expect(medidaExacta(434, 434)).toBe(434)
+    // Con el teclado abierto o la página ampliada, y sin visualViewport: la de siempre.
+    expect(medidaExacta(964, 620.5)).toBe(964)
+    expect(medidaExacta(433, undefined)).toBe(433)
   })
 })

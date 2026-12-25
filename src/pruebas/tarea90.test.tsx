@@ -497,7 +497,8 @@ describe('Tarea 90: toques de 48 y rótulos de 12', () => {
         expect(medidasVisor({ ancho: w, alto: h, bordes: { arriba: 0, derecha: 0, abajo: 0, izquierda: 0 }, proporcion: a, guardada: false }).altoGuardar).toBeGreaterThanOrEqual(48)
       }
     }
-    expect(fuente('styles-pantalla-video.css')).toMatch(/\.pv-accion-nombre \{[^}]*font-size: var\(--texto-meta\);/)
+    // -24-12-2026- Con el tope de la letra grande. Antes: font-size: var\(--texto-meta\);
+    expect(fuente('styles-pantalla-video.css')).toMatch(/\.pv-accion-nombre \{[^}]*font-size: calc\(var\(--texto-meta\) \* var\(--pv-letra, 1\)\);/)
   })
 })
 

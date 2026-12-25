@@ -27,6 +27,8 @@ export interface LecturaBordes {
   dpr: number
   giro: number | null
   tipo: string
+  // -la pantalla del video, 24-12-2026- La escala de letra del sistema: 1 la normal, 2 la más grande.
+  letra: number
 }
 
 const CERO: Bordes = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0 }
@@ -40,6 +42,8 @@ function sondaEnv(): HTMLDivElement | null {
   sonda.setAttribute('aria-hidden', 'true')
   sonda.setAttribute('data-sonda', 'bordes-seguros')
   sonda.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none'
+  // La misma sonda dice la escala de letra: Android agranda este 100 igual que al resto de los textos.
+  sonda.style.fontSize = '100px'
   for (const [, css] of LADOS) sonda.style.setProperty(`padding-${css}`, `env(safe-area-inset-${css}, 0px)`)
   document.body.appendChild(sonda)
   return sonda
@@ -51,13 +55,23 @@ function px(v: string | null | undefined): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+// EL TAMAÑO SIN REDONDEAR -24-12-2026-. innerWidth e innerHeight vienen enteros y hacia abajo: en el moto g86 dan 433 de
+// 433,78, y quedaba una raya de 2 píxeles sin cubrir a la derecha del video. visualViewport trae el valor con decimales;
+// se usa solo si completa ese píxel -con el teclado abierto o la página ampliada dice otra cosa-.
+export function medidaExacta(entera: number, conDecimales: number | null | undefined): number {
+  return typeof conDecimales === 'number' && conDecimales > entera && conDecimales < entera + 1 ? conDecimales : entera
+}
+
 export function leerBordesSeguros(): LecturaBordes {
   const env: Bordes = { ...CERO }
   const capacitor: Bordes = { ...CERO }
   let envLeido = false
+  let letra = 1
   const s = sondaEnv()
   if (s && typeof getComputedStyle === 'function') {
     const cs = getComputedStyle(s)
+    const tamano = px(cs.fontSize)
+    if (tamano) letra = tamano / 100
     for (const [k, css] of LADOS) {
       const n = px(cs.getPropertyValue(`padding-${css}`))
       if (n !== null) {
@@ -87,18 +101,20 @@ export function leerBordesSeguros(): LecturaBordes {
     capacitor,
     usados: fuente === 'env' ? env : capacitor,
     fuente,
-    ancho: typeof window !== 'undefined' ? window.innerWidth : 0,
-    alto: typeof window !== 'undefined' ? window.innerHeight : 0,
+    // Antes: ancho: window.innerWidth, alto: window.innerHeight
+    ancho: typeof window !== 'undefined' ? medidaExacta(window.innerWidth, vv?.width) : 0,
+    alto: typeof window !== 'undefined' ? medidaExacta(window.innerHeight, vv?.height) : 0,
     visual: vv ? `${Math.round(vv.width)}x${Math.round(vv.height)}` : '-',
     dpr: typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
     giro: or && typeof or.angle === 'number' ? or.angle : typeof window !== 'undefined' && typeof (window as any).orientation === 'number' ? (window as any).orientation : null,
-    tipo: or && or.type ? String(or.type) : '-'
+    tipo: or && or.type ? String(or.type) : '-',
+    letra
   }
 }
 
 export function claveDeBordes(l: LecturaBordes): string {
   const b = (x: Bordes) => `${x.izquierda},${x.derecha},${x.arriba},${x.abajo}`
-  return `${b(l.env)}|${b(l.capacitor)}|${l.ancho}x${l.alto}|${l.giro}|${l.tipo}`
+  return `${b(l.env)}|${b(l.capacitor)}|${l.ancho}x${l.alto}|${l.giro}|${l.tipo}|${l.letra}`
 }
 
 export default function useBordesSeguros(activo: boolean, alCambiar?: (l: LecturaBordes, motivo: string) => void): LecturaBordes {
