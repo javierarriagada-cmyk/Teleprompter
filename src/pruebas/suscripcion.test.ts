@@ -149,6 +149,16 @@ describe('suscripcion: el estado sale de entitlements.active', () => {
     await esperar()
     expect(s.estadoSuscripcion()).toEqual({ tipo: 'conSuscripcion', vence: null, periodo: null, pedidoEn: '2026-10-01T00:00:00Z' })
   })
+  // -tres videos sin marca, 25-12-2026- isSandbox del derecho: se guarda si viene; ausente es compra real.
+  it('con isSandbox en el derecho, queda en el estado; sin él, no aparece', async () => {
+    const info = conDerecho(null, 'TRIAL') as any
+    info.entitlements.active[ID].isSandbox = true
+    sim.getCustomerInfo.mockResolvedValue({ customerInfo: info })
+    const s = await cargar()
+    s.vigilarSuscripcion()
+    await esperar()
+    expect(s.estadoSuscripcion()).toEqual({ tipo: 'conSuscripcion', vence: null, periodo: 'TRIAL', pedidoEn: '2026-10-01T00:00:00Z', isSandbox: true })
+  })
   it("sin ID_DERECHO activo, 'sinSuscripcion'", async () => {
     const s = await cargar()
     s.vigilarSuscripcion()

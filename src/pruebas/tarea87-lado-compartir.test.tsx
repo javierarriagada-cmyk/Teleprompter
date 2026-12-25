@@ -26,7 +26,15 @@ const m = vi.hoisted(() => ({
   avanzar: null as null | ((n: number) => void)
 }))
 // -orden 2- Con Sigo+ no hay marca: estas pruebas miran el camino de subtítulos quemados, no el de la marca.
-vi.mock('../lib/suscripcion', () => ({ tieneSuscripcion: () => true }))
+// -tres videos sin marca, 25-12-2026- El guardado lee además el estado de la suscripción -la espera de sinDatos- y se
+// suscribe a sus cambios -la pregunta de la marca-: el mock los da, con Sigo+. Antes:
+// vi.mock('../lib/suscripcion', () => ({ tieneSuscripcion: () => true }))
+vi.mock('../lib/suscripcion', () => ({
+  tieneSuscripcion: () => true,
+  estadoSuscripcion: () => ({ tipo: 'conSuscripcion', vence: null, periodo: 'NORMAL', pedidoEn: null }),
+  suscribirSuscripcion: () => () => {},
+  ofertaTraePruebaGratis: async () => null
+}))
 vi.mock('@capacitor/core', async (importOriginal) => {
   const actual: any = await importOriginal()
   return {

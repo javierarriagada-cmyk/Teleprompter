@@ -74,14 +74,15 @@ describe('analitica: cada evento con su nombre y solo sus parámetros', () => {
     const a = await cargar()
     await a.registrar('microfono_permiso', { concedido: 'no' })
     // -te-ayudo-a-empezar, 21-12-2026- Con origen. Antes: { tipo: 'grabacion', primera: 'si' }
-    await a.registrar('toma_terminada', { tipo: 'grabacion', primera: 'si', origen: 'plantilla' })
+    // -tres videos sin marca, 25-12-2026- Con duracion. Antes: { tipo: 'grabacion', primera: 'si', origen: 'plantilla' }
+    await a.registrar('toma_terminada', { tipo: 'grabacion', primera: 'si', origen: 'plantilla', duracion: 'de15a30' })
     await a.registrar('oferta_vista', { lugar: 'limiteLectura' })
     await a.registrar('oferta_resultado', { lugar: 'limiteLectura', resultado: 'CANCELLED' })
     await a.registrar('prueba_iniciada', { lugar: 'antesDeGrabar' })
     await a.registrar('compra_hecha', { lugar: 'inicial' })
     expect(sim.logEvent.mock.calls.map((c) => c[0])).toEqual([
       { name: 'microfono_permiso', params: { concedido: 'no' } },
-      { name: 'toma_terminada', params: { tipo: 'grabacion', primera: 'si', origen: 'plantilla' } },
+      { name: 'toma_terminada', params: { tipo: 'grabacion', primera: 'si', origen: 'plantilla', duracion: 'de15a30' } },
       { name: 'oferta_vista', params: { lugar: 'limiteLectura' } },
       { name: 'oferta_resultado', params: { lugar: 'limiteLectura', resultado: 'CANCELLED' } },
       { name: 'prueba_iniciada', params: { lugar: 'antesDeGrabar' } },
@@ -93,11 +94,12 @@ describe('analitica: cada evento con su nombre y solo sus parámetros', () => {
     const a = await cargar()
     const texto = 'si me vieras por dentro sabrías que no duermo nunca'
     // -te-ayudo-a-empezar, 21-12-2026- Con origen. Antes: { tipo: 'lectura', primera: 'no', guion: texto, oido: texto }
-    await a.registrar('toma_terminada', { tipo: 'lectura', primera: 'no', origen: 'otro', guion: texto, oido: texto } as any)
+    // -tres videos sin marca- Con duracion. Antes: { tipo: 'lectura', primera: 'no', origen: 'otro', guion: texto, oido: texto }
+    await a.registrar('toma_terminada', { tipo: 'lectura', primera: 'no', origen: 'otro', duracion: 'hasta15', guion: texto, oido: texto } as any)
     await a.registrar('oferta_vista', { lugar: texto } as any)
     await a.registrar('oferta_resultado', { lugar: 'ajustes', resultado: undefined } as any)
     expect(sim.logEvent).toHaveBeenCalledTimes(1)
-    expect(sim.logEvent).toHaveBeenCalledWith({ name: 'toma_terminada', params: { tipo: 'lectura', primera: 'no', origen: 'otro' } })
+    expect(sim.logEvent).toHaveBeenCalledWith({ name: 'toma_terminada', params: { tipo: 'lectura', primera: 'no', origen: 'otro', duracion: 'hasta15' } })
     const todo = JSON.stringify([sim.logEvent.mock.calls, (console.warn as any).mock.calls])
     expect(todo).not.toContain('vieras')
   })
@@ -113,15 +115,16 @@ describe('analitica: cada evento con su nombre y solo sus parámetros', () => {
 describe('analitica: las marcas de primera vez', () => {
   it("toma_terminada da primera 'si' una sola vez", async () => {
     const a = await cargar()
-    a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: false })
-    a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: true })
-    a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: false })
+    a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: false, duracionMs: 40_000 })
+    a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: true, duracionMs: 40_000 })
+    a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: false, duracionMs: 40_000 })
     await soltar()
     // -te-ayudo-a-empezar, 21-12-2026- Con origen 'otro': ninguna dice que salió de la ayuda. Antes, sin origen.
     expect(sim.logEvent.mock.calls.map((c) => c[0].params)).toEqual([
-      { tipo: 'lectura', primera: 'si', origen: 'otro' },
-      { tipo: 'grabacion', primera: 'no', origen: 'otro' },
-      { tipo: 'lectura', primera: 'no', origen: 'otro' }
+      // -tres videos sin marca- Con duracion: 40 s es de30a60.
+      { tipo: 'lectura', primera: 'si', origen: 'otro', duracion: 'de30a60' },
+      { tipo: 'grabacion', primera: 'no', origen: 'otro', duracion: 'de30a60' },
+      { tipo: 'lectura', primera: 'no', origen: 'otro', duracion: 'de30a60' }
     ])
     expect(localStorage.getItem(a.CLAVE_PRIMERA_TOMA)).toBe('1')
   })
@@ -134,8 +137,8 @@ describe('analitica: las marcas de primera vez', () => {
     expect(a.decidirTomaTerminada({ partio: true, cortaBorrada: true, conCamara: true })).toBeNull()
     // El corte por límite gratis llega a handleStop con la toma andando: cuenta.
     expect(a.decidirTomaTerminada({ partio: true, cortaBorrada: false, conCamara: true })).toBe('grabacion')
-    a.registrarTomaTerminada({ partio: false, cortaBorrada: false, conCamara: false })
-    a.registrarTomaTerminada({ partio: true, cortaBorrada: true, conCamara: true })
+    a.registrarTomaTerminada({ partio: false, cortaBorrada: false, conCamara: false, duracionMs: 40_000 })
+    a.registrarTomaTerminada({ partio: true, cortaBorrada: true, conCamara: true, duracionMs: 40_000 })
     await soltar()
     expect(sim.logEvent).not.toHaveBeenCalled()
     // La marca de primera queda para la primera toma que sí cuenta.
@@ -160,13 +163,13 @@ describe('analitica: te ayudo a empezar', () => {
     a.registrarAyudaIdea('producto')
     a.registrarAyudaLista('producto', true)
     a.registrarAyudaLista('historia', false)
-    a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: false, deLaAyuda: true })
+    a.registrarTomaTerminada({ partio: true, cortaBorrada: false, conCamara: false, deLaAyuda: true, duracionMs: 40_000 })
     await soltar()
     expect(sim.logEvent.mock.calls.map((c) => c[0])).toEqual([
       { name: 'ayuda_idea', params: { idea: 'producto' } },
       { name: 'ayuda_lista', params: { idea: 'producto', completa: 'si' } },
       { name: 'ayuda_lista', params: { idea: 'historia', completa: 'no' } },
-      { name: 'toma_terminada', params: { tipo: 'lectura', primera: 'si', origen: 'plantilla' } }
+      { name: 'toma_terminada', params: { tipo: 'lectura', primera: 'si', origen: 'plantilla', duracion: 'de30a60' } }
     ])
     sim.logEvent.mockClear()
     // Un valor ajeno anula el evento, y nunca sale el texto de la persona.
@@ -176,5 +179,60 @@ describe('analitica: te ayudo a empezar', () => {
     await a.registrar('ayuda_idea', { idea: 'clase', respuesta: 'Camila' } as any)
     expect(sim.logEvent.mock.calls.map((c) => c[0])).toEqual([{ name: 'ayuda_idea', params: { idea: 'clase' } }])
     expect(JSON.stringify([sim.logEvent.mock.calls, (console.warn as any).mock.calls])).not.toContain('Camila')
+  })
+})
+
+// -tres videos sin marca, 25-12-2026- Los eventos nuevos: cada uno con sus valores; uno fuera de la lista no sale.
+describe('analitica: tres videos sin marca', () => {
+  it('video_guardado, video_compartido y marca_pregunta salen con sus valores', async () => {
+    const a = await cargar()
+    a.registrarVideoGuardado({ conMarca: false, cuenta: '1', duracionMs: 15_000 })
+    a.registrarVideoGuardado({ conMarca: true, cuenta: 'despues', duracionMs: 15_001 })
+    a.registrarVideoGuardado({ conMarca: false, cuenta: 'sigomas', duracionMs: 200_000 })
+    a.registrarVideoCompartido('visor')
+    a.registrarVideoCompartido('aviso')
+    for (const accion of ['vista', 'probar', 'conMarca', 'cerrar'] as const) a.registrarMarcaPregunta(accion)
+    await soltar()
+    expect(sim.logEvent.mock.calls.map((c) => c[0])).toEqual([
+      { name: 'video_guardado', params: { marca: 'no', cuenta: '1', duracion: 'hasta15' } },
+      { name: 'video_guardado', params: { marca: 'si', cuenta: 'despues', duracion: 'hasta15' } },
+      { name: 'video_guardado', params: { marca: 'no', cuenta: 'sigomas', duracion: 'mas120' } },
+      { name: 'video_compartido', params: { lugar: 'visor' } },
+      { name: 'video_compartido', params: { lugar: 'aviso' } },
+      { name: 'marca_pregunta', params: { accion: 'vista' } },
+      { name: 'marca_pregunta', params: { accion: 'probar' } },
+      { name: 'marca_pregunta', params: { accion: 'conMarca' } },
+      { name: 'marca_pregunta', params: { accion: 'cerrar' } }
+    ])
+  })
+
+  it('los tramos de duración incluyen su tope', async () => {
+    const a = await cargar()
+    expect(a.duracionDe(0)).toBe('hasta15')
+    expect(a.duracionDe(15_000)).toBe('hasta15')
+    expect(a.duracionDe(15_999)).toBe('hasta15')
+    expect(a.duracionDe(16_000)).toBe('de15a30')
+    expect(a.duracionDe(30_000)).toBe('de15a30')
+    expect(a.duracionDe(31_000)).toBe('de30a60')
+    expect(a.duracionDe(60_000)).toBe('de30a60')
+    expect(a.duracionDe(61_000)).toBe('de60a120')
+    expect(a.duracionDe(120_000)).toBe('de60a120')
+    expect(a.duracionDe(121_000)).toBe('mas120')
+    expect(a.duracionDe(NaN)).toBe('hasta15')
+  })
+
+  it('un valor fuera de la lista, o uno que falta, anula el evento entero', async () => {
+    const a = await cargar()
+    await a.registrar('video_guardado', { marca: 'si', cuenta: '4', duracion: 'hasta15' } as any)
+    await a.registrar('video_guardado', { marca: 'si', cuenta: '1' } as any)
+    await a.registrar('video_compartido', { lugar: 'ajustes' } as any)
+    await a.registrar('video_compartido', { lugar: 'portada' } as any)
+    await a.registrar('marca_pregunta', { accion: 'visto' } as any)
+    await a.registrar('toma_terminada', { tipo: 'lectura', primera: 'no', origen: 'otro' } as any)
+    // El lugar de la oferta no pasa como lugar del compartir, ni el del compartir como lugar de la oferta.
+    await a.registrar('oferta_vista', { lugar: 'visor' } as any)
+    expect(sim.logEvent).not.toHaveBeenCalled()
+    await a.registrar('oferta_vista', { lugar: 'ultimoSinMarca' })
+    expect(sim.logEvent).toHaveBeenCalledWith({ name: 'oferta_vista', params: { lugar: 'ultimoSinMarca' } })
   })
 })

@@ -3,7 +3,10 @@
 import { describe, test, expect, beforeEach } from 'vitest'
 import {
   decidirCierre, marcasDeCierre, marcarCierreVisto, olvidarCierres, datosDelCierre, formatoDuracion,
-  decidirOfertaAlGuardarConMarca, reiniciarOfertaMarcaParaPruebas, CLAVE_CIERRE_PRIMERA_LECTURA
+  // -tres videos sin marca, 25-12-2026- decidirOfertaAlGuardarConMarca ya no existe: la oferta no se abre sola al guardar
+  // con marca. Lo que la reemplaza se prueba en videosSinMarca.test.ts. Antes, también:
+  // decidirOfertaAlGuardarConMarca, reiniciarOfertaMarcaParaPruebas,
+  CLAVE_CIERRE_PRIMERA_LECTURA
 } from '../lib/cierreToma'
 import { tokenizarGuion } from '../lib/tokensGuion'
 
@@ -71,19 +74,20 @@ describe('lo que dice el cierre', () => {
   })
 })
 
-describe('la oferta al guardar con marca de agua', () => {
-  beforeEach(() => reiniciarOfertaMarcaParaPruebas())
-
-  test('una vez por sesión, no en cada guardado', () => {
-    expect(decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: false })).toBe(true)
-    expect(decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: false })).toBe(false)
-    expect(decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: false })).toBe(false)
-  })
-
-  test('sin marca de agua o con suscripción, nunca', () => {
-    expect(decidirOfertaAlGuardarConMarca({ conMarca: false, conSuscripcion: false })).toBe(false)
-    expect(decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: true })).toBe(false)
-    // Y no gasta la de la sesión.
-    expect(decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: false })).toBe(true)
-  })
-})
+// -tres videos sin marca, 25-12-2026- La oferta ya no se abre sola al guardar con marca. Antes:
+// describe('la oferta al guardar con marca de agua', () => {
+//   beforeEach(() => reiniciarOfertaMarcaParaPruebas())
+//
+//   test('una vez por sesión, no en cada guardado', () => {
+//     expect(decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: false })).toBe(true)
+//     expect(decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: false })).toBe(false)
+//     expect(decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: false })).toBe(false)
+//   })
+//
+//   test('sin marca de agua o con suscripción, nunca', () => {
+//     expect(decidirOfertaAlGuardarConMarca({ conMarca: false, conSuscripcion: false })).toBe(false)
+//     expect(decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: true })).toBe(false)
+//     // Y no gasta la de la sesión.
+//     expect(decidirOfertaAlGuardarConMarca({ conMarca: true, conSuscripcion: false })).toBe(true)
+//   })
+// })

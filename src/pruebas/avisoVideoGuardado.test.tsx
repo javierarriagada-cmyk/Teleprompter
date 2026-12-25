@@ -248,3 +248,98 @@ describe('«Video guardado» a través de <App>', () => {
     expect(screen.getByText(es.galeriaNoSeGuardoPorque.replace('{detalle}', 'el codificador se cayó'))).not.toBeNull()
   }, 30_000)
 })
+
+// -tres videos sin marca, 25-12-2026- LA SEGUNDA LÍNEA Y «VER SIGO+». Directo sobre AvisoBreve: con la cuenta, sin ella,
+// el último con la pantalla abierta, y lo que dura. Solo lógica, nada de posición ni color.
+import { AvisoBreve } from '../components/AvisoBreve'
+import { textoCuentaSinMarca } from '../components/AvisoVideoGuardado'
+import { msVideoGuardado, MS_AVISO_CUENTA } from '../hooks/useAviso'
+import type { AvisoInfo } from '../hooks/useAviso'
+import { fijarIdioma } from '../lib/idioma'
+import { en } from '../textos/en'
+import { pt } from '../textos/pt'
+
+describe('«Video guardado» con la cuenta de videos sin marca', () => {
+  beforeEach(() => {
+    cleanup()
+    fijarIdioma('es')
+  })
+  const info = (quedan: number | null, compartible = false): AvisoInfo => ({
+    texto: es.galeriaGuardada,
+    guardado: { idToma: 't', uri: 'content://media/1', compartible, quedan },
+    serie: 1
+  })
+  function mostrar(i: AvisoInfo, forma: 'visor' | 'portada' | 'comun', alVerSigo = vi.fn(), cerrar = vi.fn()) {
+    render(<AvisoBreve avisoInfo={i} enLectura={false} cerrarAviso={cerrar} formaGuardado={forma} textoCompartirGuardado={es.compartir} alVerSigoGuardado={alVerSigo} />)
+    return { alVerSigo, cerrar }
+  }
+  const cuenta = () => screen.queryByTestId('cuenta-sin-marca')
+  const verSigo = () => screen.queryByTestId('btn-ver-sigo-aviso-guardado')
+
+  test('la segunda línea dice cuántos quedan, en los tres idiomas', () => {
+    expect(textoCuentaSinMarca(2)).toBe('Te quedan 2 videos sin marca de\u00a0agua')
+    expect(textoCuentaSinMarca(1)).toBe('Te queda 1 video sin marca de\u00a0agua')
+    expect(textoCuentaSinMarca(0)).toBe('Era el último sin marca de\u00a0agua')
+    expect(textoCuentaSinMarca(null)).toBeNull()
+    fijarIdioma('en')
+    expect(textoCuentaSinMarca(4)).toBe(en.quedanSinMarca.replace('{n}', '4'))
+    expect(textoCuentaSinMarca(1)).toBe('1 video left without a watermark')
+    expect(textoCuentaSinMarca(0)).toBe('Last one without a watermark')
+    fijarIdioma('pt')
+    expect(textoCuentaSinMarca(2)).toBe("Restam 2 vídeos sem marca\u00a0d'água")
+    expect(textoCuentaSinMarca(1)).toBe(pt.quedaUnoSinMarca)
+    expect(textoCuentaSinMarca(0)).toBe("Era o último sem marca\u00a0d'água")
+  })
+
+  test('con la cuenta y sin botón con la pantalla abierta; la píldora no recibe toques', () => {
+    mostrar(info(2), 'visor')
+    expect(cuenta()!.textContent).toBe('Te quedan 2 videos sin marca de\u00a0agua')
+    expect(verSigo()).toBeNull()
+    expect(screen.getByTestId('aviso-video-guardado').className).not.toContain('con-accion')
+  })
+
+  test('el último, con la pantalla abierta: «Ver Sigo+», que cierra el aviso y abre la oferta', () => {
+    const { alVerSigo, cerrar } = mostrar(info(0), 'visor')
+    expect(cuenta()!.textContent).toBe(es.ultimoSinMarca)
+    expect(verSigo()!.textContent).toBe(es.avisoLimiteVerSigoMas)
+    expect(screen.getByTestId('aviso-video-guardado').className).toContain('con-accion')
+    fireEvent.click(verSigo()!)
+    expect(cerrar).toHaveBeenCalledTimes(1)
+    expect(alVerSigo).toHaveBeenCalledTimes(1)
+  })
+
+  test('con la pantalla cerrada, en la portada, el botón sigue siendo Compartir, también en el último; en otra pantalla, sin botón; la cuenta va siempre', () => {
+    mostrar(info(0, true), 'portada')
+    expect(screen.queryByTestId('btn-compartir-aviso-guardado')).not.toBeNull()
+    expect(verSigo()).toBeNull()
+    expect(cuenta()).not.toBeNull()
+    cleanup()
+    mostrar(info(0), 'comun')
+    expect(screen.queryByTestId('btn-compartir-aviso-guardado')).toBeNull()
+    expect(verSigo()).toBeNull()
+    expect(cuenta()).not.toBeNull()
+  })
+
+  test('sin cuenta, la píldora como hoy', () => {
+    mostrar(info(null), 'visor')
+    expect(cuenta()).toBeNull()
+    expect(screen.getByTestId('aviso-video-guardado').textContent).toBe(es.galeriaGuardada)
+  })
+
+  test('se lee entero una sola vez, dentro de la región que ya existe', () => {
+    mostrar(info(0), 'visor')
+    const region = screen.getByTestId('region-aviso')
+    expect(region.contains(cuenta())).toBe(true)
+    expect(region.contains(verSigo())).toBe(true)
+    expect(document.querySelectorAll('[role="status"][data-testid="region-aviso"]').length).toBe(1)
+    expect(screen.getByTestId('aviso-video-guardado').querySelector('[role="status"]')).toBeNull()
+  })
+
+  test('lo que dura: 10 s con botón, 6 s con la cuenta y sin botón, 4 s sin nada', () => {
+    expect(msVideoGuardado({ conBoton: true, conCuenta: true })).toBe(MS_AVISO_LARGO)
+    expect(msVideoGuardado({ conBoton: true, conCuenta: false })).toBe(MS_AVISO_LARGO)
+    expect(msVideoGuardado({ conBoton: false, conCuenta: true })).toBe(MS_AVISO_CUENTA)
+    expect(MS_AVISO_CUENTA).toBe(6000)
+    expect(msVideoGuardado({ conBoton: false, conCuenta: false })).toBe(MS_AVISO_CORTO)
+  })
+})
