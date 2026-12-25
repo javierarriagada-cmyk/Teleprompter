@@ -74,7 +74,8 @@ import { tokenizarGuion } from '../../src/lib/tokensGuion'
 import { crearModelo } from '../../src/lib/modelo'
 import { crearMotorDelModelo } from '../../src/lib/motorModelo'
 import { palabrasDelDestacado } from '../../src/lib/destacado'
-import { armarSubtitulos } from '../../src/lib/subtitulos'
+// -web-1.9, 25-12-2026- conDestacadas: la palabra clave de Editorial. Antes: import { armarSubtitulos } from ...
+import { armarSubtitulos, conDestacadas } from '../../src/lib/subtitulos'
 
 // EL TEXTO DEL TELEFONO -el guion, cuantos parrafos se leen, la pausa de pensar y la toma-
 // esta en sitio/fuente/textos/<idioma>.js, "lectura". Los formatos son los del editor
@@ -410,10 +411,17 @@ export function armarLectura(raiz, { guion, parrafosLeidos, pausaDespuesDe, toma
 
   // Los subtitulos de la toma, cortados como los corta la aplicacion. Se publican ya cortados:
   // [desde, hasta, [[ [texto, desde, hasta], ... ], ...]].
-  const subtitulos = armarSubtitulos(registro).map((s) => [
-    Math.round(s.desdeMs), Math.round(s.hastaMs),
-    s.renglones.map((r) => r.map((w) => [w.texto, Math.round(w.desdeMs), Math.round(w.hastaMs)]))
-  ])
+  // -web-1.9, 25-12-2026- La palabra clave la elige la aplicacion -conDestacadas- y va marcada con un 1 al final
+  // de su lista: la pagina no repite esa regla. Va en la palabra y no en el subtitulo para que el subtitulo
+  // siga siendo [desde, hasta, renglones], que es lo que comprueba lecturaSitio.test.ts.
+  // Antes: armarSubtitulos(registro).map(...), y cada palabra [texto, desde, hasta].
+  const subtitulos = conDestacadas(armarSubtitulos(registro), registro).map((s) => {
+    let k = 0
+    return [
+      Math.round(s.desdeMs), Math.round(s.hastaMs),
+      s.renglones.map((r) => r.map((w) => [w.texto, Math.round(w.desdeMs), Math.round(w.hastaMs), ...(k++ === s.destacada ? [1] : [])]))
+    ]
+  })
 
   const pausa = (() => {
     const k = tokens.findIndex((t) => texto.substring(t.desdeChar, t.hastaChar) === pausaDespuesDe)

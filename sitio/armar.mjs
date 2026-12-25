@@ -724,10 +724,21 @@ const letras = [
   ['source-serif-4', 'source-serif-4-latin-400-normal.woff2'],
   ['source-serif-4', 'source-serif-4-latin-600-normal.woff2'],
   ['source-sans-3', 'source-sans-3-latin-400-normal.woff2'],
-  ['source-sans-3', 'source-sans-3-latin-600-normal.woff2']
+  ['source-sans-3', 'source-sans-3-latin-600-normal.woff2'],
+  // -web-1.9, 25-12-2026- La de los estilos Palabra y Luz de la demostracion.
+  ['source-sans-3', 'source-sans-3-latin-800-normal.woff2']
 ]
 for (const [paquete, archivo] of letras) {
   fs.copyFileSync(path.join(RAIZ, 'node_modules/@fontsource', paquete, 'files', archivo), path.join(PUBLICO, 'fuentes', archivo))
+}
+// -web-1.9, 25-12-2026- La palabra clave de Editorial va en la misma letra que lleva la app -public/fuentes-, con su
+// licencia, que sale de public/licencias.json: la pagina y la app no pueden decir dos cosas distintas.
+fs.copyFileSync(path.join(RAIZ, 'public/fuentes/NotoSerif-BoldItalic.ttf'), path.join(PUBLICO, 'fuentes/NotoSerif-BoldItalic.ttf'))
+{
+  const buscar = (o) => (Array.isArray(o) ? o : Object.values(o)).flatMap((x) => (x && typeof x === 'object' ? (x.nombre === 'Noto Serif Bold Italic' ? [x] : buscar(x)) : []))
+  const [noto] = buscar(JSON.parse(leer('public/licencias.json')))
+  if (!noto || !noto.texto) throw new Error('public/licencias.json ya no trae la licencia de Noto Serif Bold Italic.')
+  fs.writeFileSync(path.join(PUBLICO, 'fuentes', 'OFL-noto-serif.txt'), noto.texto)
 }
 // Las dos familias son SIL Open Font License: la licencia viaja con las letras.
 fs.copyFileSync(path.join(RAIZ, 'node_modules/@fontsource/source-serif-4/LICENSE'), path.join(PUBLICO, 'fuentes', 'OFL-source-serif-4.txt'))

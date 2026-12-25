@@ -61,7 +61,8 @@ export default {
     "planesPregunta": "Can I use Sigo for free in English and offline?",
     "planesSinConexion": "Yes. Connect to the internet the first time to download your language. After that, you can read your script in English offline. Sigo follows your voice on your phone, and you can use it without an account.",
     "planesEnlace": "What you get with Sigo Free",
-    "planesGratis": "With Sigo Free, each voice-following reading session, including in the floating window, and each recording in Sigo has a time limit. Videos saved from Sigo have a watermark. You can see the current limits in the app, and they may change.",
+    // -25-12-2026, la 1.9, con el sí de Javier- Antes: «Videos saved from Sigo have a watermark.».
+    "planesGratis": "With Sigo Free, each voice-following reading session, including in the floating window, and each recording in Sigo has a time limit. Your first 3 videos are saved without a watermark; later ones have one. You can see the current limits in the app, and they may change.",
     "planesPlus": "With Sigo+, you can read with voice following and record in Sigo with no time limit, and save your videos without a watermark.",
     "planesTerminos": "See the terms for Sigo and Sigo+",
     // Única mención de la plataforma: cuando salga la versión para iPhone se cambia aquí
@@ -136,12 +137,14 @@ export default {
     seguir: 'Play the animation',
     gratis: 'Start for free.',
     gratis1: 'No account, no subscription.',
-    gratis2: 'Read with your voice and record, with a time limit per session and a watermark. The app shows the current limits, which may change.',
+    // -25-12-2026, la 1.9, con el sí de Javier- Antes: «with a time limit per session and a watermark. The app».
+    gratis2: 'Read with your voice and record, with a time limit per session. Your first 3 videos have no watermark. The app shows the current limits, which may change.',
     gratis3: 'At fixed speed and without the camera, you read with no time&nbsp;limit.',
     plus: 'With Sigo+, no limits.',
     plus1: 'Read with your voice and record with no time&nbsp;limit.',
     plus2: 'Your videos are saved without a&nbsp;watermark.',
-    plus3: 'Monthly and yearly plans. Terms are shown before you&nbsp;subscribe.',
+    // -25-12-2026, la 1.9, con el sí de Javier- Antes: «plus3: 'Monthly and yearly plans. Terms are shown before you&nbsp;subscribe.'».
+    plus3: 'Monthly and yearly plans, or a one-time payment. Terms are shown before you&nbsp;buy.',
     guionesTexto: 'Write, paste text or import .txt, .md and .docx files. To back them up and recover them on another phone, sign in with&nbsp;Google.'
   },
   idioma: 'en',
@@ -208,7 +211,9 @@ export default {
   // opens. Antes: bajada: 'Works without internet. Your voice never leaves your phone.'
   e6: { capitulo: 'Offline', titular: 'No signal? No problem.', bajada: 'The voice for your language downloads on its own the first time you open Sigo. After that it works offline, and your voice never leaves your phone.' },
 
-  estilos: { amarillo: 'Yellow', rojo: 'Red', formal: 'Formal' },
+  // -web-1.9, 25-12-2026- Tres de los siete estilos de la app 1.9, con sus nombres de src/textos/en.ts. Antes:
+  // estilos: { amarillo: 'Yellow', rojo: 'Red', formal: 'Formal' },
+  estilos: { palabra: 'Word', luz: 'Glow', editorial: 'Editorial' },
 
   tarjetas: {
     espera: 'You paused: the text waits',
@@ -268,7 +273,9 @@ export default {
       // -analytics-embudo, 30-11-2026, decisión de Javier- Sigo ahora usa Firebase Analytics -el embudo y el ID de publicidad para Google Ads-; el <small> ya no puede decir que el ID no identifica un dispositivo junto al ID de publicidad. Antes -hasta el 30-11-2026-: 'Sigo does not use Firebase Analytics. It uses Firebase Remote Config to fetch the free version’s time limits.<small>Firebase receives a Firebase installation ID (FID) to choose which configuration values to return to Sigo. The ID identifies an installation; by itself, it does not identify a person or a physical device. <a href="https://firebase.google.com/support/privacy">More about Firebase privacy</a>.</small>'
       // -consentimiento-ue, 01-12-2026, decisión de Javier- La frase de Firebase se parte en dos, suma los anuncios personalizados y el permiso en Europa, como en es.js. Antes: 'Firebase receives an app instance ID and your phone’s advertising ID, and Google Ads uses them to measure Sigo’s ads.'
       // -revisión del 188, 01-12-2026, frase aprobada por Javier- Vuelve «o de usar tus datos para anuncios» de la orden y se nombra la fila. Antes: 'before measuring, and you can change your answer at any time in Settings, under About Sigo.'
-      'Sigo uses Firebase Analytics to understand how the app is used: whether it is opened, whether microphone access is granted, whether a reading or a recording is finished, and whether Sigo+ is viewed or purchased. Analytics also records some technical and usage data on its own: your phone model, the Android and app versions, your approximate country, time spent in the app, and purchases made on Google Play. Firebase receives an app instance ID and your phone’s advertising ID. Google Ads uses them to measure Sigo’s ads and to show personalized Sigo ads to people who have already used it. If you are in the European Economic Area, the United Kingdom or Switzerland, Sigo asks for your permission before measuring or using your data for ads, and you can change your answer at any time in Settings, under About Sigo, “Privacy and ads”. Only the advertising ID can be reset or deleted, in Android settings. Firebase never receives your voice, audio, scripts or videos. Sigo also uses Firebase Remote Config to fetch the free version’s time limits.<small>Analytics creates the app instance ID on your phone, and it changes if you reinstall Sigo or clear its data. Remote Config uses a different one, the Firebase installation ID (FID), to choose which configuration values to return to Sigo. Neither contains your name or email. The advertising ID, on the other hand, identifies your phone to advertising services until you reset or delete it. <a href="https://firebase.google.com/support/privacy">More about Firebase privacy</a>.</small>',
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «whether a reading or a recording is finished, and whether».
+      // -web-1.9, 25-12-2026- Antes: also uses Firebase Remote Config to fetch the free version’s time limits.
+      'Sigo uses Firebase Analytics to understand how the app is used: whether it is opened, whether microphone access is granted, whether a reading or a recording is finished, whether a video is saved or shared, with its approximate length and whether it has a watermark, and whether Sigo+ is viewed or purchased. Analytics also records some technical and usage data on its own: your phone model, the Android and app versions, your approximate country, time spent in the app, and purchases made on Google Play. Firebase receives an app instance ID and your phone’s advertising ID. Google Ads uses them to measure Sigo’s ads and to show personalized Sigo ads to people who have already used it. If you are in the European Economic Area, the United Kingdom or Switzerland, Sigo asks for your permission before measuring or using your data for ads, and you can change your answer at any time in Settings, under About Sigo, “Privacy and ads”. Only the advertising ID can be reset or deleted, in Android settings. Firebase never receives your voice, audio, scripts or videos. Sigo also uses Firebase Remote Config to fetch the free version’s settings, such as time limits and how many videos are saved without a watermark.<small>Analytics creates the app instance ID on your phone, and it changes if you reinstall Sigo or clear its data. Remote Config uses a different one, the Firebase installation ID (FID), to choose which configuration values to return to Sigo. Neither contains your name or email. The advertising ID, on the other hand, identifies your phone to advertising services until you reset or delete it. <a href="https://firebase.google.com/support/privacy">More about Firebase privacy</a>.</small>',
       // -sitio-cuenta, 20-10-2026- Ya no es cierto: hay cuenta, opcional. Antes: 'Sigo has no accounts.',
       'Signing in with Google is optional.<small>Sigo works fully without an account.</small>',
       // -sitio-cuenta, 20-10-2026- El inicio de sesión y la copia de seguridad -órdenes A y B-.
@@ -288,14 +295,21 @@ export default {
   terminos: {
     titulo: 'Terms of Use',
     // -publicado el 26-10-2026, con el sí de Javier- Antes: vigencia: 'Effective &#123;&#123;FECHA&#125;&#125;',
-    vigencia: 'Effective October 26, 2026',
+    // -25-12-2026, la 1.9, con el sí de Javier- Antes: «vigencia: 'Effective October 26, 2026'».
+    vigencia: 'Effective December 25, 2026',
     secciones: [
       { titulo: 'Who provides Sigo', parrafos: ['Sigo is an Android teleprompter that follows your voice. Sigo Teleprompter is a service by J. Arriagada, an independent developer in Chile.', 'Contact: <a href="mailto:hello@sigoteleprompter.com">hello@sigoteleprompter.com</a>.'] },
-      { titulo: 'Using Sigo for free', parrafos: ['The free version limits voice-guided reading and recording time. Videos have a watermark. <small>Current limits appear in the app and may change.</small>'] },
-      { titulo: 'Sigo+', parrafos: ['Sigo+ removes time limits on reading and recording and lets you save videos without a watermark. Monthly and yearly plans are available. You pay the price and taxes Google Play shows for your country.'] },
-      { titulo: 'Billing', parrafos: ['Google Play charges your Google account; Sigo does not receive or see your card details. Your subscription renews automatically until canceled: monthly or yearly, depending on your plan.'] },
-      { titulo: '7-day free trial', parrafos: ['Google Play offers 7 days free on both plans to new customers who have not had that subscription. Play checks eligibility and asks for a payment method. Cancel before the 7 days end and you will not pay; otherwise, recurring billing starts at the price and frequency shown at purchase.'] },
-      { titulo: 'Canceling', parrafos: ['Cancel in Google Play → Subscriptions, or in Sigo: Settings → “Sigo+ active · Manage”. This stops renewal. Sigo+ remains available until the paid period ends, unless Google Play says otherwise. Uninstalling does not cancel.'] },
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «Videos have a watermark.».
+      { titulo: 'Using Sigo for free', parrafos: ['The free version limits voice-guided reading and recording time. The first 3 videos are saved without a watermark; later ones have one. <small>Current limits appear in the app and may change.</small>'] },
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «Monthly and yearly plans are available. You pay».
+      { titulo: 'Sigo+', parrafos: ['Sigo+ removes time limits on reading and recording and lets you save videos without a watermark. There are monthly and yearly plans, and a one-time payment. You pay the price and taxes Google Play shows for your country.'] },
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «monthly or yearly, depending on your plan.'] },».
+      { titulo: 'Billing', parrafos: ['Google Play charges your Google account; Sigo does not receive or see your card details. Your subscription renews automatically until canceled: monthly or yearly, depending on your plan. The one-time payment is charged once and does not renew.'] },
+      { titulo: 'Sigo+ for life', parrafos: ['With the one-time payment, Sigo+ does not expire: it is yours for as long as Sigo is available. It stays in your Google Play account and you can recover it on another Android phone with “Restore purchases”. It has no free trial. An existing subscription is not canceled automatically: cancel it in Google Play.'] },
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «7 days free on both plans to».
+      { titulo: '7-day free trial', parrafos: ['Google Play offers 7 days free on the monthly and yearly plans to new customers who have not had that subscription. Play checks eligibility and asks for a payment method. Cancel before the 7 days end and you will not pay; otherwise, recurring billing starts at the price and frequency shown at purchase.'] },
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «Settings → “Sigo+ active · Manage”».
+      { titulo: 'Canceling', parrafos: ['Cancel in Google Play → Subscriptions, or in Sigo: Settings → Sigo+ → Manage subscription. This stops renewal. Sigo+ remains available until the paid period ends, unless Google Play says otherwise. Uninstalling does not cancel.'] },
       { titulo: 'Refunds', parrafos: ['Request a Google Play refund under its policies, which depend on country, date and purchase. <a href="https://support.google.com/googleplay/answer/15574908">Read the policies</a>. If a charge fails or Sigo+ does not activate, email <a href="mailto:hello@sigoteleprompter.com">hello@sigoteleprompter.com</a>.'] },
       { titulo: 'Price changes', parrafos: ['Google Play manages notices and consent under your country’s rules. If you do not accept an increase when asked, you can cancel. <a href="https://support.google.com/googleplay/android-developer/answer/12154973">Price change rules</a>.'] },
       { titulo: 'Your scripts and videos', parrafos: ['Your scripts and videos are yours. Sigo does not claim or reuse them. You are responsible for their content and for having the rights to use it.'] },
@@ -331,7 +345,8 @@ export default {
         alt: "Sigo’s script in a floating window over the phone’s camera app, with recording controls visible",
       },
       { titulo: 'Gesture control', parrafos: ['In the camera panel, turn on Gesture control. It only works with the front camera. The palm pauses or resumes. To resume, lower your hand and show it again: it counts down 3 seconds. While paused, the V ends the take.'], captura: '[CAPTURA: camera panel, Gesture control row turned on]' },
-      { titulo: 'Captions and filter', parrafos: ['They are chosen in the viewer, when the take ends, before saving. Each take starts with no captions. Once saved, they cannot be added. What you see is what gets saved.'], captura: '[CAPTURA: viewer of an unsaved take, with Captions and Filter visible]' },
+      // -web-1.9, 25-12-2026- Antes: titulo: 'Captions and filter'
+      { titulo: 'Captions and filters', parrafos: ['They are chosen in the viewer, when the take ends, before saving. Each take starts with no captions. Once saved, they cannot be added. What you see is what gets saved.'], captura: '[CAPTURA: viewer of an unsaved take, with Captions and Filter visible]' },
       // -ayuda-album, 04-11-2026- Ver textos/es.js. Antes:
       // { titulo: 'Save and share', parrafos: ['Save puts it in the gallery, in Movies. Save and share opens the share menu. Repeat records again. Delete asks for confirmation.'], captura: '[CAPTURA: viewer, row with Save, Save and share, Repeat and Delete]' },
       { titulo: 'Save and share', parrafos: ['Save puts it in the gallery, in the Sigo album. Save and share opens the share menu. Repeat records again. Delete asks for confirmation.'], captura: '[CAPTURA: viewer, row with Save, Save and share, Repeat and Delete]' },
@@ -382,7 +397,8 @@ export default {
     sinLaApp: 'Without the app: write to us at <a href="mailto:hello@sigoteleprompter.com">hello@sigoteleprompter.com</a> from the email of your Google account, with the subject "Delete my Sigo account". We delete your account and the backup of your scripts as soon as possible, within 7 days at most, and let you know when it\'s done.',
     queSeBorra: 'What gets deleted: your Sigo account (your email, your name, the link to your profile photo and the account identifier) and the whole backup of your scripts. We don\'t keep copies.',
     // -borrar-cuenta-suscripcion, 31-10-2026- Same key as es.js. Antes: (did not exist).
-    avisoSuscripcion: 'If you have Sigo+, deleting your account doesn\'t cancel your subscription. Cancel it in <a href="https://play.google.com/store/account/subscriptions">Google Play</a> to stop paying. We also delete your purchase record at RevenueCat; Google keeps its own.'
+    // -web-1.9, 25-12-2026- Antes: We also delete your purchase record at RevenueCat; Google keeps its own.'
+    avisoSuscripcion: 'If you have Sigo+, deleting your account doesn\'t cancel your subscription. Cancel it in <a href="https://play.google.com/store/account/subscriptions">Google Play</a> to stop paying. If you made the one-time payment, your purchase stays in your Google Play account and you can restore it. We also delete your purchase record at RevenueCat; Google keeps its own.'
   },
 
   // THE SCRIPT ON THE PHONE. La misma idea que el de espanol y los mismos formatos. El

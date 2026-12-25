@@ -23,6 +23,8 @@
 @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fuentes/source-serif-4-latin-600-normal.woff2) format("woff2"); }
 @font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fuentes/source-sans-3-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fuentes/source-sans-3-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 800; font-display: swap; src: url(/fuentes/source-sans-3-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Noto Serif"; font-style: italic; font-weight: 700; font-display: swap; src: url(/fuentes/NotoSerif-BoldItalic.ttf) format("truetype"); }
 :root {
   color-scheme: dark;
   --hondo: #0B0A09;
@@ -597,13 +599,13 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #111;
-  background: #FFD200;
+  color: #17110B;
+  background: #F2B866;
   transform: translateX(-50%);
   transition: background-color 250ms, color 250ms, transform 250ms;
 }
-.video-estilo[data-estilo="rojo"] { background: #E5322D; color: #fff; }
-.video-estilo[data-estilo="formal"] { background: rgba(0, 0, 0, 0.74); color: #fff; }
+.video-estilo[data-estilo="luz"] { background: #FFF; box-shadow: 0 0 22px rgba(255, 226, 173, 0.75); }
+.video-estilo[data-estilo="editorial"] { background: rgba(0, 0, 0, 0.74); color: #FFDF9E; }
 .video-estilo.cambio { transform: translateX(-50%) scale(1.12); }
 .capa-subtitulos {
   position: absolute;
@@ -612,17 +614,30 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  font-family: Roboto, "Source Sans 3", system-ui, sans-serif;
-  font-size: 40px;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 23px;
 }
-.subtitulo { margin: 0 7% 130px; text-align: center; line-height: 1.22; }
+.subtitulo { position: relative; isolation: isolate; margin: 0 7% 130px; text-align: center; line-height: 1.22; }
 .subtitulo-renglon { display: block; }
-.capa-subtitulos[data-estilo="amarillo"] .sp,
-.capa-subtitulos[data-estilo="rojo"] .sp { font-weight: 700; color: #FFF; text-shadow: 0 0 0.12em #000, 0.05em 0.05em 0 #000, -0.05em 0.05em 0 #000, 0.05em -0.05em 0 #000, -0.05em -0.05em 0 #000, 0 4px 14px rgba(0, 0, 0, 0.6); }
-.capa-subtitulos[data-estilo="amarillo"] .sp:not([data-estado="por-decir"]) { color: #FFD200; }
-.capa-subtitulos[data-estilo="rojo"] .sp[data-estado="diciendose"] { background: #E5322D; border-radius: 0.14em; padding: 0 0.1em; text-shadow: none; }
-.capa-subtitulos[data-estilo="formal"] .subtitulo-renglon { width: fit-content; margin: 0 auto 0.12em; padding: 0.08em 0.4em; background: rgba(0, 0, 0, 0.74); border-radius: 0.12em; }
-.capa-subtitulos[data-estilo="formal"] .sp { font-weight: 400; color: #FFF; }
+.subtitulo-renglon { line-height: 1.25; white-space: nowrap; animation: subtitulo-entra 110ms linear; }
+.sp { position: relative; display: inline-block; color: #FFF; text-shadow: 0 0.054em 0.277em rgba(0, 0, 0, 0.72); }
+.capa-subtitulos[data-estilo="palabra"] .subtitulo-renglon { font-size: 1.3em; font-weight: 800; word-spacing: 0.1em; }
+.capa-subtitulos[data-estilo="palabra"] .sp[data-actual] { color: #17110B; text-shadow: none; transition: color 40ms linear 40ms, text-shadow 40ms linear 40ms; }
+.capa-subtitulos[data-estilo="palabra"] .sp[data-actual]::before { content: ""; position: absolute; z-index: -1; inset: -0.025em -0.231em; border-radius: 0.285em; background: #F2B866; transform-origin: 0 50%; }
+.capa-subtitulos[data-estilo="palabra"] .sp[data-actual="desliza"]::before { animation: pastilla-desliza 110ms cubic-bezier(0.33, 1, 0.68, 1); }
+.capa-subtitulos[data-estilo="palabra"] .sp[data-actual="aparece"]::before { animation: subtitulo-entra 110ms linear; }
+.capa-subtitulos[data-estilo="luz"] .subtitulo-renglon { font-size: 1.33em; font-weight: 800; }
+.capa-subtitulos[data-estilo="luz"] .sp { text-shadow: 0 0 0.549em rgba(255, 226, 173, 0), 0 0.053em 0.271em rgba(0, 0, 0, 0.72); transition: opacity 140ms linear, text-shadow 140ms linear; }
+.capa-subtitulos[data-estilo="luz"] .sp[data-estado="por-decir"] { opacity: 0.5; }
+.capa-subtitulos[data-estilo="luz"] .sp[data-estado="diciendose"] { text-shadow: 0 0 0.549em rgba(255, 226, 173, 0.55), 0 0.053em 0.271em rgba(0, 0, 0, 0.72); }
+.capa-subtitulos[data-estilo="editorial"] .subtitulo-renglon { font-size: 1.1em; font-weight: 600; }
+.capa-subtitulos[data-estilo="editorial"] .sp { transition: opacity 170ms linear, transform 170ms cubic-bezier(0.33, 1, 0.68, 1); }
+.capa-subtitulos[data-estilo="editorial"] .sp[data-estado="por-decir"] { opacity: 0; transform: translateY(0.18em); }
+.capa-subtitulos[data-estilo="editorial"] .clave { font: italic 700 1.636em/1.25 "Noto Serif", Georgia, serif; color: #FFDF9E; text-shadow: 0 0.039em 0.2em rgba(0, 0, 0, 0.72); }
+.capa-subtitulos[data-estilo="editorial"] .clave[data-estado="por-decir"] { transform: translateY(0.26em); }
+@keyframes subtitulo-entra { from { opacity: 0; } }
+@keyframes pastilla-desliza { from { transform: translateX(var(--de-x)) scaleX(var(--de-ancho)); } }
+@media (prefers-reduced-motion: reduce) { .subtitulo-renglon, .sp, .sp::before { animation: none !important; transition: none !important; } }
 .video-controles {
   position: absolute;
   z-index: 3;
@@ -1735,20 +1750,22 @@ footer.pie {
 </header>
 <main class="texto">
   <h1>Termos de uso</h1>
-  <p><small>Em vigor desde 26 de outubro de 2026</small></p>
+  <p><small>Em vigor desde 25 de dezembro de 2026</small></p>
   <h2>Quem oferece o Sigo</h2>
   <p>O Sigo é um teleprompter para Android que acompanha a sua voz. Sigo Teleprompter é um serviço de J. Arriagada, desenvolvedor independente no Chile.</p>
   <p>Contato: <a href="mailto:hola@sigoteleprompter.com">hola@sigoteleprompter.com</a>.</p>
   <h2>Usar o Sigo grátis</h2>
-  <p>A versão grátis limita o tempo de leitura com a voz e de gravação. Os vídeos têm marca-d’água. <small>Os limites atuais aparecem no app e podem mudar.</small></p>
+  <p>A versão grátis limita o tempo de leitura com a voz e de gravação. Os 3 primeiros vídeos são salvos sem marca-d’água e os seguintes levam a marca. <small>Os limites atuais aparecem no app e podem mudar.</small></p>
   <h2>Sigo+</h2>
-  <p>O Sigo+ tira os limites de tempo para ler e gravar e permite salvar vídeos sem marca-d’água. Há planos mensal e anual. Você paga o preço e os impostos que o Google Play mostra para seu país.</p>
+  <p>O Sigo+ tira os limites de tempo para ler e gravar e permite salvar vídeos sem marca-d’água. Há planos mensal e anual, e um pagamento único. Você paga o preço e os impostos que o Google Play mostra para seu país.</p>
   <h2>Cobrança</h2>
-  <p>O Google Play cobra pela sua conta do Google; o Sigo não recebe nem vê os dados do cartão. A assinatura renova automaticamente até você cancelar: todo mês ou ano, conforme o plano.</p>
+  <p>O Google Play cobra pela sua conta do Google; o Sigo não recebe nem vê os dados do cartão. A assinatura renova automaticamente até você cancelar: todo mês ou ano, conforme o plano. O pagamento único é cobrado uma só vez e não se renova.</p>
+  <h2>Sigo+ para sempre</h2>
+  <p>Com o pagamento único, o Sigo+ não vence: é seu enquanto o Sigo estiver disponível. Ele fica na sua conta do Google Play e você o recupera em outro celular Android com “Restaurar compras”. Não tem teste grátis. Uma assinatura existente não é cancelada sozinha: cancele no Google Play.</p>
   <h2>Teste grátis de 7 dias</h2>
-  <p>O Google Play oferece 7 dias grátis nos dois planos a novos clientes que nunca tiveram aquela assinatura. A plataforma verifica se você tem direito e pede uma forma de pagamento. Cancele antes do fim dos 7 dias e não pagará; caso contrário, começa a cobrança recorrente pelo preço e frequência mostrados na compra.</p>
+  <p>O Google Play oferece 7 dias grátis nos planos mensal e anual a novos clientes que nunca tiveram aquela assinatura. A plataforma verifica se você tem direito e pede uma forma de pagamento. Cancele antes do fim dos 7 dias e não pagará; caso contrário, começa a cobrança recorrente pelo preço e frequência mostrados na compra.</p>
   <h2>Cancelar</h2>
-  <p>Cancele no Google Play → Assinaturas ou no Sigo: Configurações → “Sigo+ ativo · Gerenciar”. Isso evita a renovação. O Sigo+ fica ativo até o fim do período pago, salvo indicação diferente do Google Play. Desinstalar não cancela.</p>
+  <p>Cancele no Google Play → Assinaturas ou no Sigo: Configurações → Sigo+ → Gerenciar assinatura. Isso evita a renovação. O Sigo+ fica ativo até o fim do período pago, salvo indicação diferente do Google Play. Desinstalar não cancela.</p>
   <h2>Reembolsos</h2>
   <p>Peça reembolso ao Google Play conforme políticas que dependem do país, da data e da compra. <a href="https://support.google.com/googleplay/answer/15574908">Consulte as políticas</a>. Se houver erro na cobrança ou o Sigo+ não ativar, escreva para <a href="mailto:hola@sigoteleprompter.com">hola@sigoteleprompter.com</a>.</p>
   <h2>Mudanças de preço</h2>

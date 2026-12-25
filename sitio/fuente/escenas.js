@@ -40,7 +40,11 @@ const LENTE = [99, 99.5]
 // marco con el guion todavia a la vista. Antes: const VIDEO = [3.45, 5.1]
 const VIDEO = [3.9, 5.1]
 // Antes: ['rojo', 4.15], ['formal', 4.7]: la escena entra un poco despues.
-const ESTILOS = [['amarillo', 3.4], ['rojo', 4.35], ['formal', 4.75]]
+// -web-1.9, 25-12-2026- Tres de los siete estilos de la 1.9: los que se mueven palabra por palabra.
+// Antes: const ESTILOS = [['amarillo', 3.4], ['rojo', 4.35], ['formal', 4.75]]
+const ESTILOS = [['palabra', 3.4], ['luz', 4.35], ['editorial', 4.75]]
+// Palabra y Luz se adelantan 50 ms a la voz, como en la app -PASTILLA_ANTES_MS y LUZ_ANTES_MS-.
+const ANTES_MS = { palabra: 50, luz: 50, editorial: 0 }
 // Antes: Sin internet: las cuatro barras se apagan de a una, despues el wifi, despues el avion.
 const SIN_INTERNET = 99
 const SENAL = [99, 99.1, 99.2, 99.3]
@@ -551,13 +555,39 @@ export function iniciarEscenas(datos) {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
   }
 
+  let palabrasSub = []
+  let actualSub = -1
   function ponerSubtitulo(t) {
     const s = datos.subtitulos.find((x) => t >= x[0] && t < x[1])
-    let html = ''
-    if (s) {
-      html = s[2].map((r) => `<span class="subtitulo-renglon">${r.map(([w, a, b]) => `<span class="sp" data-estado="${t >= b ? 'dicha' : t >= a ? 'diciendose' : 'por-decir'}">${w}</span>`).join(' ')}</span>`).join('')
+    // -web-1.9, 25-12-2026- El HTML se arma una vez por subtitulo y despues solo cambia el estado de cada palabra:
+    // los estilos de la 1.9 se mueven -la pastilla se desliza, la luz sube-, y rehacer el HTML en cada palabra
+    // cortaba el movimiento. Antes: data-estado iba dentro del HTML, y el HTML se rehacia en cada cambio.
+    if (cambia('sub', s ? `sub${s[0]}` : 'nada')) {
+      subEl.innerHTML = s ? s[2].map((r) => `<span class="subtitulo-renglon">${r.map(([w, , , clave]) => `<span class="sp${clave ? ' clave' : ''}">${w}</span>`).join(' ')}</span>`).join('') : ''
+      palabrasSub = s ? s[2].flat().map(([, a, b], i) => ({ el: subEl.querySelectorAll('.sp')[i], a, b })) : []
+      actualSub = -1
     }
-    if (cambia('sub', html)) subEl.innerHTML = html
+    const antes = ANTES_MS[capaSub.dataset.estilo] || 0
+    let actual = -1
+    palabrasSub.forEach((w, i) => {
+      const estado = t >= w.b ? 'dicha' : t >= w.a - antes ? 'diciendose' : 'por-decir'
+      if (estado !== 'por-decir') actual = i
+      if (w.el.dataset.estado !== estado) w.el.dataset.estado = estado
+    })
+    if (actual !== actualSub) {
+      // La pastilla de Palabra queda en la ultima palabra dicha hasta la siguiente, como en la app, y parte desde
+      // donde estaba la anterior si es el mismo renglon; si no, aparece en su lugar.
+      const de = palabrasSub[actualSub] && palabrasSub[actualSub].el
+      const a = palabrasSub[actual] && palabrasSub[actual].el
+      if (de) delete de.dataset.actual
+      if (a) {
+        const mismo = de && de.parentNode === a.parentNode
+        a.style.setProperty('--de-x', mismo ? `${de.offsetLeft - a.offsetLeft}px` : '0px')
+        a.style.setProperty('--de-ancho', mismo ? (de.offsetWidth / a.offsetWidth).toFixed(3) : '1')
+        a.dataset.actual = mismo ? 'desliza' : 'aparece'
+      }
+      actualSub = actual
+    }
     barraVideo.style.width = `${Math.min(100, (100 * Math.max(0, t)) / relojE5.hasta)}%`
     const tt = reloj2texto(t)
     if (cambia('tiempoVideo', tt)) tiempoVideo.textContent = tt

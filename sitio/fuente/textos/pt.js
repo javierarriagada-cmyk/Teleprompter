@@ -73,7 +73,8 @@ export default {
     "planesPregunta": "Posso usar o Sigo grátis em português e sem internet?",
     "planesSinConexion": "Sim. Na primeira vez, você precisa de conexão para baixar o idioma. Depois, pode ler o roteiro em português sem internet. O Sigo acompanha sua voz no próprio celular, e você pode usar o app sem criar uma conta.",
     "planesEnlace": "O que está incluído no Sigo grátis",
-    "planesGratis": "No Sigo grátis, cada leitura com acompanhamento de voz, inclusive na janela flutuante, e cada gravação feita no Sigo têm um limite de tempo. Os vídeos salvos pelo Sigo têm marca d’água. Confira no app os limites atuais, que podem mudar.",
+    // -25-12-2026, la 1.9, con el sí de Javier- Antes: «Os vídeos salvos pelo Sigo têm marca d’água.».
+    "planesGratis": "No Sigo grátis, cada leitura com acompanhamento de voz, inclusive na janela flutuante, e cada gravação feita no Sigo têm um limite de tempo. Seus 3 primeiros vídeos são salvos sem marca d’água; os seguintes levam a marca. Confira no app os limites atuais, que podem mudar.",
     "planesPlus": "Com o Sigo+, você pode ler com acompanhamento de voz e gravar no Sigo sem limite de tempo, além de salvar seus vídeos sem marca d’água.",
     "planesTerminos": "Consulte os termos do Sigo e do Sigo+",
     // Única mención de la plataforma: cuando salga la versión para iPhone se cambia aquí
@@ -149,12 +150,14 @@ export default {
     seguir: 'Retomar a animação',
     gratis: 'Comece grátis.',
     gratis1: 'Sem conta e sem assinatura.',
-    gratis2: 'Você lê com a sua voz e grava, com limite de tempo por sessão e marca d’água. No app você vê os limites atuais, que podem mudar.',
+    // -25-12-2026, la 1.9, con el sí de Javier- Antes: «com limite de tempo por sessão e marca d’água. No app».
+    gratis2: 'Você lê com a sua voz e grava, com limite de tempo por sessão. Seus 3 primeiros vídeos saem sem marca d’água. No app você vê os limites atuais, que podem mudar.',
     gratis3: 'Com velocidade fixa e sem câmera, você lê sem limite de&nbsp;tempo.',
     plus: 'Com o Sigo+, sem limites.',
     plus1: 'Você lê com a sua voz e grava sem limite de&nbsp;tempo.',
     plus2: 'Seus vídeos são salvos sem marca&nbsp;d’água.',
-    plus3: 'Planos mensal e anual. As condições aparecem antes da&nbsp;contratação.',
+    // -25-12-2026, la 1.9, con el sí de Javier- Antes: «plus3: 'Planos mensal e anual. As».
+    plus3: 'Planos mensal e anual, ou um pagamento único. As condições aparecem antes da&nbsp;contratação.',
     guionesTexto: 'Escreva, cole um texto ou importe arquivos .txt, .md e .docx. Para fazer backup e recuperá-los em outro celular, entre com o&nbsp;Google.'
   },
   idioma: 'pt',
@@ -221,7 +224,9 @@ export default {
   e6: { capitulo: 'Sem internet', titular: 'Sem internet.', bajada: 'A voz do seu idioma é baixada sozinha na primeira vez que você abre o Sigo. Depois funciona sem internet, e a sua voz não sai do celular.' },
 
   // Los tres estilos de subtítulos de la app, con los nombres del glosario.
-  estilos: { amarillo: 'Amarelo', rojo: 'Vermelho', formal: 'Formal' },
+  // -web-1.9, 25-12-2026- Tres de los siete estilos de la app 1.9, con sus nombres de src/textos/pt.ts. Antes:
+  // estilos: { amarillo: 'Amarelo', rojo: 'Vermelho', formal: 'Formal' },
+  estilos: { palabra: 'Palavra', luz: 'Luz', editorial: 'Editorial' },
 
   tarjetas: {
     espera: 'Você parou: o texto espera',
@@ -278,7 +283,9 @@ export default {
       // -analytics-embudo, 30-11-2026, decisión de Javier- Sigo ahora usa Firebase Analytics -el embudo y el ID de publicidad para Google Ads-; el <small> ya no puede decir que el ID no identifica un dispositivo junto al ID de publicidad. Antes -hasta el 30-11-2026-: 'O Sigo não usa o Firebase Analytics. Usa o Firebase Remote Config para receber os limites de tempo da versão grátis.<small>O Firebase recebe um ID de instalação (FID) para escolher quais valores de configuração enviar ao Sigo. O ID identifica uma instalação e, por si só, não identifica uma pessoa nem um aparelho físico. <a href="https://firebase.google.com/support/privacy">Saiba mais sobre privacidade no Firebase</a>.</small>'
       // -consentimiento-ue, 01-12-2026, decisión de Javier- La frase de Firebase se parte en dos, suma los anuncios personalizados y el permiso en Europa, como en es.js. «nas Configurações», con artículo, como en el aviso de la app -pt.ts-. Antes: 'O Firebase recebe um ID de instância do app e o ID de publicidade do celular, e o Google Ads os usa para medir os anúncios do Sigo.'
       // -revisión del 188, 01-12-2026, frase aprobada por Javier- Vuelve «o de usar tus datos para anuncios» de la orden y se nombra la fila. Antes: 'antes de medir, e você pode mudar sua resposta quando quiser nas Configurações, em Sobre o Sigo.'
-      'O Sigo usa o Firebase Analytics para entender como o app é usado: se é aberto, se a permissão do microfone é concedida, se uma leitura ou gravação é concluída e se o Sigo+ é visto ou contratado. O Analytics também registra por conta própria dados técnicos e de uso: o modelo do celular, as versões do Android e do app, o país aproximado, o tempo de uso e as compras feitas no Google Play. O Firebase recebe um ID de instância do app e o ID de publicidade do celular. O Google Ads os usa para medir os anúncios do Sigo e para mostrar anúncios personalizados do Sigo a quem já o usou. Se você está no Espaço Econômico Europeu, no Reino Unido ou na Suíça, o Sigo pede sua permissão antes de medir ou de usar seus dados para anúncios, e você pode mudar sua resposta quando quiser nas Configurações, em Sobre o Sigo, “Privacidade e anúncios”. Só o ID de publicidade pode ser redefinido ou excluído, nas configurações do Android. O Firebase nunca recebe sua voz, o áudio, seus roteiros nem seus vídeos. O Sigo também usa o Firebase Remote Config para receber os limites de tempo da versão grátis.<small>O ID de instância é criado pelo Analytics no seu celular e muda se você reinstalar o Sigo ou apagar os dados dele. O Remote Config usa outro, o ID de instalação (FID), para escolher quais valores de configuração enviar ao Sigo. Nenhum dos dois contém seu nome ou seu e-mail. Já o ID de publicidade identifica seu celular para os serviços de publicidade até que você o redefina ou exclua. <a href="https://firebase.google.com/support/privacy">Saiba mais sobre privacidade no Firebase</a>.</small>',
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «se uma leitura ou gravação é concluída e se».
+      // -web-1.9, 25-12-2026- Antes: também usa o Firebase Remote Config para receber os limites de tempo da versão grátis.
+      'O Sigo usa o Firebase Analytics para entender como o app é usado: se é aberto, se a permissão do microfone é concedida, se uma leitura ou gravação é concluída, se um vídeo é salvo ou compartilhado, com a duração aproximada e se leva marca-d’água, e se o Sigo+ é visto ou contratado. O Analytics também registra por conta própria dados técnicos e de uso: o modelo do celular, as versões do Android e do app, o país aproximado, o tempo de uso e as compras feitas no Google Play. O Firebase recebe um ID de instância do app e o ID de publicidade do celular. O Google Ads os usa para medir os anúncios do Sigo e para mostrar anúncios personalizados do Sigo a quem já o usou. Se você está no Espaço Econômico Europeu, no Reino Unido ou na Suíça, o Sigo pede sua permissão antes de medir ou de usar seus dados para anúncios, e você pode mudar sua resposta quando quiser nas Configurações, em Sobre o Sigo, “Privacidade e anúncios”. Só o ID de publicidade pode ser redefinido ou excluído, nas configurações do Android. O Firebase nunca recebe sua voz, o áudio, seus roteiros nem seus vídeos. O Sigo também usa o Firebase Remote Config para receber a configuração da versão grátis, como os limites de tempo e quantos vídeos são salvos sem marca-d’água.<small>O ID de instância é criado pelo Analytics no seu celular e muda se você reinstalar o Sigo ou apagar os dados dele. O Remote Config usa outro, o ID de instalação (FID), para escolher quais valores de configuração enviar ao Sigo. Nenhum dos dois contém seu nome ou seu e-mail. Já o ID de publicidade identifica seu celular para os serviços de publicidade até que você o redefina ou exclua. <a href="https://firebase.google.com/support/privacy">Saiba mais sobre privacidade no Firebase</a>.</small>',
       'Entrar com o Google é opcional.<small>O Sigo funciona por completo sem conta.</small>',
       'Se você entrar com o Google, o Sigo recebe seu e-mail, seu nome e um identificador da conta.<small>O Firebase também guarda o link da sua foto de perfil do Google, que o Sigo não usa nem mostra.</small>',
       'O backup dos seus roteiros fica no Firebase, do Google, na região de Santiago do Chile.<small>Seus roteiros viajam criptografados, e nenhuma outra conta pode lê-los.</small>',
@@ -296,14 +303,21 @@ export default {
   terminos: {
     titulo: 'Termos de uso',
     // -publicado el 26-10-2026, con el sí de Javier- Antes: vigencia: 'Em vigor desde &#123;&#123;FECHA&#125;&#125;',
-    vigencia: 'Em vigor desde 26 de outubro de 2026',
+    // -25-12-2026, la 1.9, con el sí de Javier- Antes: «vigencia: 'Em vigor desde 26 de outubro de 2026'».
+    vigencia: 'Em vigor desde 25 de dezembro de 2026',
     secciones: [
       { titulo: 'Quem oferece o Sigo', parrafos: ['O Sigo é um teleprompter para Android que acompanha a sua voz. Sigo Teleprompter é um serviço de J. Arriagada, desenvolvedor independente no Chile.', 'Contato: <a href="mailto:hola@sigoteleprompter.com">hola@sigoteleprompter.com</a>.'] },
-      { titulo: 'Usar o Sigo grátis', parrafos: ['A versão grátis limita o tempo de leitura com a voz e de gravação. Os vídeos têm marca-d’água. <small>Os limites atuais aparecem no app e podem mudar.</small>'] },
-      { titulo: 'Sigo+', parrafos: ['O Sigo+ tira os limites de tempo para ler e gravar e permite salvar vídeos sem marca-d’água. Há planos mensal e anual. Você paga o preço e os impostos que o Google Play mostra para seu país.'] },
-      { titulo: 'Cobrança', parrafos: ['O Google Play cobra pela sua conta do Google; o Sigo não recebe nem vê os dados do cartão. A assinatura renova automaticamente até você cancelar: todo mês ou ano, conforme o plano.'] },
-      { titulo: 'Teste grátis de 7 dias', parrafos: ['O Google Play oferece 7 dias grátis nos dois planos a novos clientes que nunca tiveram aquela assinatura. A plataforma verifica se você tem direito e pede uma forma de pagamento. Cancele antes do fim dos 7 dias e não pagará; caso contrário, começa a cobrança recorrente pelo preço e frequência mostrados na compra.'] },
-      { titulo: 'Cancelar', parrafos: ['Cancele no Google Play → Assinaturas ou no Sigo: Configurações → “Sigo+ ativo · Gerenciar”. Isso evita a renovação. O Sigo+ fica ativo até o fim do período pago, salvo indicação diferente do Google Play. Desinstalar não cancela.'] },
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «Os vídeos têm marca-d’água.».
+      { titulo: 'Usar o Sigo grátis', parrafos: ['A versão grátis limita o tempo de leitura com a voz e de gravação. Os 3 primeiros vídeos são salvos sem marca-d’água e os seguintes levam a marca. <small>Os limites atuais aparecem no app e podem mudar.</small>'] },
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «Há planos mensal e anual. Você paga».
+      { titulo: 'Sigo+', parrafos: ['O Sigo+ tira os limites de tempo para ler e gravar e permite salvar vídeos sem marca-d’água. Há planos mensal e anual, e um pagamento único. Você paga o preço e os impostos que o Google Play mostra para seu país.'] },
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «todo mês ou ano, conforme o plano.'] },».
+      { titulo: 'Cobrança', parrafos: ['O Google Play cobra pela sua conta do Google; o Sigo não recebe nem vê os dados do cartão. A assinatura renova automaticamente até você cancelar: todo mês ou ano, conforme o plano. O pagamento único é cobrado uma só vez e não se renova.'] },
+      { titulo: 'Sigo+ para sempre', parrafos: ['Com o pagamento único, o Sigo+ não vence: é seu enquanto o Sigo estiver disponível. Ele fica na sua conta do Google Play e você o recupera em outro celular Android com “Restaurar compras”. Não tem teste grátis. Uma assinatura existente não é cancelada sozinha: cancele no Google Play.'] },
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «7 dias grátis nos dois planos a».
+      { titulo: 'Teste grátis de 7 dias', parrafos: ['O Google Play oferece 7 dias grátis nos planos mensal e anual a novos clientes que nunca tiveram aquela assinatura. A plataforma verifica se você tem direito e pede uma forma de pagamento. Cancele antes do fim dos 7 dias e não pagará; caso contrário, começa a cobrança recorrente pelo preço e frequência mostrados na compra.'] },
+      // -25-12-2026, la 1.9, con el sí de Javier- Antes: «Configurações → “Sigo+ ativo · Gerenciar”».
+      { titulo: 'Cancelar', parrafos: ['Cancele no Google Play → Assinaturas ou no Sigo: Configurações → Sigo+ → Gerenciar assinatura. Isso evita a renovação. O Sigo+ fica ativo até o fim do período pago, salvo indicação diferente do Google Play. Desinstalar não cancela.'] },
       { titulo: 'Reembolsos', parrafos: ['Peça reembolso ao Google Play conforme políticas que dependem do país, da data e da compra. <a href="https://support.google.com/googleplay/answer/15574908">Consulte as políticas</a>. Se houver erro na cobrança ou o Sigo+ não ativar, escreva para <a href="mailto:hola@sigoteleprompter.com">hola@sigoteleprompter.com</a>.'] },
       { titulo: 'Mudanças de preço', parrafos: ['O Google Play gerencia avisos e consentimento conforme as regras do seu país. Se você não aceitar um aumento quando solicitado, pode cancelar. <a href="https://support.google.com/googleplay/android-developer/answer/12154973">Regras de mudança de preço</a>.'] },
       { titulo: 'Seus roteiros e vídeos', parrafos: ['Seus roteiros e vídeos são seus. O Sigo não reivindica nem reutiliza seu conteúdo. Você responde por ele e por ter os direitos necessários.'] },
@@ -336,7 +350,8 @@ export default {
         alt: "Roteiro do Sigo em uma janela flutuante sobre o app de câmera do celular, com os controles de gravação visíveis",
       },
       { titulo: 'Controle por gestos', parrafos: ['No painel da câmera, ative o Controle por gestos. Só funciona com a câmera frontal. A palma pausa ou continua. Para continuar, abaixe a mão e mostre de novo: ela conta 3 segundos. Em pausa, o V encerra o take.'], captura: '[CAPTURA: painel da câmera, linha Controle por gestos ativada]' },
-      { titulo: 'Legendas e filtro', parrafos: ['Você escolhe no visualizador, ao terminar o take, antes de salvar. Cada take começa sem legendas. Depois de salvo, não dá mais para colocar. O que você vê é o que fica salvo.'], captura: '[CAPTURA: visualizador de um take sem salvar, com Legendas e Filtro à vista]' },
+      // -web-1.9, 25-12-2026- Antes: titulo: 'Legendas e filtro'
+      { titulo: 'Legendas e filtros', parrafos: ['Você escolhe no visualizador, ao terminar o take, antes de salvar. Cada take começa sem legendas. Depois de salvo, não dá mais para colocar. O que você vê é o que fica salvo.'], captura: '[CAPTURA: visualizador de um take sem salvar, com Legendas e Filtro à vista]' },
       // -ayuda-album, 04-11-2026- Ver textos/es.js. Antes:
       // { titulo: 'Salvar e compartilhar', parrafos: ['Salvar deixa o take na galeria, em Filmes. Salvar e compartilhar abre o menu de compartilhar. Refazer grava de novo. Excluir pede confirmação.'], captura: '[CAPTURA: visualizador, linha com Salvar, Salvar e compartilhar, Refazer e Excluir]' },
       { titulo: 'Salvar e compartilhar', parrafos: ['Salvar deixa o take na galeria, no álbum Sigo. Salvar e compartilhar abre o menu de compartilhar. Refazer grava de novo. Excluir pede confirmação.'], captura: '[CAPTURA: visualizador, linha com Salvar, Salvar e compartilhar, Refazer e Excluir]' },
@@ -383,7 +398,8 @@ export default {
     sinLaApp: 'Sem o app: escreva para <a href="mailto:hola@sigoteleprompter.com">hola@sigoteleprompter.com</a> a partir do e-mail da sua conta do Google, com o assunto «Excluir minha conta do Sigo». Excluímos sua conta e o backup dos seus roteiros o quanto antes, em no máximo 7 dias, e avisamos você quando estiver feito.',
     queSeBorra: 'O que é excluído: sua conta do Sigo (seu e-mail, seu nome, o link da sua foto de perfil e o identificador da conta) e todo o backup dos seus roteiros. Não guardamos cópias.',
     // -borrar-cuenta-suscripcion, 31-10-2026- Mesma chave que es.js. Antes: (não existia).
-    avisoSuscripcion: 'Se você tem o Sigo+, excluir sua conta não cancela a assinatura. Cancele no <a href="https://play.google.com/store/account/subscriptions">Google Play</a> para parar de pagar. Também excluímos seu registro de compras na RevenueCat; o Google mantém o dele.'
+    // -web-1.9, 25-12-2026- Antes: Também excluímos seu registro de compras na RevenueCat; o Google mantém o dele.'
+    avisoSuscripcion: 'Se você tem o Sigo+, excluir sua conta não cancela a assinatura. Cancele no <a href="https://play.google.com/store/account/subscriptions">Google Play</a> para parar de pagar. Se você fez o pagamento único, sua compra fica na sua conta do Google Play e você pode restaurá-la. Também excluímos seu registro de compras na RevenueCat; o Google mantém o dele.'
   },
 
   // EL GUION DEL TELÉFONO -sitio/fuente/lectura.js-, escrito en portugués con los mismos formatos
