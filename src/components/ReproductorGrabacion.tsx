@@ -687,6 +687,9 @@ export default function ReproductorGrabacion({
     }
     fijarPregunta({ ...actual, esperando: false, porConfirmar: actual.porConfirmar || r === 'porConfirmar' })
     if (r === 'fallo') mostrarAviso?.(t('ofertaNoAbrio'), { duracionMs: 4000 })
+    // -Sigo+ para siempre, 25-12-2026- La oferta se abrió y no se completó -un pago puede quedar pendiente-: igual que un
+    // fallo, la pregunta sigue y deja guardar con marca, con su propio aviso, 6 s.
+    if (r === 'noCompletada') mostrarAviso?.(t('ofertaNoCompletada'), { duracionMs: 6000 })
     if (r === 'porConfirmar') {
       anotarPorConfirmar()
       mostrarAviso?.(t('marcaPorConfirmar'), { duracionMs: 4000 })

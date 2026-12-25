@@ -149,7 +149,10 @@ async function presentarOferta(lugar: LugarOferta): Promise<OfertaPresentada> {
           return
         }
         const prueba = e.tipo === 'conSuscripcion' && e.periodo === 'TRIAL'
-        void registrar(prueba ? 'prueba_iniciada' : 'compra_hecha', { lugar })
+        // -Sigo+ para siempre, 25-12-2026- compra_hecha suma el plan, del estado: mensual, anual, para_siempre u otro.
+        // prueba_iniciada no cambia. Antes: void registrar(prueba ? 'prueba_iniciada' : 'compra_hecha', { lugar })
+        if (prueba) void registrar('prueba_iniciada', { lugar })
+        else void registrar('compra_hecha', { lugar, plan: e.tipo === 'conSuscripcion' && e.plan ? e.plan : 'otro' })
       })
       .catch(avisar)
     // Antes: return true
@@ -176,10 +179,14 @@ export async function abrirOferta(lugar: LugarOferta): Promise<boolean> {
 //   después de PURCHASED o RESTORED.
 // - 'porConfirmar': PURCHASED o RESTORED sin el derecho en ese plazo.
 // - 'cerrada': CANCELLED.
-// - 'fallo': ERROR, NOT_PRESENTED, sin plugin, sin configurar o una excepción.
+// - 'fallo': NOT_PRESENTED, sin plugin, sin configurar o una excepción.
+// - 'noCompletada': la oferta SÍ se presentó y volvió con ERROR. Un pago que se confirma después -un pago pendiente-
+//   puede volver así: Sigo+ llega solo cuando se confirma -addCustomerInfoUpdateListener, suscripcion.ts-.
+//   -Sigo+ para siempre, 25-12-2026- Antes, ERROR era 'fallo': «Revisa tu conexión», falso para quien acaba de pagar.
 // La espera del derecho es aparte de anunciarCompra -que da false al tiro con RESTORED- y no deja bienvenida: la
 // bienvenida sigue saliendo solo donde sale hoy.
-export type ResultadoConOferta = 'activo' | 'cerrada' | 'fallo' | 'porConfirmar'
+// -Sigo+ para siempre- Y 'noCompletada'. Antes: export type ResultadoConOferta = 'activo' | 'cerrada' | 'fallo' | 'porConfirmar'
+export type ResultadoConOferta = 'activo' | 'cerrada' | 'fallo' | 'porConfirmar' | 'noCompletada'
 export async function abrirOfertaConResultado(lugar: LugarOferta, plazoMs: number = PLAZO_DERECHO_MS): Promise<ResultadoConOferta> {
   const r = await presentarOferta(lugar)
   if (tieneSuscripcion()) return 'activo'
@@ -193,6 +200,11 @@ export async function abrirOfertaConResultado(lugar: LugarOferta, plazoMs: numbe
     return llego ? 'activo' : 'porConfirmar'
   }
   if (r.resultado === 'CANCELLED') return 'cerrada'
+  // -Sigo+ para siempre, 25-12-2026- Se presentó y volvió con ERROR: no se completó -puede estar pendiente-.
+  if (r.resultado === 'ERROR') {
+    console.warn('[oferta]', 'la oferta volvió con ERROR: no se completó')
+    return 'noCompletada'
+  }
   console.warn('[oferta]', `la oferta volvió con ${String(r.resultado)}: fallo`)
   return 'fallo'
 }

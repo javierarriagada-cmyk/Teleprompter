@@ -25,10 +25,33 @@ export type EstadoSuscripcion =
   // -tres videos sin marca, 25-12-2026- isSandbox: RevenueCat marca así una compra de prueba -de la tienda de prueba-.
   // Opcional: ausente cuenta como compra real. Con true no se mide prueba_iniciada ni compra_hecha -oferta.ts-. Antes:
   // | { tipo: 'conSuscripcion'; vence: string | null; periodo: string | null; pedidoEn: string | null }
-  | { tipo: 'conSuscripcion'; vence: string | null; periodo: string | null; pedidoEn: string | null; isSandbox?: boolean }
+  // -Sigo+ para siempre, 25-12-2026- plan: qué compró -sin vencimiento, para_siempre; con vencimiento, mensual o anual
+  // según el plan del derecho; otro si no se reconoce-. seCobra: customerInfo trae alguna suscripción viva -el caso de
+  // quien tiene una suscripción y además el pago único-. Opcionales: lo de hoy no cambia. Antes:
+  // | { tipo: 'conSuscripcion'; vence: string | null; periodo: string | null; pedidoEn: string | null; isSandbox?: boolean }
+  | { tipo: 'conSuscripcion'; vence: string | null; periodo: string | null; pedidoEn: string | null; isSandbox?: boolean; plan?: PlanSigoMas; seCobra?: boolean }
 
 // EL ESTADO, para useSyncExternalStore -como estadoCuenta y suscribirCuenta en cuenta.ts-.
 // 'sinDatos' mientras RevenueCat no responde.
+// -Sigo+ para siempre, 25-12-2026- Los planes, en una lista cerrada -también la de compra_hecha, analitica.ts-.
+export type PlanSigoMas = 'mensual' | 'anual' | 'para_siempre' | 'otro'
+// El plan del derecho -productPlanIdentifier: en Android, el plan base de la suscripción- que cuenta como mensual o
+// anual. Cualquier otro, 'otro', con un aviso.
+const PLANES_CON_VENCIMIENTO: Record<string, 'mensual' | 'anual'> = { mensual: 'mensual', anual: 'anual' }
+export function planDelDerecho(vence: string | null, planDelProducto: string | null | undefined): PlanSigoMas {
+  if (!vence) return 'para_siempre'
+  const plan = typeof planDelProducto === 'string' ? PLANES_CON_VENCIMIENTO[planDelProducto] : undefined
+  if (plan) return plan
+  console.warn('[suscripcion]', `plan del derecho no reconocido: ${String(planDelProducto)}`)
+  return 'otro'
+}
+// SIGO+ PARA SIEMPRE: con el derecho, sin vencimiento y sin una suscripción que se siga cobrando. Todo lo que cambia en
+// pantalla para quien compró para siempre se decide con esta función, nunca mirando vence en cada pantalla. Quien tiene
+// las dos cosas ve lo de la suscripción: se le sigue cobrando y tiene que poder cancelar.
+export function esParaSiempre(e: EstadoSuscripcion): boolean {
+  return e.tipo === 'conSuscripcion' && !e.vence && e.seCobra !== true
+}
+
 let estado: EstadoSuscripcion = { tipo: 'sinDatos' }
 const oyentes = new Set<() => void>()
 function fijarEstado(e: EstadoSuscripcion) {
@@ -76,7 +99,10 @@ function leerRespuesta(info: CustomerInfo | undefined) {
         periodo: derecho.periodType ?? null,
         pedidoEn: info.requestDate ?? null,
         // -tres videos sin marca- Solo si viene: ausente es compra real.
-        ...(typeof derecho.isSandbox === 'boolean' ? { isSandbox: derecho.isSandbox } : {})
+        ...(typeof derecho.isSandbox === 'boolean' ? { isSandbox: derecho.isSandbox } : {}),
+        // -Sigo+ para siempre, 25-12-2026-
+        plan: planDelDerecho(derecho.expirationDate ?? null, derecho.productPlanIdentifier),
+        seCobra: Array.isArray(info.activeSubscriptions) && info.activeSubscriptions.length > 0
       }
     : { tipo: 'sinSuscripcion' })
   // También sin derecho: el requestDate sirve para saber cuándo fue la última respuesta.
@@ -329,8 +355,11 @@ export function pruebaPorTerminar(ahoraMs: number = Date.now()): { vence: string
 }
 
 // -orden 2, punto 8- Sigo+ activo y la última respuesta tiene más de 3 días.
+// -Sigo+ para siempre, 25-12-2026- Para siempre no hay vencimiento que verificar: no sale. Antes, solo:
+// if (!tieneSuscripcion()) return false
 export function suscripcionSinVerificar(ahoraMs: number = Date.now()): boolean {
   if (!tieneSuscripcion()) return false
+  if (esParaSiempre(estado)) return false
   const pedido = fechaUltimoPedido()
   if (!pedido) return false
   const ms = Date.parse(pedido)

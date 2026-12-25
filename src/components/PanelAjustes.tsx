@@ -43,7 +43,9 @@ import { ErrorCuenta, ResultadoCuenta, borrarCuenta, entrar, estadoCuenta, salir
 // -orden B- El estado de la copia de seguridad, para la línea de la tarjeta de la cuenta.
 import { FaseRespaldo, estadoRespaldo, suscribirRespaldo } from '../lib/respaldo'
 // -orden 2, punto 6, 26-10-2026- Tarjeta Sigo+, restaurar compras y fila con Customer Center.
-import { restaurarCompras, ofertaTraePruebaGratis, suscripcionSinVerificar, suscribirSuscripcion, estadoSuscripcion, tieneSuscripcion } from '../lib/suscripcion'
+// -Sigo+ para siempre, 25-12-2026- esParaSiempre. Antes:
+// import { restaurarCompras, ofertaTraePruebaGratis, suscripcionSinVerificar, suscribirSuscripcion, estadoSuscripcion, tieneSuscripcion } from '../lib/suscripcion'
+import { restaurarCompras, ofertaTraePruebaGratis, suscripcionSinVerificar, suscribirSuscripcion, estadoSuscripcion, tieneSuscripcion, esParaSiempre } from '../lib/suscripcion'
 import { abrirOferta, abrirCentroDeCliente } from '../lib/oferta'
 // -«Sigo+ se nota», 22-11-2026- La bienvenida tras pagar, arriba de Ajustes.
 import { registrarAjustesConBienvenida } from '../lib/bienvenidaSigoMas'
@@ -850,6 +852,18 @@ export function PanelAjustes({
                   <h3 className="dock-seccion">{t('seccionSigo')}</h3>
                   {/* -cuadro pequeño, 22-12-2026- En segmentos en la pantalla propia. Antes: <div className="tarjeta-seccion-ajustes" data-testid="seccion-sigo-mas"> */}
                   <div className={`tarjeta-seccion-ajustes${comoPantalla ? ' segmentos-ajustes' : ''}`} data-testid="seccion-sigo-mas">
+                    {/* -Sigo+ para siempre, 25-12-2026- Quien compró para siempre no tiene nada que administrar: la fila
+                        «Sigo+ para siempre · Activo», sin toque -sin flecha, sin onda y sin rol de botón-, como la fila de
+                        Versión. Con una suscripción, la de siempre. Antes, siempre la FilaAjuste de abajo. */}
+                    {esParaSiempre(estadoSub) ? (
+                      <div className="fila-ajuste" data-testid="fila-sigo-para-siempre">
+                        <span className="fila-ajuste-icono" aria-hidden="true"><IconoEstrella tamano={22} /></span>
+                        <div className="fila-ajuste-textos">
+                          <div className="fila-ajuste-nombre">{t('sigoParaSiempre')}</div>
+                        </div>
+                        <span className="fila-ajuste-valor">{t('sigoEstadoActivo')}</span>
+                      </div>
+                    ) : (
                     <FilaAjuste
                       testid="fila-administrar-suscripcion"
                       icono={<IconoEstrella tamano={22} />}
@@ -857,6 +871,7 @@ export function PanelAjustes({
                       valor={t('sigoEstadoActiva')}
                       onClick={() => { void abrirCentroDeCliente() }}
                     />
+                    )}
                     {sinVerificarSigo && (
                       <div className="fila-sigo-activo-micro" data-testid="sigo-sin-conexion">
                         {t('sinConexionVerificar')}
@@ -1468,7 +1483,13 @@ function TarjetaCuenta({ hostMenus }: { hostMenus: HTMLElement | null }) {
                 Antes: (solo los dos párrafos y .botones-dialogo; sin aviso ni botón a Play).
                 Motivo: borrar la cuenta no cancela el cobro en Play; Play pide detallar pasos
                 adicionales -support.google.com/googleplay/android-developer/answer/13327111-. */}
-            {tieneSuscripcion() && (
+            {/* -Sigo+ para siempre, 25-12-2026- Quien compró para siempre no tiene cobro que cancelar: su aviso dice que la
+                compra queda en Google Play, sin el botón. Con una suscripción -también con las dos a la vez-, lo de
+                siempre. Antes: {tieneSuscripcion() && ( */}
+            {esParaSiempre(estadoSub) && (
+              <p className="texto-dialogo" data-testid="aviso-borrar-cuenta-para-siempre">{t('borrarCuentaAvisoParaSiempre')}</p>
+            )}
+            {tieneSuscripcion() && !esParaSiempre(estadoSub) && (
               <>
                 <p className="texto-dialogo" data-testid="aviso-borrar-cuenta-suscripcion">{t('borrarCuentaAvisoSuscripcion')}</p>
                 <button

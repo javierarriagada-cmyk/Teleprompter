@@ -501,7 +501,15 @@ export const es = {
   marcaProbar: 'Probar Sigo+',
   marcaConfirmando: 'Un momento…',
   ofertaNoAbrio: 'No se pudo abrir Sigo+. Revisa tu conexión.',
-  marcaPorConfirmar: 'Tu suscripción se está confirmando. Inténtalo en un momento.',
+  // -Sigo+ para siempre, 25-12-2026- «compra» en lugar de «suscripción». Antes: marcaPorConfirmar: 'Tu suscripción se está confirmando. Inténtalo en un momento.',
+  marcaPorConfirmar: 'Tu compra se está confirmando. Inténtalo en un momento.',
+  // -Sigo+ para siempre, 25-12-2026- Para quien compró para siempre: la bienvenida, la fila de Ajustes y borrar la cuenta;
+  // y el pago que no se completó: puede quedar pendiente, y no se promete que se recibió.
+  bienvenidaSigoDetalleParaSiempre: 'Es tuyo para siempre.',
+  sigoParaSiempre: 'Sigo+ para siempre',
+  sigoEstadoActivo: 'Activo',
+  borrarCuentaAvisoParaSiempre: 'Tu compra de Sigo+ no se borra: queda en tu cuenta de Google Play y puedes restaurarla.',
+  ofertaNoCompletada: 'No se pudo completar. Si tu pago quedó pendiente, Sigo+ se activa cuando se confirme.',
   avisoFinPrueba: 'Tu prueba termina el {fecha}.',
   sinConexionVerificar: 'Conéctate un momento para verificar Sigo+.',
   // Arreglos chicos de uso -estudio 1-.

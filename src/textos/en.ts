@@ -458,7 +458,14 @@ export const en: Textos = {
   marcaProbar: 'Try Sigo+',
   marcaConfirmando: 'One moment…',
   ofertaNoAbrio: 'Couldn’t open Sigo+. Check your connection.',
-  marcaPorConfirmar: 'Your subscription is being confirmed. Try again in a moment.',
+  // -Sigo+ para siempre, 25-12-2026- «compra» en lugar de «suscripción». Antes: marcaPorConfirmar: 'Your subscription is being confirmed. Try again in a moment.',
+  marcaPorConfirmar: 'Your purchase is being confirmed. Try again in a moment.',
+  // -Sigo+ para siempre, 25-12-2026- Para quien compró para siempre: la bienvenida, la fila de Ajustes y borrar la cuenta; ver textos/es.ts.
+  bienvenidaSigoDetalleParaSiempre: "It's yours for life.",
+  sigoParaSiempre: 'Sigo+ for life',
+  sigoEstadoActivo: 'Active',
+  borrarCuentaAvisoParaSiempre: "Your Sigo+ purchase isn't deleted: it stays in your Google Play account and you can restore it.",
+  ofertaNoCompletada: "It couldn't be completed. If your payment is pending, Sigo+ activates once it's confirmed.",
   avisoFinPrueba: 'Your trial ends on {fecha}.',
   sinConexionVerificar: 'Connect for a moment to verify Sigo+.',
   // Arreglos chicos de uso -estudio 1-.

@@ -1,4 +1,5 @@
-import { estadoSuscripcion, suscribirSuscripcion, tieneSuscripcion } from './suscripcion'
+// -Sigo+ para siempre, 25-12-2026- esParaSiempre. Antes: import { estadoSuscripcion, suscribirSuscripcion, tieneSuscripcion } from './suscripcion'
+import { estadoSuscripcion, suscribirSuscripcion, tieneSuscripcion, esParaSiempre } from './suscripcion'
 import type { LugarOferta } from './oferta'
 import type { ClaveTexto } from '../textos'
 
@@ -19,10 +20,13 @@ import type { ClaveTexto } from '../textos'
 //
 // Estado para useSyncExternalStore, con suscribir/estado como suscripcion.ts.
 
+// -Sigo+ para siempre, 25-12-2026- paraSiempre: compró para siempre -esParaSiempre, suscripcion.ts-; opcional, sin él
+// es lo de hoy. Antes, sin paraSiempre.
 export type BienvenidaPendiente = {
   lugar: LugarOferta
   prueba: boolean
   vence: string | null
+  paraSiempre?: boolean
 }
 
 export const PLAZO_DERECHO_MS = 10_000
@@ -59,7 +63,8 @@ export function olvidarBienvenidaSigoMasParaPruebas() {
 function ponerDesdeEstado(lugar: LugarOferta) {
   const e = estadoSuscripcion()
   if (e.tipo !== 'conSuscripcion') return
-  fijar({ lugar, prueba: e.periodo === 'TRIAL', vence: e.vence ?? null })
+  // -Sigo+ para siempre- Y si es para siempre. Antes: fijar({ lugar, prueba: e.periodo === 'TRIAL', vence: e.vence ?? null })
+  fijar({ lugar, prueba: e.periodo === 'TRIAL', vence: e.vence ?? null, ...(esParaSiempre(e) ? { paraSiempre: true } : {}) })
 }
 
 // Lo que hace oferta.ts con el «result» de presentPaywall. Devuelve true si quedó una bienvenida.
@@ -145,6 +150,8 @@ export function fechaTerminoPrueba(vence: string | null, idioma: 'es' | 'en' | '
 
 export function textosBienvenida(b: BienvenidaPendiente, idioma: 'es' | 'en' | 'pt'): TextosBienvenida {
   const cuerpo = claveCuerpoBienvenida(b.lugar)
+  // -Sigo+ para siempre, 25-12-2026- Para siempre, «Es tuyo para siempre.» en lugar de «Suscripción activada.».
+  if (b.paraSiempre) return { titulo: 'bienvenidaSigoTituloActivo', cuerpo, detalle: { clave: 'bienvenidaSigoDetalleParaSiempre' } }
   if (!b.prueba) return { titulo: 'bienvenidaSigoTituloActivo', cuerpo, detalle: { clave: 'bienvenidaSigoDetalleActivada' } }
   const fecha = fechaTerminoPrueba(b.vence, idioma)
   return {

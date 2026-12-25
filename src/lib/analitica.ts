@@ -3,6 +3,8 @@ import type { LugarOferta } from './oferta'
 import type { IdIdea } from '../textos/ayudaEmpezar'
 // -tres videos sin marca, 25-12-2026-
 import type { CuentaSinMarca } from './videosSinMarca'
+// -Sigo+ para siempre, 25-12-2026-
+import type { PlanSigoMas } from './suscripcion'
 
 // LA ANALÍTICA DEL EMBUDO -orden «Sigo mide su embudo», 30-11-2026, decisión de Javier-. Google Ads decía que
 // Sigo no convierte: RevenueCat no le podía pasar las pruebas y las compras sin el ID de instancia de Firebase, y
@@ -39,7 +41,8 @@ export type ParametrosDe = {
   oferta_vista: { lugar: LugarOferta }
   oferta_resultado: { lugar: LugarOferta; resultado: ResultadoOferta }
   prueba_iniciada: { lugar: LugarOferta }
-  compra_hecha: { lugar: LugarOferta }
+  // -Sigo+ para siempre, 25-12-2026- Y plan: mensual, anual, para_siempre u otro. Antes: compra_hecha: { lugar: LugarOferta }
+  compra_hecha: { lugar: LugarOferta; plan: PlanSigoMas }
   // -G7, 10-12-2026- El cartel de la prueba en la portada: 'visto' una vez por instalación, 'probar' y 'cerrar' al
   // tocar. Antes: sin cartel_prueba.
   cartel_prueba: { accion: AccionCartel }
@@ -120,6 +123,8 @@ const DURACIONES: readonly DuracionToma[] = ['hasta15', 'de15a30', 'de30a60', 'd
 const CUENTAS: readonly CuentaSinMarca[] = ['1', '2', '3', 'despues', 'sigomas']
 const LUGARES_COMPARTIDO: readonly LugarCompartido[] = ['visor', 'aviso']
 const ACCIONES_MARCA: readonly AccionMarca[] = ['vista', 'probar', 'conMarca', 'cerrar']
+// -Sigo+ para siempre, 25-12-2026- Los planes de compra_hecha, en tiempo de ejecución.
+const PLANES: readonly PlanSigoMas[] = ['mensual', 'anual', 'para_siempre', 'otro']
 // -G7, 10-12-2026- accion, para cartel_prueba. Antes: sin accion -resultado era el último-.
 const VALORES = {
   concedido: SI_NO,
@@ -135,7 +140,9 @@ const VALORES = {
   origen: ORIGENES,
   duracion: DURACIONES,
   marca: SI_NO,
-  cuenta: CUENTAS
+  cuenta: CUENTAS,
+  // -Sigo+ para siempre, 25-12-2026- Antes: terminaba en cuenta.
+  plan: PLANES
 } as const
 
 // Los parámetros de cada evento: ninguno más.
@@ -147,7 +154,8 @@ export const PARAMETROS: { [E in EventoAnalitica]: readonly (keyof ParametrosDe[
   oferta_vista: ['lugar'],
   oferta_resultado: ['lugar', 'resultado'],
   prueba_iniciada: ['lugar'],
-  compra_hecha: ['lugar'],
+  // -Sigo+ para siempre, 25-12-2026- Y plan. Antes: compra_hecha: ['lugar'],
+  compra_hecha: ['lugar', 'plan'],
   // -G7, 10-12-2026- Antes: terminaba en compra_hecha.
   cartel_prueba: ['accion'],
   // -portada y editor, 16-12-2026- Antes: terminaba en cartel_prueba.
