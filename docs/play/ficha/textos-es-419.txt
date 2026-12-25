@@ -1,33 +1,42 @@
-NOMBRE (26/30)
+NOMBRE
 [[Sigo — Teleprompter de voz]]
 
-DESCRIPCIÓN BREVE (73/80)
-[[Teleprompter que sigue tu voz: el texto avanza mientras lees en voz alta.]]
+DESCRIPCIÓN BREVE
+[[Graba leyendo tu guion: el texto sigue tu voz y te espera si te detienes.]]
 
-DESCRIPCIÓN COMPLETA (2170/4000)
-[[Tú hablas. Sigo te sigue.
+DESCRIPCIÓN COMPLETA
+[[Te detienes y Sigo te espera. Vuelves a hablar y sigue contigo.
 
-Lee tu guion a tu ritmo mientras grabas un video, preparas una clase o ensayas una presentación. Sigo sigue tu voz: el texto avanza contigo y te espera cuando haces una pausa.
+Sigo es un teleprompter que avanza con tu voz. Lees en voz alta, a tu ritmo, y el texto va contigo: sin tocar la pantalla y sin correr detrás de las palabras. Úsalo para grabar videos, preparar clases o ensayar presentaciones.
 
-TU GUION Y TU IMAGEN
-Graba con la cámara frontal o trasera, en vertical o en horizontal. Elige ver tu imagen detrás del texto, en un recuadro que puedes mover, u ocultarla mientras grabas. También puedes leer sin grabar.
+Sigo no muestra anuncios: ni cuando lees ni cuando grabas.
+
+¿NO SABES QUÉ DECIR?
+Responde cuatro preguntas y tu guion queda escrito, listo para que lo cambies a tu gusto. Si ya lo tienes, pégalo o importa un archivo .txt, .md o .docx.
+
+GRABA MIENTRAS LEES
+Usa la cámara frontal o trasera, en vertical o en horizontal. Mira tu imagen detrás del texto, en un recuadro que puedes mover, u ocúltala. ¿Te equivocaste? Pausa y continúa: ese tiempo queda fuera del video. También puedes pausar con un gesto, mostrando la palma a la cámara frontal.
 
 DEL GUION AL VIDEO, CON SUBTÍTULOS
-Los subtítulos se crean con las palabras de tu guion y el tiempo de tu voz. Elige entre tres estilos, revisa el resultado y guarda el video en tu galería o compártelo. Puedes aplicar seis filtros viendo cómo quedará tu video.
+Los subtítulos salen de las palabras de tu guion, al ritmo de tu voz. Elige entre siete estilos de subtítulos y ocho filtros, y los ves al instante sobre tu propio video. Regula la intensidad del filtro, míralo en pantalla completa y guárdalo en tu galería o compártelo.
 
-CONTROLA LA TOMA A TU RITMO
-Pausa y continúa cuando lo necesites: las pausas de grabación quedan fuera del video. Con el control por gestos y la cámara frontal, muestra la palma para pausar o seguir; estando en pausa, haz la V para terminar.
+ENCIMA DE TU CÁMARA
+Con la ventana flotante, lees tu guion encima de la cámara de tu teléfono u otra app, y el texto sigue tu voz.
+Para mostrar tu texto sobre otras apps, Sigo usa la API de accesibilidad de Android (AccessibilityService). Solo funciona si tú activas «Sigo · ventana flotante» en Ajustes > Accesibilidad. Sigo no lee tu pantalla ni lo que escribes, y tu voz no sale del teléfono.
+
+TAMBIÉN CON POCA SEÑAL
+Tu voz se reconoce en el teléfono. Una vez descargado el reconocimiento de tu idioma, lees y grabas con seguimiento de voz sin conexión.
 
 LEE A TU MANERA
-Ajusta el tamaño de letra, la tipografía, el ancho y los colores. Usa negrita, colores y destacados en tu guion. Las notas entre corchetes o paréntesis quedan fuera de la lectura y de los subtítulos. También tienes modo espejo y lectura a velocidad fija.
+Ajusta el tamaño de letra, la tipografía, el ancho y los colores. Marca lo importante con negrita, colores y destacados. Las notas entre corchetes o paréntesis son solo para ti: quedan fuera de la lectura y de los subtítulos. También tienes modo espejo y lectura a velocidad fija.
+
+EMPIEZA GRATIS
+Puedes usar Sigo sin iniciar sesión y sin suscripción: lees con seguimiento de voz y grabas con límites de tiempo por sesión. Tus 3 primeros videos se guardan sin marca de agua; los siguientes la llevan. La lectura sin cámara a velocidad fija no tiene límite de tiempo.
+Con Sigo+ lees con seguimiento de voz y grabas sin límite de tiempo, y guardas tus videos sin marca de agua. Hay planes mensual y anual, y un pago único; las condiciones se muestran antes de contratar.
 
 TUS GUIONES, CONTIGO
-Escribe, pega texto o importa archivos .txt, .md y .docx. Puedes usar Sigo sin iniciar sesión. Si quieres respaldar tus guiones y recuperarlos en otro teléfono, entra con Google.
+Si quieres respaldar tus guiones y recuperarlos en otro teléfono, entra con Google. El respaldo y la gestión de la suscripción requieren conexión.
 
-EMPIEZA A TU RITMO
-Sin suscripción puedes leer con seguimiento de voz y grabar con límites de tiempo por sesión; los videos se guardan con marca de agua. La lectura sin cámara a velocidad fija no tiene límite de tiempo. Con Sigo+ lees con seguimiento de voz y grabas sin límite de tiempo, y guardas tus videos sin marca de agua. Hay planes mensual y anual; las condiciones se muestran antes de contratar.
+En español, inglés y portugués. En teléfonos y tabletas.
 
-EN TU IDIOMA
-Interfaz y seguimiento de voz en español, inglés y portugués. El reconocimiento de voz y de gestos se procesa en el teléfono. Una vez descargado el reconocimiento de tu idioma, puedes usar esas funciones sin conexión. El respaldo y la gestión de la suscripción requieren conexión.
-
-Para tus videos, clases, charlas y presentaciones. Sigo te sigue.]]
+Tú hablas. Sigo te sigue.]]

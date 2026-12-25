@@ -1,20 +1,23 @@
-﻿Versión 1.9, 24-12-2026. Aprobadas por Javier: «Sí, ármala».
+﻿Versión 1.9, 24-12-2026. Aprobadas por Javier: «Sí, ármala». El 25-12 se suma la línea de los 3 videos sin marca, con su sí a publicar.
 Antes: las notas de la 1.8 (882) -las cuatro preguntas, la apertura y la cuenta, el cierre de la toma y los avisos-, en producción desde el 23-12.
 <es-419>
 Mejoramos lo que pasa después de grabar:
 • Siete estilos de subtítulos, mejor sincronizados con tu voz.
 • Ocho filtros con intensidad regulable.
 • Los ves sobre tu propio video, en grande, antes de guardar.
+• Tus 3 primeros videos se guardan sin marca de agua.
 </es-419>
 <en-US>
 We improved what happens after you record:
 • Seven caption styles, better synced with your voice.
 • Eight filters with adjustable intensity.
 • See them on your own video, nice and big, before you save.
+• Your first 3 videos are saved without a watermark.
 </en-US>
 <pt-BR>
 Melhoramos o que acontece depois de gravar:
 • Sete estilos de legenda, mais bem sincronizados com a sua voz.
 • Oito filtros com intensidade ajustável.
 • Veja tudo no seu próprio vídeo, em tamanho grande, antes de salvar.
+• Seus 3 primeiros vídeos são salvos sem marca d’água.
 </pt-BR>
