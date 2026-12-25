@@ -1,20 +1,20 @@
-﻿Versión 1.8 (882), 22-12-2026. Aprobadas por Javier: «Sí, súbela».
-Antes: las notas de la 1.7 (873) -seguimiento al adelantarse, inicio de grabación renovado, guardado en más teléfonos y cierre al cambiar la proporción-, en producción desde el 18-12.
+﻿Versión 1.9, 24-12-2026. Aprobadas por Javier: «Sí, ármala».
+Antes: las notas de la 1.8 (882) -las cuatro preguntas, la apertura y la cuenta, el cierre de la toma y los avisos-, en producción desde el 23-12.
 <es-419>
-• ¿No sabes qué decir? Responde cuatro preguntas y tu guion queda escrito.
-• Nueva apertura y cuenta regresiva.
-• Al terminar tu primera toma, ves cómo te fue y qué puedes hacer después.
-• Avisos de guardado más claros, que no tapan tu imagen.
+Mejoramos lo que pasa después de grabar:
+• Siete estilos de subtítulos, mejor sincronizados con tu voz.
+• Ocho filtros con intensidad regulable.
+• Los ves sobre tu propio video, en grande, antes de guardar.
 </es-419>
 <en-US>
-• Not sure what to say? Answer four questions and your script is written.
-• New opening and countdown.
-• After your first take, see how it went and what you can do next.
-• Clearer saving messages that don't cover your image.
+We improved what happens after you record:
+• Seven caption styles, better synced with your voice.
+• Eight filters with adjustable intensity.
+• See them on your own video, nice and big, before you save.
 </en-US>
 <pt-BR>
-• Não sabe o que dizer? Responda a quatro perguntas e seu roteiro fica pronto.
-• Nova abertura e contagem regressiva.
-• Ao terminar sua primeira gravação, veja como foi e o que fazer depois.
-• Avisos de salvamento mais claros, que não cobrem a sua imagem.
+Melhoramos o que acontece depois de gravar:
+• Sete estilos de legenda, mais bem sincronizados com a sua voz.
+• Oito filtros com intensidade ajustável.
+• Veja tudo no seu próprio vídeo, em tamanho grande, antes de salvar.
 </pt-BR>
